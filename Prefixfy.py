@@ -87,8 +87,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "55.0.0"
-__build__ = "55.0.0_20261201.1_111"
+__version__ = "56.0.0"
+__build__ = "56.0.0_20261201.2_112"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -206,6 +206,9 @@ BACKUP_CHECK_MAX = 15 * 60
 BACKUP_RETRY = 15 * 60
 BACKUP_START_DELAY = 60
 BACKUP_SECRET_AAD = b"Prefixfy-backup-password/v1"
+BACKUP_MODE_KEY = "Prefixfy_backup_mode"
+BACKUP_MODE_CONFIGS = 0
+BACKUP_MODE_FULL = 1
 SETUP_UPDATE_WINDOW = 3600
 SETUP_STAGE_COUNT = 3
 SETUP_DONE = SETUP_STAGE_COUNT + 1
@@ -535,6 +538,7 @@ class LocalizationManager:
             "debug_amount": "строк: {lines}, {size}",
             "debug_actions_message": "Запись остановлена ({amount}). Что сделать с журналом?",
             "debug_to_saved": "Отправить в Избранное",
+            "debug_to_chat": "В другой чат",
             "debug_to_device": "Сохранить на устройство",
             "debug_delete": "Удалить журнал",
             "debug_continue": "Продолжить запись",
@@ -584,6 +588,36 @@ class LocalizationManager:
             "backup_err_partial": "отправлены не все конфигурации",
             "config_export_to_chat": "В другой чат",
             "chat_pick_failed": "Не удалось открыть выбор чата",
+            "backup_mode": "Что копировать",
+            "backup_mode_configs": "По конфигурациям (отдельные файлы)",
+            "backup_mode_full": "Всё состояние одним файлом (.pfx_backup)",
+            "restore_title": "Восстановление из копии",
+            "restore_message": "Резервная копия от {date}, версия {build}.\n\nОтметьте, что восстановить. Конфигурации добавятся как новые, остальные части заменят текущие настройки.",
+            "restore_action": "Восстановить",
+            "restore_password_title": "Файл защищён паролем",
+            "restore_password_message": "Введите пароль, которым зашифрован файл.",
+            "restore_part_config": "Конфигурация «{name}»",
+            "restore_part_active": "(была активной)",
+            "restore_part_updates": "Настройки обновлений",
+            "restore_part_accounts": "Режим «Настройки по аккаунтам»",
+            "restore_part_counters": "Счётчики сообщений",
+            "restore_part_backup": "Настройки резервного копирования (без пароля)",
+            "restore_nothing": "Отметьте хотя бы одну часть",
+            "restore_done": "Восстановлено частей: {n}",
+            "restore_partial": "Восстановлено: {done}, не удалось: {failed}",
+            "restore_failed": "Не удалось восстановить копию",
+            "restore_invalid": "Файл повреждён или это не резервная копия Prefixfy",
+            "restore_unavailable": "Восстановление сейчас недоступно",
+            "import_kind_title": "Что импортировать?",
+            "import_kind_config": "Конфигурацию (.prefixfy)",
+            "import_kind_backup": "Резервную копию или набор конфигураций (.pfx_backup)",
+            "config_export_layout_title": "Как экспортировать?",
+            "config_export_layout_files": "Отдельными файлами ({n} шт., .prefixfy)",
+            "config_export_layout_bundle": "Одним файлом (.pfx_backup)",
+            "config_export_encrypt_bundle": "Зашифровать весь файл паролем",
+            "config_export_done_bundle": "Конфигурации экспортированы одним файлом: {n}",
+            "restore_export_title": "Импорт конфигураций",
+            "restore_export_message": "Файл с конфигурациями от {date}, версия {build}.\n\nОтметьте конфигурации для импорта — они добавятся как новые.",
             "cute_preview_sample": "Привет! Как дела? Сегодня отличный день.",
             "cute_preview_none": "Включите хотя бы один эффект. Нажмите, чтобы обновить.",
             "cute_preview_tap": "Нажмите, чтобы обновить.",
@@ -1051,6 +1085,7 @@ class LocalizationManager:
             "debug_amount": "{lines} lines, {size}",
             "debug_actions_message": "Recording stopped ({amount}). What should be done with the log?",
             "debug_to_saved": "Send to Saved Messages",
+            "debug_to_chat": "To another chat",
             "debug_to_device": "Save to device",
             "debug_delete": "Delete log",
             "debug_continue": "Continue recording",
@@ -1100,6 +1135,36 @@ class LocalizationManager:
             "backup_err_partial": "not all configurations were sent",
             "config_export_to_chat": "To another chat",
             "chat_pick_failed": "Couldn't open the chat picker",
+            "backup_mode": "What to back up",
+            "backup_mode_configs": "Per configuration (separate files)",
+            "backup_mode_full": "Whole state in one file (.pfx_backup)",
+            "restore_title": "Restore from backup",
+            "restore_message": "Backup from {date}, version {build}.\n\nCheck what to restore. Configurations are added as new ones; other parts replace your current settings.",
+            "restore_action": "Restore",
+            "restore_password_title": "The file is password-protected",
+            "restore_password_message": "Enter the password the file was encrypted with.",
+            "restore_part_config": "Configuration “{name}”",
+            "restore_part_active": "(was active)",
+            "restore_part_updates": "Update settings",
+            "restore_part_accounts": "“Per-account settings” mode",
+            "restore_part_counters": "Message counters",
+            "restore_part_backup": "Backup settings (without the password)",
+            "restore_nothing": "Check at least one part",
+            "restore_done": "Parts restored: {n}",
+            "restore_partial": "Restored: {done}, failed: {failed}",
+            "restore_failed": "Couldn't restore the backup",
+            "restore_invalid": "The file is damaged or isn't a Prefixfy backup",
+            "restore_unavailable": "Restoring isn't available right now",
+            "import_kind_title": "What to import?",
+            "import_kind_config": "A configuration (.prefixfy)",
+            "import_kind_backup": "A backup or a set of configurations (.pfx_backup)",
+            "config_export_layout_title": "How to export?",
+            "config_export_layout_files": "Separate files ({n}, .prefixfy)",
+            "config_export_layout_bundle": "One file (.pfx_backup)",
+            "config_export_encrypt_bundle": "Encrypt the whole file with a password",
+            "config_export_done_bundle": "Configurations exported to one file: {n}",
+            "restore_export_title": "Import configurations",
+            "restore_export_message": "Configurations file from {date}, version {build}.\n\nCheck the configurations to import — they will be added as new ones.",
             "cute_preview_sample": "Hi! How are you? It’s a great day today.",
             "cute_preview_none": "Turn on at least one effect. Tap to refresh.",
             "cute_preview_tap": "Tap to refresh.",
@@ -1567,6 +1632,7 @@ class LocalizationManager:
             "debug_amount": "{lines} 行、{size}",
             "debug_actions_message": "記録を停止しました（{amount}）。ログをどうしますか？",
             "debug_to_saved": "保存済みメッセージに送信",
+            "debug_to_chat": "別のチャットへ",
             "debug_to_device": "端末に保存",
             "debug_delete": "ログを削除",
             "debug_continue": "記録を続行",
@@ -1616,6 +1682,36 @@ class LocalizationManager:
             "backup_err_partial": "一部の設定セットを送信できませんでした",
             "config_export_to_chat": "別のチャットへ",
             "chat_pick_failed": "チャットの選択画面を開けませんでした",
+            "backup_mode": "バックアップの方式",
+            "backup_mode_configs": "設定セットごと（個別ファイル）",
+            "backup_mode_full": "すべての状態を 1 つのファイルに（.pfx_backup）",
+            "restore_title": "バックアップから復元",
+            "restore_message": "{date} のバックアップ（バージョン {build}）。\n\n復元する項目を選んでください。設定セットは新規として追加され、その他の項目は現在の設定を置き換えます。",
+            "restore_action": "復元",
+            "restore_password_title": "ファイルはパスワードで保護されています",
+            "restore_password_message": "ファイルの暗号化に使ったパスワードを入力してください。",
+            "restore_part_config": "設定セット「{name}」",
+            "restore_part_active": "（使用中だった）",
+            "restore_part_updates": "アップデートの設定",
+            "restore_part_accounts": "「アカウントごとの設定」モード",
+            "restore_part_counters": "メッセージのカウンター",
+            "restore_part_backup": "バックアップの設定（パスワードを除く）",
+            "restore_nothing": "項目を 1 つ以上選んでください",
+            "restore_done": "復元した項目: {n}",
+            "restore_partial": "復元: {done}、失敗: {failed}",
+            "restore_failed": "バックアップを復元できませんでした",
+            "restore_invalid": "ファイルが壊れているか、Prefixfy のバックアップではありません",
+            "restore_unavailable": "現在は復元できません",
+            "import_kind_title": "何をインポートしますか？",
+            "import_kind_config": "設定セット（.prefixfy）",
+            "import_kind_backup": "バックアップまたは設定セットのまとめ（.pfx_backup）",
+            "config_export_layout_title": "エクスポート方法",
+            "config_export_layout_files": "個別のファイル（{n} 件、.prefixfy）",
+            "config_export_layout_bundle": "1 つのファイル（.pfx_backup）",
+            "config_export_encrypt_bundle": "ファイル全体をパスワードで暗号化",
+            "config_export_done_bundle": "設定セットを 1 つのファイルにエクスポートしました: {n}",
+            "restore_export_title": "設定セットのインポート",
+            "restore_export_message": "{date} の設定セットファイル（バージョン {build}）。\n\nインポートする設定セットを選んでください。新規として追加されます。",
             "cute_preview_sample": "こんにちは！元気？今日はいい天気だね。",
             "cute_preview_none": "エフェクトを 1 つ以上オンにしてください。タップで更新します。",
             "cute_preview_tap": "タップで更新します。",
@@ -2083,6 +2179,7 @@ class LocalizationManager:
             "debug_amount": "{lines}줄, {size}",
             "debug_actions_message": "기록을 멈췄습니다({amount}). 로그를 어떻게 할까요?",
             "debug_to_saved": "저장된 메시지로 보내기",
+            "debug_to_chat": "다른 채팅으로",
             "debug_to_device": "기기에 저장",
             "debug_delete": "로그 삭제",
             "debug_continue": "기록 이어 가기",
@@ -2132,6 +2229,36 @@ class LocalizationManager:
             "backup_err_partial": "일부 구성을 보내지 못했습니다",
             "config_export_to_chat": "다른 채팅으로",
             "chat_pick_failed": "채팅 선택 화면을 열지 못했습니다",
+            "backup_mode": "백업 방식",
+            "backup_mode_configs": "구성별(개별 파일)",
+            "backup_mode_full": "전체 상태를 파일 하나로(.pfx_backup)",
+            "restore_title": "백업에서 복원",
+            "restore_message": "{date} 백업, 버전 {build}.\n\n복원할 항목을 선택하세요. 구성은 새로 추가되고, 나머지 항목은 현재 설정을 대체합니다.",
+            "restore_action": "복원",
+            "restore_password_title": "파일이 비밀번호로 보호되어 있습니다",
+            "restore_password_message": "파일을 암호화한 비밀번호를 입력하세요.",
+            "restore_part_config": "구성 “{name}”",
+            "restore_part_active": "(사용 중이었음)",
+            "restore_part_updates": "업데이트 설정",
+            "restore_part_accounts": "‘계정별 설정’ 모드",
+            "restore_part_counters": "메시지 카운터",
+            "restore_part_backup": "백업 설정(비밀번호 제외)",
+            "restore_nothing": "항목을 하나 이상 선택하세요",
+            "restore_done": "복원한 항목: {n}",
+            "restore_partial": "복원: {done}, 실패: {failed}",
+            "restore_failed": "백업을 복원하지 못했습니다",
+            "restore_invalid": "파일이 손상되었거나 Prefixfy 백업이 아닙니다",
+            "restore_unavailable": "지금은 복원할 수 없습니다",
+            "import_kind_title": "무엇을 가져올까요?",
+            "import_kind_config": "구성(.prefixfy)",
+            "import_kind_backup": "백업 또는 구성 묶음(.pfx_backup)",
+            "config_export_layout_title": "어떻게 내보낼까요?",
+            "config_export_layout_files": "개별 파일({n}개, .prefixfy)",
+            "config_export_layout_bundle": "파일 하나(.pfx_backup)",
+            "config_export_encrypt_bundle": "파일 전체를 비밀번호로 암호화",
+            "config_export_done_bundle": "구성을 파일 하나로 내보냈습니다: {n}",
+            "restore_export_title": "구성 가져오기",
+            "restore_export_message": "{date} 구성 파일, 버전 {build}.\n\n가져올 구성을 선택하세요. 새 구성으로 추가됩니다.",
             "cute_preview_sample": "안녕! 잘 지내? 오늘 날씨 정말 좋다.",
             "cute_preview_none": "효과를 하나 이상 켜세요. 눌러서 새로고침합니다.",
             "cute_preview_tap": "눌러서 새로고침합니다.",
@@ -2599,6 +2726,7 @@ class LocalizationManager:
             "debug_amount": "{lines} lignes, {size}",
             "debug_actions_message": "Enregistrement arrêté ({amount}). Que faire du journal ?",
             "debug_to_saved": "Envoyer dans les Messages enregistrés",
+            "debug_to_chat": "Vers un autre chat",
             "debug_to_device": "Enregistrer sur l’appareil",
             "debug_delete": "Supprimer le journal",
             "debug_continue": "Reprendre l’enregistrement",
@@ -2648,6 +2776,36 @@ class LocalizationManager:
             "backup_err_partial": "toutes les configurations n’ont pas été envoyées",
             "config_export_to_chat": "Vers un autre chat",
             "chat_pick_failed": "Impossible d’ouvrir le choix du chat",
+            "backup_mode": "Que sauvegarder",
+            "backup_mode_configs": "Par configuration (fichiers séparés)",
+            "backup_mode_full": "Tout l’état dans un seul fichier (.pfx_backup)",
+            "restore_title": "Restaurer une sauvegarde",
+            "restore_message": "Sauvegarde du {date}, version {build}.\n\nCochez ce qu’il faut restaurer. Les configurations sont ajoutées comme nouvelles ; les autres parties remplacent vos réglages actuels.",
+            "restore_action": "Restaurer",
+            "restore_password_title": "Le fichier est protégé par un mot de passe",
+            "restore_password_message": "Saisissez le mot de passe utilisé pour chiffrer le fichier.",
+            "restore_part_config": "Configuration « {name} »",
+            "restore_part_active": "(était active)",
+            "restore_part_updates": "Réglages des mises à jour",
+            "restore_part_accounts": "Mode « Réglages par compte »",
+            "restore_part_counters": "Compteurs de messages",
+            "restore_part_backup": "Réglages des sauvegardes (sans le mot de passe)",
+            "restore_nothing": "Cochez au moins une partie",
+            "restore_done": "Parties restaurées : {n}",
+            "restore_partial": "Restauré : {done}, échec : {failed}",
+            "restore_failed": "Impossible de restaurer la sauvegarde",
+            "restore_invalid": "Le fichier est endommagé ou n’est pas une sauvegarde Prefixfy",
+            "restore_unavailable": "La restauration n’est pas disponible pour le moment",
+            "import_kind_title": "Qu’importer ?",
+            "import_kind_config": "Une configuration (.prefixfy)",
+            "import_kind_backup": "Une sauvegarde ou un lot de configurations (.pfx_backup)",
+            "config_export_layout_title": "Comment exporter ?",
+            "config_export_layout_files": "Fichiers séparés ({n}, .prefixfy)",
+            "config_export_layout_bundle": "Un seul fichier (.pfx_backup)",
+            "config_export_encrypt_bundle": "Chiffrer tout le fichier avec un mot de passe",
+            "config_export_done_bundle": "Configurations exportées dans un seul fichier : {n}",
+            "restore_export_title": "Importer des configurations",
+            "restore_export_message": "Fichier de configurations du {date}, version {build}.\n\nCochez les configurations à importer — elles seront ajoutées comme nouvelles.",
             "cute_preview_sample": "Salut ! Ça va ? Il fait super beau aujourd’hui.",
             "cute_preview_none": "Activez au moins un effet. Touchez pour actualiser.",
             "cute_preview_tap": "Touchez pour actualiser.",
@@ -5394,8 +5552,12 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "lang_ko": True,
     "lang_fr": True,
     "debug": False,
-    "backup": False,
-    "export_any_chat": False,
+    "backup": True,
+    "export_any_chat": True,
+    "backup_full": True,
+    "backup_restore": True,
+    "export_bundle": True,
+    "config_pack": True,
 }
 MASK_TAG_NAMES = ("date", "time", "datetime", "time12", "chat", "id", "weekday", "weekday_short", "year", "year_short", "month", "monthname", "day", "week", "yearday", "hour", "minute", "second", "ampm", "daypart", "timestamp", "tz", "chattype", "username", "count", "dice", "random_emoji", "emoji", "reply", "chatcount", "battery", "moon", "line", "since", "until", "quote", "countdown", "weather")
 APPEARANCE_FLAGS: Dict[str, bool] = {
@@ -8152,13 +8314,14 @@ def is_locked_container(path: str) -> bool:
         return False
 
 
-def lock_container(source: str, target: str, password: str, iterations: int = LOCKED_ITERATIONS):
+def lock_container(source: str, target: str, password: str, iterations: int = LOCKED_ITERATIONS,
+                   limit: int = LOCKED_MAX_PLAIN):
     """Зашифровать готовый контейнер source в target."""
     password = as_text(password)
     if not PASSWORD_MIN_LENGTH <= len(password) <= PASSWORD_MAX_LENGTH:
         raise ValueError("password length is out of range")
     size = os.path.getsize(source)
-    if size > LOCKED_MAX_PLAIN:
+    if size > limit:
         raise ValueError("configuration is too large to encrypt")
     salt, nonce = secrets.token_bytes(16), secrets.token_bytes(16)
     header = LOCKED_HEADER.pack(LOCKED_MAGIC, LOCKED_VERSION, LOCKED_KDF_PBKDF2_SHA256, iterations,
@@ -8189,7 +8352,7 @@ def lock_container(source: str, target: str, password: str, iterations: int = LO
         raise
 
 
-def _locked_header(handle, file_size: int):
+def _locked_header(handle, file_size: int, limit: int = LOCKED_MAX_PLAIN):
     raw = handle.read(LOCKED_HEADER.size)
     if len(raw) != LOCKED_HEADER.size:
         raise ConfigurationError("encrypted configuration is damaged")
@@ -8200,16 +8363,16 @@ def _locked_header(handle, file_size: int):
         raise ConfigurationError("unsupported encrypted configuration")
     if not LOCKED_MIN_ITERATIONS <= iterations <= LOCKED_MAX_ITERATIONS or chunk != LOCKED_CHUNK:
         raise ConfigurationError("unsupported encrypted configuration")
-    if size > LOCKED_MAX_PLAIN or file_size != LOCKED_HEADER.size + size + LOCKED_TAG_SIZE:
+    if size > limit or file_size != LOCKED_HEADER.size + size + LOCKED_TAG_SIZE:
         raise ConfigurationError("encrypted configuration is damaged")
     return raw, iterations, salt, nonce, size
 
 
-def unlock_container(source: str, target: str, password: str):
+def unlock_container(source: str, target: str, password: str, limit: int = LOCKED_MAX_PLAIN):
     """Проверить и расшифровать source в target. Ничего не пишет, пока тег не сошёлся."""
     file_size = os.path.getsize(source)
     with open(source, "rb") as src:
-        header, iterations, salt, nonce, size = _locked_header(src, file_size)
+        header, iterations, salt, nonce, size = _locked_header(src, file_size, limit)
         k_enc, k_mac = _locked_keys(password, salt, iterations)
         mac = hmac.new(k_mac, header, hashlib.sha256)
         remaining = size
@@ -8235,6 +8398,313 @@ def unlock_container(source: str, target: str, password: str):
         except BaseException:
             discard_file(temp)
             raise
+
+
+BACKUP_EXTENSION = ".pfx_backup"
+BACKUP_MAGIC = b"PFXBAK01"
+BACKUP_VERSION = 1
+BACKUP_HEADER = struct.Struct(">8sBBHI")
+BACKUP_MAX_MANIFEST = 256 * 1024
+BACKUP_MAX_PARTS = 64
+BACKUP_MAX_BYTES = 1536 * 1024 * 1024
+BACKUP_MAX_STATE = 256 * 1024
+BACKUP_STATE_PARTS = ("updates", "accounts", "counters", "backup")
+_BACKUP_PART_ID_RE = re.compile(r"(?:c[0-9]{1,2}|updates|accounts|counters|backup)")
+
+
+class BackupFormatError(ConfigurationError):
+    pass
+
+
+def _file_sha256(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        while True:
+            chunk = handle.read(LOCKED_CHUNK)
+            if not chunk:
+                return digest.hexdigest()
+            digest.update(chunk)
+
+
+TAGGED_HEADER = BACKUP_HEADER
+
+
+def _write_tagged(target: str, magic: bytes, manifest: Dict[str, Any], parts: List[Tuple[Dict[str, Any], str]],
+                  limit: int, manifest_limit: int):
+    """57.0.0: общий писатель PFXBAK01/PFXPACK1. Устройство: заголовок (метка, версия, флаги, резерв, длина описи) |
+    опись JSON (parts: размер и SHA-256 каждой части) | данные частей по порядку | SHA-256 всего, что выше."""
+    entries, total = [], 0
+    for meta, path in parts:
+        size = os.path.getsize(path)
+        total += size
+        entry = dict(meta)
+        entry["size"] = size
+        entry["sha256"] = _file_sha256(path)
+        entries.append(entry)
+    body = dict(manifest)
+    body["parts"] = entries
+    raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    if len(raw) > manifest_limit:
+        raise ValueError("container manifest is too large")
+    if total + len(raw) + TAGGED_HEADER.size + 32 > limit:
+        raise ValueError("container is too large")
+    digest = hashlib.sha256()
+    temp = target + ".part"
+    try:
+        with open(temp, "wb") as dst:
+            for block in (TAGGED_HEADER.pack(magic, 1, 0, 0, len(raw)), raw):
+                digest.update(block)
+                dst.write(block)
+            for _meta, path in parts:
+                with open(path, "rb") as src:
+                    while True:
+                        chunk = src.read(LOCKED_CHUNK)
+                        if not chunk:
+                            break
+                        digest.update(chunk)
+                        dst.write(chunk)
+            dst.write(digest.digest())
+        os.replace(temp, target)
+    except BaseException:
+        discard_file(temp)
+        raise
+
+
+def _read_tagged(path: str, magic: bytes, limit: int, manifest_limit: int, max_parts: int, valid_part,
+                 error=ConfigurationError) -> Tuple[Dict[str, Any], List[Tuple[Dict[str, Any], int]]]:
+    """57.0.0: проверить файл целиком (метка, версия, размеры, SHA-256) и вернуть опись и смещения частей."""
+    file_size = os.path.getsize(path)
+    if file_size > limit:
+        raise error("file is too large")
+    with open(path, "rb") as src:
+        head = src.read(TAGGED_HEADER.size)
+        if len(head) != TAGGED_HEADER.size:
+            raise error("file is damaged")
+        found, version, flags, _reserved, manifest_size = TAGGED_HEADER.unpack(head)
+        if found != magic:
+            raise error("unexpected file type")
+        if version != 1 or flags != 0:
+            raise error("unsupported file version")
+        if not 0 < manifest_size <= manifest_limit:
+            raise error("file is damaged")
+        raw = src.read(manifest_size)
+        if len(raw) != manifest_size:
+            raise error("file is damaged")
+        try:
+            manifest = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError, RecursionError) as exc:
+            raise error("manifest is damaged") from exc
+        if not isinstance(manifest, dict) or manifest.get("format") != 1:
+            raise error("unsupported file version")
+        parts = manifest.get("parts")
+        if not isinstance(parts, list) or not 0 < len(parts) <= max_parts:
+            raise error("manifest is damaged")
+        seen, layout, offset = set(), [], TAGGED_HEADER.size + manifest_size
+        for entry in parts:
+            if not isinstance(entry, dict) or not _valid_tagged_entry(entry) or not valid_part(entry) \
+                    or entry["id"] in seen:
+                raise error("manifest is damaged")
+            seen.add(entry["id"])
+            layout.append((entry, offset))
+            offset += entry["size"]
+        if offset + 32 != file_size:
+            raise error("file is damaged")
+        digest = hashlib.sha256(head)
+        digest.update(raw)
+        remaining = offset - TAGGED_HEADER.size - manifest_size
+        while remaining:
+            chunk = src.read(min(LOCKED_CHUNK, remaining))
+            if not chunk:
+                raise error("file is damaged")
+            digest.update(chunk)
+            remaining -= len(chunk)
+        if not hmac.compare_digest(digest.digest(), src.read(32)):
+            raise error("file is damaged")
+    return manifest, layout
+
+
+def _valid_tagged_entry(entry) -> bool:
+    size, digest = entry.get("size"), entry.get("sha256")
+    return (isinstance(entry.get("id"), str) and isinstance(size, int) and not isinstance(size, bool) and size >= 0
+            and isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest) is not None)
+
+
+def _tagged_part_bytes(path: str, entry: Dict[str, Any], offset: int, limit: int, error=ConfigurationError) -> bytes:
+    if entry["size"] > limit:
+        raise error("part is too large")
+    with open(path, "rb") as src:
+        src.seek(offset)
+        raw = src.read(entry["size"])
+    if len(raw) != entry["size"] or not hmac.compare_digest(hashlib.sha256(raw).hexdigest(), entry["sha256"]):
+        raise error("part is damaged")
+    return raw
+
+
+def _tagged_extract(path: str, entry: Dict[str, Any], offset: int, target: str, error=ConfigurationError):
+    digest = hashlib.sha256()
+    temp = target + ".part"
+    try:
+        with open(path, "rb") as src, open(temp, "wb") as dst:
+            src.seek(offset)
+            remaining = entry["size"]
+            while remaining:
+                chunk = src.read(min(LOCKED_CHUNK, remaining))
+                if not chunk:
+                    raise error("file is damaged")
+                digest.update(chunk)
+                dst.write(chunk)
+                remaining -= len(chunk)
+        if not hmac.compare_digest(digest.hexdigest(), entry["sha256"]):
+            raise error("part is damaged")
+        os.replace(temp, target)
+    except BaseException:
+        discard_file(temp)
+        raise
+
+
+def write_backup_archive(target: str, parts: List[Tuple[Dict[str, Any], str]], created: Optional[int] = None,
+                         purpose: str = "backup"):
+    """56.0.0: файл PFXBAK01: полная резервная копия (purpose="backup") или набор конфигураций ("export")."""
+    if not parts or len(parts) > BACKUP_MAX_PARTS:
+        raise ValueError("bad number of backup parts")
+    _write_tagged(target, BACKUP_MAGIC, {
+        "format": BACKUP_VERSION, "created": int(created if created is not None else time.time()), "build": __build__,
+        "purpose": purpose,
+    }, parts, BACKUP_MAX_BYTES, BACKUP_MAX_MANIFEST)
+
+
+def pack_backup_file(target: str, parts: List[Tuple[Dict[str, Any], str]], password: Optional[str],
+                     purpose: str = "backup"):
+    if not password:
+        write_backup_archive(target, parts, purpose=purpose)
+        return
+    plain = target + ".plain"
+    try:
+        write_backup_archive(plain, parts, purpose=purpose)
+        lock_container(plain, target, password, limit=BACKUP_MAX_BYTES)
+    finally:
+        discard_file(plain)
+
+
+def _valid_backup_part(entry) -> bool:
+    if not isinstance(entry, dict):
+        return False
+    part_id, kind = entry.get("id"), entry.get("kind")
+    size, digest = entry.get("size"), entry.get("sha256")
+    if not isinstance(part_id, str) or _BACKUP_PART_ID_RE.fullmatch(part_id) is None:
+        return False
+    if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+        return False
+    if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+        return False
+    if kind == "state":
+        return part_id in BACKUP_STATE_PARTS and size <= BACKUP_MAX_STATE
+    if kind != "config" or not part_id.startswith("c") or size > LOCKED_MAX_PLAIN:
+        return False
+    name, owner = entry.get("name"), entry.get("owner")
+    if not isinstance(name, str) or not 0 < len(name) <= 128:
+        return False
+    if owner is not None and (not isinstance(owner, int) or isinstance(owner, bool) or not 0 < owner <= 2 ** 53):
+        return False
+    return isinstance(entry.get("active", False), bool)
+
+
+def read_backup_manifest(path: str) -> Tuple[Dict[str, Any], List[Tuple[Dict[str, Any], int]]]:
+    """56.0.0: проверить файл PFXBAK01 целиком и вернуть сведения о копии и смещения частей."""
+    manifest, layout = _read_tagged(path, BACKUP_MAGIC, BACKUP_MAX_BYTES, BACKUP_MAX_MANIFEST, BACKUP_MAX_PARTS,
+                                    _valid_backup_part, BackupFormatError)
+    created = manifest.get("created")
+    info = {
+        "created": created if isinstance(created, int) and not isinstance(created, bool) and created > 0 else 0,
+        "build": as_text(manifest.get("build"))[:64],
+        "purpose": "export" if manifest.get("purpose") == "export" else "backup",
+    }
+    return info, layout
+
+
+def extract_backup_part(path: str, entry: Dict[str, Any], offset: int, target: str):
+    _tagged_extract(path, entry, offset, target, BackupFormatError)
+
+
+def read_backup_state(path: str, entry: Dict[str, Any], offset: int) -> Dict[str, Any]:
+    raw = _tagged_part_bytes(path, entry, offset, BACKUP_MAX_STATE, BackupFormatError)
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError, RecursionError) as exc:
+        raise BackupFormatError("backup part is damaged") from exc
+    if not isinstance(data, dict):
+        raise BackupFormatError("backup part is damaged")
+    return data
+
+
+PACK_MAGIC = b"PFXPACK1"
+PACK_MAX_MANIFEST = 16 * 1024
+PACK_MEDIA_REF = "pack:media"
+
+
+def _valid_pack_part(entry) -> bool:
+    part_id = entry.get("id")
+    if part_id == "config":
+        return entry.get("codec") == "zlib" and entry["size"] <= MAX_CONFIG_JSON_BYTES
+    if part_id == "media":
+        return entry["size"] <= MAX_MEDIA_BYTES
+    return False
+
+
+def is_pack_container(path: str) -> bool:
+    try:
+        with open(path, "rb") as handle:
+            return handle.read(len(PACK_MAGIC)) == PACK_MAGIC
+    except OSError:
+        return False
+
+
+def write_config_pack(target: str, config: Dict[str, Any], media_path: Optional[str] = None, name: str = ""):
+    """57.0.0: конфигурация в собственном контейнере PFXPACK1: опись | config.json (zlib) | медиа | SHA-256."""
+    payload = json.dumps(config, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    if len(payload) > MAX_CONFIG_JSON_BYTES:
+        raise ValueError("configuration is too large to export")
+    packed = target + ".cfg"
+    try:
+        with open(packed, "wb") as handle:
+            handle.write(zlib.compress(payload, 9))
+        parts = [({"id": "config", "codec": "zlib"}, packed)]
+        if media_path:
+            parts.append(({"id": "media"}, media_path))
+        _write_tagged(target, PACK_MAGIC, {"format": 1, "build": __build__, "name": as_text(name)[:128]}, parts,
+                      LOCKED_MAX_PLAIN, PACK_MAX_MANIFEST)
+    finally:
+        discard_file(packed)
+
+
+def read_config_pack(path: str, media_target_dir: str) -> Tuple[Dict[str, Any], Optional[str]]:
+    """57.0.0: прочитать PFXPACK1. Возвращает разобранный config.json и путь к извлечённому медиа (или None)."""
+    _manifest, layout = _read_tagged(path, PACK_MAGIC, LOCKED_MAX_PLAIN, PACK_MAX_MANIFEST, 2, _valid_pack_part)
+    parts = {entry["id"]: (entry, offset) for entry, offset in layout}
+    if "config" not in parts:
+        raise ConfigurationError("configuration part missing")
+    raw = _tagged_part_bytes(path, *parts["config"], MAX_CONFIG_JSON_BYTES)
+    inflater = zlib.decompressobj()
+    try:
+        plain = inflater.decompress(raw, MAX_CONFIG_JSON_BYTES + 1)
+    except zlib.error as exc:
+        raise ConfigurationError("configuration part is damaged") from exc
+    if len(plain) > MAX_CONFIG_JSON_BYTES or inflater.unconsumed_tail or inflater.unused_data or not inflater.eof:
+        raise ConfigurationError("configuration part is damaged or too large")
+    try:
+        data = json.loads(plain.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError, RecursionError) as exc:
+        raise ConfigurationError("invalid config.json") from exc
+    if not isinstance(data, dict):
+        raise ConfigurationError("root is not an object")
+    extracted = None
+    if "media" in parts:
+        media = _container_media_section(data)
+        if media is None or as_text(media.get("file")) != PACK_MEDIA_REF:
+            raise ConfigurationError("unexpected media part")
+        extracted = os.path.join(media_target_dir, uuid.uuid4().hex + safe_extension(as_text(media.get("name"))))
+        _tagged_extract(path, *parts["media"], extracted)
+    return data, extracted
 
 
 MEDIA_SEAL_MAGIC = b"PFXMED01"
@@ -8456,6 +8926,7 @@ class ConfigTransfer:
     CONFIG_EXPORT_REQUEST_CODE = 7401
     MEDIA_IMPORT_REQUEST_CODE = 7403
     DEBUG_EXPORT_REQUEST_CODE = 7404
+    BACKUP_IMPORT_REQUEST_CODE = 7405
     CONFIG_EXTENSION = ".prefixfy"
     EXPORT_MAX_CONFIGS = 10
 
@@ -8654,7 +9125,39 @@ class ConfigTransfer:
         return self._tr("config_part_" + component)
 
     def request_import(self, view=None):
-        self._show_selection("import")
+        if self._blocked() or self._import_locked():
+            return
+        if not FEATURES.enabled("backup_restore"):
+            self._show_selection("import")
+            return
+        _, activity = self._activity()
+        if not activity:
+            return
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("import_kind_title"))
+
+        def chosen(bld, which):
+            bld.dismiss()
+            if which == 0:
+                self._show_selection("import")
+            elif which == 1:
+                self._request_backup_import()
+
+        builder.set_items([self._tr("import_kind_config"), self._tr("import_kind_backup")], chosen)
+        builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
+        self.plugin._show_builder(builder)
+
+    def _request_backup_import(self):
+        if self._import_locked():
+            return
+        _, activity = self._activity()
+        if not activity:
+            return
+        intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+        intent.addCategory(Intent.CATEGORY_OPENABLE)
+        intent.setType("application/octet-stream")
+        self._awaiting = self.BACKUP_IMPORT_REQUEST_CODE
+        activity.startActivityForResult(intent, self.BACKUP_IMPORT_REQUEST_CODE)
 
     def request_export(self, view=None):
         self._show_selection("export")
@@ -8717,6 +9220,25 @@ class ConfigTransfer:
         self._awaiting = self.CONFIG_IMPORT_REQUEST_CODE
         activity.startActivityForResult(intent, self.CONFIG_IMPORT_REQUEST_CODE)
 
+    def _finish_backup_import(self, result_code, data):
+        fragment, _ = self._activity()
+        if self._blocked(fragment) or self._import_locked(fragment) or not FEATURES.enabled("backup_restore"):
+            return
+        uri = data.getData() if (result_code == Activity.RESULT_OK and data is not None) else None
+        if uri is None:
+            return
+
+        def work():
+            try:
+                path = self._copy_uri_to_temp_file(uri, limit=BACKUP_MAX_BYTES, extension=BACKUP_EXTENSION)
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy backup read failed: {exc}")
+                self._toast("restore_failed", fragment)
+                return
+            self.plugin.restore.open(path, fragment, temp_source=True)
+
+        threading.Thread(target=work, name="PrefixfyBackupImport", daemon=True).start()
+
     def read_container(self, path: str, password: Optional[str] = None) -> dict:
         """53.0.0: зашифрованный паролем файл сначала проверяется и расшифровывается во временный файл, который
         удаляется сразу после разбора. Без пароля - ContainerLockedError, неверный пароль - ContainerPasswordError."""
@@ -8733,6 +9255,8 @@ class ConfigTransfer:
             discard_file(plain)
 
     def _read_plain_container(self, path: str) -> dict:
+        if is_pack_container(path):
+            return self._read_pack_container(path)
         if not _zip_entry_count_ok(path):
             raise ConfigurationError("not a .prefixfy container")
         sweep_old_files(temp_dir("imports"), IMPORT_TEMP_TTL)
@@ -8786,6 +9310,25 @@ class ConfigTransfer:
             if not done and extracted:
                 discard_file(extracted)
 
+    def _read_pack_container(self, path: str) -> dict:
+        sweep_old_files(temp_dir("imports"), IMPORT_TEMP_TTL)
+        data, extracted = read_config_pack(path, temp_dir("imports"))
+        try:
+            if data.get("format") not in (None, CONFIG_FORMAT) + LEGACY_CONFIG_FORMATS:
+                raise ConfigurationError("unknown configuration format")
+            for alias in COMPONENT_ALIASES["media"]:
+                foreign = data.get(alias)
+                if isinstance(foreign, dict):
+                    foreign.pop("_media_path", None)
+            media = _container_media_section(data)
+            if media is not None and extracted:
+                media["_media_path"] = extracted
+                extracted = None
+            return data
+        finally:
+            if extracted:
+                discard_file(extracted)
+
     @staticmethod
     def discard_container_media(data):
         media = _container_media_section(data) if isinstance(data, dict) else None
@@ -8793,18 +9336,19 @@ class ConfigTransfer:
         if path and is_import_temp(path) and os.path.isfile(path):
             discard_file(path)
 
-    def _copy_uri_to_temp_file(self, uri) -> str:
+    def _copy_uri_to_temp_file(self, uri, limit: int = MAX_MEDIA_BYTES + MAX_CONFIG_JSON_BYTES + 64 * 1024,
+                               extension: Optional[str] = None) -> str:
         _, activity = self._activity()
         if not activity:
             raise IOError("activity unavailable")
         stream = activity.getContentResolver().openInputStream(uri)
         if stream is None:
             raise IOError("cannot read configuration")
-        path = os.path.join(temp_dir("imports"), uuid.uuid4().hex + self.CONFIG_EXTENSION)
+        path = os.path.join(temp_dir("imports"), uuid.uuid4().hex + (extension or self.CONFIG_EXTENSION))
         try:
             try:
                 with open(path, "wb") as handle:
-                    copy_java_stream(stream, handle, limit=MAX_MEDIA_BYTES + MAX_CONFIG_JSON_BYTES + 64 * 1024)
+                    copy_java_stream(stream, handle, limit=limit)
             finally:
                 stream.close()
         except BaseException:
@@ -9381,7 +9925,11 @@ class ConfigTransfer:
             if len(selected) > limit:
                 self._toast("config_export_limit", fragment, n=limit)
                 return False
-            self._export_ask_parts([candidates[index] for index in selected], 0, [], available)
+            chosen = [candidates[index] for index in selected]
+            if len(chosen) == 1 or not FEATURES.enabled("export_bundle"):
+                self._export_ask_parts(chosen, 0, [], available)
+            else:
+                run_on_ui_thread(lambda: self._ask_export_layout(chosen, available))
             return True
 
         self.plugin.show_checklist(
@@ -9390,7 +9938,24 @@ class ConfigTransfer:
             positive=self._tr("action_next"), fragment=fragment,
         )
 
-    def _export_ask_parts(self, chosen, index, picked, available, preset=None):
+    def _ask_export_layout(self, chosen, available):
+        _, activity = self._activity()
+        if not activity:
+            return
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("config_export_layout_title"))
+
+        def picked(bld, which):
+            bld.dismiss()
+            if which in (0, 1):
+                self._export_ask_parts(chosen, 0, [], available, bundle=which == 1)
+
+        builder.set_items([self._tr("config_export_layout_files", n=len(chosen)),
+                           self._tr("config_export_layout_bundle")], picked)
+        builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
+        self.plugin._show_builder(builder)
+
+    def _export_ask_parts(self, chosen, index, picked, available, preset=None, bundle: bool = False):
         fragment, _ = self._activity()
         config_id, label = chosen[index]
         name = as_text((self.plugin.configurations._record(config_id) or {}).get("name")) or label
@@ -9410,17 +9975,29 @@ class ConfigTransfer:
         else:
             was_locked = False
 
-        def proceed(done):
-            if last:
+        def proceed(done, password=None):
+            if last and bundle:
+                self._export_deliver_bundle(done, password)
+            elif last:
                 self._export_deliver(done)
             else:
-                self._export_ask_parts(chosen, index + 1, done, available)
+                self._export_ask_parts(chosen, index + 1, done, available, bundle=bundle)
 
         def confirm(selected, extra_checked):
             if not selected:
                 self._toast("config_parts_none", fragment)
                 return False
             components = tuple(available[position] for position in selected)
+            if bundle:
+                done = picked + [(config_id, name, components, None)]
+                if not (last and extra_checked):
+                    proceed(done)
+                    return True
+                run_on_ui_thread(lambda: self._ask_export_password(
+                    lambda password: proceed(done, password),
+                    on_cancel=lambda: self._export_ask_parts(chosen, index, picked, available, (components, True), bundle),
+                ))
+                return True
             if not extra_checked:
                 proceed(picked + [(config_id, name, components, None)])
                 return True
@@ -9431,9 +10008,12 @@ class ConfigTransfer:
             ))
             return True
 
+        if bundle:
+            extra = (self._tr("config_export_encrypt_bundle"), was_locked) if last else None
+        else:
+            extra = (self._tr("config_export_encrypt"), was_locked)
         self.plugin.show_checklist(
-            title, rows, confirm, message=message,
-            extra=(self._tr("config_export_encrypt"), was_locked),
+            title, rows, confirm, message=message, extra=extra,
             positive=self._tr("action_apply") if last else self._tr("action_next"), fragment=fragment,
         )
 
@@ -9448,6 +10028,87 @@ class ConfigTransfer:
             self._request_export(components, config_id, name, password)
         else:
             self._ask_destination(items[: self.EXPORT_MAX_CONFIGS], device=False)
+
+    def _export_deliver_bundle(self, items, password: Optional[str]):
+        """56.0.0: несколько конфигураций одним файлом .pfx_backup (PFXBAK01, purpose="export")."""
+        _, activity = self._activity()
+        if not items or not activity or self._blocked(export=True):
+            return
+        options = ["saved"] + (["chat"] if FEATURES.enabled("export_any_chat") else []) + ["device"]
+        labels = {"saved": "config_export_to_saved", "chat": "config_export_to_chat", "device": "config_export_to_device"}
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("config_export_destination_title"))
+
+        def chosen(bld, which):
+            bld.dismiss()
+            option = options[which] if 0 <= which < len(options) else None
+            if option == "saved":
+                self._export_bundle_to_chat(items, password)
+            elif option == "chat":
+                self.pick_chat(lambda account, dialog_id, title: self._export_bundle_to_chat(
+                    items, password, target=(account, dialog_id)))
+            elif option == "device":
+                self._request_bundle_to_device(items, password)
+
+        builder.set_items([self._tr(labels[option]) for option in options], chosen)
+        builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
+        self.plugin._show_builder(builder)
+
+    def build_bundle_file(self, items, password: Optional[str], directory: str) -> str:
+        configurations = self.plugin.configurations
+        stamp = time.strftime("%Y%m%d_%H%M%S")
+        final = os.path.join(directory, f"Prefixfy_configs_{stamp}_{uuid.uuid4().hex[:4]}{BACKUP_EXTENSION}")
+        temps: List[str] = []
+        try:
+            parts = []
+            for index, (config_id, name, components, _password) in enumerate(items[:self.EXPORT_MAX_CONFIGS]):
+                label = (as_text(name).strip() or self._tr("config_imported_name"))[:128]
+                path = self.build_config_file(components, directory, config_id=config_id, name=label)
+                temps.append(path)
+                parts.append(({"id": f"c{index}", "kind": "config", "name": label,
+                               "owner": configurations._owner_of(config_id), "active": False}, path))
+            pack_backup_file(final, parts, password, purpose="export")
+            return final
+        except BaseException:
+            discard_file(final)
+            raise
+        finally:
+            for path in temps:
+                discard_file(path)
+
+    def _export_bundle_to_chat(self, items, password, target=None):
+        fragment, _ = self._activity()
+        try:
+            account, dialog_id = target if target is not None else self._saved_messages_target()
+        except Exception as exc:
+            self.plugin.log(f"Bundle export failed: {exc}")
+            self._toast("config_export_failed", fragment)
+            return
+        if password:
+            self._toast("config_export_encrypting", fragment)
+
+        def work():
+            try:
+                path = self.build_bundle_file(items, password, temp_dir("exports"))
+                send_document(dialog_id, path, caption="", account=account)
+                self._toast("config_export_done_bundle", fragment, n=len(items))
+            except Exception as exc:
+                self.plugin.log(f"Bundle export failed: {exc}")
+                self._toast("config_export_failed", fragment)
+
+        threading.Thread(target=work, name="PrefixfyExportBundle", daemon=True).start()
+
+    def _request_bundle_to_device(self, items, password):
+        _, activity = self._activity()
+        if not activity:
+            return
+        self.pending_export_bundle = (list(items), password)
+        intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+        intent.addCategory(Intent.CATEGORY_OPENABLE)
+        intent.setType("application/octet-stream")
+        intent.putExtra(Intent.EXTRA_TITLE, "Prefixfy_configs" + BACKUP_EXTENSION)
+        self._awaiting = self.CONFIG_EXPORT_REQUEST_CODE
+        activity.startActivityForResult(intent, self.CONFIG_EXPORT_REQUEST_CODE)
 
     def _request_export(self, components, config_id=None, name="", password: Optional[str] = None):
         if not components:
@@ -9571,6 +10232,7 @@ class ConfigTransfer:
         self.pending_export_id = config_id
         self.pending_export_name = as_text(name)
         self.pending_export_password = password
+        self.pending_export_bundle = None
         intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
         intent.addCategory(Intent.CATEGORY_OPENABLE)
         intent.setType("application/octet-stream")
@@ -9754,19 +10416,16 @@ class ConfigTransfer:
         stem = self._file_stem(name)
         path = os.path.join(directory, f"Prefixfy_{stem + '_' if stem else ''}{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:4]}{self.CONFIG_EXTENSION}")
         temp = path + ".tmp"
+        media_plain = path + ".media"
         try:
-            with zipfile.ZipFile(temp, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            if FEATURES.enabled("config_pack"):
                 if media_ready:
-                    entry = "media/attached_media" + safe_extension(config["media"]["name"])
-                    config["media"]["file"] = entry
-                    info = zipfile.ZipInfo(entry, date_time=time.localtime()[:6])
-                    info.compress_type = zipfile.ZIP_STORED
-                    with archive.open(info, "w", force_zip64=True) as stream:
-                        read_media_plain(self.media_path(source), stream.write)
-                payload = json.dumps(config, ensure_ascii=False, indent=2).encode("utf-8")
-                if len(payload) > MAX_CONFIG_JSON_BYTES:
-                    raise ValueError("configuration is too large to export")
-                archive.writestr("config.json", payload)
+                    config["media"]["file"] = PACK_MEDIA_REF
+                    with open(media_plain, "wb") as handle:
+                        read_media_plain(self.media_path(source), handle.write)
+                write_config_pack(temp, config, media_plain if media_ready else None, name)
+            else:
+                self._write_zip_container(temp, config, source, media_ready)
             if password:
                 lock_container(temp, path, password)
                 discard_file(temp)
@@ -9775,7 +10434,23 @@ class ConfigTransfer:
         except BaseException:
             discard_file(temp)
             raise
+        finally:
+            discard_file(media_plain)
         return path
+
+    def _write_zip_container(self, temp: str, config: Dict[str, Any], source, media_ready: bool):
+        with zipfile.ZipFile(temp, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            if media_ready:
+                entry = "media/attached_media" + safe_extension(config["media"]["name"])
+                config["media"]["file"] = entry
+                info = zipfile.ZipInfo(entry, date_time=time.localtime()[:6])
+                info.compress_type = zipfile.ZIP_STORED
+                with archive.open(info, "w", force_zip64=True) as stream:
+                    read_media_plain(self.media_path(source), stream.write)
+            payload = json.dumps(config, ensure_ascii=False, indent=2).encode("utf-8")
+            if len(payload) > MAX_CONFIG_JSON_BYTES:
+                raise ValueError("configuration is too large to export")
+            archive.writestr("config.json", payload)
 
     @staticmethod
     def _prune_old_exports(directory: str):
@@ -9805,8 +10480,14 @@ class ConfigTransfer:
 
     def handle_activity_result(self, request_code, result_code, data) -> bool:
         if request_code not in (self.MEDIA_IMPORT_REQUEST_CODE, self.CONFIG_IMPORT_REQUEST_CODE, self.CONFIG_EXPORT_REQUEST_CODE,
-                                self.DEBUG_EXPORT_REQUEST_CODE):
+                                self.DEBUG_EXPORT_REQUEST_CODE, self.BACKUP_IMPORT_REQUEST_CODE):
             return False
+        if request_code == self.BACKUP_IMPORT_REQUEST_CODE:
+            if self._awaiting != request_code:
+                return False
+            self._awaiting = None
+            self._finish_backup_import(result_code, data)
+            return True
         if request_code == self.DEBUG_EXPORT_REQUEST_CODE:
             if self._awaiting != request_code:
                 return False
@@ -9820,8 +10501,10 @@ class ConfigTransfer:
             self.pending_components, self.pending_import_as_new = (), False
             self.pending_export_id, self.pending_export_name = None, ""
             self.pending_export_password = None
+            self.pending_export_bundle = None
             return True
         fragment, _ = self._activity()
+        bundle = getattr(self, "pending_export_bundle", None) if request_code == self.CONFIG_EXPORT_REQUEST_CODE else None
         components, as_new = self.pending_components, self.pending_import_as_new
         export_id, export_name = self.pending_export_id, self.pending_export_name
         export_password = getattr(self, "pending_export_password", None)
@@ -9829,6 +10512,7 @@ class ConfigTransfer:
             self.pending_components, self.pending_import_as_new = (), False
             self.pending_export_id, self.pending_export_name = None, ""
             self.pending_export_password = None
+            self.pending_export_bundle = None
         if request_code == self.CONFIG_IMPORT_REQUEST_CODE and self._import_locked(fragment):
             return True
         uri = data.getData() if (result_code == Activity.RESULT_OK and data is not None) else None
@@ -9854,13 +10538,17 @@ class ConfigTransfer:
 
         def config_export():
             path = None
-            if export_password:
+            if export_password or (bundle and bundle[1]):
                 self._toast("config_export_encrypting", fragment)
             try:
-                path = self.build_config_file(components, temp_dir("exports"), config_id=export_id, name=export_name,
-                                              password=export_password)
+                if bundle:
+                    path = self.build_bundle_file(bundle[0], bundle[1], temp_dir("exports"))
+                else:
+                    path = self.build_config_file(components, temp_dir("exports"), config_id=export_id,
+                                                  name=export_name, password=export_password)
                 self._write_file_to_uri(uri, path)
-                self._toast("config_export_done", fragment)
+                self._toast("config_export_done_bundle" if bundle else "config_export_done", fragment,
+                            **({"n": len(bundle[0])} if bundle else {}))
             except Exception as exc:
                 self.plugin.log(f"Configuration export failed: {exc}")
                 self._toast("config_export_failed", fragment)
@@ -12400,6 +13088,7 @@ _WIPE_INTERNAL_KEYS = {
     SETUP_UPDATE_AT_KEY: 0, DEBUG_ENABLED_KEY: False, DEBUG_RECORDING_KEY: False,
     BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "",
     BACKUP_ENCRYPT_KEY: False, BACKUP_SECRET_KEY: "", BACKUP_LAST_KEY: 0, BACKUP_RESULT_KEY: "",
+    BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS,
     "Prefixfy_markdown_style_pick": 0, "Prefixfy_text_style_pick": 0,
     CHAT_CONFIGS_KEY: "{}", SCHEDULE_KEY: "", ACCT_MODE_KEY: False, ACCT_TARGET_KEY: ACCT_AUTO, ACCT_LIVE_KEY: "", ACCT_PINS_KEY: "",
     **{key: "" for key in LEGACY_SETTING_KEYS},
@@ -14505,6 +15194,12 @@ class BackupManager:
     def encrypted(self) -> bool:
         return bool(self._get(BACKUP_ENCRYPT_KEY, False))
 
+    def mode(self) -> int:
+        if not FEATURES.enabled("backup_full"):
+            return BACKUP_MODE_CONFIGS
+        return clamp_int(self._get(BACKUP_MODE_KEY, BACKUP_MODE_CONFIGS), BACKUP_MODE_CONFIGS,
+                         BACKUP_MODE_CONFIGS, BACKUP_MODE_FULL)
+
     def password(self) -> Optional[str]:
         blob = as_text(self._get(BACKUP_SECRET_KEY, ""))
         if not blob:
@@ -14632,6 +15327,11 @@ class BackupManager:
         transfer = self.plugin.transfer
         components = transfer.visible_components()
         directory = temp_dir("backups")
+        sweep_old_files(directory, EXPORT_TEMP_TTL)
+        if self.mode() == BACKUP_MODE_FULL:
+            path = self.build_full(selected, components, directory, password)
+            send_document(target["dialog"], path, caption="", account=target["account"])
+            return "ok"
         sent = 0
         for config_id, name in selected:
             path = None
@@ -14644,6 +15344,398 @@ class BackupManager:
             except Exception as exc:
                 self.plugin.log(f"Prefixfy backup of {config_id} failed: {exc}")
         return "ok" if sent == len(selected) else ("partial" if sent else "failed")
+
+    def _active_ids(self) -> set:
+        configurations = self.plugin.configurations
+        active = set()
+        try:
+            if configurations.active_id:
+                active.add(configurations.active_id)
+            for uid in configurations.accounts.uids():
+                current = configurations.accounts.active_id(uid)
+                if current:
+                    active.add(current)
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy backup active ids failed: {exc}")
+        return active
+
+    def state_parts(self) -> Dict[str, Dict[str, Any]]:
+        plugin = self.plugin
+        settings = plugin.settings
+        with plugin._counter_lock:
+            counters = plugin._counter_data()
+            counters = {"total": counters["total"], "chats": dict(counters["chats"])}
+        target = self.target()
+        return {
+            "updates": {key: settings.get(key) for key in OTA_SETTING_DEFAULTS},
+            "accounts": {"enabled": bool(plugin.get_setting(ACCT_MODE_KEY, False))},
+            "counters": counters,
+            "backup": {"enabled": self.enabled(), "hours": self.hours(), "mode": self.mode(),
+                       "target": target, "all_configs": self.config_ids() is None},
+        }
+
+    def build_full(self, selected, components, directory: str, password: Optional[str]) -> str:
+        """56.0.0: всё состояние плагина одним файлом .pfx_backup (PFXBAK01, по желанию под PFXLOCK1)."""
+        transfer, configurations = self.plugin.transfer, self.plugin.configurations
+        active = self._active_ids()
+        temps: List[str] = []
+        parts: List[Tuple[Dict[str, Any], str]] = []
+        stamp = time.strftime("%Y%m%d_%H%M%S")
+        final = os.path.join(directory, f"Prefixfy_backup_{stamp}_{uuid.uuid4().hex[:4]}{BACKUP_EXTENSION}")
+        try:
+            for index, (config_id, name) in enumerate(selected[:BACKUP_MAX_PARTS - len(BACKUP_STATE_PARTS)]):
+                record_name = as_text((configurations._record(config_id) or {}).get("name")) or name
+                path = transfer.build_config_file(components, directory, config_id=config_id, name=record_name)
+                temps.append(path)
+                parts.append(({"id": f"c{index}", "kind": "config", "name": record_name[:128],
+                               "owner": configurations._owner_of(config_id), "active": config_id in active}, path))
+            for part_id, value in self.state_parts().items():
+                path = os.path.join(directory, f"{uuid.uuid4().hex}.state")
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump(value, handle, ensure_ascii=False)
+                temps.append(path)
+                parts.append(({"id": part_id, "kind": "state"}, path))
+            pack_backup_file(final, parts, password)
+            return final
+        except BaseException:
+            discard_file(final)
+            raise
+        finally:
+            for path in temps:
+                discard_file(path)
+
+
+class BackupRestore:
+    """56.0.0: открытие файла .pfx_backup и выборочное восстановление его частей."""
+
+    LINKS_SHOWN = 10
+
+    def __init__(self, plugin):
+        self.plugin = plugin
+        self._file_secret = None
+
+    @property
+    def transfer(self):
+        return self.plugin.transfer
+
+    def _tr(self, key, **kwargs):
+        return self.plugin._tr(key, **kwargs)
+
+    def _toast(self, key, fragment=None, **kwargs):
+        self.plugin._toast(key, fragment, **kwargs)
+
+    def register(self):
+        if self._file_secret:
+            return
+        try:
+            self._file_secret = self.plugin.add_file_hook(
+                FilesController.FileInfo(ext=BACKUP_EXTENSION[1:], on_click=self._on_file_click))
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy backup file handler registration failed: {exc}")
+            self._file_secret = None
+
+    def unregister(self):
+        secret = self._file_secret
+        if not secret:
+            return
+        try:
+            self.plugin.remove_file_hook(BACKUP_EXTENSION[1:], secret)
+            self._file_secret = None
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy backup file handler unregistration failed: {exc}")
+
+    def _gate(self, fragment) -> bool:
+        transfer = self.transfer
+        if transfer._blocked(fragment) or transfer._import_locked(fragment):
+            return False
+        if not FEATURES.on("config_import") or not FEATURES.enabled("backup_restore"):
+            self._toast("restore_unavailable", fragment)
+            return False
+        return True
+
+    def _on_file_click(self, args):
+        fragment = getattr(args, "parent_fragment", None) or get_last_fragment()
+        if not self._gate(fragment):
+            return
+        try:
+            path = args.file.getAbsolutePath()
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy backup open failed: {exc}")
+            self._toast("restore_failed", fragment)
+            return
+        self.open(path, fragment)
+
+    def open(self, path: str, fragment, password: Optional[str] = None, temp_source: bool = False):
+        def drop_source():
+            if temp_source:
+                discard_file(path)
+
+        def work():
+            plain, own = path, False
+            try:
+                if is_locked_container(path):
+                    if password is None:
+                        run_on_ui_thread(lambda: self._ask_password(path, fragment, False, temp_source))
+                        return
+                    if password:
+                        self._toast("password_checking", fragment)
+                    sweep_old_files(temp_dir("imports"), IMPORT_TEMP_TTL)
+                    plain = os.path.join(temp_dir("imports"), uuid.uuid4().hex + ".unlocked")
+                    own = True
+                    try:
+                        unlock_container(path, plain, password, limit=BACKUP_MAX_BYTES)
+                    except ContainerPasswordError:
+                        discard_file(plain)
+                        run_on_ui_thread(lambda: self._ask_password(path, fragment, True, temp_source))
+                        return
+                    drop_source()
+                info, layout = read_backup_manifest(plain)
+            except Exception as exc:
+                if own:
+                    discard_file(plain)
+                drop_source()
+                self.plugin.log(f"Prefixfy backup open failed: {exc}")
+                self._toast("restore_invalid" if isinstance(exc, ConfigurationError) else "restore_failed", fragment)
+                return
+            session = {"path": plain, "own": own or temp_source, "info": info, "layout": layout, "fragment": fragment}
+            run_on_ui_thread(lambda: self._show_parts(session))
+
+        threading.Thread(target=work, name="PrefixfyOpenBackup", daemon=True).start()
+
+    def _ask_password(self, path, fragment, wrong: bool, temp_source: bool = False):
+        def cancelled():
+            if temp_source:
+                discard_file(path)
+
+        shown = self.plugin.show_password_dialog(
+            self._tr("restore_password_title"),
+            self._tr("password_wrong") if wrong else self._tr("restore_password_message"),
+            lambda password: self.open(path, fragment, password=password, temp_source=temp_source),
+            confirm=False, positive=self._tr("action_next"), fragment=fragment, on_cancel=cancelled,
+        )
+        if not shown:
+            cancelled()
+
+    @staticmethod
+    def _close(session):
+        if session.get("own"):
+            discard_file(session["path"])
+            session["own"] = False
+
+    def part_label(self, entry: Dict[str, Any]) -> str:
+        if entry["kind"] == "state":
+            return self._tr("restore_part_" + entry["id"])
+        label = self._tr("restore_part_config", name=entry["name"])
+        if entry.get("owner") is not None:
+            label = self._tr("backup_account_marker", name=label, id=entry["owner"])
+        if entry.get("active"):
+            label += " " + self._tr("restore_part_active")
+        return label
+
+    def _show_parts(self, session):
+        layout, info = session["layout"], session["info"]
+        rows = [(self.part_label(entry), True, True) for entry, _ in layout]
+        when = time.strftime("%d.%m.%Y %H:%M", time.localtime(info["created"])) if info["created"] else "—"
+        exported = info.get("purpose") == "export"
+        message = self._tr("restore_export_message" if exported else "restore_message", date=when,
+                           build=info["build"] or "—")
+
+        def confirm(selected, extra):
+            if not selected:
+                self._toast("restore_nothing", session["fragment"])
+                return False
+            chosen = [layout[index] for index in sorted(selected) if 0 <= index < len(layout)]
+            threading.Thread(target=self._prepare, args=(session, chosen), name="PrefixfyRestore", daemon=True).start()
+            return True
+
+        shown = self.plugin.show_checklist(
+            self._tr("restore_export_title" if exported else "restore_title"), rows, confirm, message=message,
+            positive=self._tr("config_import" if exported else "restore_action"),
+            fragment=session["fragment"], on_cancel=lambda: self._close(session),
+        )
+        if not shown:
+            self._close(session)
+
+    def _prepare(self, session, chosen):
+        fragment = session["fragment"]
+        configs, states, links = [], [], []
+        visible = self.transfer.visible_components()
+        try:
+            for entry, offset in chosen:
+                if entry["kind"] == "state":
+                    states.append((entry["id"], read_backup_state(session["path"], entry, offset)))
+                    continue
+                part = os.path.join(temp_dir("imports"), uuid.uuid4().hex + ".part.prefixfy")
+                try:
+                    extract_backup_part(session["path"], entry, offset, part)
+                    data = self.transfer.read_container(part)
+                finally:
+                    discard_file(part)
+                status = classify_components(data)
+                components = tuple(c for c in detect_components(data) if c in visible and status.get(c) == IMPORT_USEFUL)
+                configs.append((entry, data, components))
+                if components:
+                    links += collect_import_links(data, components)
+        except Exception as exc:
+            for _entry, data, _components in configs:
+                self.transfer.discard_container_media(data)
+            self._close(session)
+            self.plugin.log(f"Prefixfy backup read failed: {exc}")
+            self._toast("restore_invalid" if isinstance(exc, ConfigurationError) else "restore_failed", fragment)
+            return
+        self._close(session)
+        if links:
+            run_on_ui_thread(lambda: self._confirm_links(links, configs, states, fragment))
+            return
+        self._apply(configs, states, fragment)
+
+    def _discard(self, configs):
+        for _entry, data, _components in configs:
+            self.transfer.discard_container_media(data)
+
+    def _confirm_links(self, links, configs, states, fragment):
+        activity = self.plugin._dialog_activity(fragment)
+        if not activity:
+            self._discard(configs)
+            return
+        unique = list(dict.fromkeys(links))
+        lines = ["• " + self.transfer._shorten(link, 80) for link in unique[:self.LINKS_SHOWN]]
+        if len(unique) > self.LINKS_SHOWN:
+            lines.append(self._tr("config_import_links_more", n=len(unique) - self.LINKS_SHOWN))
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("config_import_links_title"))
+        builder.set_message(self._tr("config_import_links_message") + "\n\n" + "\n".join(lines))
+
+        def accepted(bld, which):
+            bld.dismiss()
+            threading.Thread(target=self._apply, args=(configs, states, fragment), name="PrefixfyRestore",
+                             daemon=True).start()
+
+        def declined(bld, which):
+            bld.dismiss()
+            self._discard(configs)
+            self._toast("config_import_cancelled", fragment)
+
+        builder.set_positive_button(self._tr("restore_action"), accepted)
+        builder.set_negative_button(self._tr("action_cancel"), declined)
+        if not self.plugin._show_builder(builder, cancelable=False):
+            self._discard(configs)
+
+    def _target_names(self, uid: Optional[int]) -> List[str]:
+        configurations = self.plugin.configurations
+        with configurations._lock:
+            records = configurations.configurations if uid is None else configurations.accounts.bucket(uid)
+            return [as_text((record or {}).get("name")) for record in records.values()]
+
+    def _apply(self, configs, states, fragment):
+        if self.transfer._import_locked(fragment):
+            self._discard(configs)
+            return
+        plugin = self.plugin
+        done = failed = 0
+        try:
+            present = set(plugin._accounts().values())
+        except Exception:
+            present = set()
+        ordered = sorted(configs, key=lambda item: bool(item[0].get("active")))
+        for entry, data, components in ordered:
+            try:
+                if not components:
+                    failed += 1
+                    continue
+                owner = entry.get("owner")
+                uid = owner if owner in present else None
+                name = unique_name(entry["name"], self._target_names(uid))
+                plugin.configurations.import_new_to_account(data, components, name, uid if uid is not None else ACCT_COMMON)
+                done += 1
+            except Exception as exc:
+                failed += 1
+                plugin.log(f"Prefixfy backup config restore failed: {exc}")
+            finally:
+                self.transfer.discard_container_media(data)
+        for part_id, value in states:
+            try:
+                if self.apply_state(part_id, value, present):
+                    done += 1
+                else:
+                    failed += 1
+            except Exception as exc:
+                failed += 1
+                plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
+        trace_action("restore", done=done, failed=failed)
+        try:
+            plugin.refresh_chat_menu_item()
+        except Exception:
+            pass
+        plugin.reload_settings_ui()
+        if failed and done:
+            self._toast("restore_partial", fragment, done=done, failed=failed)
+        elif failed:
+            self._toast("restore_failed", fragment)
+        else:
+            self._toast("restore_done", fragment, n=done)
+
+    def apply_state(self, part_id: str, value: Dict[str, Any], present) -> bool:
+        plugin = self.plugin
+        if part_id == "updates":
+            settings = plugin.settings
+            if isinstance(value.get("ota_auto"), bool):
+                settings.set("ota_auto", value["ota_auto"])
+            for key in ("ota_mode", "ota_action"):
+                if isinstance(value.get(key), int) and not isinstance(value.get(key), bool):
+                    settings.set(key, clamp_int(value[key], OTA_SETTING_DEFAULTS[key], 0, 1))
+            parsed = parse_ota_time(as_text(value.get("ota_time")))
+            if parsed is not None:
+                settings.set("ota_time", f"{parsed[0]:02d}:{parsed[1]:02d}")
+            try:
+                plugin.remote.ota_reschedule()
+            except Exception as exc:
+                plugin.log(f"Prefixfy OTA reschedule after restore failed: {exc}")
+            return True
+        if part_id == "accounts":
+            if not isinstance(value.get("enabled"), bool):
+                return False
+            plugin.set_setting(ACCT_MODE_KEY, value["enabled"], reload_settings=False)
+            plugin._acct_apply()
+            return True
+        if part_id == "counters":
+            total, chats = value.get("total"), value.get("chats")
+            if not isinstance(total, int) or isinstance(total, bool) or not isinstance(chats, dict):
+                return False
+            clean = {}
+            for key, count in list(chats.items())[-MAX_CHAT_COUNTS:]:
+                if isinstance(key, str) and len(key) <= 48 and _is_int(count) and 0 <= count <= 10 ** 9:
+                    clean[key] = count
+            with plugin._counter_lock:
+                state = plugin._counter_data()
+                state["total"] = clamp_int(total, 0, 0, 10 ** 9)
+                state["chats"] = clean
+                state["dirty"] = True
+            plugin._flush_counters()
+            return True
+        if part_id == "backup":
+            backup = plugin.backup
+            if isinstance(value.get("hours"), int) and not isinstance(value.get("hours"), bool):
+                plugin.set_setting(BACKUP_HOURS_KEY, clamp_int(value["hours"], BACKUP_HOURS_DEFAULT, BACKUP_HOURS_MIN,
+                                                               BACKUP_HOURS_MAX) - BACKUP_HOURS_MIN, reload_settings=False)
+            if isinstance(value.get("mode"), int) and not isinstance(value.get("mode"), bool):
+                plugin.set_setting(BACKUP_MODE_KEY, clamp_int(value["mode"], BACKUP_MODE_CONFIGS, BACKUP_MODE_CONFIGS,
+                                                              BACKUP_MODE_FULL), reload_settings=False)
+            if value.get("all_configs") is True:
+                backup.set_config_ids(None)
+            target = value.get("target")
+            if isinstance(target, dict):
+                owner = target.get("owner")
+                account = next((slot for slot, uid in plugin._accounts().items() if uid == owner), None) \
+                    if owner in present else None
+                dialog = target.get("dialog")
+                if account is not None and isinstance(dialog, int) and not isinstance(dialog, bool) and dialog:
+                    backup.set_target(account, dialog, as_text(target.get("title")))
+            if isinstance(value.get("enabled"), bool):
+                plugin.set_setting(BACKUP_ENABLED_KEY, value["enabled"], reload_settings=False)
+            backup.schedule()
+            return True
+        return False
 
 
 class DebugRecorder:
@@ -14972,6 +16064,7 @@ class PrefixfyPlugin(BasePlugin):
         self.runtime_manager = RuntimeManager(self)
         self.transfer = ConfigTransfer(self)
         self.backup = BackupManager(self)
+        self.restore = BackupRestore(self)
         self.remote = RemoteControl(self)
         self._weather = WeatherCache(self.log)
         try:
@@ -15007,6 +16100,7 @@ class PrefixfyPlugin(BasePlugin):
         self.runtime_manager.rebuild()
 
         self.transfer.register_file_handler()
+        self.restore.register()
         self.add_on_send_message_hook()
         for label, step in (
             ("chat menu", self.refresh_chat_menu_item),
@@ -15048,6 +16142,9 @@ class PrefixfyPlugin(BasePlugin):
         transfer = getattr(self, "transfer", None)
         if transfer is not None:
             transfer.unregister_file_handler()
+        restore = getattr(self, "restore", None)
+        if restore is not None:
+            restore.unregister()
         for hook in getattr(self, "_prefixfy_hooks", []):
             try:
                 self.unhook_method(hook)
@@ -16640,6 +17737,12 @@ class PrefixfyPlugin(BasePlugin):
             Text(text=tr("backup_target"), subtext=(target or {}).get("title") or (
                 tr("backup_target_chat", id=target["dialog"]) if target else tr("backup_target_none")),
                 icon=self._icon("msg_forward", "msg_share"), on_click=self._backup_pick_target),
+        ]
+        if FEATURES.enabled("backup_full"):
+            items.append(Selector(key=BACKUP_MODE_KEY, text=tr("backup_mode"), default=BACKUP_MODE_CONFIGS,
+                                  items=[tr("backup_mode_configs"), tr("backup_mode_full")],
+                                  icon=self._icon("msg_folders", "msg_list"), on_change=self._backup_mode_changed))
+        items += [
             Selector(key=BACKUP_HOURS_KEY, text=tr("backup_interval"), default=BACKUP_HOURS_DEFAULT - 1,
                      items=[tr("backup_hours", n=n) for n in range(BACKUP_HOURS_MIN, BACKUP_HOURS_MAX + 1)],
                      icon=self._icon("msg_recent"), on_change=self._backup_hours_changed),
@@ -16678,6 +17781,11 @@ class PrefixfyPlugin(BasePlugin):
         self.set_setting(BACKUP_HOURS_KEY, clamp_int(index, BACKUP_HOURS_DEFAULT - 1, 0, BACKUP_HOURS_MAX - BACKUP_HOURS_MIN),
                          reload_settings=False)
         self.backup.schedule()
+        self.reload_settings_ui()
+
+    def _backup_mode_changed(self, index):
+        self.set_setting(BACKUP_MODE_KEY, clamp_int(index, BACKUP_MODE_CONFIGS, BACKUP_MODE_CONFIGS, BACKUP_MODE_FULL),
+                         reload_settings=False)
         self.reload_settings_ui()
 
     def _backup_configs_subtext(self) -> str:
@@ -16808,23 +17916,30 @@ class PrefixfyPlugin(BasePlugin):
         builder = AlertDialogBuilder(activity)
         builder.set_title(tr("debug_log"))
         builder.set_message(tr("debug_actions_message", amount=tr("debug_amount", lines=lines, size=self._debug_size(size))))
-        actions = (self._debug_to_saved, self._debug_to_device, self._debug_delete, self._debug_continue)
+        actions = [(self._debug_to_saved, "debug_to_saved")]
+        if FEATURES.enabled("export_any_chat"):
+            actions.append((self._debug_to_chat, "debug_to_chat"))
+        actions += [(self._debug_to_device, "debug_to_device"), (self._debug_delete, "debug_delete"),
+                    (self._debug_continue, "debug_continue")]
 
         def picked(bld, which):
             bld.dismiss()
             if 0 <= which < len(actions):
-                actions[which]()
+                actions[which][0]()
 
-        builder.set_items([tr("debug_to_saved"), tr("debug_to_device"), tr("debug_delete"), tr("debug_continue")], picked)
+        builder.set_items([tr(key) for _, key in actions], picked)
         builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
         self._show_builder(builder)
 
-    def _debug_to_saved(self):
+    def _debug_to_chat(self):
+        self.transfer.pick_chat(lambda account, dialog_id, title: self._debug_to_saved((account, dialog_id)))
+
+    def _debug_to_saved(self, target=None):
         recorder = self.__dict__.get("_debug")
 
         def work():
             try:
-                account, user_id = self.transfer._saved_messages_target()
+                account, user_id = target if target is not None else self.transfer._saved_messages_target()
                 path = recorder.export_copy(temp_dir("exports"))
                 send_document(user_id, path, caption="", account=account)
                 self._toast("debug_exported")
