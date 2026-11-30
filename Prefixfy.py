@@ -30,7 +30,11 @@ from contextlib import contextmanager, nullcontext
 from functools import lru_cache
 from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
-from base_plugin import BasePlugin, HookFilter, HookResult, HookStrategy, MenuItemData, MenuItemType
+from base_plugin import BasePlugin, HookResult, HookStrategy, MenuItemData, MenuItemType, MethodHook
+try:
+    from base_plugin import HookFilter
+except ImportError:
+    HookFilter = None
 from ui.settings import Divider, Header, Input, Selector, Switch, Text
 from ui.settings import Input as _SdkInput, Selector as _SdkSelector, Switch as _SdkSwitch, Text as _SdkText
 from ui.alert import AlertDialogBuilder
@@ -43,7 +47,6 @@ from android.net import Uri
 from file_utils import FilesController, delete_file, ensure_dir_exists, get_cache_dir, get_plugins_dir
 from client_utils import (
     PLUGINS_QUEUE,
-    get_hook_account,
     get_last_fragment,
     get_messages_controller,
     get_selected_account,
@@ -55,8 +58,20 @@ from client_utils import (
     send_video,
 )
 from android_utils import run_on_ui_thread
-from hook_utils import find_class, java_class
-import plugin_settings as _settings_store
+from hook_utils import find_class
+try:
+    from hook_utils import java_class
+except ImportError:
+    java_class = None
+try:
+    from client_utils import get_hook_account
+except ImportError:
+    def get_hook_account():
+        return None
+try:
+    import plugin_settings as _settings_store
+except ImportError:
+    _settings_store = None
 
 try:
     from re import _constants as _re_constants, _parser as _re_parser
@@ -72,8 +87,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "54.0.2"
-__build__ = "54.0.2_20261127.4_110"
+__version__ = "55.0.0"
+__build__ = "55.0.0_20261201.1_111"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -176,6 +191,21 @@ DEBUG_LOG_NAME = "recording.log"
 DEBUG_MAX_BYTES = 4 * 1024 * 1024
 DEBUG_TAP_COUNT = 7
 DEBUG_TAP_GAP = 0.5
+BACKUP_ENABLED_KEY = "Prefixfy_backup_enabled"
+BACKUP_TARGET_KEY = "Prefixfy_backup_target"
+BACKUP_HOURS_KEY = "Prefixfy_backup_hours"
+BACKUP_CONFIGS_KEY = "Prefixfy_backup_configs"
+BACKUP_ENCRYPT_KEY = "Prefixfy_backup_encrypt"
+BACKUP_SECRET_KEY = "Prefixfy_backup_secret"
+BACKUP_LAST_KEY = "Prefixfy_backup_last"
+BACKUP_RESULT_KEY = "Prefixfy_backup_result"
+BACKUP_HOURS_MIN = 1
+BACKUP_HOURS_MAX = 24
+BACKUP_HOURS_DEFAULT = 24
+BACKUP_CHECK_MAX = 15 * 60
+BACKUP_RETRY = 15 * 60
+BACKUP_START_DELAY = 60
+BACKUP_SECRET_AAD = b"Prefixfy-backup-password/v1"
 SETUP_UPDATE_WINDOW = 3600
 SETUP_STAGE_COUNT = 3
 SETUP_DONE = SETUP_STAGE_COUNT + 1
@@ -515,6 +545,45 @@ class LocalizationManager:
             "debug_deleted": "Журнал отладки удалён",
             "debug_hidden": "Отладка скрыта",
             "debug_failed": "Не удалось выполнить действие с журналом",
+            "section_backup": "Резервное копирование",
+            "backup_enabled": "Автоматические резервные копии",
+            "backup_enabled_subtext": "Плагин сам отправляет файлы выбранных конфигураций в выбранный чат через заданный интервал. Работает, пока запущен Telegram.",
+            "backup_target": "Чат для копий",
+            "backup_target_none": "Не выбран — нажмите, чтобы выбрать",
+            "backup_target_chat": "Чат {id}",
+            "backup_target_saved": "Чат для резервных копий сохранён",
+            "backup_interval": "Как часто",
+            "backup_hours": "Каждые {n} ч",
+            "backup_configs": "Какие конфигурации",
+            "backup_configs_all": "Все конфигурации",
+            "backup_configs_count": "Выбрано: {n}",
+            "backup_configs_hint": "Отметьте конфигурации, которые нужно резервировать. Если отмечены все, новые конфигурации тоже будут попадать в копии.",
+            "backup_configs_none": "Выберите хотя бы одну конфигурацию",
+            "backup_account_marker": "{name} • аккаунт {id}",
+            "backup_encrypt": "Шифровать паролем",
+            "backup_encrypt_subtext": "Копии шифруются заданным паролем. Пароль хранится на устройстве в зашифрованном виде и нужен при импорте копии.",
+            "backup_password_change": "Сменить пароль",
+            "backup_password_missing": "Пароль недоступен (например, после сброса данных) — задайте его заново, иначе копии не отправляются.",
+            "backup_password_title": "Пароль для резервных копий",
+            "backup_password_message": "Им будут зашифрованы все автоматические копии. Запомните его: без пароля копию не открыть, а восстановить его нельзя.",
+            "backup_password_saved": "Пароль для копий сохранён",
+            "backup_password_unavailable": "Не удалось надёжно сохранить пароль на этом устройстве, шифрование не включено",
+            "backup_now": "Сделать копию сейчас",
+            "backup_started": "Создаю резервную копию…",
+            "backup_busy": "Резервная копия уже создаётся",
+            "backup_done": "Резервная копия отправлена",
+            "backup_last": "Последняя: {when}",
+            "backup_last_never": "Копий ещё не было",
+            "backup_next": "следующая: {when}",
+            "backup_err_blocked": "не удалось: плагин сейчас заблокирован",
+            "backup_err_target": "не удалось: чат не выбран",
+            "backup_err_account": "не удалось: аккаунт, с которого выбран чат, недоступен — выберите чат заново",
+            "backup_err_password": "не удалось: пароль недоступен — задайте его заново",
+            "backup_err_configs": "не удалось: нет выбранных конфигураций",
+            "backup_err_failed": "не удалось отправить копию",
+            "backup_err_partial": "отправлены не все конфигурации",
+            "config_export_to_chat": "В другой чат",
+            "chat_pick_failed": "Не удалось открыть выбор чата",
             "cute_preview_sample": "Привет! Как дела? Сегодня отличный день.",
             "cute_preview_none": "Включите хотя бы один эффект. Нажмите, чтобы обновить.",
             "cute_preview_tap": "Нажмите, чтобы обновить.",
@@ -649,7 +718,7 @@ class LocalizationManager:
             "config_restored": "Выбранные значения сброшены",
             "config_parts_none": "Выберите хотя бы одну часть",
             "config_export_select": "Какие конфигурации экспортировать?",
-            "config_export_select_subtext": "Можно выбрать до {n}. Для каждой потом откроется выбор частей. Если выбрано несколько, файлы сразу уйдут в «Избранное» текущего аккаунта.",
+            "config_export_select_subtext": "Можно выбрать до {n}. Для каждой потом откроется выбор частей. Если выбрано несколько, файлы уйдут в чат: в «Избранное» или в любой другой.",
             "config_shared_marker": "общая",
             "config_export_parts_title": "Части: {name}",
             "config_export_parts_progress": "Конфигурация {i} из {n}",
@@ -992,6 +1061,45 @@ class LocalizationManager:
             "debug_deleted": "Debug log deleted",
             "debug_hidden": "Debugging hidden",
             "debug_failed": "The log action failed",
+            "section_backup": "Backups",
+            "backup_enabled": "Automatic backups",
+            "backup_enabled_subtext": "The plugin sends the selected configurations to the chosen chat at the set interval. Works while Telegram is running.",
+            "backup_target": "Backup chat",
+            "backup_target_none": "Not selected — tap to choose",
+            "backup_target_chat": "Chat {id}",
+            "backup_target_saved": "Backup chat saved",
+            "backup_interval": "How often",
+            "backup_hours": "Every {n} h",
+            "backup_configs": "Which configurations",
+            "backup_configs_all": "All configurations",
+            "backup_configs_count": "Selected: {n}",
+            "backup_configs_hint": "Check the configurations to back up. If all are checked, new configurations are included too.",
+            "backup_configs_none": "Select at least one configuration",
+            "backup_account_marker": "{name} • account {id}",
+            "backup_encrypt": "Encrypt with password",
+            "backup_encrypt_subtext": "Backups are encrypted with your password. It is stored encrypted on this device and is needed to import a backup.",
+            "backup_password_change": "Change password",
+            "backup_password_missing": "Password unavailable (e.g. after a data reset) — set it again, otherwise backups are not sent.",
+            "backup_password_title": "Backup password",
+            "backup_password_message": "All automatic backups will be encrypted with it. Remember it: a backup can't be opened without it, and it can't be recovered.",
+            "backup_password_saved": "Backup password saved",
+            "backup_password_unavailable": "Couldn't store the password securely on this device, encryption is off",
+            "backup_now": "Back up now",
+            "backup_started": "Creating a backup…",
+            "backup_busy": "A backup is already in progress",
+            "backup_done": "Backup sent",
+            "backup_last": "Last: {when}",
+            "backup_last_never": "No backups yet",
+            "backup_next": "next: {when}",
+            "backup_err_blocked": "failed: the plugin is blocked right now",
+            "backup_err_target": "failed: no chat selected",
+            "backup_err_account": "failed: the account the chat was picked from is unavailable — pick the chat again",
+            "backup_err_password": "failed: password unavailable — set it again",
+            "backup_err_configs": "failed: no configurations selected",
+            "backup_err_failed": "couldn't send the backup",
+            "backup_err_partial": "not all configurations were sent",
+            "config_export_to_chat": "To another chat",
+            "chat_pick_failed": "Couldn't open the chat picker",
             "cute_preview_sample": "Hi! How are you? It’s a great day today.",
             "cute_preview_none": "Turn on at least one effect. Tap to refresh.",
             "cute_preview_tap": "Tap to refresh.",
@@ -1126,7 +1234,7 @@ class LocalizationManager:
             "config_restored": "Selected values reset",
             "config_parts_none": "Select at least one part",
             "config_export_select": "Which configurations to export?",
-            "config_export_select_subtext": "You can select up to {n}. For each one you’ll then choose the parts. If you select several, the files go straight to Saved Messages of the current account.",
+            "config_export_select_subtext": "You can pick up to {n}. Parts are chosen for each one next. If several are picked, the files go to a chat: Saved Messages or any other.",
             "config_shared_marker": "shared",
             "config_export_parts_title": "Parts: {name}",
             "config_export_parts_progress": "Configuration {i} of {n}",
@@ -1469,6 +1577,45 @@ class LocalizationManager:
             "debug_deleted": "デバッグログを削除しました",
             "debug_hidden": "デバッグを隠しました",
             "debug_failed": "ログの操作に失敗しました",
+            "section_backup": "バックアップ",
+            "backup_enabled": "自動バックアップ",
+            "backup_enabled_subtext": "選んだ設定セットを、指定した間隔で選んだチャットに送信します。Telegram の起動中に動作します。",
+            "backup_target": "バックアップ先のチャット",
+            "backup_target_none": "未選択 — タップして選択",
+            "backup_target_chat": "チャット {id}",
+            "backup_target_saved": "バックアップ先を保存しました",
+            "backup_interval": "間隔",
+            "backup_hours": "{n} 時間ごと",
+            "backup_configs": "対象の設定セット",
+            "backup_configs_all": "すべての設定セット",
+            "backup_configs_count": "選択中: {n}",
+            "backup_configs_hint": "バックアップする設定セットを選んでください。すべて選ぶと、新しい設定セットも含まれます。",
+            "backup_configs_none": "設定セットを 1 つ以上選んでください",
+            "backup_account_marker": "{name} • アカウント {id}",
+            "backup_encrypt": "パスワードで暗号化",
+            "backup_encrypt_subtext": "バックアップはパスワードで暗号化されます。パスワードは端末に暗号化して保存され、インポート時に必要です。",
+            "backup_password_change": "パスワードを変更",
+            "backup_password_missing": "パスワードを利用できません（データのリセット後など）。もう一度設定しないとバックアップは送信されません。",
+            "backup_password_title": "バックアップのパスワード",
+            "backup_password_message": "自動バックアップはすべてこのパスワードで暗号化されます。忘れるとバックアップを開けず、復元もできません。",
+            "backup_password_saved": "パスワードを保存しました",
+            "backup_password_unavailable": "この端末にパスワードを安全に保存できないため、暗号化はオフのままです",
+            "backup_now": "今すぐバックアップ",
+            "backup_started": "バックアップを作成中…",
+            "backup_busy": "バックアップはすでに作成中です",
+            "backup_done": "バックアップを送信しました",
+            "backup_last": "前回: {when}",
+            "backup_last_never": "まだバックアップはありません",
+            "backup_next": "次回: {when}",
+            "backup_err_blocked": "失敗: プラグインが現在ブロックされています",
+            "backup_err_target": "失敗: チャットが選ばれていません",
+            "backup_err_account": "失敗: チャットを選んだアカウントを利用できません。もう一度選んでください",
+            "backup_err_password": "失敗: パスワードを利用できません。もう一度設定してください",
+            "backup_err_configs": "失敗: 設定セットが選ばれていません",
+            "backup_err_failed": "バックアップを送信できませんでした",
+            "backup_err_partial": "一部の設定セットを送信できませんでした",
+            "config_export_to_chat": "別のチャットへ",
+            "chat_pick_failed": "チャットの選択画面を開けませんでした",
             "cute_preview_sample": "こんにちは！元気？今日はいい天気だね。",
             "cute_preview_none": "エフェクトを 1 つ以上オンにしてください。タップで更新します。",
             "cute_preview_tap": "タップで更新します。",
@@ -1603,7 +1750,7 @@ class LocalizationManager:
             "config_restored": "選んだ値をリセットしました",
             "config_parts_none": "少なくとも 1 つの項目を選んでください",
             "config_export_select": "エクスポートする設定セット",
-            "config_export_select_subtext": "{n} 個まで選べます。このあと、それぞれ項目を選びます。複数選ぶと、ファイルは現在のアカウントの「保存済みメッセージ」に直接送られます。",
+            "config_export_select_subtext": "最大 {n} 件まで選べます。続けてそれぞれのパーツを選びます。複数選んだ場合、ファイルはチャット（保存済みメッセージまたは他のチャット）に送られます。",
             "config_shared_marker": "共通",
             "config_export_parts_title": "項目：{name}",
             "config_export_parts_progress": "設定セット {n} 個中 {i} 個目",
@@ -1946,6 +2093,45 @@ class LocalizationManager:
             "debug_deleted": "디버그 로그를 삭제했습니다",
             "debug_hidden": "디버그를 숨겼습니다",
             "debug_failed": "로그 작업에 실패했습니다",
+            "section_backup": "백업",
+            "backup_enabled": "자동 백업",
+            "backup_enabled_subtext": "선택한 구성을 정한 간격마다 선택한 채팅으로 보냅니다. Telegram이 실행 중일 때 동작합니다.",
+            "backup_target": "백업 채팅",
+            "backup_target_none": "선택 안 됨 — 눌러서 선택",
+            "backup_target_chat": "채팅 {id}",
+            "backup_target_saved": "백업 채팅을 저장했습니다",
+            "backup_interval": "주기",
+            "backup_hours": "{n}시간마다",
+            "backup_configs": "백업할 구성",
+            "backup_configs_all": "모든 구성",
+            "backup_configs_count": "선택됨: {n}",
+            "backup_configs_hint": "백업할 구성을 선택하세요. 모두 선택하면 새 구성도 포함됩니다.",
+            "backup_configs_none": "구성을 하나 이상 선택하세요",
+            "backup_account_marker": "{name} • 계정 {id}",
+            "backup_encrypt": "비밀번호로 암호화",
+            "backup_encrypt_subtext": "백업은 비밀번호로 암호화됩니다. 비밀번호는 기기에 암호화되어 저장되며 백업을 가져올 때 필요합니다.",
+            "backup_password_change": "비밀번호 변경",
+            "backup_password_missing": "비밀번호를 사용할 수 없습니다(예: 데이터 초기화 후). 다시 설정하지 않으면 백업이 전송되지 않습니다.",
+            "backup_password_title": "백업 비밀번호",
+            "backup_password_message": "모든 자동 백업이 이 비밀번호로 암호화됩니다. 잊으면 백업을 열 수 없고 복구할 수도 없습니다.",
+            "backup_password_saved": "백업 비밀번호를 저장했습니다",
+            "backup_password_unavailable": "이 기기에 비밀번호를 안전하게 저장할 수 없어 암호화를 켜지 않았습니다",
+            "backup_now": "지금 백업",
+            "backup_started": "백업을 만드는 중…",
+            "backup_busy": "이미 백업을 만들고 있습니다",
+            "backup_done": "백업을 보냈습니다",
+            "backup_last": "마지막: {when}",
+            "backup_last_never": "아직 백업이 없습니다",
+            "backup_next": "다음: {when}",
+            "backup_err_blocked": "실패: 지금은 플러그인이 차단되어 있습니다",
+            "backup_err_target": "실패: 채팅이 선택되지 않았습니다",
+            "backup_err_account": "실패: 채팅을 선택한 계정을 사용할 수 없습니다. 채팅을 다시 선택하세요",
+            "backup_err_password": "실패: 비밀번호를 사용할 수 없습니다. 다시 설정하세요",
+            "backup_err_configs": "실패: 선택된 구성이 없습니다",
+            "backup_err_failed": "백업을 보내지 못했습니다",
+            "backup_err_partial": "일부 구성을 보내지 못했습니다",
+            "config_export_to_chat": "다른 채팅으로",
+            "chat_pick_failed": "채팅 선택 화면을 열지 못했습니다",
             "cute_preview_sample": "안녕! 잘 지내? 오늘 날씨 정말 좋다.",
             "cute_preview_none": "효과를 하나 이상 켜세요. 눌러서 새로고침합니다.",
             "cute_preview_tap": "눌러서 새로고침합니다.",
@@ -2080,7 +2266,7 @@ class LocalizationManager:
             "config_restored": "선택한 값을 초기화했습니다",
             "config_parts_none": "항목을 하나 이상 선택하세요",
             "config_export_select": "내보낼 구성 선택",
-            "config_export_select_subtext": "최대 {n}개까지 고를 수 있습니다. 이어서 구성마다 항목을 고릅니다. 여러 개를 고르면 파일이 현재 계정의 ‘저장된 메시지’로 바로 전송됩니다.",
+            "config_export_select_subtext": "최대 {n}개까지 고를 수 있습니다. 이어서 각 구성의 항목을 고릅니다. 여러 개를 고르면 파일은 채팅(저장한 메시지 또는 다른 채팅)으로 보내집니다.",
             "config_shared_marker": "공용",
             "config_export_parts_title": "항목: {name}",
             "config_export_parts_progress": "{n}개 중 {i}번째 구성",
@@ -2423,6 +2609,45 @@ class LocalizationManager:
             "debug_deleted": "Journal de débogage supprimé",
             "debug_hidden": "Débogage masqué",
             "debug_failed": "L’action sur le journal a échoué",
+            "section_backup": "Sauvegardes",
+            "backup_enabled": "Sauvegardes automatiques",
+            "backup_enabled_subtext": "Le plugin envoie les configurations choisies dans le chat choisi à l’intervalle défini. Fonctionne tant que Telegram est ouvert.",
+            "backup_target": "Chat des sauvegardes",
+            "backup_target_none": "Aucun — touchez pour choisir",
+            "backup_target_chat": "Chat {id}",
+            "backup_target_saved": "Chat des sauvegardes enregistré",
+            "backup_interval": "Fréquence",
+            "backup_hours": "Toutes les {n} h",
+            "backup_configs": "Configurations à sauvegarder",
+            "backup_configs_all": "Toutes les configurations",
+            "backup_configs_count": "Sélectionnées : {n}",
+            "backup_configs_hint": "Cochez les configurations à sauvegarder. Si tout est coché, les nouvelles configurations sont incluses aussi.",
+            "backup_configs_none": "Sélectionnez au moins une configuration",
+            "backup_account_marker": "{name} • compte {id}",
+            "backup_encrypt": "Chiffrer avec un mot de passe",
+            "backup_encrypt_subtext": "Les sauvegardes sont chiffrées avec votre mot de passe. Il est stocké chiffré sur l’appareil et sert à importer une sauvegarde.",
+            "backup_password_change": "Changer le mot de passe",
+            "backup_password_missing": "Mot de passe indisponible (par ex. après une réinitialisation) — redéfinissez-le, sinon les sauvegardes ne sont pas envoyées.",
+            "backup_password_title": "Mot de passe des sauvegardes",
+            "backup_password_message": "Toutes les sauvegardes automatiques seront chiffrées avec. Retenez-le : sans lui, impossible d’ouvrir une sauvegarde, et il ne peut pas être récupéré.",
+            "backup_password_saved": "Mot de passe enregistré",
+            "backup_password_unavailable": "Impossible de stocker le mot de passe de façon sûre sur cet appareil, chiffrement désactivé",
+            "backup_now": "Sauvegarder maintenant",
+            "backup_started": "Création de la sauvegarde…",
+            "backup_busy": "Une sauvegarde est déjà en cours",
+            "backup_done": "Sauvegarde envoyée",
+            "backup_last": "Dernière : {when}",
+            "backup_last_never": "Aucune sauvegarde pour l’instant",
+            "backup_next": "prochaine : {when}",
+            "backup_err_blocked": "échec : le plugin est bloqué pour le moment",
+            "backup_err_target": "échec : aucun chat choisi",
+            "backup_err_account": "échec : le compte depuis lequel le chat a été choisi est indisponible — choisissez à nouveau le chat",
+            "backup_err_password": "échec : mot de passe indisponible — redéfinissez-le",
+            "backup_err_configs": "échec : aucune configuration sélectionnée",
+            "backup_err_failed": "impossible d’envoyer la sauvegarde",
+            "backup_err_partial": "toutes les configurations n’ont pas été envoyées",
+            "config_export_to_chat": "Vers un autre chat",
+            "chat_pick_failed": "Impossible d’ouvrir le choix du chat",
             "cute_preview_sample": "Salut ! Ça va ? Il fait super beau aujourd’hui.",
             "cute_preview_none": "Activez au moins un effet. Touchez pour actualiser.",
             "cute_preview_tap": "Touchez pour actualiser.",
@@ -2557,7 +2782,7 @@ class LocalizationManager:
             "config_restored": "Valeurs choisies réinitialisées",
             "config_parts_none": "Choisissez au moins une partie",
             "config_export_select": "Quelles configurations exporter ?",
-            "config_export_select_subtext": "Vous pouvez en choisir jusqu’à {n}. Pour chacune, vous choisirez ensuite les parties. Si vous en choisissez plusieurs, les fichiers partent directement dans les Messages enregistrés du compte actuel.",
+            "config_export_select_subtext": "Jusqu’à {n}. Vous choisirez ensuite les parties de chacune. Si plusieurs sont choisies, les fichiers sont envoyés dans un chat : Messages enregistrés ou un autre.",
             "config_shared_marker": "partagée",
             "config_export_parts_title": "Parties : {name}",
             "config_export_parts_progress": "Configuration {i} sur {n}",
@@ -5169,6 +5394,8 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "lang_ko": True,
     "lang_fr": True,
     "debug": False,
+    "backup": False,
+    "export_any_chat": False,
 }
 MASK_TAG_NAMES = ("date", "time", "datetime", "time12", "chat", "id", "weekday", "weekday_short", "year", "year_short", "month", "monthname", "day", "week", "yearday", "hour", "minute", "second", "ampm", "daypart", "timestamp", "tz", "chattype", "username", "count", "dice", "random_emoji", "emoji", "reply", "chatcount", "battery", "moon", "line", "since", "until", "quote", "countdown", "weather")
 APPEARANCE_FLAGS: Dict[str, bool] = {
@@ -9220,27 +9447,117 @@ class ConfigTransfer:
             config_id, name, components, password = items[0]
             self._request_export(components, config_id, name, password)
         else:
-            self._export_many_to_saved(items[: self.EXPORT_MAX_CONFIGS])
+            self._ask_destination(items[: self.EXPORT_MAX_CONFIGS], device=False)
 
     def _request_export(self, components, config_id=None, name="", password: Optional[str] = None):
-        _, activity = self._activity()
-        if not activity or not components:
+        if not components:
             return
+        self._ask_destination([(config_id, name, tuple(components), password)], device=True)
+
+    def _ask_destination(self, items, device: bool):
+        _, activity = self._activity()
+        if not activity or not items:
+            return
+        options = ["saved"]
+        if FEATURES.enabled("export_any_chat"):
+            options.append("chat")
+        if device:
+            options.append("device")
+        if options == ["saved"]:
+            self._export_many_to_chat(items, single=len(items) == 1)
+            return
+        labels = {"saved": "config_export_to_saved", "chat": "config_export_to_chat", "device": "config_export_to_device"}
         builder = AlertDialogBuilder(activity)
         builder.set_title(self._tr("config_export_destination_title"))
         builder.set_items(
-            [self._tr("config_export_to_saved"), self._tr("config_export_to_device")],
-            lambda bld, which: self._on_export_destination(bld, which, tuple(components), config_id, name, password),
+            [self._tr(labels[option]) for option in options],
+            lambda bld, which: self._on_export_destination(bld, options[which] if 0 <= which < len(options) else None, items),
         )
         builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
         self.plugin._show_builder(builder)
 
-    def _on_export_destination(self, builder, which, components, config_id=None, name="", password=None):
+    def _on_export_destination(self, builder, option, items):
         builder.dismiss()
-        if which == 0:
-            self._export_to_saved_messages(components, config_id, name, password)
-        elif which == 1:
+        single = len(items) == 1
+        if option == "saved":
+            self._export_many_to_chat(items, single=single)
+        elif option == "chat":
+            self.pick_chat(lambda account, dialog_id, title: self._export_many_to_chat(
+                items, single=single, target=(account, dialog_id)))
+        elif option == "device" and single:
+            config_id, name, components, password = items[0]
             self._request_export_to_device(components, config_id, name, password)
+
+    def pick_chat(self, on_pick):
+        """55.0.0: окно выбора чата Telegram (как при пересылке). on_pick(account, dialog_id, title)."""
+        fragment, _ = self._activity()
+        account = get_selected_account()
+        if fragment is None or account is None:
+            self._toast("chat_pick_failed", fragment)
+            return
+        try:
+            from java import dynamic_proxy
+            from android.os import Bundle
+            dialogs_class = find_class("org.telegram.ui.DialogsActivity")
+            delegate_class = find_class("org.telegram.ui.DialogsActivity$DialogsActivityDelegate")
+            if dialogs_class is None or delegate_class is None:
+                raise RuntimeError("DialogsActivity is not available")
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy chat picker unavailable: {exc}")
+            self._toast("chat_pick_failed", fragment)
+            return
+        transfer = self
+        account = int(account)
+
+        class _Delegate(dynamic_proxy(delegate_class)):
+            def didSelectDialogs(self, picker, dids, *rest):
+                dialog_id = None
+                try:
+                    if dids is not None and dids.size() > 0:
+                        first = dids.get(0)
+                        dialog_id = java_int(getattr(first, "dialogId", first))
+                except Exception as exc:
+                    transfer.plugin.log(f"Prefixfy chat picker result failed: {exc}")
+                try:
+                    picker.finishFragment()
+                except Exception:
+                    pass
+                if dialog_id:
+                    title = ""
+                    try:
+                        title = transfer.plugin._lookup_chat_title(account, dialog_id)
+                    except Exception:
+                        pass
+                    try:
+                        on_pick(account, dialog_id, title)
+                    except Exception as exc:
+                        transfer.plugin.log(f"Prefixfy chat pick handler failed: {exc}")
+                return True
+
+            def canSelectStories(self):
+                return False
+
+            def didSelectStories(self, *args):
+                return False
+
+        def present():
+            try:
+                args = Bundle()
+                args.putBoolean("onlySelect", True)
+                args.putBoolean("checkCanWrite", True)
+                args.putBoolean("allowSwitchAccount", False)
+                try:
+                    args.putInt("dialogsType", int(getattr(dialogs_class, "DIALOGS_TYPE_FORWARD")))
+                except Exception:
+                    pass
+                picker = dialogs_class(args)
+                picker.setDelegate(_Delegate())
+                fragment.presentFragment(picker)
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy chat picker failed: {exc}")
+                self._toast("chat_pick_failed", fragment)
+
+        run_on_ui_thread(present)
 
     @staticmethod
     def _file_stem(name) -> str:
@@ -9308,14 +9625,17 @@ class ConfigTransfer:
         return account, user_id
 
     def _export_to_saved_messages(self, components, config_id=None, name="", password=None):
-        self._export_many_to_saved([(config_id, name, components, password)], single=True)
+        self._export_many_to_chat([(config_id, name, components, password)], single=True)
 
     def _export_many_to_saved(self, items, single: bool = False):
+        self._export_many_to_chat(items, single=single)
+
+    def _export_many_to_chat(self, items, single: bool = False, target=None):
         fragment, _ = self._activity()
         try:
-            account, user_id = self._saved_messages_target()
+            account, user_id = target if target is not None else self._saved_messages_target()
         except Exception as exc:
-            self.plugin.log(f"Saved Messages export failed: {exc}")
+            self.plugin.log(f"Chat export failed: {exc}")
             self._toast("config_export_failed", fragment)
             return
         if any(item[3] for item in items):
@@ -9330,7 +9650,7 @@ class ConfigTransfer:
                     send_document(user_id, path, caption="", account=account)
                     sent += 1
                 except Exception as exc:
-                    self.plugin.log(f"Saved Messages export of {config_id} failed: {exc}")
+                    self.plugin.log(f"Chat export of {config_id} failed: {exc}")
             if single:
                 self._toast("config_export_done" if sent else "config_export_failed", fragment)
             elif sent == len(items):
@@ -12078,6 +12398,8 @@ _WIPE_INTERNAL_KEYS = {
     SCHEMA_KEY: SCHEMA_VERSION, CHAT_COUNTS_KEY: "", COUNTER_KEY: 0,
     SETUP_STAGE_KEY: 1, SETUP_SEEN_KEY: 1, WELCOME_UNTIL_KEY: 0, UPDATED_UNTIL_KEY: 0, UPDATED_NOTES_KEY: "",
     SETUP_UPDATE_AT_KEY: 0, DEBUG_ENABLED_KEY: False, DEBUG_RECORDING_KEY: False,
+    BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "",
+    BACKUP_ENCRYPT_KEY: False, BACKUP_SECRET_KEY: "", BACKUP_LAST_KEY: 0, BACKUP_RESULT_KEY: "",
     "Prefixfy_markdown_style_pick": 0, "Prefixfy_text_style_pick": 0,
     CHAT_CONFIGS_KEY: "{}", SCHEDULE_KEY: "", ACCT_MODE_KEY: False, ACCT_TARGET_KEY: ACCT_AUTO, ACCT_LIVE_KEY: "", ACCT_PINS_KEY: "",
     **{key: "" for key in LEGACY_SETTING_KEYS},
@@ -14103,6 +14425,227 @@ def _show_info_unbound(text: str, log):
         log(f"Prefixfy notice failed: {exc}")
 
 
+class BackupManager:
+    """55.0.0: периодическое резервирование конфигураций в выбранный чат."""
+
+    def __init__(self, plugin):
+        self.plugin = plugin
+        self._serial = 0
+        self._busy = threading.Lock()
+        self._retry_at = 0.0
+
+    def _get(self, key, default=None):
+        return self.plugin.get_setting(key, default)
+
+    def _set(self, key, value):
+        self.plugin.set_setting(key, value, reload_settings=False)
+
+    def enabled(self) -> bool:
+        return bool(self._get(BACKUP_ENABLED_KEY, False))
+
+    def hours(self) -> int:
+        return clamp_int(self._get(BACKUP_HOURS_KEY, BACKUP_HOURS_DEFAULT - 1), BACKUP_HOURS_DEFAULT - 1,
+                         0, BACKUP_HOURS_MAX - BACKUP_HOURS_MIN) + BACKUP_HOURS_MIN
+
+    def target(self) -> Optional[Dict[str, Any]]:
+        try:
+            data = json.loads(as_text(self._get(BACKUP_TARGET_KEY, "")) or "null")
+        except (ValueError, RecursionError):
+            return None
+        if not isinstance(data, dict):
+            return None
+        account, dialog, owner = data.get("account"), data.get("dialog"), data.get("owner")
+        if not all(isinstance(value, int) and not isinstance(value, bool) for value in (account, dialog, owner)):
+            return None
+        if dialog == 0 or owner <= 0 or not 0 <= account < 64:
+            return None
+        return {"account": account, "dialog": dialog, "owner": owner, "title": as_text(data.get("title"))[:128]}
+
+    def set_target(self, account: int, dialog_id: int, title: str) -> bool:
+        owner = self.plugin._account_user_id(account)
+        if not owner:
+            return False
+        self._set(BACKUP_TARGET_KEY, json.dumps(
+            {"account": int(account), "dialog": int(dialog_id), "owner": int(owner), "title": as_text(title)[:128]},
+            ensure_ascii=False))
+        return True
+
+    def config_ids(self) -> Optional[List[str]]:
+        try:
+            data = json.loads(as_text(self._get(BACKUP_CONFIGS_KEY, "")) or "null")
+        except (ValueError, RecursionError):
+            return None
+        if not isinstance(data, list):
+            return None
+        return [item for item in data if isinstance(item, str)][:256]
+
+    def set_config_ids(self, ids: Optional[List[str]]):
+        self._set(BACKUP_CONFIGS_KEY, "" if ids is None else json.dumps(list(ids)))
+
+    def candidates(self) -> List[Tuple[str, str]]:
+        configurations = self.plugin.configurations
+        found = []
+        with configurations._lock:
+            for config_id, record in configurations._all_records():
+                name = as_text((record or {}).get("name")) or config_id
+                owner = configurations._owner_of(config_id)
+                if owner is not None:
+                    name = self.plugin._tr("backup_account_marker", name=name, id=owner)
+                found.append((config_id, name))
+        return found
+
+    def selected(self) -> List[Tuple[str, str]]:
+        ids = self.config_ids()
+        candidates = self.candidates()
+        if ids is None:
+            return candidates
+        wanted = set(ids)
+        return [item for item in candidates if item[0] in wanted]
+
+    def encrypted(self) -> bool:
+        return bool(self._get(BACKUP_ENCRYPT_KEY, False))
+
+    def password(self) -> Optional[str]:
+        blob = as_text(self._get(BACKUP_SECRET_KEY, ""))
+        if not blob:
+            return None
+        try:
+            VAULT.prepare()
+            return VAULT.unseal(base64.b64decode(blob, validate=True), BACKUP_SECRET_AAD).decode("utf-8")
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy backup password unavailable: {exc}")
+            return None
+
+    def set_password(self, password: Optional[str]) -> bool:
+        if not password:
+            self._set(BACKUP_SECRET_KEY, "")
+            self._set(BACKUP_ENCRYPT_KEY, False)
+            return True
+        try:
+            VAULT.prepare()
+            if not VAULT.usable:
+                return False
+            sealed = VAULT.seal(password.encode("utf-8"), BACKUP_SECRET_AAD)
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy backup password sealing failed: {exc}")
+            return False
+        self._set(BACKUP_SECRET_KEY, base64.b64encode(sealed).decode("ascii"))
+        self._set(BACKUP_ENCRYPT_KEY, True)
+        return True
+
+    def last(self) -> int:
+        value = self._get(BACKUP_LAST_KEY, 0)
+        return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 0
+
+    def result(self) -> str:
+        return as_text(self._get(BACKUP_RESULT_KEY, ""))
+
+    def next_at(self) -> Optional[int]:
+        if not self.enabled() or self.target() is None:
+            return None
+        last = self.last()
+        now = int(time.time())
+        if not last or last > now + 3600:
+            return now
+        return last + self.hours() * 3600
+
+    def schedule(self, delay: Optional[float] = None):
+        self._serial += 1
+        serial = self._serial
+        if not self.enabled() or self.target() is None:
+            return
+        if delay is None:
+            due = self.next_at()
+            if due is None:
+                return
+            delay = max(BACKUP_START_DELAY, min(BACKUP_CHECK_MAX, due - time.time()))
+            retry = self._retry_at - time.monotonic()
+            if retry > 0:
+                delay = max(delay, min(BACKUP_CHECK_MAX, retry))
+        try:
+            run_on_queue(lambda: self._tick(serial), PLUGINS_QUEUE, max(1000, int(delay * 1000)))
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy backup scheduling failed: {exc}")
+
+    def _tick(self, serial: int):
+        if serial != self._serial:
+            return
+        if not FEATURES.enabled("backup"):
+            self.schedule()
+            return
+        try:
+            due = self.next_at()
+            if due is not None and time.time() >= due and time.monotonic() >= self._retry_at:
+                self.run(manual=False)
+                return
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy backup check failed: {exc}")
+        self.schedule()
+
+    def run(self, manual: bool, fragment=None) -> bool:
+        if not self._busy.acquire(blocking=False):
+            if manual:
+                self.plugin._toast("backup_busy", fragment)
+            return False
+        threading.Thread(target=self._work, args=(manual, fragment), name="PrefixfyBackup", daemon=True).start()
+        return True
+
+    def _work(self, manual: bool, fragment):
+        outcome = "failed"
+        try:
+            outcome = self._backup()
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy backup failed: {exc}")
+        finally:
+            self._busy.release()
+        if outcome == "ok":
+            self._retry_at = 0.0
+            self._set(BACKUP_LAST_KEY, int(time.time()))
+        else:
+            self._retry_at = time.monotonic() + BACKUP_RETRY
+        self._set(BACKUP_RESULT_KEY, outcome)
+        trace_action("backup", manual=manual, result=outcome)
+        if manual:
+            self.plugin._toast("backup_done" if outcome == "ok" else "backup_err_" + outcome, fragment)
+        try:
+            self.plugin.reload_settings_ui()
+        except Exception:
+            pass
+        self.schedule()
+
+    def _backup(self) -> str:
+        if not self.plugin._backup_allowed():
+            return "blocked"
+        target = self.target()
+        if target is None:
+            return "target"
+        if self.plugin._account_user_id(target["account"]) != target["owner"]:
+            return "account"
+        password = None
+        if self.encrypted():
+            password = self.password()
+            if not password:
+                return "password"
+        selected = self.selected()
+        if not selected:
+            return "configs"
+        transfer = self.plugin.transfer
+        components = transfer.visible_components()
+        directory = temp_dir("backups")
+        sent = 0
+        for config_id, name in selected:
+            path = None
+            try:
+                record_name = as_text((self.plugin.configurations._record(config_id) or {}).get("name")) or name
+                path = transfer.build_config_file(components, directory, config_id=config_id, name=record_name,
+                                                  password=password)
+                send_document(target["dialog"], path, caption="", account=target["account"])
+                sent += 1
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy backup of {config_id} failed: {exc}")
+        return "ok" if sent == len(selected) else ("partial" if sent else "failed")
+
+
 class DebugRecorder:
     """Журнал отладки: строки self.log() с отметкой времени, в файл в закрытой папке плагина.
     Запись переживает перезапуск плагина (OTA), размер ограничен DEBUG_MAX_BYTES."""
@@ -14428,6 +14971,7 @@ class PrefixfyPlugin(BasePlugin):
         self.localization = LocalizationManager(self)
         self.runtime_manager = RuntimeManager(self)
         self.transfer = ConfigTransfer(self)
+        self.backup = BackupManager(self)
         self.remote = RemoteControl(self)
         self._weather = WeatherCache(self.log)
         try:
@@ -14475,6 +15019,7 @@ class PrefixfyPlugin(BasePlugin):
                 self.log(f"Prefixfy {label} failed: {exc}")
         self.remote.start()
         self.remote.blacklist_guard()
+        self.backup.schedule(BACKUP_START_DELAY)
         self.log(f"Prefixfy {__build__} loaded ({self.localization.language()})")
 
     def on_plugin_unload(self):
@@ -14549,7 +15094,41 @@ class PrefixfyPlugin(BasePlugin):
     def _hookable_class(name: str):
         """52.0.0: java.lang.Class по имени через hook_utils.java_class (загрузчик приложения, вложенные классы
         через $). Раньше здесь перебирались find_class, .class_ и Class.forName по очереди."""
-        return java_class(name)
+        if java_class is not None:
+            try:
+                found = java_class(name)
+                if found is not None:
+                    return found
+            except Exception:
+                pass
+        try:
+            found = find_class(name)
+            if found is not None:
+                return getattr(found, "class_", found)
+        except Exception:
+            pass
+        try:
+            from java.lang import Class
+            return Class.forName(name)
+        except Exception:
+            return None
+
+    def _hook_all(self, hook_class, method_name: str, before=None, after=None):
+        try:
+            return self.hook_all_methods(hook_class, method_name, before=before, after=after)
+        except TypeError:
+            pass
+
+        class _Bridge(MethodHook):
+            def before_hooked_method(self, param):
+                if before is not None:
+                    before(param)
+
+            def after_hooked_method(self, param):
+                if after is not None:
+                    after(param)
+
+        return self.hook_all_methods(hook_class, method_name, _Bridge())
 
     def _install_activity_result_hook(self):
         def after(param):
@@ -14559,7 +15138,7 @@ class PrefixfyPlugin(BasePlugin):
         if launch_class is None:
             self.log("LaunchActivity not found: file pickers are unavailable")
             return
-        hooks = self.hook_all_methods(launch_class, "onActivityResult", after=after)
+        hooks = self._hook_all(launch_class, "onActivityResult", after=after)
         if not hooks:
             self.log("LaunchActivity hook failed, file pickers are unavailable")
             return
@@ -14588,13 +15167,18 @@ class PrefixfyPlugin(BasePlugin):
         if manager_class is None:
             self.log("Prefixfy edit: ConnectionsManager not found, message editing is unavailable")
             return
-        hooks = self.hook_all_methods(
-            manager_class, "sendRequest", before=before,
-            before_filters=[HookFilter.ArgumentIsInstanceOf(0, edit_class)],
-        )
+        hooks = None
+        if HookFilter is not None:
+            try:
+                hooks = self.hook_all_methods(
+                    manager_class, "sendRequest", before=before,
+                    before_filters=[HookFilter.ArgumentIsInstanceOf(0, edit_class)],
+                )
+            except (TypeError, AttributeError):
+                hooks = None
         if not hooks:
             self.log("Prefixfy edit: Java-side hook filter unavailable, falling back to the Python check")
-            hooks = self.hook_all_methods(manager_class, "sendRequest", before=before)
+            hooks = self._hook_all(manager_class, "sendRequest", before=before)
         if not hooks:
             self.log("Prefixfy edit: hooking sendRequest failed, message editing is unavailable")
             return
@@ -16020,6 +16604,144 @@ class PrefixfyPlugin(BasePlugin):
         self._toast("debug_enabled")
         self.reload_settings_ui()
 
+    def _account_user_id(self, account) -> Optional[int]:
+        try:
+            user_config = get_user_config(int(account))
+            user = user_config.getCurrentUser() if user_config is not None else None
+            user_id = java_int(getattr(user, "id", None)) if user is not None else None
+            return user_id if user_id and user_id > 0 else None
+        except Exception:
+            return None
+
+    def _backup_allowed(self) -> bool:
+        if not FEATURES.enabled("backup") or self._dormant or self._wipe_halt:
+            return False
+        try:
+            if self._setup_stage() < SETUP_DONE:
+                return False
+        except Exception:
+            return False
+        remote = getattr(self, "remote", None)
+        return remote is None or remote.allows() or remote.export_open()
+
+    def _settings_backup(self) -> List[Any]:
+        if not FEATURES.enabled("backup"):
+            return []
+        tr, backup = self._tr, self.backup
+        target = backup.target()
+        items: List[Any] = [
+            Header(text=tr("section_backup")),
+            Switch(key=BACKUP_ENABLED_KEY, text=tr("backup_enabled"), default=False, subtext=tr("backup_enabled_subtext"),
+                   icon=self._icon("msg_archive", "msg_saved"), on_change=self._backup_toggle),
+        ]
+        if not backup.enabled():
+            return items
+        items += [
+            Text(text=tr("backup_target"), subtext=(target or {}).get("title") or (
+                tr("backup_target_chat", id=target["dialog"]) if target else tr("backup_target_none")),
+                icon=self._icon("msg_forward", "msg_share"), on_click=self._backup_pick_target),
+            Selector(key=BACKUP_HOURS_KEY, text=tr("backup_interval"), default=BACKUP_HOURS_DEFAULT - 1,
+                     items=[tr("backup_hours", n=n) for n in range(BACKUP_HOURS_MIN, BACKUP_HOURS_MAX + 1)],
+                     icon=self._icon("msg_recent"), on_change=self._backup_hours_changed),
+            Text(text=tr("backup_configs"), subtext=self._backup_configs_subtext(),
+                 icon=self._icon("msg_list", "msg_saved"), on_click=self._backup_pick_configs),
+            Switch(key=BACKUP_ENCRYPT_KEY, text=tr("backup_encrypt"), default=False, subtext=tr("backup_encrypt_subtext"),
+                   icon=self._icon("msg_secret", "msg_permissions"), on_change=self._backup_encrypt_toggle),
+        ]
+        if backup.encrypted():
+            items.append(Text(text=tr("backup_password_change"), icon=self._icon("msg_edit"),
+                              subtext=tr("backup_password_missing") if backup.password() is None else None,
+                              on_click=lambda *_: self._backup_ask_password(changing=True)))
+        items.append(Text(text=tr("backup_now"), subtext=self._backup_status(), icon=self._icon("msg_retry"),
+                          on_click=self._backup_now_click))
+        return items
+
+    def _backup_toggle(self, enabled):
+        self.set_setting(BACKUP_ENABLED_KEY, bool(enabled), reload_settings=False)
+        self.backup.schedule()
+        self.reload_settings_ui()
+        if enabled and self.backup.target() is None:
+            self._backup_pick_target()
+
+    def _backup_pick_target(self, *_):
+        def picked(account, dialog_id, title):
+            if self.backup.set_target(account, dialog_id, title):
+                self._toast("backup_target_saved")
+                self.backup.schedule()
+            else:
+                self._toast("chat_pick_failed")
+            self.reload_settings_ui()
+
+        self.transfer.pick_chat(picked)
+
+    def _backup_hours_changed(self, index):
+        self.set_setting(BACKUP_HOURS_KEY, clamp_int(index, BACKUP_HOURS_DEFAULT - 1, 0, BACKUP_HOURS_MAX - BACKUP_HOURS_MIN),
+                         reload_settings=False)
+        self.backup.schedule()
+        self.reload_settings_ui()
+
+    def _backup_configs_subtext(self) -> str:
+        if self.backup.config_ids() is None:
+            return self._tr("backup_configs_all")
+        return self._tr("backup_configs_count", n=len(self.backup.selected()))
+
+    def _backup_pick_configs(self, *_):
+        candidates = self.backup.candidates()
+        ids = self.backup.config_ids()
+        chosen = set(ids) if ids is not None else {cid for cid, _ in candidates}
+        rows = [(name, cid in chosen, True) for cid, name in candidates]
+
+        def save(selected, extra):
+            if not selected:
+                self._toast("backup_configs_none")
+                return False
+            picked = [candidates[index][0] for index in selected]
+            self.backup.set_config_ids(None if len(picked) == len(candidates) else picked)
+            self.reload_settings_ui()
+            return True
+
+        self.show_checklist(self._tr("backup_configs"), rows, save, message=self._tr("backup_configs_hint"))
+
+    def _backup_encrypt_toggle(self, enabled):
+        if enabled:
+            self.set_setting(BACKUP_ENCRYPT_KEY, False, reload_settings=False)
+            self._backup_ask_password(changing=False)
+        else:
+            self.backup.set_password(None)
+            self.reload_settings_ui()
+
+    def _backup_ask_password(self, changing: bool):
+        def done(password):
+            if self.backup.set_password(password):
+                self._toast("backup_password_saved")
+            else:
+                self._toast("backup_password_unavailable")
+            self.reload_settings_ui()
+
+        self.show_password_dialog(
+            self._tr("backup_password_title"), self._tr("backup_password_message"), done, confirm=True,
+            positive=self._tr("action_save"), on_cancel=lambda: self.reload_settings_ui(),
+        )
+
+    def _backup_now_click(self, *_):
+        if self.backup.target() is None:
+            self._backup_pick_target()
+            return
+        self._toast("backup_started")
+        self.backup.run(manual=True)
+
+    def _backup_status(self) -> str:
+        backup = self.backup
+        last, result = backup.last(), backup.result()
+        parts = [self._tr("backup_last", when=time.strftime("%d.%m %H:%M", time.localtime(last))) if last
+                 else self._tr("backup_last_never")]
+        if result and result != "ok":
+            parts.append(self._tr("backup_err_" + result))
+        due = backup.next_at()
+        if due is not None:
+            parts.append(self._tr("backup_next", when=time.strftime("%d.%m %H:%M", time.localtime(max(due, time.time())))))
+        return " · ".join(parts)
+
     def _settings_debug(self) -> List[Any]:
         recorder = self.__dict__.get("_debug")
         if recorder is None or not self.get_setting(DEBUG_ENABLED_KEY, False):
@@ -17345,7 +18067,7 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy account target sync failed: {exc}")
         for section in (
-            self._settings_general, self._settings_configurations, self._settings_scope,
+            self._settings_general, self._settings_configurations, self._settings_backup, self._settings_scope,
             self._settings_appearance,
             self._settings_language, self._settings_ota, self._settings_about, self._settings_debug,
         ):
