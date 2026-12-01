@@ -48,17 +48,31 @@ from file_utils import FilesController, delete_file, ensure_dir_exists, get_cach
 from client_utils import (
     PLUGINS_QUEUE,
     get_last_fragment,
-    get_messages_controller,
     get_selected_account,
     get_user_config,
     run_on_queue,
     send_document,
-    send_message as _send_message,
     send_photo,
     send_video,
 )
-from android_utils import run_on_ui_thread
 from hook_utils import find_class
+try:
+    from android_utils import run_on_ui_thread
+except ImportError:
+    def run_on_ui_thread(func, *args, **kwargs):
+        return func()
+try:
+    from client_utils import send_message as _send_message
+except ImportError:
+    _send_message = None
+try:
+    from client_utils import get_messages_controller
+except ImportError:
+    def get_messages_controller(account=None):
+        controller_class = find_class("org.telegram.messenger.MessagesController")
+        if controller_class is None:
+            raise RuntimeError("MessagesController is not available")
+        return controller_class.getInstance(int(account if account is not None else get_selected_account()))
 try:
     from hook_utils import java_class
 except ImportError:
@@ -87,8 +101,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "57.0.0"
-__build__ = "57.0.0_20261201.3_113"
+__version__ = "57.1.0"
+__build__ = "57.1.0_20261201.4_114"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -946,6 +960,7 @@ class LocalizationManager:
             "setup_start_restore": "Восстановить из резервной копии",
             "setup_start_restore_subtext": "Выбрать файл .pfx_backup в памяти устройства. Пока открыт этот шаг, копию можно открыть и нажатием на файл в чате.",
             "setup_restored": "Данные восстановлены, завершаю настройку…",
+            "setup_restore_hint": "Резервную копию можно восстановить на первом шаге настройки — вернитесь к нему кнопкой «Назад»",
             "import_kind_export": "Набор конфигураций (.pfx_export)",
             "backup_target_saved_messages": "Избранное",
             "welcome_banner": "Спасибо, что установили Prefixfy!",
@@ -1501,6 +1516,7 @@ class LocalizationManager:
             "setup_start_restore": "Restore from a backup",
             "setup_start_restore_subtext": "Pick a .pfx_backup file on the device. While this step is open, you can also tap a backup file in a chat.",
             "setup_restored": "Data restored, finishing the setup…",
+            "setup_restore_hint": "A backup can be restored on the first setup step — go back to it with “Back”",
             "import_kind_export": "A set of configurations (.pfx_export)",
             "backup_target_saved_messages": "Saved Messages",
             "welcome_banner": "Thanks for installing Prefixfy!",
@@ -2056,6 +2072,7 @@ class LocalizationManager:
             "setup_start_restore": "バックアップから復元",
             "setup_start_restore_subtext": "端末内の .pfx_backup ファイルを選びます。このステップの間は、チャット内のバックアップファイルをタップしても開けます。",
             "setup_restored": "データを復元しました。セットアップを完了しています…",
+            "setup_restore_hint": "バックアップはセットアップの最初のステップで復元できます。「戻る」で戻ってください",
             "import_kind_export": "設定セットのまとめ（.pfx_export）",
             "backup_target_saved_messages": "保存済みメッセージ",
             "welcome_banner": "Prefixfy をインストールしていただきありがとうございます！",
@@ -2611,6 +2628,7 @@ class LocalizationManager:
             "setup_start_restore": "백업에서 복원",
             "setup_start_restore_subtext": "기기에서 .pfx_backup 파일을 선택합니다. 이 단계가 열려 있는 동안에는 채팅의 백업 파일을 눌러서 열 수도 있습니다.",
             "setup_restored": "데이터를 복원했습니다. 설정을 마치는 중…",
+            "setup_restore_hint": "백업은 설정 첫 단계에서 복원할 수 있습니다. ‘이전’으로 돌아가세요",
             "import_kind_export": "구성 묶음(.pfx_export)",
             "backup_target_saved_messages": "저장한 메시지",
             "welcome_banner": "Prefixfy를 설치해 주셔서 감사합니다!",
@@ -3166,6 +3184,7 @@ class LocalizationManager:
             "setup_start_restore": "Restaurer depuis une sauvegarde",
             "setup_start_restore_subtext": "Choisir un fichier .pfx_backup sur l’appareil. Tant que cette étape est ouverte, vous pouvez aussi toucher un fichier de sauvegarde dans un chat.",
             "setup_restored": "Données restaurées, fin de la configuration…",
+            "setup_restore_hint": "Une sauvegarde se restaure à la première étape de la configuration — revenez-y avec « Retour »",
             "import_kind_export": "Un lot de configurations (.pfx_export)",
             "backup_target_saved_messages": "Messages enregistrés",
             "welcome_banner": "Merci d’avoir installé Prefixfy !",
@@ -9104,7 +9123,7 @@ class ConfigTransfer:
         self._toast(key, fragment, **kwargs)
         return True
 
-    def _import_locked(self, fragment=None, setup_restore: bool = False) -> bool:
+    def _import_locked(self, fragment=None, setup_restore: bool = False, quiet: bool = False) -> bool:
         """Импорт конфигураций закрыт, пока не завершена начальная настройка. При любой ошибке проверки: закрыто.
         57.0.0: на шаге «Начало» открыто восстановление резервной копии (setup_restore)."""
         try:
@@ -9114,7 +9133,8 @@ class ConfigTransfer:
             done = False
         if done:
             return False
-        self._toast("config_import_locked", fragment)
+        if not (quiet or setup_restore):
+            self._toast("config_import_locked", fragment)
         return True
 
     def request_media_import(self, view=None):
@@ -9203,6 +9223,7 @@ class ConfigTransfer:
 
     def _request_backup_import(self):
         if self._import_locked(setup_restore=True):
+            self._toast("config_import_locked")
             return
         _, activity = self._activity()
         if not activity:
@@ -9222,7 +9243,8 @@ class ConfigTransfer:
     def _show_selection(self, operation):
         if self._blocked(export=operation == "export"):
             return
-        if operation == "import" and self._import_locked():
+        if operation == "import":
+            self._request_import(None)
             return
         if operation == "export":
             self._show_export_selection()
@@ -9260,13 +9282,13 @@ class ConfigTransfer:
             extra=extra, positive=self._tr("action_apply"), fragment=fragment,
         )
 
-    def _request_import(self, components, as_new=False):
-        if self._import_locked():
+    def _request_import(self, components=None, as_new=False):
+        if self._blocked() or self._import_locked():
             return
         _, activity = self._activity()
         if not activity:
             return
-        self.pending_components = tuple(components)
+        self.pending_components = tuple(components or ())
         self.pending_import_as_new = bool(as_new)
         intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
         intent.addCategory(Intent.CATEGORY_OPENABLE)
@@ -9276,8 +9298,12 @@ class ConfigTransfer:
 
     def _finish_backup_import(self, result_code, data):
         fragment, _ = self._activity()
-        if (self._blocked(fragment) or self._import_locked(fragment, setup_restore=True)
-                or not FEATURES.enabled("backup_restore")):
+        restore = getattr(self.plugin, "restore", None)
+        waived = restore is not None and restore.update_waiver()
+        if (not waived and self._blocked(fragment)) or not FEATURES.enabled("backup_restore"):
+            return
+        if self._import_locked(fragment, setup_restore=True):
+            self._toast("config_import_locked", fragment)
             return
         uri = data.getData() if (result_code == Activity.RESULT_OK and data is not None) else None
         if uri is None:
@@ -9448,28 +9474,29 @@ class ConfigTransfer:
             self._toast("config_import_file_failed", fragment)
             return
 
-        def opened(data):
-            handed_over = False
-            try:
-                visible = self.visible_components()
-                detected = tuple(c for c in detect_components(data) if c in visible)
-                if not detected:
-                    raise ConfigurationError("configuration has no valid components")
-                states = classify_components(data)
-                useful = tuple(c for c in detected if states.get(c) == IMPORT_USEFUL)
-                if not useful:
-                    self._toast("config_import_nothing", fragment)
-                    return
-                handed_over = True
-                run_on_ui_thread(lambda: self._show_opened_parts(data, fragment, visible, states, useful))
-            except Exception as exc:
-                self.plugin.log(f"Prefixfy file open failed: {exc}")
-                self._toast("config_import_file_failed", fragment)
-            finally:
-                if not handed_over:
-                    self.discard_container_media(data)
+        self._open_container(path, fragment, lambda data: self._offer_opened_parts(data, fragment))
 
-        self._open_container(path, fragment, opened)
+    def _offer_opened_parts(self, data, fragment):
+        """Части предлагаются только после чтения файла: в списке ровно то, что в нём есть."""
+        handed_over = False
+        try:
+            visible = self.visible_components()
+            detected = tuple(c for c in detect_components(data) if c in visible)
+            if not detected:
+                raise ConfigurationError("configuration has no valid components")
+            states = classify_components(data)
+            useful = tuple(c for c in detected if states.get(c) == IMPORT_USEFUL)
+            if not useful:
+                self._toast("config_import_nothing", fragment)
+                return
+            handed_over = True
+            run_on_ui_thread(lambda: self._show_opened_parts(data, fragment, visible, states, useful))
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy file open failed: {exc}")
+            self._toast("config_import_file_failed", fragment)
+        finally:
+            if not handed_over:
+                self.discard_container_media(data)
 
     def _open_container(self, path: str, fragment, on_data, on_finish=None, password: Optional[str] = None):
         """Прочитать контейнер в фоне. Зашифрованный - спросить пароль (снова, если он неверный). on_data(data)
@@ -10624,6 +10651,10 @@ class ConfigTransfer:
                     delete_file(temp_path)
 
             def opened(parsed):
+                if not components:
+                    self._offer_opened_parts(parsed, fragment)
+                    return
+
                 def show():
                     try:
                         self._import_opened_data(parsed, fragment, components, as_new)
@@ -11874,7 +11905,9 @@ class ConfigurationsManager:
         if not self._setup_finished():
             raise ConfigurationError("initial setup is not finished")
         remote = getattr(self.plugin, "remote", None)
-        if remote is not None and not remote.allows():
+        restore = getattr(self.plugin, "restore", None)
+        waived = restore is not None and restore.restoring and restore.update_waiver()
+        if remote is not None and not remote.allows() and not waived:
             raise ConfigurationError("plugin update required")
         if not FEATURES.on("config_import"):
             raise ConfigurationError("configuration import is switched off")
@@ -15258,6 +15291,15 @@ class BackupManager:
         return clamp_int(self._get(BACKUP_MODE_KEY, BACKUP_MODE_CONFIGS), BACKUP_MODE_CONFIGS,
                          BACKUP_MODE_CONFIGS, BACKUP_MODE_FULL)
 
+    def password_available(self) -> bool:
+        blob = as_text(self._get(BACKUP_SECRET_KEY, ""))
+        cached = getattr(self, "_password_probe", None)
+        if cached is not None and cached[0] == blob:
+            return cached[1]
+        result = self.password() is not None
+        self._password_probe = (blob, result)
+        return result
+
     def password(self) -> Optional[str]:
         blob = as_text(self._get(BACKUP_SECRET_KEY, ""))
         if not blob:
@@ -15340,7 +15382,12 @@ class BackupManager:
             if manual:
                 self.plugin._toast("backup_busy", fragment)
             return False
-        threading.Thread(target=self._work, args=(manual, fragment), name="PrefixfyBackup", daemon=True).start()
+        try:
+            threading.Thread(target=self._work, args=(manual, fragment), name="PrefixfyBackup", daemon=True).start()
+        except Exception as exc:
+            self._busy.release()
+            self.plugin.log(f"Prefixfy backup thread failed to start: {exc}")
+            return False
         return True
 
     def _work(self, manual: bool, fragment):
@@ -15429,7 +15476,7 @@ class BackupManager:
             "accounts": {"enabled": bool(plugin.get_setting(ACCT_MODE_KEY, False))},
             "counters": counters,
             "backup": {"enabled": self.enabled(), "hours": self.hours(), "mode": self.mode(),
-                       "target": target, "all_configs": self.config_ids() is None},
+                       "target": target, "all_configs": self.config_ids() is None, "encrypted": self.encrypted()},
         }
 
     def build_full(self, selected, components, directory: str, password: Optional[str]) -> str:
@@ -15511,9 +15558,20 @@ class BackupRestore:
         except Exception:
             return False
 
+    def update_waiver(self) -> bool:
+        """57.0.1: на шаге «Начало» новая версия не мешает восстановлению: мастер сам обновит плагин в конце."""
+        try:
+            return self.setup_window() and self.plugin._setup_update_deferred()
+        except Exception:
+            return False
+
     def _gate(self, fragment, setup_restore: bool = False) -> bool:
         transfer = self.transfer
-        if transfer._blocked(fragment) or transfer._import_locked(fragment, setup_restore=setup_restore):
+        if not (setup_restore and self.update_waiver()) and transfer._blocked(fragment):
+            return False
+        if transfer._import_locked(fragment, setup_restore=setup_restore):
+            if setup_restore and self.plugin._setup_stage() < SETUP_DONE:
+                self._toast("setup_restore_hint", fragment)
             return False
         if not FEATURES.on("config_import") or not FEATURES.enabled("backup_restore"):
             self._toast("restore_unavailable", fragment)
@@ -15658,7 +15716,8 @@ class BackupRestore:
             return
         self._close(session)
         if links:
-            run_on_ui_thread(lambda: self._confirm_links(links, configs, states, fragment))
+            exported = session["info"].get("purpose") == "export"
+            run_on_ui_thread(lambda: self._confirm_links(links, configs, states, fragment, exported))
             return
         self._apply(configs, states, fragment)
 
@@ -15666,7 +15725,7 @@ class BackupRestore:
         for _entry, data, _components in configs:
             self.transfer.discard_container_media(data)
 
-    def _confirm_links(self, links, configs, states, fragment):
+    def _confirm_links(self, links, configs, states, fragment, exported: bool = False):
         activity = self.plugin._dialog_activity(fragment)
         if not activity:
             self._discard(configs)
@@ -15689,7 +15748,7 @@ class BackupRestore:
             self._discard(configs)
             self._toast("config_import_cancelled", fragment)
 
-        builder.set_positive_button(self._tr("restore_action"), accepted)
+        builder.set_positive_button(self._tr("config_import" if exported else "restore_action"), accepted)
         builder.set_negative_button(self._tr("action_cancel"), declined)
         if not self.plugin._show_builder(builder, cancelable=False):
             self._discard(configs)
@@ -15703,6 +15762,7 @@ class BackupRestore:
     def _apply(self, configs, states, fragment):
         in_setup = self.setup_window()
         if self.transfer._import_locked(fragment, setup_restore=True):
+            self._toast("config_import_locked", fragment)
             self._discard(configs)
             return
         plugin = self.plugin
@@ -15745,6 +15805,17 @@ class BackupRestore:
             present = set(plugin._accounts().values())
         except Exception:
             present = set()
+        early = [item for item in states if item[0] == "accounts"]
+        states = [item for item in states if item[0] != "accounts"]
+        for part_id, value in early:
+            try:
+                if self.apply_state(part_id, value, present):
+                    done += 1
+                else:
+                    failed += 1
+            except Exception as exc:
+                failed += 1
+                plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
         ordered = sorted(configs, key=lambda item: bool(item[0].get("active")))
         for entry, data, components in ordered:
             try:
@@ -15828,8 +15899,13 @@ class BackupRestore:
                 dialog = target.get("dialog")
                 if account is not None and isinstance(dialog, int) and not isinstance(dialog, bool) and dialog:
                     backup.set_target(account, dialog, as_text(target.get("title")))
+            encrypted = value.get("encrypted")
+            if encrypted is True and not backup.encrypted():
+                plugin.set_setting(BACKUP_ENCRYPT_KEY, True, reload_settings=False)
             if isinstance(value.get("enabled"), bool):
-                plugin.set_setting(BACKUP_ENABLED_KEY, value["enabled"], reload_settings=False)
+                plugin.set_setting(BACKUP_ENABLED_KEY, value["enabled"] and (isinstance(encrypted, bool)
+                                                                             or backup.encrypted()),
+                                   reload_settings=False)
             backup.schedule()
             return True
         return False
@@ -17830,9 +17906,14 @@ class PrefixfyPlugin(BasePlugin):
         ]
         if not backup.enabled():
             return items
+        if target and target["dialog"] == target["owner"]:
+            target_label = tr("backup_target_saved_messages")
+        elif target:
+            target_label = target.get("title") or tr("backup_target_chat", id=target["dialog"])
+        else:
+            target_label = tr("backup_target_none")
         items += [
-            Text(text=tr("backup_target"), subtext=(target or {}).get("title") or (
-                tr("backup_target_chat", id=target["dialog"]) if target else tr("backup_target_none")),
+            Text(text=tr("backup_target"), subtext=target_label,
                 icon=self._icon("msg_forward", "msg_share"), on_click=self._backup_pick_target),
         ]
         if FEATURES.enabled("backup_full"):
@@ -17850,7 +17931,7 @@ class PrefixfyPlugin(BasePlugin):
         ]
         if backup.encrypted():
             items.append(Text(text=tr("backup_password_change"), icon=self._icon("msg_edit"),
-                              subtext=tr("backup_password_missing") if backup.password() is None else None,
+                              subtext=None if backup.password_available() else tr("backup_password_missing"),
                               on_click=lambda *_: self._backup_ask_password(changing=True)))
         items.append(Text(text=tr("backup_now"), subtext=self._backup_status(), icon=self._icon("msg_retry"),
                           on_click=self._backup_now_click))
@@ -19470,6 +19551,10 @@ class PrefixfyPlugin(BasePlugin):
         if options and "scheduleDate" in options:
             base["scheduleDate"] = options["scheduleDate"]
         attempts.append(base)
+        if _send_message is None:
+            self.log("Prefixfy plain fallback send is not available in this SDK")
+            self._forget_internal_send(dialog_id, text)
+            return
         for index, payload in enumerate(attempts):
             try:
                 _send_message(payload, account=account)
