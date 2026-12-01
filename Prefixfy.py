@@ -87,8 +87,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "56.0.0"
-__build__ = "56.0.0_20261201.2_112"
+__version__ = "57.0.0"
+__build__ = "57.0.0_20261201.3_113"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -212,6 +212,7 @@ BACKUP_MODE_FULL = 1
 SETUP_UPDATE_WINDOW = 3600
 SETUP_STAGE_COUNT = 3
 SETUP_DONE = SETUP_STAGE_COUNT + 1
+SETUP_START = 0
 MAX_STORE_JSON_BYTES = 2 * 1024 * 1024
 MAX_ACCOUNT_PROFILES = 256
 MAX_ACCOUNT_PRESETS = 32
@@ -610,10 +611,10 @@ class LocalizationManager:
             "restore_unavailable": "Восстановление сейчас недоступно",
             "import_kind_title": "Что импортировать?",
             "import_kind_config": "Конфигурацию (.prefixfy)",
-            "import_kind_backup": "Резервную копию или набор конфигураций (.pfx_backup)",
+            "import_kind_backup": "Резервную копию (.pfx_backup)",
             "config_export_layout_title": "Как экспортировать?",
             "config_export_layout_files": "Отдельными файлами ({n} шт., .prefixfy)",
-            "config_export_layout_bundle": "Одним файлом (.pfx_backup)",
+            "config_export_layout_bundle": "Одним файлом (.pfx_export)",
             "config_export_encrypt_bundle": "Зашифровать весь файл паролем",
             "config_export_done_bundle": "Конфигурации экспортированы одним файлом: {n}",
             "restore_export_title": "Импорт конфигураций",
@@ -925,13 +926,13 @@ class LocalizationManager:
             "resume_done": "Prefixfy снова работает",
             "resume_failed": "Не удалось запустить плагин. Выключите и снова включите его.",
             "wipe_auto_reset_done": "Данные плагина были повреждены, поэтому он сброшен",
-            "setup_step_1": "Шаг 1 из 3: язык",
-            "setup_step_2": "Шаг 2 из 3: оформление",
-            "setup_step_3": "Шаг 3 из 3: обновления",
+            "setup_step_1": "Шаг 2 из 4: язык",
+            "setup_step_2": "Шаг 3 из 4: оформление",
+            "setup_step_3": "Шаг 4 из 4: обновления",
             "setup_next": "Далее",
-            "setup_next_subtext": "Перейти к шагу {step} из 3",
+            "setup_next_subtext": "Перейти к шагу {step} из 4",
             "setup_back": "Назад",
-            "setup_back_subtext": "Вернуться к шагу {step} из 3",
+            "setup_back_subtext": "Вернуться к шагу {step} из 4",
             "setup_finish": "Завершить настройку",
             "setup_finish_subtext": "Плагин проверит обновления, установит их при наличии и откроет все настройки.",
             "setup_checking": "Проверяю аккаунт…",
@@ -939,6 +940,14 @@ class LocalizationManager:
             "setup_done": "Начальная настройка завершена",
             "setup_almost_update": "Почти готово, осталось только обновить плагин",
             "setup_finish_update_subtext": "Доступна версия {version}: после проверки плагин обновится и откроет все настройки.",
+            "setup_step_0": "Шаг 1 из 4: начало",
+            "setup_start_new": "Я новый пользователь",
+            "setup_start_new_subtext": "Настроить плагин с нуля: язык, оформление и обновления.",
+            "setup_start_restore": "Восстановить из резервной копии",
+            "setup_start_restore_subtext": "Выбрать файл .pfx_backup в памяти устройства. Пока открыт этот шаг, копию можно открыть и нажатием на файл в чате.",
+            "setup_restored": "Данные восстановлены, завершаю настройку…",
+            "import_kind_export": "Набор конфигураций (.pfx_export)",
+            "backup_target_saved_messages": "Избранное",
             "welcome_banner": "Спасибо, что установили Prefixfy!",
             "welcome_banner_subtext": "Нажмите, чтобы узнать, что умеет плагин и с чего начать.",
             "welcome_title": "Добро пожаловать в Prefixfy",
@@ -1157,10 +1166,10 @@ class LocalizationManager:
             "restore_unavailable": "Restoring isn't available right now",
             "import_kind_title": "What to import?",
             "import_kind_config": "A configuration (.prefixfy)",
-            "import_kind_backup": "A backup or a set of configurations (.pfx_backup)",
+            "import_kind_backup": "A backup (.pfx_backup)",
             "config_export_layout_title": "How to export?",
             "config_export_layout_files": "Separate files ({n}, .prefixfy)",
-            "config_export_layout_bundle": "One file (.pfx_backup)",
+            "config_export_layout_bundle": "One file (.pfx_export)",
             "config_export_encrypt_bundle": "Encrypt the whole file with a password",
             "config_export_done_bundle": "Configurations exported to one file: {n}",
             "restore_export_title": "Import configurations",
@@ -1472,13 +1481,13 @@ class LocalizationManager:
             "resume_done": "Prefixfy is working again",
             "resume_failed": "Couldn’t start the plugin. Turn it off and on again.",
             "wipe_auto_reset_done": "Plugin data was damaged, so the plugin was reset",
-            "setup_step_1": "Step 1 of 3: language",
-            "setup_step_2": "Step 2 of 3: appearance",
-            "setup_step_3": "Step 3 of 3: updates",
+            "setup_step_1": "Step 2 of 4: language",
+            "setup_step_2": "Step 3 of 4: appearance",
+            "setup_step_3": "Step 4 of 4: updates",
             "setup_next": "Next",
-            "setup_next_subtext": "Go to step {step} of 3",
+            "setup_next_subtext": "Go to step {step} of 4",
             "setup_back": "Back",
-            "setup_back_subtext": "Back to step {step} of 3",
+            "setup_back_subtext": "Back to step {step} of 4",
             "setup_finish": "Finish setup",
             "setup_finish_subtext": "The plugin checks for updates, installs them if there are any and opens all settings.",
             "setup_checking": "Checking the account…",
@@ -1486,6 +1495,14 @@ class LocalizationManager:
             "setup_done": "Initial setup complete",
             "setup_almost_update": "Almost done, only the plugin update is left",
             "setup_finish_update_subtext": "Version {version} is available: after the check the plugin updates itself and opens all settings.",
+            "setup_step_0": "Step 1 of 4: getting started",
+            "setup_start_new": "I'm a new user",
+            "setup_start_new_subtext": "Set up the plugin from scratch: language, appearance and updates.",
+            "setup_start_restore": "Restore from a backup",
+            "setup_start_restore_subtext": "Pick a .pfx_backup file on the device. While this step is open, you can also tap a backup file in a chat.",
+            "setup_restored": "Data restored, finishing the setup…",
+            "import_kind_export": "A set of configurations (.pfx_export)",
+            "backup_target_saved_messages": "Saved Messages",
             "welcome_banner": "Thanks for installing Prefixfy!",
             "welcome_banner_subtext": "Tap to see what the plugin can do and how to start.",
             "welcome_title": "Welcome to Prefixfy",
@@ -1704,10 +1721,10 @@ class LocalizationManager:
             "restore_unavailable": "現在は復元できません",
             "import_kind_title": "何をインポートしますか？",
             "import_kind_config": "設定セット（.prefixfy）",
-            "import_kind_backup": "バックアップまたは設定セットのまとめ（.pfx_backup）",
+            "import_kind_backup": "バックアップ（.pfx_backup）",
             "config_export_layout_title": "エクスポート方法",
             "config_export_layout_files": "個別のファイル（{n} 件、.prefixfy）",
-            "config_export_layout_bundle": "1 つのファイル（.pfx_backup）",
+            "config_export_layout_bundle": "1 つのファイル（.pfx_export）",
             "config_export_encrypt_bundle": "ファイル全体をパスワードで暗号化",
             "config_export_done_bundle": "設定セットを 1 つのファイルにエクスポートしました: {n}",
             "restore_export_title": "設定セットのインポート",
@@ -2019,13 +2036,13 @@ class LocalizationManager:
             "resume_done": "Prefixfy が再び動作しています",
             "resume_failed": "プラグインを起動できませんでした。オフにしてからオンにしてください。",
             "wipe_auto_reset_done": "プラグインのデータが壊れていたため、リセットしました",
-            "setup_step_1": "ステップ 1/3：言語",
-            "setup_step_2": "ステップ 2/3：装飾",
-            "setup_step_3": "ステップ 3/3：アップデート",
+            "setup_step_1": "ステップ 2/4：言語",
+            "setup_step_2": "ステップ 3/4：装飾",
+            "setup_step_3": "ステップ 4/4：アップデート",
             "setup_next": "次へ",
-            "setup_next_subtext": "ステップ {step}/3 へ進む",
+            "setup_next_subtext": "ステップ {step}/4 へ進む",
             "setup_back": "戻る",
-            "setup_back_subtext": "ステップ {step}/3 に戻る",
+            "setup_back_subtext": "ステップ {step}/4 に戻る",
             "setup_finish": "セットアップを完了",
             "setup_finish_subtext": "アップデートを確認し、あればインストールしてから、すべての設定を開きます。",
             "setup_checking": "アカウントを確認しています…",
@@ -2033,6 +2050,14 @@ class LocalizationManager:
             "setup_done": "初期設定が完了しました",
             "setup_almost_update": "あと少しです。残りはプラグインの更新だけです",
             "setup_finish_update_subtext": "バージョン {version} があります。確認後にプラグインを更新し、すべての設定を開きます。",
+            "setup_step_0": "ステップ 1/4：はじめに",
+            "setup_start_new": "新しく使い始める",
+            "setup_start_new_subtext": "言語、装飾、アップデートを最初から設定します。",
+            "setup_start_restore": "バックアップから復元",
+            "setup_start_restore_subtext": "端末内の .pfx_backup ファイルを選びます。このステップの間は、チャット内のバックアップファイルをタップしても開けます。",
+            "setup_restored": "データを復元しました。セットアップを完了しています…",
+            "import_kind_export": "設定セットのまとめ（.pfx_export）",
+            "backup_target_saved_messages": "保存済みメッセージ",
             "welcome_banner": "Prefixfy をインストールしていただきありがとうございます！",
             "welcome_banner_subtext": "タップして、できることと始め方を確認しましょう。",
             "welcome_title": "Prefixfy へようこそ",
@@ -2251,10 +2276,10 @@ class LocalizationManager:
             "restore_unavailable": "지금은 복원할 수 없습니다",
             "import_kind_title": "무엇을 가져올까요?",
             "import_kind_config": "구성(.prefixfy)",
-            "import_kind_backup": "백업 또는 구성 묶음(.pfx_backup)",
+            "import_kind_backup": "백업(.pfx_backup)",
             "config_export_layout_title": "어떻게 내보낼까요?",
             "config_export_layout_files": "개별 파일({n}개, .prefixfy)",
-            "config_export_layout_bundle": "파일 하나(.pfx_backup)",
+            "config_export_layout_bundle": "파일 하나(.pfx_export)",
             "config_export_encrypt_bundle": "파일 전체를 비밀번호로 암호화",
             "config_export_done_bundle": "구성을 파일 하나로 내보냈습니다: {n}",
             "restore_export_title": "구성 가져오기",
@@ -2566,13 +2591,13 @@ class LocalizationManager:
             "resume_done": "Prefixfy가 다시 작동합니다",
             "resume_failed": "플러그인을 시작하지 못했습니다. 껐다가 다시 켜세요.",
             "wipe_auto_reset_done": "플러그인 데이터가 손상되어 초기화했습니다",
-            "setup_step_1": "1/3단계: 언어",
-            "setup_step_2": "2/3단계: 꾸미기",
-            "setup_step_3": "3/3단계: 업데이트",
+            "setup_step_1": "2/4단계: 언어",
+            "setup_step_2": "3/4단계: 꾸미기",
+            "setup_step_3": "4/4단계: 업데이트",
             "setup_next": "다음",
-            "setup_next_subtext": "{step}/3단계로 이동",
+            "setup_next_subtext": "{step}/4단계로 이동",
             "setup_back": "이전",
-            "setup_back_subtext": "{step}/3단계로 돌아가기",
+            "setup_back_subtext": "{step}/4단계로 돌아가기",
             "setup_finish": "설정 완료",
             "setup_finish_subtext": "업데이트를 확인해 있으면 설치하고, 전체 설정을 엽니다.",
             "setup_checking": "계정을 확인하는 중…",
@@ -2580,6 +2605,14 @@ class LocalizationManager:
             "setup_done": "초기 설정을 마쳤습니다",
             "setup_almost_update": "거의 다 됐습니다. 플러그인 업데이트만 남았습니다",
             "setup_finish_update_subtext": "{version} 버전이 있습니다. 확인 후 플러그인을 업데이트하고 전체 설정을 엽니다.",
+            "setup_step_0": "1/4단계: 시작",
+            "setup_start_new": "새 사용자입니다",
+            "setup_start_new_subtext": "언어, 꾸미기, 업데이트를 처음부터 설정합니다.",
+            "setup_start_restore": "백업에서 복원",
+            "setup_start_restore_subtext": "기기에서 .pfx_backup 파일을 선택합니다. 이 단계가 열려 있는 동안에는 채팅의 백업 파일을 눌러서 열 수도 있습니다.",
+            "setup_restored": "데이터를 복원했습니다. 설정을 마치는 중…",
+            "import_kind_export": "구성 묶음(.pfx_export)",
+            "backup_target_saved_messages": "저장한 메시지",
             "welcome_banner": "Prefixfy를 설치해 주셔서 감사합니다!",
             "welcome_banner_subtext": "눌러서 플러그인으로 할 수 있는 일과 시작 방법을 확인하세요.",
             "welcome_title": "Prefixfy에 오신 것을 환영합니다",
@@ -2798,10 +2831,10 @@ class LocalizationManager:
             "restore_unavailable": "La restauration n’est pas disponible pour le moment",
             "import_kind_title": "Qu’importer ?",
             "import_kind_config": "Une configuration (.prefixfy)",
-            "import_kind_backup": "Une sauvegarde ou un lot de configurations (.pfx_backup)",
+            "import_kind_backup": "Une sauvegarde (.pfx_backup)",
             "config_export_layout_title": "Comment exporter ?",
             "config_export_layout_files": "Fichiers séparés ({n}, .prefixfy)",
-            "config_export_layout_bundle": "Un seul fichier (.pfx_backup)",
+            "config_export_layout_bundle": "Un seul fichier (.pfx_export)",
             "config_export_encrypt_bundle": "Chiffrer tout le fichier avec un mot de passe",
             "config_export_done_bundle": "Configurations exportées dans un seul fichier : {n}",
             "restore_export_title": "Importer des configurations",
@@ -3113,13 +3146,13 @@ class LocalizationManager:
             "resume_done": "Prefixfy fonctionne de nouveau",
             "resume_failed": "Impossible de démarrer le plugin. Désactivez-le puis réactivez-le.",
             "wipe_auto_reset_done": "Les données du plugin étaient endommagées, il a donc été réinitialisé",
-            "setup_step_1": "Étape 1 sur 3 : langue",
-            "setup_step_2": "Étape 2 sur 3 : apparence",
-            "setup_step_3": "Étape 3 sur 3 : mises à jour",
+            "setup_step_1": "Étape 2 sur 4 : langue",
+            "setup_step_2": "Étape 3 sur 4 : apparence",
+            "setup_step_3": "Étape 4 sur 4 : mises à jour",
             "setup_next": "Suivant",
-            "setup_next_subtext": "Passer à l’étape {step} sur 3",
+            "setup_next_subtext": "Passer à l’étape {step} sur 4",
             "setup_back": "Retour",
-            "setup_back_subtext": "Revenir à l’étape {step} sur 3",
+            "setup_back_subtext": "Revenir à l’étape {step} sur 4",
             "setup_finish": "Terminer la configuration",
             "setup_finish_subtext": "Le plugin recherche des mises à jour, les installe s’il y en a et ouvre tous les réglages.",
             "setup_checking": "Vérification du compte…",
@@ -3127,6 +3160,14 @@ class LocalizationManager:
             "setup_done": "Configuration initiale terminée",
             "setup_almost_update": "Presque terminé, il ne reste qu’à mettre à jour le plugin",
             "setup_finish_update_subtext": "La version {version} est disponible : après la vérification, le plugin se met à jour et ouvre tous les réglages.",
+            "setup_step_0": "Étape 1 sur 4 : démarrage",
+            "setup_start_new": "Je suis un nouvel utilisateur",
+            "setup_start_new_subtext": "Configurer le plugin de zéro : langue, apparence et mises à jour.",
+            "setup_start_restore": "Restaurer depuis une sauvegarde",
+            "setup_start_restore_subtext": "Choisir un fichier .pfx_backup sur l’appareil. Tant que cette étape est ouverte, vous pouvez aussi toucher un fichier de sauvegarde dans un chat.",
+            "setup_restored": "Données restaurées, fin de la configuration…",
+            "import_kind_export": "Un lot de configurations (.pfx_export)",
+            "backup_target_saved_messages": "Messages enregistrés",
             "welcome_banner": "Merci d’avoir installé Prefixfy !",
             "welcome_banner_subtext": "Touchez pour découvrir ce que fait le plugin et comment commencer.",
             "welcome_title": "Bienvenue dans Prefixfy",
@@ -8402,6 +8443,8 @@ def unlock_container(source: str, target: str, password: str, limit: int = LOCKE
 
 BACKUP_EXTENSION = ".pfx_backup"
 BACKUP_MAGIC = b"PFXBAK01"
+EXPORT_EXTENSION = ".pfx_export"
+EXPORT_MAGIC = b"PFXEXP01"
 BACKUP_VERSION = 1
 BACKUP_HEADER = struct.Struct(">8sBBHI")
 BACKUP_MAX_MANIFEST = 256 * 1024
@@ -8567,7 +8610,7 @@ def write_backup_archive(target: str, parts: List[Tuple[Dict[str, Any], str]], c
     """56.0.0: файл PFXBAK01: полная резервная копия (purpose="backup") или набор конфигураций ("export")."""
     if not parts or len(parts) > BACKUP_MAX_PARTS:
         raise ValueError("bad number of backup parts")
-    _write_tagged(target, BACKUP_MAGIC, {
+    _write_tagged(target, EXPORT_MAGIC if purpose == "export" else BACKUP_MAGIC, {
         "format": BACKUP_VERSION, "created": int(created if created is not None else time.time()), "build": __build__,
         "purpose": purpose,
     }, parts, BACKUP_MAX_BYTES, BACKUP_MAX_MANIFEST)
@@ -8610,14 +8653,22 @@ def _valid_backup_part(entry) -> bool:
 
 
 def read_backup_manifest(path: str) -> Tuple[Dict[str, Any], List[Tuple[Dict[str, Any], int]]]:
-    """56.0.0: проверить файл PFXBAK01 целиком и вернуть сведения о копии и смещения частей."""
-    manifest, layout = _read_tagged(path, BACKUP_MAGIC, BACKUP_MAX_BYTES, BACKUP_MAX_MANIFEST, BACKUP_MAX_PARTS,
-                                    _valid_backup_part, BackupFormatError)
+    """Проверить файл PFXBAK01 (.pfx_backup) или PFXEXP01 (.pfx_export) целиком и вернуть сведения и смещения частей."""
+    try:
+        with open(path, "rb") as handle:
+            magic = handle.read(len(BACKUP_MAGIC))
+    except OSError as exc:
+        raise BackupFormatError("file is unreadable") from exc
+    exported = magic == EXPORT_MAGIC
+    validator = (lambda entry: _valid_backup_part(entry) and entry.get("kind") == "config") if exported \
+        else _valid_backup_part
+    manifest, layout = _read_tagged(path, EXPORT_MAGIC if exported else BACKUP_MAGIC, BACKUP_MAX_BYTES,
+                                    BACKUP_MAX_MANIFEST, BACKUP_MAX_PARTS, validator, BackupFormatError)
     created = manifest.get("created")
     info = {
         "created": created if isinstance(created, int) and not isinstance(created, bool) and created > 0 else 0,
         "build": as_text(manifest.get("build"))[:64],
-        "purpose": "export" if manifest.get("purpose") == "export" else "backup",
+        "purpose": "export" if exported or manifest.get("purpose") == "export" else "backup",
     }
     return info, layout
 
@@ -9053,10 +9104,12 @@ class ConfigTransfer:
         self._toast(key, fragment, **kwargs)
         return True
 
-    def _import_locked(self, fragment=None) -> bool:
-        """Импорт конфигураций закрыт, пока не завершена начальная настройка. При любой ошибке проверки: закрыто."""
+    def _import_locked(self, fragment=None, setup_restore: bool = False) -> bool:
+        """Импорт конфигураций закрыт, пока не завершена начальная настройка. При любой ошибке проверки: закрыто.
+        57.0.0: на шаге «Начало» открыто восстановление резервной копии (setup_restore)."""
         try:
-            done = self.plugin._setup_stage() >= SETUP_DONE
+            stage = self.plugin._setup_stage()
+            done = stage >= SETUP_DONE or (setup_restore and stage == SETUP_START)
         except Exception:
             done = False
         if done:
@@ -9140,15 +9193,16 @@ class ConfigTransfer:
             bld.dismiss()
             if which == 0:
                 self._show_selection("import")
-            elif which == 1:
+            elif which in (1, 2):
                 self._request_backup_import()
 
-        builder.set_items([self._tr("import_kind_config"), self._tr("import_kind_backup")], chosen)
+        builder.set_items([self._tr("import_kind_config"), self._tr("import_kind_export"),
+                           self._tr("import_kind_backup")], chosen)
         builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
         self.plugin._show_builder(builder)
 
     def _request_backup_import(self):
-        if self._import_locked():
+        if self._import_locked(setup_restore=True):
             return
         _, activity = self._activity()
         if not activity:
@@ -9222,7 +9276,8 @@ class ConfigTransfer:
 
     def _finish_backup_import(self, result_code, data):
         fragment, _ = self._activity()
-        if self._blocked(fragment) or self._import_locked(fragment) or not FEATURES.enabled("backup_restore"):
+        if (self._blocked(fragment) or self._import_locked(fragment, setup_restore=True)
+                or not FEATURES.enabled("backup_restore")):
             return
         uri = data.getData() if (result_code == Activity.RESULT_OK and data is not None) else None
         if uri is None:
@@ -10030,7 +10085,7 @@ class ConfigTransfer:
             self._ask_destination(items[: self.EXPORT_MAX_CONFIGS], device=False)
 
     def _export_deliver_bundle(self, items, password: Optional[str]):
-        """56.0.0: несколько конфигураций одним файлом .pfx_backup (PFXBAK01, purpose="export")."""
+        """Несколько конфигураций одним файлом .pfx_export (PFXEXP01)."""
         _, activity = self._activity()
         if not items or not activity or self._blocked(export=True):
             return
@@ -10057,7 +10112,7 @@ class ConfigTransfer:
     def build_bundle_file(self, items, password: Optional[str], directory: str) -> str:
         configurations = self.plugin.configurations
         stamp = time.strftime("%Y%m%d_%H%M%S")
-        final = os.path.join(directory, f"Prefixfy_configs_{stamp}_{uuid.uuid4().hex[:4]}{BACKUP_EXTENSION}")
+        final = os.path.join(directory, f"Prefixfy_configs_{stamp}_{uuid.uuid4().hex[:4]}{EXPORT_EXTENSION}")
         temps: List[str] = []
         try:
             parts = []
@@ -10106,7 +10161,7 @@ class ConfigTransfer:
         intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
         intent.addCategory(Intent.CATEGORY_OPENABLE)
         intent.setType("application/octet-stream")
-        intent.putExtra(Intent.EXTRA_TITLE, "Prefixfy_configs" + BACKUP_EXTENSION)
+        intent.putExtra(Intent.EXTRA_TITLE, "Prefixfy_configs" + EXPORT_EXTENSION)
         self._awaiting = self.CONFIG_EXPORT_REQUEST_CODE
         activity.startActivityForResult(intent, self.CONFIG_EXPORT_REQUEST_CODE)
 
@@ -11458,7 +11513,10 @@ class ConfigurationsManager:
 
     def _setup_finished(self) -> bool:
         try:
-            return self.plugin._setup_stage() >= SETUP_DONE
+            if self.plugin._setup_stage() >= SETUP_DONE:
+                return True
+            restore = getattr(self.plugin, "restore", None)
+            return bool(restore is not None and restore.restoring and restore.setup_window())
         except Exception:
             return False
 
@@ -13084,7 +13142,7 @@ _WIPE_MEDIA_RESET = {
 }
 _WIPE_INTERNAL_KEYS = {
     SCHEMA_KEY: SCHEMA_VERSION, CHAT_COUNTS_KEY: "", COUNTER_KEY: 0,
-    SETUP_STAGE_KEY: 1, SETUP_SEEN_KEY: 1, WELCOME_UNTIL_KEY: 0, UPDATED_UNTIL_KEY: 0, UPDATED_NOTES_KEY: "",
+    SETUP_STAGE_KEY: SETUP_START, SETUP_SEEN_KEY: 1, WELCOME_UNTIL_KEY: 0, UPDATED_UNTIL_KEY: 0, UPDATED_NOTES_KEY: "",
     SETUP_UPDATE_AT_KEY: 0, DEBUG_ENABLED_KEY: False, DEBUG_RECORDING_KEY: False,
     BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "",
     BACKUP_ENCRYPT_KEY: False, BACKUP_SECRET_KEY: "", BACKUP_LAST_KEY: 0, BACKUP_RESULT_KEY: "",
@@ -13238,9 +13296,9 @@ def _wipe_settings(plugin, opt_out: bool):
     plugin._counter_state = None
     for _attempt in range(3):
         try:
-            if plugin.get_setting(SETUP_STAGE_KEY, None) == 1:
+            if plugin.get_setting(SETUP_STAGE_KEY, None) == SETUP_START:
                 break
-            plugin.set_setting(SETUP_STAGE_KEY, 1)
+            plugin.set_setting(SETUP_STAGE_KEY, SETUP_START)
         except Exception as exc:
             plugin.log(f"Prefixfy wipe: setup stage was not restored: {exc}")
     try:
@@ -15406,13 +15464,14 @@ class BackupManager:
 
 
 class BackupRestore:
-    """56.0.0: открытие файла .pfx_backup и выборочное восстановление его частей."""
+    """Открытие файлов .pfx_backup и .pfx_export и выборочное восстановление их частей."""
 
     LINKS_SHOWN = 10
 
     def __init__(self, plugin):
         self.plugin = plugin
-        self._file_secret = None
+        self._file_secrets: Dict[str, Any] = {}
+        self.restoring = False
 
     @property
     def transfer(self):
@@ -15425,28 +15484,36 @@ class BackupRestore:
         self.plugin._toast(key, fragment, **kwargs)
 
     def register(self):
-        if self._file_secret:
-            return
-        try:
-            self._file_secret = self.plugin.add_file_hook(
-                FilesController.FileInfo(ext=BACKUP_EXTENSION[1:], on_click=self._on_file_click))
-        except Exception as exc:
-            self.plugin.log(f"Prefixfy backup file handler registration failed: {exc}")
-            self._file_secret = None
+        for extension in (BACKUP_EXTENSION, EXPORT_EXTENSION):
+            ext = extension[1:]
+            if self._file_secrets.get(ext):
+                continue
+            try:
+                self._file_secrets[ext] = self.plugin.add_file_hook(
+                    FilesController.FileInfo(ext=ext, on_click=self._on_file_click))
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy {ext} file handler registration failed: {exc}")
 
     def unregister(self):
-        secret = self._file_secret
-        if not secret:
-            return
-        try:
-            self.plugin.remove_file_hook(BACKUP_EXTENSION[1:], secret)
-            self._file_secret = None
-        except Exception as exc:
-            self.plugin.log(f"Prefixfy backup file handler unregistration failed: {exc}")
+        for ext, secret in list(self._file_secrets.items()):
+            if not secret:
+                continue
+            try:
+                self.plugin.remove_file_hook(ext, secret)
+                self._file_secrets.pop(ext, None)
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy {ext} file handler unregistration failed: {exc}")
 
-    def _gate(self, fragment) -> bool:
+    def setup_window(self) -> bool:
+        """57.0.0: на первом шаге мастера («Начало») открыто только восстановление .pfx_backup."""
+        try:
+            return self.plugin._setup_stage() == SETUP_START
+        except Exception:
+            return False
+
+    def _gate(self, fragment, setup_restore: bool = False) -> bool:
         transfer = self.transfer
-        if transfer._blocked(fragment) or transfer._import_locked(fragment):
+        if transfer._blocked(fragment) or transfer._import_locked(fragment, setup_restore=setup_restore):
             return False
         if not FEATURES.on("config_import") or not FEATURES.enabled("backup_restore"):
             self._toast("restore_unavailable", fragment)
@@ -15455,7 +15522,7 @@ class BackupRestore:
 
     def _on_file_click(self, args):
         fragment = getattr(args, "parent_fragment", None) or get_last_fragment()
-        if not self._gate(fragment):
+        if not self._gate(fragment, setup_restore=True):
             return
         try:
             path = args.file.getAbsolutePath()
@@ -15490,6 +15557,12 @@ class BackupRestore:
                         return
                     drop_source()
                 info, layout = read_backup_manifest(plain)
+                if self.plugin._setup_stage() < SETUP_DONE and info.get("purpose") != "backup":
+                    if own:
+                        discard_file(plain)
+                    drop_source()
+                    self._toast("config_import_locked", fragment)
+                    return
             except Exception as exc:
                 if own:
                     discard_file(plain)
@@ -15628,9 +15701,44 @@ class BackupRestore:
             return [as_text((record or {}).get("name")) for record in records.values()]
 
     def _apply(self, configs, states, fragment):
-        if self.transfer._import_locked(fragment):
+        in_setup = self.setup_window()
+        if self.transfer._import_locked(fragment, setup_restore=True):
             self._discard(configs)
             return
+        plugin = self.plugin
+        done = failed = 0
+        self.restoring = in_setup
+        try:
+            done, failed = self._apply_parts(configs, states)
+        finally:
+            self.restoring = False
+        trace_action("restore", done=done, failed=failed, setup=in_setup)
+        skip_wizard = False
+        if in_setup and done and self.setup_window():
+            try:
+                plugin._setup_set_stage(SETUP_STAGE_COUNT, reload_settings=False)
+                skip_wizard = True
+            except Exception as exc:
+                plugin.log(f"Prefixfy setup stage after restore failed: {exc}")
+        try:
+            plugin.refresh_chat_menu_item()
+        except Exception:
+            pass
+        plugin.reload_settings_ui()
+        if skip_wizard:
+            self._toast("setup_restored", fragment)
+            try:
+                plugin._setup_finish()
+            except Exception as exc:
+                plugin.log(f"Prefixfy setup finish after restore failed: {exc}")
+        elif failed and done:
+            self._toast("restore_partial", fragment, done=done, failed=failed)
+        elif failed:
+            self._toast("restore_failed", fragment)
+        else:
+            self._toast("restore_done", fragment, n=done)
+
+    def _apply_parts(self, configs, states) -> Tuple[int, int]:
         plugin = self.plugin
         done = failed = 0
         try:
@@ -15662,18 +15770,7 @@ class BackupRestore:
             except Exception as exc:
                 failed += 1
                 plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
-        trace_action("restore", done=done, failed=failed)
-        try:
-            plugin.refresh_chat_menu_item()
-        except Exception:
-            pass
-        plugin.reload_settings_ui()
-        if failed and done:
-            self._toast("restore_partial", fragment, done=done, failed=failed)
-        elif failed:
-            self._toast("restore_failed", fragment)
-        else:
-            self._toast("restore_done", fragment, n=done)
+        return done, failed
 
     def apply_state(self, part_id: str, value: Dict[str, Any], present) -> bool:
         plugin = self.plugin
@@ -17775,7 +17872,34 @@ class PrefixfyPlugin(BasePlugin):
                 self._toast("chat_pick_failed")
             self.reload_settings_ui()
 
-        self.transfer.pick_chat(picked)
+        def saved():
+            try:
+                account, user_id = self.transfer._saved_messages_target()
+            except Exception as exc:
+                self.log(f"Prefixfy backup Saved Messages target failed: {exc}")
+                self._toast("chat_pick_failed")
+                return
+            picked(account, user_id, self._tr("backup_target_saved_messages"))
+
+        if not FEATURES.enabled("export_any_chat"):
+            saved()
+            return
+        activity = self._dialog_activity(None)
+        if not activity:
+            return
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("backup_target"))
+
+        def chosen(bld, which):
+            bld.dismiss()
+            if which == 0:
+                saved()
+            elif which == 1:
+                self.transfer.pick_chat(picked)
+
+        builder.set_items([self._tr("config_export_to_saved"), self._tr("config_export_to_chat")], chosen)
+        builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
+        self._show_builder(builder)
 
     def _backup_hours_changed(self, index):
         self.set_setting(BACKUP_HOURS_KEY, clamp_int(index, BACKUP_HOURS_DEFAULT - 1, 0, BACKUP_HOURS_MAX - BACKUP_HOURS_MIN),
@@ -18787,7 +18911,7 @@ class PrefixfyPlugin(BasePlugin):
 
     @staticmethod
     def _setup_valid_stage(raw) -> bool:
-        return not isinstance(raw, bool) and isinstance(raw, int) and 1 <= raw <= SETUP_DONE
+        return not isinstance(raw, bool) and isinstance(raw, int) and SETUP_START <= raw <= SETUP_DONE
 
     def _setup_init(self):
         """Первичное состояние мастера.
@@ -18806,7 +18930,7 @@ class PrefixfyPlugin(BasePlugin):
                 not seen and LegacyMigration.preexisting_install(self)
                 and os.path.isdir(os.path.join(get_plugins_dir(), ConfigurationsManager.STORE_DIR_NAME))
             )
-            self.set_setting(SETUP_STAGE_KEY, SETUP_DONE if legacy else 1, reload_settings=False)
+            self.set_setting(SETUP_STAGE_KEY, SETUP_DONE if legacy else SETUP_START, reload_settings=False)
             self.set_setting(SETUP_SEEN_KEY, 1, reload_settings=False)
         except Exception as exc:
             self.log(f"Prefixfy setup state init failed: {exc}")
@@ -18823,15 +18947,15 @@ class PrefixfyPlugin(BasePlugin):
             self._setup_gate_state = ""
             self._language_ui_invalidate()
             try:
-                self.set_setting(SETUP_STAGE_KEY, 1, reload_settings=False)
+                self.set_setting(SETUP_STAGE_KEY, SETUP_START, reload_settings=False)
             except Exception as exc:
                 self.log(f"Prefixfy setup stage restore failed: {exc}")
-            return 1
+            return SETUP_START
         return raw
 
     def _setup_set_stage(self, stage: int, reload_settings: bool = True):
         """Этапы 1..SETUP_STAGE_COUNT. «Завершено» пишет только _setup_complete после проверки аккаунта."""
-        stage = clamp_int(stage, 1, 1, SETUP_STAGE_COUNT)
+        stage = clamp_int(stage, SETUP_START, SETUP_START, SETUP_STAGE_COUNT)
         self.set_setting(SETUP_STAGE_KEY, stage, reload_settings=reload_settings)
 
     def _setup_complete(self):
@@ -19016,8 +19140,8 @@ class PrefixfyPlugin(BasePlugin):
             current = self._setup_stage()
             if current >= SETUP_DONE:
                 return
-            stage = clamp_int(stage, 1, 1, SETUP_STAGE_COUNT)
-            if stage > current + 1:
+            stage = clamp_int(stage, SETUP_START, SETUP_START, SETUP_STAGE_COUNT)
+            if stage > current + 1 and not (current == SETUP_START and stage == 2 and not has_language_choice()):
                 return
             self._setup_set_stage(stage)
         except Exception as exc:
@@ -19118,13 +19242,15 @@ class PrefixfyPlugin(BasePlugin):
                     icon=self._icon("msg_retry"), on_click=lambda *_: None,
                 )]
         language_choice = has_language_choice()
-        if stage <= 1 and not language_choice:
+        if stage == 1 and not language_choice:
             stage = 2
             try:
                 self._setup_set_stage(2, reload_settings=False)
             except Exception as exc:
                 self.log(f"Prefixfy setup stage change failed: {exc}")
-        stage = max(1, min(SETUP_STAGE_COUNT, stage))
+        stage = max(SETUP_START, min(SETUP_STAGE_COUNT, stage))
+        if stage == SETUP_START:
+            return self._settings_setup_start(language_choice)
         if stage == 1:
             body = self._section_body(self._settings_language())
         elif stage == 2:
@@ -19137,7 +19263,7 @@ class PrefixfyPlugin(BasePlugin):
         if stage < SETUP_STAGE_COUNT:
             next_stage = stage + 1
             items.append(self._setup_button(
-                tr("setup_next"), tr("setup_next_subtext", step=next_stage), forward,
+                tr("setup_next"), tr("setup_next_subtext", step=next_stage + 1), forward,
                 lambda *_, _to=next_stage: self._setup_go(_to), accent=True,
             ))
         else:
@@ -19148,12 +19274,32 @@ class PrefixfyPlugin(BasePlugin):
                 tr("setup_finish"), finish_subtext, self._icon("msg_check", self._icon("msg_retry")),
                 self._setup_finish, accent=True,
             ))
-        if stage > 1 and not (stage == 2 and not language_choice):
-            back_stage = stage - 1
-            items.append(Divider())
+        back_stage = stage - 1
+        if back_stage == 1 and not language_choice:
+            back_stage = SETUP_START
+        items.append(Divider())
+        items.append(self._setup_button(
+            tr("setup_back"), tr("setup_back_subtext", step=back_stage + 1), backward,
+            lambda *_, _to=back_stage: self._setup_go(_to),
+        ))
+        return items
+
+    def _settings_setup_start(self, language_choice: bool) -> List[Any]:
+        """57.0.0: шаг 1 из 4 — начать с нуля или восстановить резервную копию .pfx_backup."""
+        tr = self._tr
+        first = 1 if language_choice else 2
+        items: List[Any] = [
+            Header(text=tr("setup_step_0")),
+            self._setup_button(
+                tr("setup_start_new"), tr("setup_start_new_subtext"),
+                self._icon("msg_arrowright", self._icon("msg_forward", "msg_retry")),
+                lambda *_: self._setup_go(first), accent=True,
+            ),
+        ]
+        if FEATURES.enabled("backup_restore"):
             items.append(self._setup_button(
-                tr("setup_back"), tr("setup_back_subtext", step=back_stage), backward,
-                lambda *_, _to=back_stage: self._setup_go(_to),
+                tr("setup_start_restore"), tr("setup_start_restore_subtext"),
+                self._icon("msg_download", "msg_saved"), lambda *_: self.transfer._request_backup_import(),
             ))
         return items
 
