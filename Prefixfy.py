@@ -101,8 +101,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "58.0.0"
-__build__ = "58.0.0_20261204.1_115"
+__version__ = "58.1.0"
+__build__ = "58.1.0_20261204.2_118"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -12231,8 +12231,33 @@ _HEX128_RE = re.compile(r"[0-9a-f]{128}")
 _MANIFEST_FILE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._\-]{0,79}")
 
 
+BUILD_CHANNEL_PREFIXES = {"RELEASE": "release", "BETA": "beta"}
+BUILD_CHANNEL_RELEASE = "release"
+UPDATE_CHANNEL = BUILD_CHANNEL_RELEASE
+_BUILD_PREFIX_RE = re.compile(r"(RELEASE|BETA)-(.*)", re.S)
+
+
+def split_build(value) -> Tuple[str, str]:
+    """Метка сборки с префиксом канала (RELEASE-/BETA-) или без него: (канал, метка без префикса).
+    Метка без префикса - стабильный канал."""
+    text = as_text(value).strip()
+    match = _BUILD_PREFIX_RE.fullmatch(text)
+    if match is None:
+        return BUILD_CHANNEL_RELEASE, text
+    return BUILD_CHANNEL_PREFIXES[match.group(1)], match.group(2)
+
+
+def build_channel(value) -> str:
+    return split_build(value)[0]
+
+
+def same_build(first, second) -> bool:
+    left, right = parse_version(first), parse_version(second)
+    return bool(left) and left == right and build_channel(first) == build_channel(second)
+
+
 def parse_version(value) -> Tuple[int, ...]:
-    match = _VERSION_RE.fullmatch(as_text(value).strip())
+    match = _VERSION_RE.fullmatch(split_build(value)[1])
     if match is None:
         return ()
     return tuple(int(part) for part in match.groups() if part is not None)
@@ -12453,9 +12478,15 @@ def verify_manifest(raw: bytes) -> Dict[str, Any]:
     signed, body = _verify_signed(raw, MANIFEST_DOMAIN, "manifest")
     if _manifest_int(body, "format") != MANIFEST_FORMAT:
         raise ValueError("unsupported manifest format")
-    version = parse_version(body.get("version"))
+    label = as_text(body.get("version")).strip()
+    version = parse_version(label)
     if not version:
         raise ValueError("manifest: bad version")
+    channel = build_channel(label)
+    if "channel" in body and body.get("channel") != channel:
+        raise ValueError("manifest: channel does not match the build label")
+    if channel != UPDATE_CHANNEL:
+        raise ValueError(f"manifest: {channel} channel is not supported by this build")
     sha256 = as_text(body.get("sha256"))
     sha512 = as_text(body.get("sha512"))
     name = as_text(body.get("file"))
@@ -12480,6 +12511,8 @@ def verify_manifest(raw: bytes) -> Dict[str, Any]:
         "serial": serial,
         "issued_at": issued_at,
         "version": version,
+        "label": label,
+        "channel": channel,
         "sha256": sha256,
         "sha512": sha512,
         "size": size,
@@ -13115,7 +13148,8 @@ def _slot_verified_bytes(meta: Dict[str, Any], role: str) -> bytes:
             raise ValueError("staged slot does not match the signed manifest")
         if info["sha512"] and not hmac.compare_digest(hashlib.sha512(blob).hexdigest(), info["sha512"]):
             raise ValueError("staged slot does not match the signed manifest")
-        if tuple(info["version"]) != parse_version(meta.get("version")) or info["serial"] != meta.get("serial"):
+        if (tuple(info["version"]) != parse_version(meta.get("version")) or info["serial"] != meta.get("serial")
+                or info["channel"] != build_channel(meta.get("version"))):
             raise ValueError("staged slot version differs from the signed manifest")
     source = blob.decode("utf-8")
     if re.search(r'^__id__\s*=\s*"' + re.escape(__id__) + r'"\s*$', source, re.MULTILINE) is None:
@@ -14644,7 +14678,8 @@ class RemoteControl:
         except UnicodeDecodeError as exc:
             raise ValueError("update file is not text") from exc
         match = re.search(r'^__build__\s*=\s*"([^"]+)"', source, re.MULTILINE)
-        if match is None or parse_version(match.group(1)) != state["version"]:
+        if (match is None or parse_version(match.group(1)) != state["version"]
+                or build_channel(match.group(1)) != state.get("channel", BUILD_CHANNEL_RELEASE)):
             raise ValueError("build label differs from the manifest")
         if state["version"] <= parse_version(__build__) and not force:
             raise ValueError("not newer than the installed build")
@@ -14665,7 +14700,7 @@ class RemoteControl:
             if handle.read() == data and not heal:
                 raise ValueError("this version is already installed")
         _slot_store(data, {
-            "role": SLOT_STAGED, "version": format_version(state["version"]), "serial": state["serial"],
+            "role": SLOT_STAGED, "version": state.get("label") or format_version(state["version"]), "serial": state["serial"],
             "sha256": hashlib.sha256(data).hexdigest(), "size": len(data), "heal": bool(heal),
             "manifest": state["signed"],
         })
@@ -14768,7 +14803,7 @@ class RemoteControl:
         """Вызывается новой сборкой после успешной загрузки: считает запуски и подтверждает рабочую версию."""
         self._slot_cleanup_arm()
         data = _ota_read()
-        if data.get("state") != "pending" or data.get("to") != __build__:
+        if data.get("state") != "pending" or not same_build(data.get("to"), __build__):
             return
         boots = _ota_boots(data) + 1
         if boots > OTA_MAX_BOOTS:
@@ -14819,7 +14854,7 @@ class RemoteControl:
         if self._unloaded.is_set():
             return
         data = _ota_read()
-        if data.get("state") == "pending" and data.get("to") == __build__:
+        if data.get("state") == "pending" and same_build(data.get("to"), __build__):
             data["state"] = "ok"
             _ota_write(data, self.plugin.log)
             self.plugin.log(f"Prefixfy OTA: {__build__} confirmed")
@@ -16301,7 +16336,7 @@ class PrefixfyPlugin(BasePlugin):
         except Exception:
             try:
                 data = _ota_read()
-                if data.get("state") == "pending" and data.get("to") == __build__ and _ota_rollback("load failed", self.log):
+                if data.get("state") == "pending" and same_build(data.get("to"), __build__) and _ota_rollback("load failed", self.log):
                     threading.Thread(target=_host_restart_plugin, args=(self.log,), daemon=True).start()
             except Exception:
                 pass
@@ -18815,7 +18850,7 @@ class PrefixfyPlugin(BasePlugin):
         try:
             remote = getattr(self, "remote", None)
             notes = (remote.release_notes() if remote is not None else None) or {}
-            if not notes and as_text(self.get_setting(UPDATED_BUILD_KEY, "")) == __build__:
+            if not notes and same_build(self.get_setting(UPDATED_BUILD_KEY, ""), __build__):
                 raw = self.get_setting(UPDATED_NOTES_KEY, "")
                 notes = parse_changelog(json.loads(raw)) if isinstance(raw, str) and raw else {}
             if not changelog_for_language(notes, self.localization.language()):
@@ -19124,7 +19159,7 @@ class PrefixfyPlugin(BasePlugin):
             f"{tr('about_build_date')}: {date_text}",
             f"{tr('about_build_number')}: {number}",
             f"{tr('about_serial')}: {serial}",
-            f"{tr('about_build_label')}: {format_version(parts) or unknown}",
+            f"{tr('about_build_label')}: {state.get('label') or format_version(parts) or unknown}",
             f"{tr('ota_dl_size')}: {self._ota_size_text(state.get('size'))}",
         ]
         notes = self._ota_changelog_text(state)
@@ -19423,10 +19458,10 @@ class PrefixfyPlugin(BasePlugin):
             data = _ota_read()
             build = parse_version(__build__)
             previous = parse_version(data.get("prev"))
-            if (data.get("state") != "pending" or data.get("to") != __build__ or data.get("heal") is True
+            if (data.get("state") != "pending" or not same_build(data.get("to"), __build__) or data.get("heal") is True
                     or not build or not previous or not previous < build):
                 return
-            if as_text(self.get_setting(UPDATED_BUILD_KEY, "")) == __build__:
+            if same_build(self.get_setting(UPDATED_BUILD_KEY, ""), __build__):
                 return
             try:
                 started = float(self.get_setting(SETUP_UPDATE_AT_KEY, 0) or 0)
@@ -19472,7 +19507,7 @@ class PrefixfyPlugin(BasePlugin):
         lines = []
         if len(parts) >= 3:
             lines.append(f"{tr('about_version')}: {parts[0]}.{parts[1]}.{parts[2]}")
-        label = format_version(parts) if parts else ""
+        label = as_text(__build__).strip() if parts else ""
         if label:
             lines.append(f"{tr('about_build_label')}: {label}")
         notes: Dict[str, Tuple[str, ...]] = {}
