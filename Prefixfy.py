@@ -102,7 +102,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-59.1.0"
-__build__ = "BETA-59.1.0_20261204.4_117"
+__build__ = "BETA-59.1.0_20261204.5_117"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -918,6 +918,9 @@ class LocalizationManager:
             "about_build_number": "Номер сборки за день",
             "about_serial": "Серийный номер",
             "about_build_label": "Полная метка сборки",
+            "about_channel": "Канал выпуска",
+            "about_channel_release": "Стабильная версия",
+            "about_channel_beta": "Бета-версия",
             "about_latest": "Последняя официальная сборка",
             "about_status": "Проверка",
             "about_unknown": "неизвестно",
@@ -1494,6 +1497,9 @@ class LocalizationManager:
             "about_build_number": "Build number of the day",
             "about_serial": "Serial number",
             "about_build_label": "Full build label",
+            "about_channel": "Release channel",
+            "about_channel_release": "Stable version",
+            "about_channel_beta": "Beta version",
             "about_latest": "Latest official build",
             "about_status": "Verification",
             "about_unknown": "unknown",
@@ -2070,6 +2076,9 @@ class LocalizationManager:
             "about_build_number": "その日のビルド番号",
             "about_serial": "シリアル番号",
             "about_build_label": "ビルドラベル（完全）",
+            "about_channel": "リリースチャンネル",
+            "about_channel_release": "安定版",
+            "about_channel_beta": "ベータ版",
             "about_latest": "最新の公式ビルド",
             "about_status": "検証",
             "about_unknown": "不明",
@@ -2646,6 +2655,9 @@ class LocalizationManager:
             "about_build_number": "당일 빌드 번호",
             "about_serial": "일련번호",
             "about_build_label": "전체 빌드 라벨",
+            "about_channel": "릴리스 채널",
+            "about_channel_release": "안정 버전",
+            "about_channel_beta": "베타 버전",
             "about_latest": "최신 공식 빌드",
             "about_status": "검증",
             "about_unknown": "알 수 없음",
@@ -3222,6 +3234,9 @@ class LocalizationManager:
             "about_build_number": "Numéro du build du jour",
             "about_serial": "Numéro de série",
             "about_build_label": "Étiquette complète du build",
+            "about_channel": "Canal de publication",
+            "about_channel_release": "Version stable",
+            "about_channel_beta": "Version bêta",
             "about_latest": "Dernier build officiel",
             "about_status": "Vérification",
             "about_unknown": "inconnu",
@@ -14427,6 +14442,8 @@ class RemoteControl:
             changed = state is not self._state
             self._state = state
         self._save_pin()
+        if getattr(self, "_ota_lock", None) is not None:
+            self._drop_staged_beta()
         if quiet or not changed:
             return changed
         after = self._snapshot()
@@ -14462,19 +14479,31 @@ class RemoteControl:
     def channel_changed(self):
         """Канал переключили в настройках: скачанная бета при уходе со стабильного канала больше не ставится,
         манифест беты подтягивается при переходе на бету."""
-        if self.channel() != BUILD_CHANNEL_BETA:
-            meta = _slot_meta_read()
-            if meta.get("role") == SLOT_STAGED and build_channel(meta.get("version")) == BUILD_CHANNEL_BETA:
-                if self._ota_lock.acquire(blocking=False):
-                    try:
-                        _slot_clear(self.plugin.log)
-                    finally:
-                        self._ota_lock.release()
+        self._drop_staged_beta()
         self._ota_fails = 0
         self._ota_retry_at = 0.0
         self._reselect()
         if self._beta_wanted():
             self.request_refresh(force=True)
+
+    def _drop_staged_beta(self):
+        """Бета-канал недоступен (переключатель выключен или флаг beta_channel отозван): уже скачанная бета
+        в неактивном разделе удаляется, чтобы её нельзя было поставить."""
+        if self.channel() == BUILD_CHANNEL_BETA:
+            return
+        try:
+            meta = _slot_meta_read()
+            if meta.get("role") != SLOT_STAGED or build_channel(meta.get("version")) != BUILD_CHANNEL_BETA:
+                return
+            if not self._ota_lock.acquire(blocking=False):
+                return
+            try:
+                _slot_clear(self.plugin.log)
+            finally:
+                self._ota_lock.release()
+            self.plugin.log(f"Prefixfy: downloaded beta {as_text(meta.get('version'))} removed, beta channel is off")
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy staged beta cleanup failed: {exc}")
 
     def stable_return_state(self) -> Optional[Dict[str, Any]]:
         """Кнопка «Вернуться на стабильную версию сейчас»: выбран стабильный канал, стоит бета, флаг есть,
@@ -19163,11 +19192,17 @@ class PrefixfyPlugin(BasePlugin):
         if latest:
             lines.append(f"{tr('about_latest')}: {latest}")
         lines.append(f"{tr('about_status')}: {tr(status_key)}")
+        lines.append(self._channel_line(__build__))
         text = "\n".join(lines)
         notes = self._about_changelog_block()
         if notes:
             text += "\n\n" + notes
         return text + "\n\n" + tr("about_note")
+
+    def _channel_line(self, label) -> str:
+        tr = self._tr
+        name = tr("about_channel_beta") if build_channel(label) == BUILD_CHANNEL_BETA else tr("about_channel_release")
+        return f"{tr('about_channel')}: {name}"
 
     def _about_changelog_block(self) -> str:
         """50.4.1: «Что нового» для текущей сборки в сведениях о плагине. Сначала проверенный манифест, затем список,
@@ -19485,6 +19520,7 @@ class PrefixfyPlugin(BasePlugin):
             f"{tr('about_serial')}: {serial}",
             f"{tr('about_build_label')}: {state.get('label') or format_version(parts) or unknown}",
             f"{tr('ota_dl_size')}: {self._ota_size_text(state.get('size'))}",
+            self._channel_line(state.get("label") or format_version(parts)),
         ]
         notes = self._ota_changelog_text(state)
         return "\n".join(lines) + ("\n\n" + notes if notes else "") + "\n\n" + tr("ota_dl_warning")
@@ -19955,6 +19991,7 @@ class PrefixfyPlugin(BasePlugin):
         label = as_text(__build__).strip() if parts else ""
         if label:
             lines.append(f"{tr('about_build_label')}: {label}")
+            lines.append(self._channel_line(label))
         notes: Dict[str, Tuple[str, ...]] = {}
         try:
             raw = self.get_setting(UPDATED_NOTES_KEY, "")
