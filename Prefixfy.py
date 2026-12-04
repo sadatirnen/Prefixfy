@@ -101,8 +101,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "58.1.0"
-__build__ = "58.1.0_20261204.2_116"
+__version__ = "RELEASE-59.0.0"
+__build__ = "RELEASE-59.0.0_20261204.3_117"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -146,6 +146,13 @@ UPDATE_ALLOWED_HOSTS = ("raw.githubusercontent.com",)
 UPDATE_MIRRORS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("https://cdn.jsdelivr.net/gh/sadatirnen/Prefixfy@main/", ("cdn.jsdelivr.net", "fastly.jsdelivr.net")),
 )
+UPDATE_BRANCHES = {"release": "main", "beta": "beta"}
+UPDATE_CHANNEL_KEY = "Prefixfy_update_channel"
+BETA_FLAG = "beta_channel"
+REMOTE_BETA_CACHE_FILE = "Prefixfy_remote_beta.json"
+BETA_PIN_FILE = ".pfx_beta_pin"
+CHANNEL_BACKUP_DIR = ".pfx_channel_backups"
+CHANNEL_BACKUP_KEEP = 3
 REMOTE_FORCE_WAIT = 300
 REMOTE_ATTEMPTS = 3
 REMOTE_RETRY_PAUSE = 1.5
@@ -869,6 +876,17 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} установлен. Перезапускаю…",
             "ota_restart_manual": "Prefixfy {version} установлен. Выключите и снова включите плагин, чтобы применить.",
             "ota_modified_found": "Файл плагина изменён. Устанавливаю официальную сборку {version}…",
+            "update_channel": "Получать бета-обновления",
+            "update_channel_subtext": "Новые версии до релиза. Могут работать нестабильно.",
+            "channel_return_now": "Вернуться на стабильную версию сейчас",
+            "channel_waiting_subtext": "Установлена бета {current}. Обновление придёт, когда выйдет стабильная сборка новее неё. Сейчас можно вернуться на {version}.",
+            "channel_return_title": "Вернуться на стабильную версию?",
+            "channel_return_body": "Будет установлена стабильная версия {version}. Она старше текущей беты {current}, поэтому функции из беты могут пропасть.\n\nПеред установкой полная резервная копия (.pfx_backup) сохранится в папке плагина и отправится в «Избранное». Плагин перезапустится.",
+            "channel_return_yes": "Вернуться",
+            "channel_return_started": "Сохраняю резервную копию и устанавливаю стабильную версию…",
+            "beta_revoked_found": "Доступ к бета-версии отозван. Устанавливаю стабильную версию {version}…",
+            "status_beta_revoked": "не пройдена: доступ к бета-версии отозван",
+            "gate_beta_revoked_subtext": "Доступ к бета-версии Prefixfy отозван. Плагин сам установит стабильную версию {version}, а до этого оформление отключено.",
             "ota_failed": "Не удалось обновить: {reason}",
             "ota_busy": "Обновление уже идёт",
             "ota_check_note": "Эта проверка не устанавливает новую версию: придёт уведомление, а установить её можно кнопкой «Скачать» под «Требуется обновление».",
@@ -1434,6 +1452,17 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} installed. Restarting…",
             "ota_restart_manual": "Prefixfy {version} installed. Turn the plugin off and on again to apply it.",
             "ota_modified_found": "The plugin file was modified. Installing the official build {version}…",
+            "update_channel": "Get beta updates",
+            "update_channel_subtext": "New versions before release. They may be unstable.",
+            "channel_return_now": "Return to the stable version now",
+            "channel_waiting_subtext": "Beta {current} is installed. The update arrives once a stable build newer than it is out. You can return to {version} now.",
+            "channel_return_title": "Return to the stable version?",
+            "channel_return_body": "The stable version {version} will be installed. It’s older than the current beta {current}, so beta features may disappear.\n\nBefore installing, a full backup (.pfx_backup) is saved to the plugin folder and sent to Saved Messages. The plugin will restart.",
+            "channel_return_yes": "Return",
+            "channel_return_started": "Saving a backup and installing the stable version…",
+            "beta_revoked_found": "Beta access was revoked. Installing the stable version {version}…",
+            "status_beta_revoked": "failed: beta access was revoked",
+            "gate_beta_revoked_subtext": "Access to the Prefixfy beta was revoked. The plugin will install the stable version {version} itself; until then styling is off.",
             "ota_failed": "Update failed: {reason}",
             "ota_busy": "An update is already in progress",
             "ota_check_note": "This check doesn’t install a new version: you’ll get a notice, and you can install it with “Download” under “Update required”.",
@@ -1999,6 +2028,17 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} をインストールしました。再起動しています…",
             "ota_restart_manual": "Prefixfy {version} をインストールしました。適用するにはプラグインをオフにしてからオンにしてください。",
             "ota_modified_found": "プラグインのファイルが変更されています。公式ビルド {version} をインストールしています…",
+            "update_channel": "ベータ版アップデートを受け取る",
+            "update_channel_subtext": "リリース前の新しいバージョン。不安定な場合があります。",
+            "channel_return_now": "今すぐ安定版に戻す",
+            "channel_waiting_subtext": "ベータ {current} がインストールされています。これより新しい安定版が出るとアップデートが届きます。今すぐ {version} に戻すこともできます。",
+            "channel_return_title": "安定版に戻しますか？",
+            "channel_return_body": "安定版 {version} がインストールされます。現在のベータ {current} より古いため、ベータの機能がなくなる場合があります。\n\nインストール前に完全なバックアップ（.pfx_backup）がプラグインのフォルダーに保存され、「保存済みメッセージ」に送信されます。プラグインは再起動します。",
+            "channel_return_yes": "戻す",
+            "channel_return_started": "バックアップを保存して安定版をインストールしています…",
+            "beta_revoked_found": "ベータへのアクセスが取り消されました。安定版 {version} をインストールしています…",
+            "status_beta_revoked": "失敗：ベータへのアクセスが取り消されました",
+            "gate_beta_revoked_subtext": "Prefixfy ベータへのアクセスが取り消されました。プラグインが安定版 {version} を自動でインストールします。それまで装飾はオフです。",
             "ota_failed": "アップデートに失敗しました：{reason}",
             "ota_busy": "アップデートはすでに進行中です",
             "ota_check_note": "この確認では新しいバージョンはインストールされません。通知が届いたら、「アップデートが必要」の下の「ダウンロード」からインストールできます。",
@@ -2564,6 +2604,17 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version}을(를) 설치했습니다. 다시 시작하는 중…",
             "ota_restart_manual": "Prefixfy {version}을(를) 설치했습니다. 적용하려면 플러그인을 껐다가 다시 켜세요.",
             "ota_modified_found": "플러그인 파일이 변경되었습니다. 공식 빌드 {version}을(를) 설치하는 중…",
+            "update_channel": "베타 업데이트 받기",
+            "update_channel_subtext": "출시 전의 새 버전입니다. 불안정할 수 있습니다.",
+            "channel_return_now": "지금 안정 버전으로 돌아가기",
+            "channel_waiting_subtext": "베타 {current}이(가) 설치되어 있습니다. 이보다 새로운 안정 빌드가 나오면 업데이트가 도착합니다. 지금 {version}(으)로 돌아갈 수도 있습니다.",
+            "channel_return_title": "안정 버전으로 돌아갈까요?",
+            "channel_return_body": "안정 버전 {version}이(가) 설치됩니다. 현재 베타 {current}보다 오래된 버전이라 베타 기능이 사라질 수 있습니다.\n\n설치 전에 전체 백업(.pfx_backup)이 플러그인 폴더에 저장되고 '저장된 메시지'로 전송됩니다. 플러그인이 다시 시작됩니다.",
+            "channel_return_yes": "돌아가기",
+            "channel_return_started": "백업을 저장하고 안정 버전을 설치하는 중…",
+            "beta_revoked_found": "베타 접근 권한이 취소되었습니다. 안정 버전 {version}을(를) 설치하는 중…",
+            "status_beta_revoked": "실패: 베타 접근 권한이 취소됨",
+            "gate_beta_revoked_subtext": "Prefixfy 베타 접근 권한이 취소되었습니다. 플러그인이 안정 버전 {version}을(를) 직접 설치하며, 그때까지 꾸미기는 꺼집니다.",
             "ota_failed": "업데이트 실패: {reason}",
             "ota_busy": "이미 업데이트가 진행 중입니다",
             "ota_check_note": "이 확인으로는 새 버전이 설치되지 않습니다. 알림이 오면 ‘업데이트 필요’ 아래의 ‘다운로드’로 설치할 수 있습니다.",
@@ -3129,6 +3180,17 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} installé. Redémarrage…",
             "ota_restart_manual": "Prefixfy {version} installé. Désactivez puis réactivez le plugin pour l’appliquer.",
             "ota_modified_found": "Le fichier du plugin a été modifié. Installation de la version officielle {version}…",
+            "update_channel": "Recevoir les mises à jour bêta",
+            "update_channel_subtext": "Nouvelles versions avant leur sortie. Elles peuvent être instables.",
+            "channel_return_now": "Revenir à la version stable maintenant",
+            "channel_waiting_subtext": "La bêta {current} est installée. La mise à jour arrivera dès qu’un build stable plus récent sortira. Vous pouvez revenir à {version} maintenant.",
+            "channel_return_title": "Revenir à la version stable ?",
+            "channel_return_body": "La version stable {version} sera installée. Elle est plus ancienne que la bêta actuelle {current}, des fonctions de la bêta peuvent donc disparaître.\n\nAvant l’installation, une sauvegarde complète (.pfx_backup) est enregistrée dans le dossier du plugin et envoyée dans les Messages enregistrés. Le plugin redémarrera.",
+            "channel_return_yes": "Revenir",
+            "channel_return_started": "Enregistrement d’une sauvegarde et installation de la version stable…",
+            "beta_revoked_found": "L’accès à la bêta a été révoqué. Installation de la version stable {version}…",
+            "status_beta_revoked": "échec : l’accès à la bêta a été révoqué",
+            "gate_beta_revoked_subtext": "L’accès à la bêta de Prefixfy a été révoqué. Le plugin installera lui-même la version stable {version} ; d’ici là, la mise en forme est désactivée.",
             "ota_failed": "Échec de la mise à jour : {reason}",
             "ota_busy": "Une mise à jour est déjà en cours",
             "ota_check_note": "Cette vérification n’installe pas la nouvelle version : vous recevrez une notification, et vous pourrez l’installer avec « Télécharger » sous « Mise à jour requise ».",
@@ -5693,6 +5755,7 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "lang_ko": True,
     "lang_fr": True,
     "debug": False,
+    "beta_channel": False,
     "backup": True,
     "export_any_chat": True,
     "backup_full": True,
@@ -5834,7 +5897,22 @@ class FeatureFlags:
         self._serial = -1
         self._digest = ""
         self._soft = False
+        self._verified = False
         self._lock = threading.Lock()
+
+    @property
+    def verified(self) -> bool:
+        """Значения получены из проверенного подписанного файла (из сети или из кэша), а не только по умолчанию."""
+        return self._verified
+
+    def any_account(self, name: str) -> bool:
+        """59.0.0: флаг включён хотя бы у одного аккаунта на устройстве (а не у всех, как в _compose).
+        Мягкая блокировка не учитывается, auto считается выключенным."""
+        with self._lock:
+            base = self._global.get(name, self._defaults.get(name, False)) is True
+            if not self._ids:
+                return base
+            return any(self._accounts.get(i, {}).get(name, base) is True for i in self._ids)
 
     @property
     def soft(self) -> bool:
@@ -5917,6 +5995,8 @@ class FeatureFlags:
             self._accounts = cleaned
             self._serial = serial
             self._digest = digest
+            if digest:
+                self._verified = True
             return self._swap()
 
     def set_device_accounts(self, ids) -> bool:
@@ -12233,7 +12313,6 @@ _MANIFEST_FILE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._\-]{0,79}")
 
 BUILD_CHANNEL_PREFIXES = {"RELEASE": "release", "BETA": "beta"}
 BUILD_CHANNEL_RELEASE = "release"
-UPDATE_CHANNEL = BUILD_CHANNEL_RELEASE
 _BUILD_PREFIX_RE = re.compile(r"(RELEASE|BETA)-(.*)", re.S)
 
 
@@ -12249,6 +12328,24 @@ def split_build(value) -> Tuple[str, str]:
 
 def build_channel(value) -> str:
     return split_build(value)[0]
+
+
+BUILD_CHANNEL_BETA = "beta"
+
+
+def build_key(version, channel) -> Tuple[int, ...]:
+    """Порядок сборок разных каналов: по номеру версии, при равном номере релиз новее беты,
+    затем дата и номер сборки за день, затем серийник."""
+    parts = tuple(version)
+    return parts[:3] + ((1 if channel == BUILD_CHANNEL_RELEASE else 0),) + parts[3:]
+
+
+def own_build_key() -> Tuple[int, ...]:
+    return build_key(parse_version(__build__), build_channel(__build__))
+
+
+def state_key(state: Dict[str, Any]) -> Tuple[int, ...]:
+    return build_key(state["version"], state.get("channel", BUILD_CHANNEL_RELEASE))
 
 
 def same_build(first, second) -> bool:
@@ -12474,7 +12571,7 @@ def _verify_signed(raw: bytes, domain: bytes, what: str) -> Tuple[Dict[str, Any]
     return signed, body
 
 
-def verify_manifest(raw: bytes) -> Dict[str, Any]:
+def verify_manifest(raw: bytes, expected: str = BUILD_CHANNEL_RELEASE) -> Dict[str, Any]:
     signed, body = _verify_signed(raw, MANIFEST_DOMAIN, "manifest")
     if _manifest_int(body, "format") != MANIFEST_FORMAT:
         raise ValueError("unsupported manifest format")
@@ -12485,8 +12582,8 @@ def verify_manifest(raw: bytes) -> Dict[str, Any]:
     channel = build_channel(label)
     if "channel" in body and body.get("channel") != channel:
         raise ValueError("manifest: channel does not match the build label")
-    if channel != UPDATE_CHANNEL:
-        raise ValueError(f"manifest: {channel} channel is not supported by this build")
+    if channel != expected:
+        raise ValueError(f"manifest: {channel} build in the {expected} channel")
     sha256 = as_text(body.get("sha256"))
     sha512 = as_text(body.get("sha512"))
     name = as_text(body.get("file"))
@@ -12505,7 +12602,7 @@ def verify_manifest(raw: bytes) -> Dict[str, Any]:
     if len(version) == 6 and version[5] != serial:
         raise ValueError("manifest: serial does not match the serial in the version tag")
     build = parse_version(__build__)
-    if len(build) == 6 and serial < build[5]:
+    if len(build) == 6 and serial < build[5] and channel == build_channel(__build__):
         raise ValueError(f"manifest: older than this build ({serial} < {build[5]})")
     return {
         "serial": serial,
@@ -13143,7 +13240,7 @@ def _slot_verified_bytes(meta: Dict[str, Any], role: str) -> bytes:
         signed = meta.get("manifest")
         if not isinstance(signed, dict):
             raise ValueError("staged slot has no signed manifest")
-        info = verify_manifest(json.dumps(signed, ensure_ascii=True).encode("utf-8"))
+        info = verify_manifest(json.dumps(signed, ensure_ascii=True).encode("utf-8"), build_channel(meta.get("version")))
         if not hmac.compare_digest(digest, info["sha256"]):
             raise ValueError("staged slot does not match the signed manifest")
         if info["sha512"] and not hmac.compare_digest(hashlib.sha512(blob).hexdigest(), info["sha512"]):
@@ -13348,7 +13445,7 @@ _WIPE_INTERNAL_KEYS = {
     SETUP_UPDATE_AT_KEY: 0, DEBUG_ENABLED_KEY: False, DEBUG_RECORDING_KEY: False,
     BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "",
     BACKUP_ENCRYPT_KEY: False, BACKUP_SECRET_KEY: "", BACKUP_LAST_KEY: 0, BACKUP_RESULT_KEY: "",
-    BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "",
+    BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "", UPDATE_CHANNEL_KEY: False,
     "Prefixfy_markdown_style_pick": 0, "Prefixfy_text_style_pick": 0,
     CHAT_CONFIGS_KEY: "{}", SCHEDULE_KEY: "", ACCT_MODE_KEY: False, ACCT_TARGET_KEY: ACCT_AUTO, ACCT_LIVE_KEY: "", ACCT_PINS_KEY: "",
     **{key: "" for key in LEGACY_SETTING_KEYS},
@@ -13737,6 +13834,9 @@ class RemoteControl:
         self._soft_lock = threading.Lock()
         self._stop = threading.Event()
         self._state: Optional[Dict[str, Any]] = None
+        self._stable: Optional[Dict[str, Any]] = None
+        self._beta: Optional[Dict[str, Any]] = None
+        self._pin: Optional[Dict[str, Any]] = None
         self._last_ok = float("-inf")
         self._last_request = -REMOTE_MANUAL_COOLDOWN
         self._notified = False
@@ -13749,6 +13849,8 @@ class RemoteControl:
         self._bust_next = False
         self._slot_timer = None
         self._cache_path = os.path.join(get_plugins_dir(), "Prefixfy_remote.json")
+        self._beta_cache_path = os.path.join(get_plugins_dir(), REMOTE_BETA_CACHE_FILE)
+        self._pin_path = os.path.join(get_plugins_dir(), BETA_PIN_FILE)
         digests = _self_file_digests()
         if digests is None:
             self._self_hash = self._self_hash512 = self._self_size = None
@@ -13789,6 +13891,7 @@ class RemoteControl:
         self._force_retry_at = 0.0
         self._force_notified = False
         self._poll_devices(notify=False, force=True)
+        self._reselect(quiet=True)
 
     def max_age(self) -> float:
         """Сколько живёт проверенное состояние. С 42.0.0 это константа, а не настройка."""
@@ -13971,10 +14074,20 @@ class RemoteControl:
             return exc.code in (408, 425, 429) or exc.code >= 500
         return isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError, OSError))
 
+    @staticmethod
+    def _sources(channel: str):
+        """59.0.0: адреса ветки канала. Стабильный канал - main, бета - ветка beta (в ней только плагин и манифест)."""
+        branch = UPDATE_BRANCHES.get(channel, "main")
+        if branch == "main":
+            return UPDATE_BASE_URL, UPDATE_MIRRORS
+        base = UPDATE_BASE_URL.replace("/main/", f"/{branch}/")
+        mirrors = tuple((url.replace("@main/", f"@{branch}/"), hosts) for url, hosts in UPDATE_MIRRORS)
+        return base, mirrors
+
     @classmethod
     def _download(cls, name: str, limit: int = REMOTE_MAX_BYTES, etag: str = "", bust: bool = True,
                   meta: Optional[Dict[str, str]] = None, total_timeout: float = REMOTE_TOTAL_TIMEOUT,
-                  stop: Optional[threading.Event] = None) -> bytes:
+                  stop: Optional[threading.Event] = None, channel: str = BUILD_CHANNEL_RELEASE) -> bytes:
         """bust=True - адрес с меткой и запрет кэша (принудительная проверка, файлы OTA).
         bust=False - обычный адрес с If-None-Match: если файл не менялся, сервер отвечает 304 без тела (_NotModified).
 
@@ -13982,9 +14095,10 @@ class RemoteControl:
         зеркала. 404 и 304 основного сервера возвращаются сразу: это ответ, а не сбой."""
         last: Optional[BaseException] = None
         pause = REMOTE_RETRY_PAUSE
+        primary, mirrors = cls._sources(channel)
         for attempt in range(REMOTE_ATTEMPTS):
             try:
-                return cls._download_once(UPDATE_BASE_URL, UPDATE_ALLOWED_HOSTS, name, limit,
+                return cls._download_once(primary, UPDATE_ALLOWED_HOSTS, name, limit,
                                           etag, bust or attempt > 0, meta, total_timeout)
             except _NotModified:
                 raise
@@ -13998,7 +14112,7 @@ class RemoteControl:
                 if stop is None:
                     time.sleep(pause)
                 pause *= 2
-        for base, hosts in UPDATE_MIRRORS:
+        for base, hosts in mirrors:
             if stop is not None and stop.is_set():
                 break
             try:
@@ -14059,7 +14173,7 @@ class RemoteControl:
         if not isinstance(raw, dict):
             return
         floor: Dict[str, Dict[str, Any]] = {}
-        for kind in ("m", "b", "f"):
+        for kind in ("m", "b", "f", "mb"):
             entry = raw.get(kind)
             if not isinstance(entry, dict):
                 continue
@@ -14067,7 +14181,7 @@ class RemoteControl:
             if isinstance(serial, bool) or not isinstance(serial, int) or serial < 0 or not isinstance(digest, str):
                 continue
             item: Dict[str, Any] = {"serial": serial, "digest": digest[:128]}
-            if kind == "m":
+            if kind in ("m", "mb"):
                 version = entry.get("version")
                 if not (isinstance(version, list) and version and all(isinstance(v, int) and not isinstance(v, bool) for v in version)):
                     continue
@@ -14093,8 +14207,8 @@ class RemoteControl:
             except OSError as exc:
                 self.plugin.log(f"Prefixfy serial store not saved: {exc}")
 
-    def _manifest_floor(self) -> Optional[Dict[str, Any]]:
-        entry = self._floor.get("m")
+    def _manifest_floor(self, kind: str = "m") -> Optional[Dict[str, Any]]:
+        entry = self._floor.get(kind)
         if not entry:
             return None
         return {"serial": entry["serial"], "version": tuple(entry["version"]), "digest": entry["digest"]}
@@ -14125,63 +14239,75 @@ class RemoteControl:
     def _snapshot(self) -> Tuple[bool, str]:
         return self.blocked(), self.latest_version()
 
+    def _fetch_manifest(self, channel: str, bust: bool) -> Tuple[Dict[str, Any], Optional[bytes], Dict[str, str], bool]:
+        """Скачать и проверить манифест канала. Возвращает (манифест, сырые байты или None при 304, метаданные, bust)."""
+        tag = "m" if channel == BUILD_CHANNEL_RELEASE else "mb"
+        meta: Dict[str, str] = {}
+        raw: Optional[bytes] = None
+        with self._lock:
+            state = self._stable if channel == BUILD_CHANNEL_RELEASE else self._beta
+        try:
+            raw = self._download(MANIFEST_FILE, etag=self._etags.get(tag, ""), bust=bust, meta=meta, channel=channel)
+        except _NotModified:
+            if state is None or self._cache_stale:
+                self._etags.pop(tag, None)
+                raw = self._download(MANIFEST_FILE, bust=bust, meta=meta, channel=channel)
+        if raw is not None:
+            try:
+                state = verify_manifest(raw, channel)
+                self._check_manifest_order(state)
+            except ValueError as first:
+                if bust:
+                    raise
+                self.plugin.log(f"Prefixfy {channel} manifest rejected ({first}), fetching it again without cache")
+                bust = True
+                raw = self._download(MANIFEST_FILE, bust=True, meta=meta, channel=channel)
+                state = verify_manifest(raw, channel)
+            self._check_manifest_order(state, strict=True)
+        if state is None:
+            raise ValueError(f"{channel} manifest is not available")
+        return state, raw, meta, bust
+
+    def _store_manifest(self, state: Dict[str, Any], raw: Optional[bytes], meta: Dict[str, str]):
+        channel = state["channel"]
+        tag = "m" if channel == BUILD_CHANNEL_RELEASE else "mb"
+        path = self._cache_path if channel == BUILD_CHANNEL_RELEASE else self._beta_cache_path
+        with self._lock:
+            if channel == BUILD_CHANNEL_RELEASE:
+                self._stable = state
+            else:
+                self._beta = state
+        if raw is None:
+            self._touch(path)
+            return
+        if meta.get("etag"):
+            self._etags[tag] = meta["etag"]
+        else:
+            self._etags.pop(tag, None)
+        self._remember(tag, state["serial"], state["digest"], state["version"])
+        try:
+            vault_write_json(path, state["signed"])
+        except OSError as exc:
+            self.plugin.log(f"Prefixfy remote cache not saved: {exc}")
+
     def _refresh(self, fresh: bool = False) -> bool:
         bust = fresh or self._bust_next
         self._bust_next = False
         if bust:
             self._etags.clear()
-        meta: Dict[str, str] = {}
-        raw: Optional[bytes] = None
         try:
-            try:
-                raw = self._download(MANIFEST_FILE, etag=self._etags.get("m", ""), bust=bust, meta=meta)
-            except _NotModified:
-                with self._lock:
-                    state = self._state
-                if state is None or self._cache_stale:
-                    self._etags.pop("m", None)
-                    raw = self._download(MANIFEST_FILE, bust=bust, meta=meta)
-            if raw is not None:
-                try:
-                    state = verify_manifest(raw)
-                    self._check_manifest_order(state)
-                except ValueError as first:
-                    if bust:
-                        raise
-                    self.plugin.log(f"Prefixfy manifest rejected ({first}), fetching it again without cache")
-                    bust = True
-                    raw = self._download(MANIFEST_FILE, bust=True, meta=meta)
-                    state = verify_manifest(raw)
-                with self._lock:
-                    known = self._state or self._manifest_floor()
-                if known is not None:
-                    if state["serial"] < known["serial"]:
-                        raise ValueError(f"manifest rollback rejected ({state['serial']} < {known['serial']})")
-                    if state["serial"] == known["serial"] and state["digest"] != known["digest"]:
-                        raise ValueError(f"manifest serial {state['serial']} reused with different content")
-                    if state["serial"] > known["serial"] and state["version"][:3] < known["version"][:3]:
-                        raise ValueError(
-                            f"manifest version went backwards ({format_version(state['version'])} < {format_version(known['version'])})"
-                        )
+            state, raw, meta, bust = self._fetch_manifest(BUILD_CHANNEL_RELEASE, bust)
         except Exception as exc:
             self.plugin.log(f"Prefixfy remote check failed: {exc}")
             self._note_failure()
             self._announce()
             return False
         before = self._snapshot()
-        with self._lock:
-            self._state = state
+        self._store_manifest(state, raw, meta)
         self._cache_stale = False
         self._last_ok = time.monotonic()
-        if raw is not None:
-            if meta.get("etag"):
-                self._etags["m"] = meta["etag"]
-            else:
-                self._etags.pop("m", None)
-            self._remember("m", state["serial"], state["digest"], state["version"])
-            self._save_cache()
-        else:
-            self._touch(self._cache_path)
+        self._refresh_beta(bust)
+        self._reselect(quiet=True)
         self._remember_known()
         blacklist_ok = self._refresh_blacklist(fresh, bust)
         self.blacklist_guard()
@@ -14195,6 +14321,9 @@ class RemoteControl:
                 self.plugin.log(f"Prefixfy settings refresh failed: {exc}")
         self.soft(after[0])
         self._refresh_flags(fresh, bust)
+        if self._beta_wanted() and self._beta is None:
+            self._refresh_beta(bust)
+        self._reselect()
         if blacklist_ok:
             self._note_success()
         else:
@@ -14202,16 +14331,172 @@ class RemoteControl:
         self._kick_force()
         return True
 
-    def _check_manifest_order(self, state: Dict[str, Any]):
-        """Те же проверки отката, что и ниже; нужны заранее, чтобы решить, стоит ли перекачать файл без кэша."""
+    def _refresh_beta(self, bust: bool = False):
+        """Манифест ветки beta нужен, только если выбран бета-канал или сейчас стоит бета-сборка. Его сбой не ломает
+        проверку: остаётся прошлый проверенный манифест беты."""
+        if not self._beta_wanted():
+            return
+        try:
+            state, raw, meta, _bust = self._fetch_manifest(BUILD_CHANNEL_BETA, bust)
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy beta check failed: {exc}")
+            return
+        self._store_manifest(state, raw, meta)
+
+    def _check_manifest_order(self, state: Dict[str, Any], strict: bool = False):
+        """Защита от отката. Стабильный канал: серийник растёт. Бета: серийник не падает, а при том же серийнике
+        растут дата и номер сборки. Одинаковая сборка с другим содержимым - подмена.
+        strict=True добавляет проверку, что номер стабильной версии не пошёл назад."""
+        beta = state["channel"] == BUILD_CHANNEL_BETA
         with self._lock:
-            known = self._state or self._manifest_floor()
+            known = (self._beta if beta else self._stable) or self._manifest_floor("mb" if beta else "m")
         if known is None:
             return
         if state["serial"] < known["serial"]:
             raise ValueError(f"manifest rollback rejected ({state['serial']} < {known['serial']})")
+        if beta:
+            mine = (state["serial"],) + tuple(state["version"])[3:5]
+            theirs = (known["serial"],) + tuple(known["version"])[3:5]
+            if mine < theirs:
+                raise ValueError(f"beta manifest rollback rejected ({format_version(state['version'])})")
+            if mine == theirs and state["digest"] != known["digest"]:
+                raise ValueError(f"beta manifest {format_version(state['version'])} reused with different content")
+            return
         if state["serial"] == known["serial"] and state["digest"] != known["digest"]:
             raise ValueError(f"manifest serial {state['serial']} reused with different content")
+        if strict and state["serial"] > known["serial"] and state["version"][:3] < known["version"][:3]:
+            raise ValueError(
+                f"manifest version went backwards ({format_version(state['version'])} < {format_version(known['version'])})"
+            )
+
+    def channel_wanted(self) -> str:
+        try:
+            value = self.plugin.get_setting(UPDATE_CHANNEL_KEY, False)
+        except Exception:
+            value = False
+        wanted = value is True or (isinstance(value, int) and not isinstance(value, bool) and value == 1)
+        return BUILD_CHANNEL_BETA if wanted else BUILD_CHANNEL_RELEASE
+
+    def beta_allowed(self) -> Optional[bool]:
+        """Флаг beta_channel хотя бы у одного аккаунта. None - решить пока нельзя: нет проверенного файла флагов
+        или список аккаунтов на устройстве ещё не известен."""
+        if not FEATURES.verified or not self._dev_known:
+            return None
+        return FEATURES.any_account(BETA_FLAG)
+
+    def channel(self) -> str:
+        if self.channel_wanted() == BUILD_CHANNEL_BETA and self.beta_allowed() is not False:
+            return BUILD_CHANNEL_BETA
+        return BUILD_CHANNEL_RELEASE
+
+    def channel_visible(self) -> bool:
+        allowed = self.beta_allowed()
+        return allowed is True or (allowed is None and self.channel_wanted() == BUILD_CHANNEL_BETA)
+
+    def beta_revoked(self) -> bool:
+        """Стоит бета-сборка, а флага beta_channel нет ни у одного аккаунта (по проверенному файлу флагов)."""
+        return build_channel(__build__) == BUILD_CHANNEL_BETA and self.beta_allowed() is False
+
+    def _beta_wanted(self) -> bool:
+        return self.channel() == BUILD_CHANNEL_BETA or build_channel(__build__) == BUILD_CHANNEL_BETA
+
+    def _select(self) -> Optional[Dict[str, Any]]:
+        """Манифест, с которым сравнивается установленная сборка и который даёт обновление.
+        Бета-канал: самая новая из стабильной и беты. Стабильный канал: стабильная; если стоит бета и
+        стабильная не новее неё - манифест этой самой беты (ожидание стабильной сборки, бета-обновления не приходят).
+        Флаг отозван: стабильная (самолечение)."""
+        with self._lock:
+            stable, beta, pin = self._stable, self._beta, self._pin
+        if self.beta_revoked():
+            return stable
+        if self.channel() == BUILD_CHANNEL_BETA:
+            found = [item for item in (stable, beta) if item is not None]
+            return max(found, key=state_key) if found else None
+        if build_channel(__build__) != BUILD_CHANNEL_BETA:
+            return stable
+        own = own_build_key()
+        if stable is not None and state_key(stable) > own:
+            return stable
+        for item in (pin, beta):
+            if item is not None and state_key(item) == own:
+                return item
+        return beta or stable
+
+    def _reselect(self, quiet: bool = False) -> bool:
+        before = self._snapshot() if not quiet else None
+        state = self._select()
+        with self._lock:
+            changed = state is not self._state
+            self._state = state
+        self._save_pin()
+        if quiet or not changed:
+            return changed
+        after = self._snapshot()
+        if after[0] != before[0]:
+            self._announce()
+        if after != before:
+            try:
+                self.plugin.reload_settings_ui()
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy settings refresh failed: {exc}")
+        self.soft(after[0])
+        self._kick_force()
+        return changed
+
+    def _save_pin(self):
+        """Подписанный манифест установленной беты: нужен, чтобы ждать стабильную сборку, когда беты уже ушли вперёд."""
+        with self._lock:
+            beta, pin = self._beta, self._pin
+        if build_channel(__build__) != BUILD_CHANNEL_BETA or beta is None or not self._self_hash:
+            return
+        if state_key(beta) != own_build_key() or beta["sha256"] != self._self_hash:
+            return
+        if pin is not None and pin["digest"] == beta["digest"]:
+            return
+        try:
+            vault_write_json(self._pin_path, beta["signed"])
+        except OSError as exc:
+            self.plugin.log(f"Prefixfy beta pin not saved: {exc}")
+            return
+        with self._lock:
+            self._pin = beta
+
+    def channel_changed(self):
+        """Канал переключили в настройках: скачанная бета при уходе со стабильного канала больше не ставится,
+        манифест беты подтягивается при переходе на бету."""
+        if self.channel() != BUILD_CHANNEL_BETA:
+            meta = _slot_meta_read()
+            if meta.get("role") == SLOT_STAGED and build_channel(meta.get("version")) == BUILD_CHANNEL_BETA:
+                if self._ota_lock.acquire(blocking=False):
+                    try:
+                        _slot_clear(self.plugin.log)
+                    finally:
+                        self._ota_lock.release()
+        self._ota_fails = 0
+        self._ota_retry_at = 0.0
+        self._reselect()
+        if self._beta_wanted():
+            self.request_refresh(force=True)
+
+    def stable_return_state(self) -> Optional[Dict[str, Any]]:
+        """Кнопка «Вернуться на стабильную версию сейчас»: выбран стабильный канал, стоит бета, флаг есть,
+        а стабильная сборка не новее беты (иначе это обычное обновление)."""
+        if not self.enabled or self._cache_stale or build_channel(__build__) != BUILD_CHANNEL_BETA:
+            return None
+        if self.channel() != BUILD_CHANNEL_RELEASE or self.beta_revoked():
+            return None
+        with self._lock:
+            stable = self._stable
+        if stable is None or state_key(stable) > own_build_key():
+            return None
+        return stable
+
+    def ota_return_stable(self) -> Tuple[str, Dict[str, Any]]:
+        state = self.stable_return_state()
+        if state is None:
+            return "ota_failed", {"reason": "no stable build"}
+        self.plugin._channel_backup()
+        return self.ota_install(state, True, reinstall=True)
 
     def _refresh_flags(self, fresh: bool = False, bust: bool = False):
         meta: Dict[str, str] = {}
@@ -14413,21 +14698,34 @@ class RemoteControl:
         except OSError as exc:
             self.plugin.log(f"Prefixfy profile cache not saved: {exc}")
 
+    def _load_manifest_cache(self, path: str, channel: str) -> Optional[Dict[str, Any]]:
+        try:
+            state = verify_manifest(vault_read_bytes(path, REMOTE_MAX_BYTES), channel)
+        except (OSError, ValueError):
+            return None
+        floor = self._manifest_floor("m" if channel == BUILD_CHANNEL_RELEASE else "mb")
+        if floor is not None and state["serial"] < floor["serial"]:
+            return None
+        self._remember("m" if channel == BUILD_CHANNEL_RELEASE else "mb", state["serial"], state["digest"], state["version"])
+        return state
+
     def _load_cache(self):
-        self._state = None
+        self._state = self._stable = self._beta = self._pin = None
         if not self.enabled:
             return
-        try:
-            self._state = verify_manifest(vault_read_bytes(self._cache_path, REMOTE_MAX_BYTES))
-        except (OSError, ValueError):
-            self._state = None
+        self._stable = self._load_manifest_cache(self._cache_path, BUILD_CHANNEL_RELEASE)
+        self._beta = self._load_manifest_cache(self._beta_cache_path, BUILD_CHANNEL_BETA)
+        if build_channel(__build__) == BUILD_CHANNEL_BETA:
+            try:
+                pin = verify_manifest(vault_read_bytes(self._pin_path, REMOTE_MAX_BYTES), BUILD_CHANNEL_BETA)
+                if state_key(pin) == own_build_key():
+                    self._pin = pin
+            except (OSError, ValueError):
+                self._pin = None
+        self._state = self._select()
+        if self._state is None:
             return
-        floor = self._manifest_floor()
-        if floor is not None and self._state["serial"] < floor["serial"]:
-            self._state = None
-            return
-        self._remember("m", self._state["serial"], self._state["digest"], self._state["version"])
-        if self._state["version"] < parse_version(__build__):
+        if state_key(self._state) < own_build_key() and not self.beta_revoked():
             self._cache_stale = True
             self._stale_grace_until = time.monotonic() + REMOTE_TOTAL_TIMEOUT * 3
             return
@@ -14435,11 +14733,11 @@ class RemoteControl:
 
     def _save_cache(self):
         with self._lock:
-            signed = self._state["signed"] if self._state else None
-        if signed is None:
+            stable = self._stable
+        if stable is None:
             return
         try:
-            vault_write_json(self._cache_path, signed)
+            vault_write_json(self._cache_path, stable["signed"])
         except OSError as exc:
             self.plugin.log(f"Prefixfy remote cache not saved: {exc}")
 
@@ -14451,7 +14749,11 @@ class RemoteControl:
         return self.latest_version()
 
     def latest_version(self) -> str:
-        return format_version(self._field("version", ()))
+        return self._field("label", "") or format_version(self._field("version", ()))
+
+    @staticmethod
+    def latest_version_of(state: Dict[str, Any]) -> str:
+        return as_text(state.get("label")) or format_version(state["version"])
 
     def latest_checksum(self) -> str:
         return self._field("sha256", "") or ""
@@ -14459,11 +14761,24 @@ class RemoteControl:
     def _integrity_unknown(self) -> bool:
         return bool(self._field("sha256", "")) and not self._self_hash
 
+    def _waiting_ok(self) -> bool:
+        """Выбран стабильный канал, стоит бета, а беты ушли вперёд: установленная бета не считается устаревшей,
+        если на этом устройстве она уже была подтверждена как официальная (обновление придёт со стабильной сборкой)."""
+        if build_channel(__build__) != BUILD_CHANNEL_BETA or self.channel() != BUILD_CHANNEL_RELEASE or self.beta_revoked():
+            return False
+        with self._lock:
+            state = self._state
+        if state is None or state.get("channel") != BUILD_CHANNEL_BETA or not state_key(state) > own_build_key():
+            return False
+        return bool(self._self_hash) and self._known.get(format_version(parse_version(__build__))) == self._self_hash
+
     def mismatched(self) -> bool:
         latest = self._field("version", ())
         if not latest or self._cache_stale:
             return False
-        if parse_version(__build__) != latest:
+        if self._waiting_ok():
+            return False
+        if parse_version(__build__) != latest or build_channel(__build__) != self._field("channel", BUILD_CHANNEL_RELEASE):
             return True
         if not self._self_hash:
             return False
@@ -14476,16 +14791,20 @@ class RemoteControl:
         return bool(expected_size and expected_size != self._self_size)
 
     def mismatch_reason(self) -> str:
-        latest = self._field("version", ())
-        if not latest or self._cache_stale or not self.mismatched():
+        with self._lock:
+            state = self._state
+        if not state or self._cache_stale or not self.mismatched():
             return ""
         build = parse_version(__build__)
-        if build and build < latest:
+        if build and self.beta_revoked():
+            return "channel"
+        own, latest = own_build_key(), state_key(state)
+        if build and own < latest:
             known = self._known.get(format_version(build))
             if known and self._self_hash and known != self._self_hash:
                 return "modified"
             return "outdated"
-        if build and build > latest:
+        if build and own > latest:
             return "unreleased"
         return "modified"
 
@@ -14523,7 +14842,10 @@ class RemoteControl:
         if self.blacklisted():
             return "status_blacklisted"
         if self.mismatched():
-            return "status_outdated" if self.mismatch_reason() == "outdated" else "status_modified"
+            reason = self.mismatch_reason()
+            if reason == "channel":
+                return "status_beta_revoked"
+            return "status_outdated" if reason == "outdated" else "status_modified"
         if self._integrity_unknown():
             return "status_integrity"
         if self.verified():
@@ -14595,7 +14917,10 @@ class RemoteControl:
         if self.enabled and self.blacklisted():
             return "gate_account_blocked_subtext", {}
         if self._field("version", ()) and self.mismatched():
-            if self.mismatch_reason() == "outdated":
+            reason = self.mismatch_reason()
+            if reason == "channel":
+                return "gate_beta_revoked_subtext", {"version": self.required_version()}
+            if reason == "outdated":
                 return "gate_update_required_subtext", {"version": self.required_version()}
             return "gate_modified_subtext", {"version": self.required_version()}
         return "gate_verify_required_subtext", {}
@@ -14618,10 +14943,12 @@ class RemoteControl:
             return None
         with self._lock:
             state = self._state
-        if not state or self.mismatch_reason() not in ("outdated", "modified", "unreleased"):
+        if not state or self.mismatch_reason() not in ("outdated", "modified", "unreleased", "channel"):
             return None
         if self.blacklisted():
             return state
+        if state.get("channel") == BUILD_CHANNEL_BETA and self.channel() != BUILD_CHANNEL_BETA:
+            return None
         if state["serial"] in _ota_bad_serials() or format_version(state["version"]) == self._ota_done:
             return None
         return state
@@ -14650,7 +14977,7 @@ class RemoteControl:
     def _force_needed(self) -> bool:
         """Принудительная установка: изменённая/неофициальная сборка, а для аккаунта из ЧС - любое несовпадение с официальной."""
         reason = self.mismatch_reason()
-        if reason in ("modified", "unreleased"):
+        if reason in ("modified", "unreleased", "channel"):
             return True
         return bool(reason) and self.blacklisted()
 
@@ -14660,7 +14987,7 @@ class RemoteControl:
         data = b""
         for attempt in range(OTA_VERIFY_ATTEMPTS):
             data = self._download(name, size or MANIFEST_MAX_FILE_SIZE, total_timeout=OTA_TOTAL_TIMEOUT,
-                                  stop=self._unloaded)
+                                  stop=self._unloaded, channel=state.get("channel", BUILD_CHANNEL_RELEASE))
             problem = ""
             if size and len(data) != size:
                 problem = "size mismatch"
@@ -14717,9 +15044,12 @@ class RemoteControl:
             _slot_verified_bytes(meta, SLOT_STAGED)
         except Exception:
             return None
+        if build_channel(meta.get("version")) == BUILD_CHANNEL_BETA and self.channel() != BUILD_CHANNEL_BETA:
+            return None
         with self._lock:
+            sums = {item.get("sha256") for item in (self._state, self._stable, self._beta) if item is not None}
             state = self._state
-        if state is not None and not self._cache_stale and state.get("sha256") != meta.get("sha256"):
+        if state is not None and not self._cache_stale and meta.get("sha256") not in sums:
             return None
         return meta
 
@@ -14895,11 +15225,22 @@ class RemoteControl:
                 return False
             if time.monotonic() < self._force_retry_at:
                 return True
-            version = format_version(state["version"])
+            version = state.get("label") or format_version(state["version"])
+            revoked = self.mismatch_reason() == "channel"
             if not self._force_notified:
                 self._force_notified = True
-                self.plugin.log(f"Prefixfy: build {__build__} was modified, installing the official {version}")
-                self._ota_report(("ota_modified_found", {"version": version}))
+                if revoked:
+                    self.plugin.log(f"Prefixfy: beta access revoked, installing the stable {version}")
+                    self._ota_report(("beta_revoked_found", {"version": version}))
+                else:
+                    self.plugin.log(f"Prefixfy: build {__build__} was modified, installing the official {version}")
+                    self._ota_report(("ota_modified_found", {"version": version}))
+            if revoked and self._force_fails == 0:
+                try:
+                    self.plugin.set_setting(UPDATE_CHANNEL_KEY, False, reload_settings=False)
+                except Exception as exc:
+                    self.plugin.log(f"Prefixfy channel reset failed: {exc}")
+                self.plugin._channel_backup()
             kind, info = self.ota_install(state, True)
             if kind == "ota_installed":
                 self._force_fails = 0
@@ -15000,7 +15341,7 @@ class RemoteControl:
                 key, kwargs = self.notice()
                 if key == "gate_update_required_subtext":
                     return
-                if key == "gate_modified_subtext" and self.ota_candidate() is not None:
+                if key in ("gate_modified_subtext", "gate_beta_revoked_subtext") and self.ota_candidate() is not None:
                     return
                 self.plugin._toast(key, **kwargs)
             except Exception as exc:
@@ -16292,6 +16633,12 @@ class PrefixfyPlugin(BasePlugin):
     def _debug_header(self, resumed: bool) -> str:
         lines = ["=== Prefixfy debug log " + ("(resumed after restart) " if resumed else "") + time.strftime("%Y-%m-%d %H:%M:%S %z") + " ==="]
         lines.append(f"plugin: {__version__} ({__build__})")
+        remote = getattr(self, "remote", None)
+        if remote is not None:
+            try:
+                lines.append(f"channel: {remote.channel()} (wanted {remote.channel_wanted()}, beta allowed {remote.beta_allowed()})")
+            except Exception:
+                pass
         try:
             import _sdk_version
             lines.append(f"sdk: {_sdk_version.__version__}{' beta' if getattr(_sdk_version, '__beta__', False) else ''}")
@@ -19127,8 +19474,7 @@ class PrefixfyPlugin(BasePlugin):
         """«Что нового» только для действительно более новой версии (та же проверка, что в mismatch_reason).
         Для переустановки текущей или изменённой сборки блока нет. Ошибка здесь не должна ломать окно обновления."""
         try:
-            build = parse_version(__build__)
-            if not build or not build < tuple(state["version"]):
+            if not parse_version(__build__) or not own_build_key() < state_key(state):
                 return ""
             return self._changelog_block(state.get("changelog"))
         except Exception:
@@ -19213,7 +19559,117 @@ class PrefixfyPlugin(BasePlugin):
         threading.Thread(target=work, name="PrefixfyOTAReload", daemon=True).start()
 
     def _settings_ota(self) -> List[Any]:
-        return [Header(text=self._tr("section_updates"))] + self._ota_auto_items() + self._check_items()
+        return [Header(text=self._tr("section_updates"))] + self._ota_auto_items() + self._channel_items() + self._check_items()
+
+    def _channel_items(self) -> List[Any]:
+        """59.0.0: канал обновлений виден только с флагом beta_channel; кнопка возврата - когда выбран стабильный
+        канал, а стоит бета, которую стабильная сборка ещё не обогнала."""
+        remote = getattr(self, "remote", None)
+        if remote is None:
+            return []
+        tr = self._tr
+        items: List[Any] = []
+        try:
+            visible = remote.channel_visible()
+            back = remote.stable_return_state()
+        except Exception as exc:
+            self.log(f"Prefixfy channel items failed: {exc}")
+            return []
+        if visible:
+            items.append(Switch(
+                key=UPDATE_CHANNEL_KEY, text=tr("update_channel"), default=remote.channel_wanted() == BUILD_CHANNEL_BETA,
+                subtext=tr("update_channel_subtext"), icon=self._icon("msg_download", "msg_retry"),
+                on_change=self._on_channel_change,
+            ))
+        if back is not None:
+            items.append(Text(
+                text=tr("channel_return_now"),
+                subtext=tr("channel_waiting_subtext", current=as_text(__build__), version=remote.latest_version_of(back)),
+                icon=self._icon("msg_retry"), on_click=self._channel_return_confirm,
+            ))
+        return items
+
+    def _on_channel_change(self, enabled):
+        value = bool(enabled)
+        self.set_setting(UPDATE_CHANNEL_KEY, value, reload_settings=False)
+        trace_action("update_channel", value=value)
+        remote = getattr(self, "remote", None)
+        if remote is not None:
+            threading.Thread(target=remote.channel_changed, name="PrefixfyChannel", daemon=True).start()
+        self.reload_settings_ui(250)
+
+    _channel_return_running = False
+
+    def _channel_return_confirm(self, *_):
+        remote = getattr(self, "remote", None)
+        if remote is None or self._channel_return_running:
+            return
+        state = remote.stable_return_state()
+        if state is None:
+            self.reload_settings_ui()
+            return
+        activity = self._dialog_activity()
+        if not activity:
+            return
+        tr = self._tr
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(tr("channel_return_title"))
+        builder.set_message(tr("channel_return_body", version=remote.latest_version_of(state), current=as_text(__build__)))
+
+        def start(bld, which):
+            bld.dismiss()
+            self._channel_return_run()
+
+        builder.set_positive_button(tr("channel_return_yes"), start)
+        builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
+        self._show_builder(builder, red=("positive",))
+
+    def _channel_return_run(self):
+        remote = getattr(self, "remote", None)
+        if remote is None or self._channel_return_running:
+            return
+        self._channel_return_running = True
+        self._toast("channel_return_started")
+
+        def work():
+            try:
+                kind, info = remote.ota_return_stable()
+                trace_action("channel_return", result=kind)
+                self._toast(kind, **info)
+                if kind != "ota_installed":
+                    self.reload_settings_ui()
+            except Exception as exc:
+                self.log(f"Prefixfy return to stable failed: {exc}")
+                self._toast("ota_failed", reason=as_text(exc)[:80])
+            finally:
+                self._channel_return_running = False
+
+        threading.Thread(target=work, name="PrefixfyChannelReturn", daemon=True).start()
+
+    def _channel_backup(self) -> Optional[str]:
+        """Перед возвратом с беты на стабильную версию: полное сохранение (.pfx_backup) в папку плагина и в «Избранное»
+        текущего аккаунта. Ошибка не мешает возврату."""
+        path = None
+        try:
+            directory = os.path.join(get_plugins_dir(), CHANNEL_BACKUP_DIR)
+            os.makedirs(directory, exist_ok=True)
+            path = self.backup.build_full(self.backup.candidates(), self.transfer.visible_components(), directory, None)
+            kept = sorted((os.path.join(directory, name) for name in os.listdir(directory) if name.endswith(BACKUP_EXTENSION)),
+                          key=lambda item: os.path.getmtime(item), reverse=True)
+            for old in kept[CHANNEL_BACKUP_KEEP:]:
+                discard_file(old)
+            trace_action("channel_backup", saved=True)
+        except Exception as exc:
+            self.log(f"Prefixfy channel backup failed: {exc}")
+            return None
+        try:
+            account = self._current_account_slot()
+            user_id = self._account_user_id(account) if account is not None else None
+            if user_id:
+                send_document(user_id, path, caption="", account=account)
+        except Exception as exc:
+            self.log(f"Prefixfy channel backup was not sent to Saved Messages: {exc}")
+        return path
 
     def _ota_auto_items(self) -> List[Any]:
         tr = self._tr
