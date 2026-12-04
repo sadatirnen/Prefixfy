@@ -101,8 +101,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "57.1.0"
-__build__ = "57.1.0_20261201.4_114"
+__version__ = "58.0.0"
+__build__ = "58.0.0_20261204.1_115"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -205,6 +205,11 @@ DEBUG_LOG_NAME = "recording.log"
 DEBUG_MAX_BYTES = 4 * 1024 * 1024
 DEBUG_TAP_COUNT = 7
 DEBUG_TAP_GAP = 0.5
+DEBUG_COMBO = (
+    ("separator_enabled", True), ("text_style_enabled", True), ("cute_enabled", True), ("text_style_enabled", False),
+    ("mask_rotation_enabled", True), ("separator_enabled", False), ("cute_enabled", False), ("mask_rotation_enabled", False),
+)
+DEBUG_COMBO_IDLE = 60.0
 BACKUP_ENABLED_KEY = "Prefixfy_backup_enabled"
 BACKUP_TARGET_KEY = "Prefixfy_backup_target"
 BACKUP_HOURS_KEY = "Prefixfy_backup_hours"
@@ -220,6 +225,7 @@ BACKUP_CHECK_MAX = 15 * 60
 BACKUP_RETRY = 15 * 60
 BACKUP_START_DELAY = 60
 BACKUP_SECRET_AAD = b"Prefixfy-backup-password/v1"
+INTERNAL_SEAL_KEY = "Prefixfy_internal_seal"
 BACKUP_MODE_KEY = "Prefixfy_backup_mode"
 BACKUP_MODE_CONFIGS = 0
 BACKUP_MODE_FULL = 1
@@ -269,7 +275,7 @@ MASK_TAG_RE = re.compile(
     r"weather(?::[\w .\-]{1,40})?|(?:since|until):\d{4}-\d{2}-\d{2}|countdown:\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?)\]",
     re.IGNORECASE,
 )
-_TAG_UNSAFE_RE = re.compile(r"[\[\]*_~|`\\\uE000-\uF8FF\s]+")
+_TAG_UNSAFE_RE = re.compile(r"[\[\]*_~|^`\\\uE000-\uF8FF\s]+")
 WEEKDAY_NAMES = {
     "ru": ("Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"),
     "en": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
@@ -420,6 +426,7 @@ class LocalizationManager:
             "action_save": "Сохранить",
             "action_delete": "Удалить",
             "action_cancel": "Отмена",
+            "action_close": "Закрыть",
             "action_create": "Создать",
             "action_apply": "Применить",
             "action_next": "Далее",
@@ -693,8 +700,11 @@ class LocalizationManager:
             "exceptions_chat_other_config": "Список изменён, но этот чат оформляется по другой конфигурации (привязка, расписание или настройки аккаунта)",
             "exceptions_count": "Правил: {n}, чатов: {m}",
             "capture_custom_emoji": "Получить код Premium Emoji",
-            "capture_custom_emoji_enabled": "Отправьте сообщение с Premium Emoji — плагин пришлёт его код",
+            "capture_custom_emoji_enabled": "Отправьте в этот чат сообщение с Premium Emoji — оно не уйдёт, а плагин покажет коды. Действует 5 минут",
             "capture_custom_emoji_disabled": "Получение кода Premium Emoji отменено",
+            "capture_result_title": "Код Premium Emoji",
+            "capture_result_copy": "Скопировать",
+            "capture_result_copied": "Код скопирован",
             "capture_custom_emoji_hint": "Premium Emoji в маске: (id|🙂), где 🙂 — обычный эмодзи для тех, у кого нет Premium. Код можно получить пунктом «Получить код Premium Emoji» в меню чата.",
             "schedule": "Расписание конфигураций",
             "schedule_empty": "Не задано",
@@ -940,6 +950,7 @@ class LocalizationManager:
             "resume_done": "Prefixfy снова работает",
             "resume_failed": "Не удалось запустить плагин. Выключите и снова включите его.",
             "wipe_auto_reset_done": "Данные плагина были повреждены, поэтому он сброшен",
+            "wipe_auto_reset_loop": "Данные плагина снова повреждены. Автосброс уже срабатывал сегодня, поэтому плагин его не повторяет: сброшены только служебные настройки. Если проблема останется, используйте «Удалить данные».",
             "setup_step_1": "Шаг 2 из 4: язык",
             "setup_step_2": "Шаг 3 из 4: оформление",
             "setup_step_3": "Шаг 4 из 4: обновления",
@@ -961,6 +972,10 @@ class LocalizationManager:
             "setup_start_restore_subtext": "Выбрать файл .pfx_backup в памяти устройства. Пока открыт этот шаг, копию можно открыть и нажатием на файл в чате.",
             "setup_restored": "Данные восстановлены, завершаю настройку…",
             "setup_restore_hint": "Резервную копию можно восстановить на первом шаге настройки — вернитесь к нему кнопкой «Назад»",
+            "restore_target_title": "Чат для резервных копий",
+            "restore_target_message": "В этой копии указан чат для автоматических резервных копий: {chat} (ID {id}).\n\nЕсли разрешить, плагин будет отправлять туда ваши конфигурации по расписанию. Разрешайте, только если это ваш чат и копия ваша.",
+            "restore_target_allow": "Разрешить",
+            "restore_target_deny": "Не отправлять",
             "import_kind_export": "Набор конфигураций (.pfx_export)",
             "backup_target_saved_messages": "Избранное",
             "welcome_banner": "Спасибо, что установили Prefixfy!",
@@ -976,6 +991,7 @@ class LocalizationManager:
             "action_save": "Save",
             "action_delete": "Delete",
             "action_cancel": "Cancel",
+            "action_close": "Close",
             "action_create": "Create",
             "action_apply": "Apply",
             "action_next": "Next",
@@ -1249,8 +1265,11 @@ class LocalizationManager:
             "exceptions_chat_other_config": "The list was changed, but this chat follows another configuration (chat binding, schedule or account settings)",
             "exceptions_count": "Rules: {n}, chats: {m}",
             "capture_custom_emoji": "Get Premium Emoji code",
-            "capture_custom_emoji_enabled": "Send a message with a Premium Emoji and the plugin will reply with its code",
+            "capture_custom_emoji_enabled": "Send a message with a Premium Emoji in this chat — it won't be sent; the plugin shows the codes instead. Active for 5 minutes",
             "capture_custom_emoji_disabled": "Premium Emoji code capture cancelled",
+            "capture_result_title": "Premium Emoji code",
+            "capture_result_copy": "Copy",
+            "capture_result_copied": "Code copied",
             "capture_custom_emoji_hint": "Premium Emoji in a mask: (id|🙂), where 🙂 is a regular emoji for people without Premium. Get the code with “Get Premium Emoji code” in the chat menu.",
             "schedule": "Configuration schedule",
             "schedule_empty": "Not set",
@@ -1496,6 +1515,7 @@ class LocalizationManager:
             "resume_done": "Prefixfy is working again",
             "resume_failed": "Couldn’t start the plugin. Turn it off and on again.",
             "wipe_auto_reset_done": "Plugin data was damaged, so the plugin was reset",
+            "wipe_auto_reset_loop": "Plugin data is damaged again. An automatic reset already ran today, so it isn't repeated: only internal settings were reset. If the problem persists, use “Delete data”.",
             "setup_step_1": "Step 2 of 4: language",
             "setup_step_2": "Step 3 of 4: appearance",
             "setup_step_3": "Step 4 of 4: updates",
@@ -1517,6 +1537,10 @@ class LocalizationManager:
             "setup_start_restore_subtext": "Pick a .pfx_backup file on the device. While this step is open, you can also tap a backup file in a chat.",
             "setup_restored": "Data restored, finishing the setup…",
             "setup_restore_hint": "A backup can be restored on the first setup step — go back to it with “Back”",
+            "restore_target_title": "Backup chat",
+            "restore_target_message": "This backup names a chat for automatic backups: {chat} (ID {id}).\n\nIf you allow it, the plugin will send your configurations there on schedule. Allow only if it's your chat and your backup.",
+            "restore_target_allow": "Allow",
+            "restore_target_deny": "Don't send",
             "import_kind_export": "A set of configurations (.pfx_export)",
             "backup_target_saved_messages": "Saved Messages",
             "welcome_banner": "Thanks for installing Prefixfy!",
@@ -1532,6 +1556,7 @@ class LocalizationManager:
             "action_save": "保存",
             "action_delete": "削除",
             "action_cancel": "キャンセル",
+            "action_close": "閉じる",
             "action_create": "作成",
             "action_apply": "適用",
             "action_next": "次へ",
@@ -1805,8 +1830,11 @@ class LocalizationManager:
             "exceptions_chat_other_config": "リストは変更されましたが、このチャットは別の構成（チャットの割り当て、スケジュール、アカウント設定）に従います",
             "exceptions_count": "ルール：{n}、チャット：{m}",
             "capture_custom_emoji": "Premium 絵文字のコードを取得",
-            "capture_custom_emoji_enabled": "Premium 絵文字を含むメッセージを送ると、プラグインがコードを返します",
+            "capture_custom_emoji_enabled": "このチャットで Premium 絵文字を含むメッセージを送ってください。送信はされず、コードが表示されます。5 分間有効です",
             "capture_custom_emoji_disabled": "Premium 絵文字のコード取得を取り消しました",
+            "capture_result_title": "Premium 絵文字のコード",
+            "capture_result_copy": "コピー",
+            "capture_result_copied": "コードをコピーしました",
             "capture_custom_emoji_hint": "マスク内の Premium 絵文字：(id|🙂)。🙂 は Premium のない人に表示される通常の絵文字です。コードはチャットのメニューの「Premium 絵文字のコードを取得」で取得できます。",
             "schedule": "設定セットのスケジュール",
             "schedule_empty": "未設定",
@@ -2052,6 +2080,7 @@ class LocalizationManager:
             "resume_done": "Prefixfy が再び動作しています",
             "resume_failed": "プラグインを起動できませんでした。オフにしてからオンにしてください。",
             "wipe_auto_reset_done": "プラグインのデータが壊れていたため、リセットしました",
+            "wipe_auto_reset_loop": "プラグインのデータが再び壊れています。自動リセットは今日すでに実行されたため繰り返しません。内部設定のみリセットしました。問題が続く場合は「データを削除」を使ってください。",
             "setup_step_1": "ステップ 2/4：言語",
             "setup_step_2": "ステップ 3/4：装飾",
             "setup_step_3": "ステップ 4/4：アップデート",
@@ -2073,6 +2102,10 @@ class LocalizationManager:
             "setup_start_restore_subtext": "端末内の .pfx_backup ファイルを選びます。このステップの間は、チャット内のバックアップファイルをタップしても開けます。",
             "setup_restored": "データを復元しました。セットアップを完了しています…",
             "setup_restore_hint": "バックアップはセットアップの最初のステップで復元できます。「戻る」で戻ってください",
+            "restore_target_title": "バックアップ先のチャット",
+            "restore_target_message": "このバックアップには自動バックアップ先のチャットが指定されています：{chat}（ID {id}）。\n\n許可すると、プラグインは設定セットを定期的にそこへ送信します。自分のチャットで自分のバックアップである場合にのみ許可してください。",
+            "restore_target_allow": "許可",
+            "restore_target_deny": "送信しない",
             "import_kind_export": "設定セットのまとめ（.pfx_export）",
             "backup_target_saved_messages": "保存済みメッセージ",
             "welcome_banner": "Prefixfy をインストールしていただきありがとうございます！",
@@ -2088,6 +2121,7 @@ class LocalizationManager:
             "action_save": "저장",
             "action_delete": "삭제",
             "action_cancel": "취소",
+            "action_close": "닫기",
             "action_create": "만들기",
             "action_apply": "적용",
             "action_next": "다음",
@@ -2361,8 +2395,11 @@ class LocalizationManager:
             "exceptions_chat_other_config": "목록은 바뀌었지만 이 채팅은 다른 구성(채팅 연결, 일정 또는 계정 설정)을 따릅니다",
             "exceptions_count": "규칙: {n}개, 채팅: {m}개",
             "capture_custom_emoji": "Premium 이모지 코드 받기",
-            "capture_custom_emoji_enabled": "Premium 이모지가 담긴 메시지를 보내면 플러그인이 코드를 알려 줍니다",
+            "capture_custom_emoji_enabled": "이 채팅에서 Premium 이모지가 들어간 메시지를 보내세요. 메시지는 전송되지 않고 코드가 표시됩니다. 5분 동안 유효합니다",
             "capture_custom_emoji_disabled": "Premium 이모지 코드 받기를 취소했습니다",
+            "capture_result_title": "Premium 이모지 코드",
+            "capture_result_copy": "복사",
+            "capture_result_copied": "코드를 복사했습니다",
             "capture_custom_emoji_hint": "마스크 안의 Premium 이모지: (id|🙂). 🙂는 Premium이 없는 사람에게 보이는 일반 이모지입니다. 코드는 채팅 메뉴의 ‘Premium 이모지 코드 받기’로 받을 수 있습니다.",
             "schedule": "구성 일정",
             "schedule_empty": "설정 안 됨",
@@ -2608,6 +2645,7 @@ class LocalizationManager:
             "resume_done": "Prefixfy가 다시 작동합니다",
             "resume_failed": "플러그인을 시작하지 못했습니다. 껐다가 다시 켜세요.",
             "wipe_auto_reset_done": "플러그인 데이터가 손상되어 초기화했습니다",
+            "wipe_auto_reset_loop": "플러그인 데이터가 다시 손상되었습니다. 자동 초기화가 오늘 이미 실행되어 반복하지 않고, 내부 설정만 초기화했습니다. 문제가 계속되면 ‘데이터 삭제’를 사용하세요.",
             "setup_step_1": "2/4단계: 언어",
             "setup_step_2": "3/4단계: 꾸미기",
             "setup_step_3": "4/4단계: 업데이트",
@@ -2629,6 +2667,10 @@ class LocalizationManager:
             "setup_start_restore_subtext": "기기에서 .pfx_backup 파일을 선택합니다. 이 단계가 열려 있는 동안에는 채팅의 백업 파일을 눌러서 열 수도 있습니다.",
             "setup_restored": "데이터를 복원했습니다. 설정을 마치는 중…",
             "setup_restore_hint": "백업은 설정 첫 단계에서 복원할 수 있습니다. ‘이전’으로 돌아가세요",
+            "restore_target_title": "백업 채팅",
+            "restore_target_message": "이 백업에는 자동 백업을 보낼 채팅이 지정되어 있습니다: {chat} (ID {id}).\n\n허용하면 플러그인이 일정에 따라 내 구성을 그곳으로 보냅니다. 내 채팅이고 내 백업인 경우에만 허용하세요.",
+            "restore_target_allow": "허용",
+            "restore_target_deny": "보내지 않기",
             "import_kind_export": "구성 묶음(.pfx_export)",
             "backup_target_saved_messages": "저장한 메시지",
             "welcome_banner": "Prefixfy를 설치해 주셔서 감사합니다!",
@@ -2644,6 +2686,7 @@ class LocalizationManager:
             "action_save": "Enregistrer",
             "action_delete": "Supprimer",
             "action_cancel": "Annuler",
+            "action_close": "Fermer",
             "action_create": "Créer",
             "action_apply": "Appliquer",
             "action_next": "Suivant",
@@ -2917,8 +2960,11 @@ class LocalizationManager:
             "exceptions_chat_other_config": "La liste a été modifiée, mais ce chat suit une autre configuration (liaison de chat, planning ou réglages du compte)",
             "exceptions_count": "Règles : {n}, chats : {m}",
             "capture_custom_emoji": "Obtenir le code d’un Premium Emoji",
-            "capture_custom_emoji_enabled": "Envoyez un message avec un Premium Emoji : le plugin vous renverra son code",
+            "capture_custom_emoji_enabled": "Envoyez dans ce chat un message avec un Premium Emoji — il ne partira pas, le plugin affichera les codes. Actif 5 minutes",
             "capture_custom_emoji_disabled": "Capture du code Premium Emoji annulée",
+            "capture_result_title": "Code du Premium Emoji",
+            "capture_result_copy": "Copier",
+            "capture_result_copied": "Code copié",
             "capture_custom_emoji_hint": "Premium Emoji dans un masque : (id|🙂), où 🙂 est un emoji ordinaire pour ceux qui n’ont pas Premium. Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu du chat.",
             "schedule": "Planning des configurations",
             "schedule_empty": "Non défini",
@@ -3164,6 +3210,7 @@ class LocalizationManager:
             "resume_done": "Prefixfy fonctionne de nouveau",
             "resume_failed": "Impossible de démarrer le plugin. Désactivez-le puis réactivez-le.",
             "wipe_auto_reset_done": "Les données du plugin étaient endommagées, il a donc été réinitialisé",
+            "wipe_auto_reset_loop": "Les données du plugin sont de nouveau endommagées. Une réinitialisation automatique a déjà eu lieu aujourd’hui, elle n’est donc pas répétée : seuls les réglages internes ont été réinitialisés. Si le problème persiste, utilisez « Supprimer les données ».",
             "setup_step_1": "Étape 2 sur 4 : langue",
             "setup_step_2": "Étape 3 sur 4 : apparence",
             "setup_step_3": "Étape 4 sur 4 : mises à jour",
@@ -3185,6 +3232,10 @@ class LocalizationManager:
             "setup_start_restore_subtext": "Choisir un fichier .pfx_backup sur l’appareil. Tant que cette étape est ouverte, vous pouvez aussi toucher un fichier de sauvegarde dans un chat.",
             "setup_restored": "Données restaurées, fin de la configuration…",
             "setup_restore_hint": "Une sauvegarde se restaure à la première étape de la configuration — revenez-y avec « Retour »",
+            "restore_target_title": "Chat des sauvegardes",
+            "restore_target_message": "Cette sauvegarde indique un chat pour les sauvegardes automatiques : {chat} (ID {id}).\n\nSi vous l’autorisez, le plugin y enverra vos configurations selon le calendrier. N’autorisez que s’il s’agit de votre chat et de votre sauvegarde.",
+            "restore_target_allow": "Autoriser",
+            "restore_target_deny": "Ne pas envoyer",
             "import_kind_export": "Un lot de configurations (.pfx_export)",
             "backup_target_saved_messages": "Messages enregistrés",
             "welcome_banner": "Merci d’avoir installé Prefixfy !",
@@ -5169,6 +5220,7 @@ class StoreVault:
     MAGIC = b"PFXS\x01"
     KEY_ALIAS = "Prefixfy.store.kek.v1"
     FLAG_ALIAS = "Prefixfy.store.sealed.v2"
+    SEAL_ALIAS = "Prefixfy.store.internal.v1"
     IV_LEN = 12
     TAG_BITS = 128
     KEY_AAD = b"Prefixfy-datakey"
@@ -5343,7 +5395,7 @@ class StoreVault:
         with self._lock:
             try:
                 store = self._store()
-                for alias in (self.KEY_ALIAS, self.FLAG_ALIAS):
+                for alias in (self.KEY_ALIAS, self.FLAG_ALIAS, self.SEAL_ALIAS):
                     try:
                         if store.containsAlias(alias):
                             store.deleteEntry(alias)
@@ -5353,6 +5405,20 @@ class StoreVault:
                 self._log(f"Prefixfy vault: keystore is unavailable, keys were not deleted: {exc}")
             self._usable, self._strict, self._data_key = None, False, None
             self._degraded = False
+
+    def internal_marked(self) -> bool:
+        """57.2.0: метка в Keystore «служебные настройки уже подписаны». Через файлы её не поставить и не убрать."""
+        try:
+            return bool(self._usable) and self._has(self.SEAL_ALIAS)
+        except Exception:
+            return False
+
+    def mark_internal(self):
+        try:
+            if self._usable and not self._has(self.SEAL_ALIAS):
+                self._create(self.SEAL_ALIAS)
+        except Exception as exc:
+            self._log(f"Prefixfy vault: cannot mark internal settings as sealed: {exc}")
 
     def subkey(self, label: bytes) -> Optional[bytes]:
         """53.0.0: 64 байта ключа, производного от ключа данных (HMAC-SHA512). None - хранилище недоступно."""
@@ -5535,6 +5601,19 @@ def unique_name(base: str, taken, ignore: str = "") -> str:
 _TRACE_SINK = None
 
 
+_GESTURE_SINK = None
+_GESTURE_EVENTS = ("tap", "long_tap", "switch", "select", "input")
+
+
+def _gesture(event: str, key, value=None):
+    sink = _GESTURE_SINK
+    if sink is not None and event in _GESTURE_EVENTS:
+        try:
+            sink(event, key, value)
+        except Exception:
+            pass
+
+
 def trace_action(event: str, **fields):
     """Записать действие плагина в журнал отладки (если запись идёт и отладка разрешена флагом)."""
     sink = _TRACE_SINK
@@ -5551,6 +5630,7 @@ def _traced(event: str, label, fn, **extra):
 
     def wrapper(*args, **kwargs):
         trace_action(event, item=label, **extra)
+        _gesture(event, label)
         return fn(*args, **kwargs)
 
     return wrapper
@@ -5562,6 +5642,7 @@ def _traced_change(event: str, key, fn):
 
     def wrapper(value, *args, **kwargs):
         trace_action(event, key=key, value=value)
+        _gesture(event, key, value)
         return fn(value, *args, **kwargs)
 
     return wrapper
@@ -6137,7 +6218,58 @@ class RuntimeSettings:
 _MISSING_SETTING = object()
 
 
+def _internal_seal_keys() -> Tuple[str, ...]:
+    return (BACKUP_ENABLED_KEY, BACKUP_TARGET_KEY, BACKUP_HOURS_KEY, BACKUP_CONFIGS_KEY, BACKUP_ENCRYPT_KEY,
+            BACKUP_SECRET_KEY, BACKUP_MODE_KEY, DEBUG_ENABLED_KEY)
+
+
+def internal_seal_digest(plugin) -> Optional[str]:
+    """57.2.0: HMAC (ключ текущего хранилища, меняется при сбросе) от чувствительных служебных значений, которые SDK
+    хранит открыто в общем файле настроек: подложенные, восстановленные из старого или оставшиеся от прошлой установки
+    значения не сойдутся с подписью."""
+    key = VAULT.subkey(b"internal-settings/v1")
+    if not key:
+        return None
+    values = {name: plugin.get_setting(name, _WIPE_INTERNAL_KEYS.get(name)) for name in _internal_seal_keys()}
+    payload = json.dumps(values, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=repr)
+    return hmac.new(key, payload.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def reseal_internal(plugin):
+    try:
+        VAULT.prepare()
+        digest = internal_seal_digest(plugin)
+        if digest is None:
+            return
+        BasePlugin.set_setting(plugin, INTERNAL_SEAL_KEY, digest, reload_settings=False)
+        VAULT.mark_internal()
+    except Exception as exc:
+        plugin.log(f"Prefixfy internal settings seal failed: {exc}")
+
+
+def internal_seal_state(plugin) -> str:
+    """"ok" — подпись сошлась; "new" — подписи ещё не было (первый запуск после обновления или сброса);
+    "bad" — значения изменены извне или подпись удалена; "off" — хранилище ключей недоступно."""
+    digest = internal_seal_digest(plugin)
+    if digest is None:
+        return "off"
+    stored = as_text(plugin.get_setting(INTERNAL_SEAL_KEY, ""))
+    if stored and hmac.compare_digest(stored, digest):
+        return "ok"
+    if not stored and not VAULT.internal_marked():
+        return "new"
+    return "bad"
+
+
 def bulk_set_settings(plugin, values: Dict[str, Any]) -> bool:
+    """Пакетная запись настроек; если среди них служебные подписанные значения — подпись обновляется."""
+    result = _bulk_set_settings(plugin, values)
+    if values and any(name in values for name in _internal_seal_keys()):
+        reseal_internal(plugin)
+    return result
+
+
+def _bulk_set_settings(plugin, values: Dict[str, Any]) -> bool:
     """52.0.0: записать много настроек одной операцией.
 
     plugin_settings.set_setting на каждый ключ заново сериализует и записывает с fsync общий файл настроек ВСЕХ
@@ -8683,10 +8815,13 @@ def read_backup_manifest(path: str) -> Tuple[Dict[str, Any], List[Tuple[Dict[str
         else _valid_backup_part
     manifest, layout = _read_tagged(path, EXPORT_MAGIC if exported else BACKUP_MAGIC, BACKUP_MAX_BYTES,
                                     BACKUP_MAX_MANIFEST, BACKUP_MAX_PARTS, validator, BackupFormatError)
+    for entry, _offset in layout:
+        if entry.get("kind") == "config":
+            entry["name"] = " ".join(sanitize_text(entry["name"]).split())[:MAX_CONFIG_NAME_LENGTH].strip() or "Prefixfy"
     created = manifest.get("created")
     info = {
         "created": created if isinstance(created, int) and not isinstance(created, bool) and created > 0 else 0,
-        "build": as_text(manifest.get("build"))[:64],
+        "build": " ".join(sanitize_text(as_text(manifest.get("build"))[:64]).split()),
         "purpose": "export" if exported or manifest.get("purpose") == "export" else "backup",
     }
     return info, layout
@@ -12842,7 +12977,7 @@ class WeatherCache:
             if final.scheme != "https" or (final.hostname or "").lower() != WEATHER_HOST:
                 raise ValueError("unexpected final host")
             body = response.read(257)
-        text = " ".join(body.decode("utf-8", "replace").split())
+        text = " ".join(sanitize_text(body.decode("utf-8", "replace")).split())
         if len(text) > 32 or "°" not in text or not any(char.isdigit() for char in text):
             return ""
         return text
@@ -13179,7 +13314,7 @@ _WIPE_INTERNAL_KEYS = {
     SETUP_UPDATE_AT_KEY: 0, DEBUG_ENABLED_KEY: False, DEBUG_RECORDING_KEY: False,
     BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "",
     BACKUP_ENCRYPT_KEY: False, BACKUP_SECRET_KEY: "", BACKUP_LAST_KEY: 0, BACKUP_RESULT_KEY: "",
-    BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS,
+    BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "",
     "Prefixfy_markdown_style_pick": 0, "Prefixfy_text_style_pick": 0,
     CHAT_CONFIGS_KEY: "{}", SCHEDULE_KEY: "", ACCT_MODE_KEY: False, ACCT_TARGET_KEY: ACCT_AUTO, ACCT_LIVE_KEY: "", ACCT_PINS_KEY: "",
     **{key: "" for key in LEGACY_SETTING_KEYS},
@@ -13380,6 +13515,7 @@ def wipe_plugin_data(plugin, opt_out: bool):
     opt_out влияет только на то, что делает вызывающий код дальше: усыпляет плагин или оставляет его работать
     (тогда он запускается как после первой установки). Обновление до последней сборки происходит ДО сброса (_start_wipe)."""
     _wipe_files(True, plugin.log)
+    discard_file(_plugins_path(AUTO_RESET_MARKER_FILE))
     VAULT.attach(plugin.log)
     VAULT.destroy()
     _wipe_settings(plugin, True)
@@ -13388,6 +13524,8 @@ def wipe_plugin_data(plugin, opt_out: bool):
 
 AUTO_RESET_MARKER_FILE = ".pfx_autoreset"
 AUTO_RESET_COOLDOWN = 600.0
+AUTO_RESET_LOOP_WINDOW = 86400.0
+AUTO_RESET_LOOP_LIMIT = 2
 
 
 def _plain_json_bad(path: str) -> bool:
@@ -13468,18 +13606,59 @@ def integrity_scan(plugin) -> Tuple[List[str], bool]:
     return problems, key_bad
 
 
-def _auto_reset_recent() -> bool:
+def _auto_reset_history() -> List[float]:
+    """58.0.0: время недавних автосбросов (за сутки). Метку сам автосброс не стирает, ручной сброс — стирает."""
     try:
         with open(_plugins_path(AUTO_RESET_MARKER_FILE), "r", encoding="utf-8") as handle:
-            stamp = float(json.load(handle).get("ts", 0))
-        return 0.0 <= time.time() - stamp < AUTO_RESET_COOLDOWN
-    except (OSError, ValueError, AttributeError, TypeError, RecursionError):
+            data = json.load(handle)
+    except (OSError, ValueError, RecursionError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    raw = data.get("history")
+    stamps = raw if isinstance(raw, list) else [data.get("ts")]
+    now = time.time()
+    result = []
+    for stamp in stamps[-16:]:
+        if isinstance(stamp, (int, float)) and not isinstance(stamp, bool) and math.isfinite(stamp) \
+                and 0.0 <= now - float(stamp) < AUTO_RESET_LOOP_WINDOW:
+            result.append(float(stamp))
+    return result
+
+
+def _auto_reset_recent() -> bool:
+    history = _auto_reset_history()
+    return bool(history) and time.time() - max(history) < AUTO_RESET_COOLDOWN
+
+
+def _auto_reset_loop_notice_due() -> bool:
+    """Уведомление о защите от цикла — не чаще раза в сутки."""
+    path = _plugins_path(AUTO_RESET_MARKER_FILE)
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+        if not isinstance(data, dict):
+            return False
+        last = data.get("loop_notice", 0)
+        now = time.time()
+        if isinstance(last, (int, float)) and not isinstance(last, bool) and 0.0 <= now - float(last) < AUTO_RESET_LOOP_WINDOW:
+            return False
+        data["loop_notice"] = now
+        _write_file_atomic(path, json.dumps(data).encode("utf-8"))
+        return True
+    except (OSError, ValueError, RecursionError):
         return False
+
+
+def _auto_reset_looping() -> bool:
+    """58.0.0: автосброс уже срабатывал AUTO_RESET_LOOP_LIMIT раз за сутки — дальше он только навредит."""
+    return len(_auto_reset_history()) >= AUTO_RESET_LOOP_LIMIT
 
 
 def auto_reset_plugin(plugin, problems: List[str], key_bad: bool):
     """Полный сброс: данные пользователя, кэши, конфигурации, настройки. Подписанные служебные файлы защиты
     (серийные номера, известные сборки, состояние OTA, охранная метка ЧС) остаются, пока сами не повреждены."""
+    history = _auto_reset_history()
     guard_path = _plugins_path(BLACKLIST_GUARD_FILE)
     try:
         with open(guard_path, "rb") as handle:
@@ -13501,8 +13680,11 @@ def auto_reset_plugin(plugin, problems: List[str], key_bad: bool):
         except OSError as exc:
             plugin.log(f"Prefixfy auto reset: guard not restored: {exc}")
     _wipe_settings(plugin, True)
+    now = time.time()
     try:
-        _write_file_atomic(_plugins_path(AUTO_RESET_MARKER_FILE), json.dumps({"ts": time.time()}).encode("utf-8"))
+        _write_file_atomic(_plugins_path(AUTO_RESET_MARKER_FILE),
+                           json.dumps({"ts": now, "history": (history + [now])[-16:],
+                                       "why": [as_text(item)[:64] for item in problems[:8]]}).encode("utf-8"))
     except OSError:
         pass
 
@@ -15519,6 +15701,7 @@ class BackupRestore:
         self.plugin = plugin
         self._file_secrets: Dict[str, Any] = {}
         self.restoring = False
+        self._pending_target = None
 
     @property
     def transfer(self):
@@ -15753,6 +15936,41 @@ class BackupRestore:
         if not self.plugin._show_builder(builder, cancelable=False):
             self._discard(configs)
 
+    def _account_sets_on(self) -> bool:
+        """57.2.0: конфигурация аккаунта уходит в его набор, только если наборы по аккаунтам сейчас работают
+        (от двух аккаунтов и режим включён). Иначе — в общий набор: например, если на устройстве единственный аккаунт
+        и он же владелец конфигурации, она импортируется в общие и сразу доступна."""
+        try:
+            return bool(self.plugin._acct_on())
+        except Exception:
+            return False
+
+    def _confirm_target(self, pending, fragment):
+        """Чат для автоматических копий из файла (не «Избранное») ставится только после явного согласия:
+        иначе подделанная копия могла бы незаметно отправлять ваши конфигурации в чужой чат."""
+        account, dialog, title = pending
+        activity = self.plugin._dialog_activity(fragment)
+        if not activity:
+            return
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("restore_target_title"))
+        builder.set_message(self._tr("restore_target_message", chat=title or self._tr("backup_target_chat", id=dialog),
+                                     id=dialog))
+
+        def allow(bld, which):
+            bld.dismiss()
+            backup = self.plugin.backup
+            if backup.set_target(account, dialog, title):
+                backup.schedule()
+                self._toast("backup_target_saved", fragment)
+            else:
+                self._toast("chat_pick_failed", fragment)
+            self.plugin.reload_settings_ui()
+
+        builder.set_positive_button(self._tr("restore_target_allow"), allow)
+        builder.set_negative_button(self._tr("restore_target_deny"), lambda bld, which: bld.dismiss())
+        self.plugin._show_builder(builder, red=("positive",), cancelable=False)
+
     def _target_names(self, uid: Optional[int]) -> List[str]:
         configurations = self.plugin.configurations
         with configurations._lock:
@@ -15785,6 +16003,9 @@ class BackupRestore:
         except Exception:
             pass
         plugin.reload_settings_ui()
+        pending, self._pending_target = self._pending_target, None
+        if pending is not None:
+            run_on_ui_thread(lambda: self._confirm_target(pending, fragment))
         if skip_wizard:
             self._toast("setup_restored", fragment)
             try:
@@ -15801,6 +16022,7 @@ class BackupRestore:
     def _apply_parts(self, configs, states) -> Tuple[int, int]:
         plugin = self.plugin
         done = failed = 0
+        self._pending_target = None
         try:
             present = set(plugin._accounts().values())
         except Exception:
@@ -15823,7 +16045,7 @@ class BackupRestore:
                     failed += 1
                     continue
                 owner = entry.get("owner")
-                uid = owner if owner in present else None
+                uid = owner if owner in present and self._account_sets_on() else None
                 name = unique_name(entry["name"], self._target_names(uid))
                 plugin.configurations.import_new_to_account(data, components, name, uid if uid is not None else ACCT_COMMON)
                 done += 1
@@ -15832,6 +16054,11 @@ class BackupRestore:
                 plugin.log(f"Prefixfy backup config restore failed: {exc}")
             finally:
                 self.transfer.discard_container_media(data)
+        if any(item[0].get("owner") is not None for item in configs) and self._account_sets_on():
+            try:
+                plugin._acct_apply()
+            except Exception as exc:
+                plugin.log(f"Prefixfy account mode refresh after restore failed: {exc}")
         for part_id, value in states:
             try:
                 if self.apply_state(part_id, value, present):
@@ -15898,7 +16125,11 @@ class BackupRestore:
                     if owner in present else None
                 dialog = target.get("dialog")
                 if account is not None and isinstance(dialog, int) and not isinstance(dialog, bool) and dialog:
-                    backup.set_target(account, dialog, as_text(target.get("title")))
+                    if dialog == owner:
+                        backup.set_target(account, dialog, self._tr("backup_target_saved_messages"))
+                    else:
+                        title = " ".join(sanitize_text(as_text(target.get("title"))).split())[:64]
+                        self._pending_target = (account, dialog, title)
             encrypted = value.get("encrypted")
             if encrypted is True and not backup.encrypted():
                 plugin.set_setting(BACKUP_ENCRYPT_KEY, True, reload_settings=False)
@@ -16053,8 +16284,10 @@ class PrefixfyPlugin(BasePlugin):
             self._debug_taps = 0
             self._debug_tap_at = 0.0
             self._debug_tap_serial = 0
-            global _TRACE_SINK
+            global _TRACE_SINK, _GESTURE_SINK
             _TRACE_SINK = self._trace_sink
+            _GESTURE_SINK = self._debug_gesture
+            self._debug_combo = 0
             if self.get_setting(DEBUG_ENABLED_KEY, False) and self.get_setting(DEBUG_RECORDING_KEY, False):
                 self._debug.start(self._debug_header(True), resume=True)
         except Exception as exc:
@@ -16080,10 +16313,12 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy OTA confirm failed: {exc}")
         self._updated_arm()
-        if self._wiped_clean or self._auto_reset_done:
-            notice = "wipe_auto_reset_done" if self._auto_reset_done else "wipe_done"
+        if self._wiped_clean or self._auto_reset_done or self._auto_reset_loop:
+            notice = ("wipe_auto_reset_loop" if self._auto_reset_loop else
+                      "wipe_auto_reset_done" if self._auto_reset_done else "wipe_done")
             self._wiped_clean = False
             self._auto_reset_done = False
+            self._auto_reset_loop = False
             try:
                 run_on_queue(lambda: self._toast(notice), PLUGINS_QUEUE, 2500)
             except Exception as exc:
@@ -16161,11 +16396,30 @@ class PrefixfyPlugin(BasePlugin):
         return False
 
     _auto_reset_done = False
+    _auto_reset_loop = False
+
+    def set_setting(self, key, value, *args, **kwargs):
+        result = super().set_setting(key, value, *args, **kwargs)
+        if key in _internal_seal_keys():
+            reseal_internal(self)
+        return result
 
     def _auto_reset_check(self):
-        """40.0.0: повреждённые данные или служебные файлы -> автоматический полный сброс."""
+        """40.0.0: повреждённые данные или служебные файлы -> автоматический полный сброс.
+        57.2.0: и служебные значения, изменённые в обход плагина (подпись не сошлась)."""
         try:
             problems, key_bad = integrity_scan(self)
+            if not key_bad and VAULT.usable:
+                seal = internal_seal_state(self)
+                if seal == "new":
+                    reseal_internal(self)
+                elif seal == "bad":
+                    self.log("Prefixfy: internal settings were changed outside the plugin")
+                    if _auto_reset_recent() or _auto_reset_looping():
+                        bulk_set_settings(self, {name: _WIPE_INTERNAL_KEYS[name] for name in _internal_seal_keys()})
+                        self.log("Prefixfy: automatic reset ran recently, internal settings reset to defaults")
+                    else:
+                        problems.append("internal-settings")
             if not problems:
                 return
             self.log(f"Prefixfy: damaged data found: {', '.join(problems[:12])}")
@@ -16180,6 +16434,12 @@ class PrefixfyPlugin(BasePlugin):
                 return
             if _auto_reset_recent():
                 self.log("Prefixfy: automatic reset already ran recently, skipped")
+                return
+            if _auto_reset_looping():
+                bulk_set_settings(self, {name: _WIPE_INTERNAL_KEYS[name] for name in _internal_seal_keys()})
+                self.log(f"Prefixfy: automatic reset already ran {AUTO_RESET_LOOP_LIMIT} times today, "
+                         f"skipped to avoid a reset loop; internal settings reset to safe defaults")
+                self._auto_reset_loop = _auto_reset_loop_notice_due()
                 return
             auto_reset_plugin(self, problems, key_bad)
             self._auto_reset_done = True
@@ -16293,9 +16553,11 @@ class PrefixfyPlugin(BasePlugin):
         recorder = self.__dict__.get("_debug")
         if recorder is not None and recorder.active and self._debug_allowed():
             recorder.write("--- plugin unloaded ---")
-        global _TRACE_SINK
+        global _TRACE_SINK, _GESTURE_SINK
         if _TRACE_SINK == self._trace_sink:
             _TRACE_SINK = None
+        if _GESTURE_SINK == self._debug_gesture:
+            _GESTURE_SINK = None
         try:
             self._flush_counters()
         except Exception as exc:
@@ -16789,12 +17051,13 @@ class PrefixfyPlugin(BasePlugin):
         if self._update_blocked(context):
             return
         fragment = context.get("fragment") if isinstance(context, dict) else None
-        try:
-            enable = not bool(self.settings.get("capture_custom_emoji", False))
-            self.settings.set("capture_custom_emoji", enable)
-        except Exception as exc:
-            self.log(f"Prefixfy capture toggle failed: {exc}")
+        dialog_id = self._menu_dialog_id(context)
+        account = get_selected_account()
+        if dialog_id is None or account is None:
             return
+        armed = self._capture_armed
+        enable = not (armed is not None and armed[0] == dialog_id and time.monotonic() <= armed[2])
+        self._capture_armed = (dialog_id, int(account), time.monotonic() + self.CAPTURE_TTL) if enable else None
         BulletinHelper.show_info(self._tr("capture_custom_emoji_enabled" if enable else "capture_custom_emoji_disabled"), fragment)
 
     def _chat_bindings(self) -> Dict[str, str]:
@@ -17865,6 +18128,29 @@ class PrefixfyPlugin(BasePlugin):
 
         run_on_ui_thread(refresh, int(DEBUG_TAP_GAP * 1000) + 30)
 
+    def _debug_gesture(self, event: str, key, value):
+        """Запасной способ открыть отладку: комбинация из DEBUG_COMBO подряд. Любое другое действие в настройках
+        сбрасывает прогресс; исходные положения переключателей не важны (шаг, совпавший с первым, начинает заново).
+        Скорость не важна, но после минуты без следующего шага прогресс сбрасывается."""
+        if not self._debug_allowed():
+            self._debug_combo = 0
+            return
+        step = (as_text(key), bool(value)) if event == "switch" else None
+        progress = getattr(self, "_debug_combo", 0)
+        now = time.monotonic()
+        if progress and now - getattr(self, "_debug_combo_at", now) > DEBUG_COMBO_IDLE:
+            progress = 0
+        if step is not None and progress < len(DEBUG_COMBO) and step == DEBUG_COMBO[progress]:
+            progress += 1
+        else:
+            progress = 1 if step == DEBUG_COMBO[0] else 0
+        if progress >= len(DEBUG_COMBO):
+            progress = 0
+            if not self.get_setting(DEBUG_ENABLED_KEY, False):
+                run_on_ui_thread(self._debug_unlock, 350)
+        self._debug_combo = progress
+        self._debug_combo_at = now
+
     def _debug_unlock(self):
         try:
             self.set_setting(DEBUG_ENABLED_KEY, True, reload_settings=False)
@@ -18650,6 +18936,17 @@ class PrefixfyPlugin(BasePlugin):
 
         threading.Thread(target=tick, name="PrefixfyWipeCountdown", daemon=True).start()
 
+    @staticmethod
+    def _wipe_is_blacklisted(remote) -> bool:
+        """57.2.0: сброс в ЧС сразу делается как сброс ЧС (метка и подписанный список остаются). Иначе обычный сброс
+        стирал метку, плагин заново узнавал о ЧС и запускал второй, автоматический сброс."""
+        try:
+            if blacklist_guard_exists():
+                return True
+            return bool(remote is not None and remote.enabled and remote.blacklisted())
+        except Exception:
+            return False
+
     def _start_wipe(self, opt_out: bool):
         if self._wipe_running:
             return
@@ -18659,6 +18956,14 @@ class PrefixfyPlugin(BasePlugin):
         def work():
             try:
                 remote = getattr(self, "remote", None)
+                if self._wipe_is_blacklisted(remote):
+                    if not write_wipe_marker(opt_out, "", bl=True):
+                        self._toast("wipe_failed")
+                        return
+                    self.log("Prefixfy wipe: an account is blacklisted, the reset keeps the blacklist state")
+                    if not _host_restart_plugin(self.log):
+                        self._toast("wipe_restart_manual")
+                    return
                 state = None
                 reinstall = False
                 if not opt_out and remote is not None:
@@ -19610,15 +19915,45 @@ class PrefixfyPlugin(BasePlugin):
         dialog_id = self._dialog_id_from_params(params, account)
         if not markers or dialog_id is None:
             return False
-        try:
-            self.set_setting("capture_custom_emoji", False)
-        except Exception as exc:
-            self.log(f"Prefixfy capture flag reset failed: {exc}")
-            return False
+        self._capture_armed = None
         text = " ".join(markers)
-        options = self._carry_over_options(params)
-        run_on_queue(lambda: self._send_plain_fallback(dialog_id, text, account, options), PLUGINS_QUEUE, 350)
+        run_on_ui_thread(lambda: self._show_captured_codes(text))
         return True
+
+    CAPTURE_TTL = 300.0
+    _capture_armed = None
+
+    def _capture_active(self, dialog_id, account) -> bool:
+        """58.0.0: захват кода включается только для чата, где его включили, и сам гаснет через 5 минут.
+        Раньше флаг хранился навсегда и срабатывал в любом чате, а коды уходили сообщением в тот же чат."""
+        armed = self._capture_armed
+        if armed is None:
+            return False
+        armed_dialog, armed_account, expires = armed
+        if time.monotonic() > expires:
+            self._capture_armed = None
+            return False
+        return dialog_id == armed_dialog and int(account) == armed_account
+
+    def _show_captured_codes(self, text: str):
+        activity = self._dialog_activity(None)
+        if not activity:
+            return
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("capture_result_title"))
+        builder.set_message(text)
+
+        def copy(bld, which):
+            bld.dismiss()
+            try:
+                find_class("org.telegram.messenger.AndroidUtilities").addToClipboard(text)
+                self._toast("capture_result_copied")
+            except Exception as exc:
+                self.log(f"Prefixfy capture copy failed: {exc}")
+
+        builder.set_positive_button(self._tr("capture_result_copy"), copy)
+        builder.set_negative_button(self._tr("action_close"), lambda bld, which: bld.dismiss())
+        self._show_builder(builder)
 
     @staticmethod
     def _account_is_premium(account, default: bool = True) -> bool:
@@ -20203,7 +20538,8 @@ class PrefixfyPlugin(BasePlugin):
         already_styled = caption if has_media else message
         if isinstance(already_styled, str) and already_styled and self._is_internal_send(dialog_id, already_styled):
             return HookResult()
-        if FEATURES.on("premium_emoji") and self.settings.get("capture_custom_emoji", False) and self._capture_custom_emoji(params, account):
+        if FEATURES.on("premium_emoji") and self._capture_active(dialog_id, account) \
+                and self._capture_custom_emoji(params, account):
             return HookResult(strategy=HookStrategy.CANCEL)
 
         runtime = self._base_runtime(account)
@@ -20578,6 +20914,24 @@ class PrefixfyPlugin(BasePlugin):
         except Exception:
             return None
 
+    def _edit_is_own(self, request, account, dialog_id) -> bool:
+        """58.0.0: оформляется только правка своего сообщения. Администратор канала может править чужие посты —
+        раньше в них добавлялась его маска. Если сообщение не найдено: чужие правят только в каналах."""
+        message_id = java_int(getattr(request, "id", None))
+        message = self._find_message_object(account, message_id, dialog_id) if message_id is not None else None
+        if message is not None:
+            try:
+                return bool(message.isOut())
+            except Exception:
+                try:
+                    return bool(message.messageOwner.out)
+                except Exception:
+                    return False
+        try:
+            return self._dialog_kind(account, dialog_id) in ("private", "group")
+        except Exception:
+            return False
+
     def _edit_is_caption(self, request, account) -> Optional[bool]:
         try:
             if getattr(request, "media", None) is not None:
@@ -20626,6 +20980,8 @@ class PrefixfyPlugin(BasePlugin):
         runtime = self._runtime_for_chat(runtime, dialog_id, account)
         settings = runtime.settings
         if not settings.process_edit:
+            return
+        if not self._edit_is_own(request, account, dialog_id):
             return
         if not is_article:
             try:
