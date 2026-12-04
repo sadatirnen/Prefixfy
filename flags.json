@@ -1,7 +1,6 @@
 {
   "accounts": {
     "727461793": {
-      "beta_channel": true,
       "debug": true
     }
   },
@@ -111,7 +110,7 @@
     "text_styles": true
   },
   "format": 1,
-  "issued_at": 1796404235,
-  "serial": 1796404235,
-  "signature": "iEgLPLS5C4Hd189fHN9bF3Pi9nOPXm2PXwPYbke4jrkAlNsYsEf2mKD5z7zKnCjaLKfHQ0DFaPEtqcTUX55KbLBJicAr4p0yQkqmBwAACX0Lo7QjkSVTMBtqr2sRnadO+Y2aaRMP+2iKR264OsjborGw+YtrwqmGujeZLKeqedxXfsgCC3Ym3BrhdxdNEvMgUrMxCDPvaAGymqh4erdnat86UyMxS2DU5TyOiZaiGqQypvzhMA474hvBcuzQG9dBoTyAhOZgg9SazoXOQoVmuClq7Gq/0iere2gMgklePzca9BgcdjAWopxq9kSa98v640PMXvTxJBB/wXYlDhRDUuOw/NbZghgyIXVXwmafl4Zs+LiHbGXNpoAyj0rgh0EK9/PwasPsjwgomm1gsrF9m8EjIG7QdixIlUmQmVtLaOB1JkYfpfu4dxaVG9+4J0YfL27Vibg6MlGpbYRESM4dp9uqQLSpvudyYdi4elIRpg5kuBA4NurIBhSAhOp027Vf"
+  "issued_at": 1796409094,
+  "serial": 1796409094,
+  "signature": "YB2jGKIRibSBnOMDFW+D1kUrPvCZAPHEiISx0hjRYPnAdHbg/Z3/ia5jiq2YgPi4AflHBfYR7yEM/WNI7NsQgCGCpbn1wM87BHgdLBWInvgrFpyUQxnpMpciyxilrpuVP3PVtgcyfCQRYMy2alkhu8OzEXgbqR+VnmMWDhqSJ9i7aDR8EvAhfXKZlJgf2LN5vTcX9GAIRXjfZl/6V5WQQDySGvuCnPW9fG+a+b52+9lSQM+THZTQx8wlx3kTmwiNjRgTGxklE7YXznfjXI1Wl9eZm3mSNOwzQoM+17RuG4pdhykPSLBLtXrFoiqEyu3IZkWx+o7TaaQiTeX9axZSBlu+Itahr6RIJc1rJ0kE8Vgu51o3lDe93JheQjSOvQ7+bE0IeyD60I5CBooxrJ8ccUz3u9Iu65yqcoZP3Xy4HhiswxrFE3AcnhE984OeGrOcaZzGAClwp13gBgjtCc7nZ3QHFIWnmjsCkg987Y32l6TsdAUuXD5Cjf43oRk1f7tz"
 }
