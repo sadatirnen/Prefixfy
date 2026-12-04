@@ -102,7 +102,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-59.1.0"
-__build__ = "BETA-59.1.0_20261204.5_117"
+__build__ = "BETA-59.1.0_20261204.6_117"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -13159,6 +13159,26 @@ def _ota_boots(data: Dict[str, Any]) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) and 0 <= value < 1000 else 0
 
 
+def label_key(label) -> Tuple[int, ...]:
+    parts = parse_version(label)
+    return build_key(parts, build_channel(label)) if parts else ()
+
+
+def _ota_bad_builds() -> List[str]:
+    bad = _ota_read().get("bad_builds", [])
+    return [item for item in bad if isinstance(item, str) and item][-OTA_BAD_LIMIT:] if isinstance(bad, list) else []
+
+
+def _ota_is_bad(state: Dict[str, Any]) -> bool:
+    """59.1.0: сборка, которая не запустилась и была откачена. Помечается полной меткой: бета не повышает серийник,
+    поэтому по серийнику откат беты заблокировал бы и стабильную сборку, на которой она основана.
+    Старый список серийников (до 59.1.0) учитывается только для стабильных сборок."""
+    label = as_text(state.get("label")) or format_version(state["version"])
+    if any(same_build(label, item) for item in _ota_bad_builds()):
+        return True
+    return state.get("channel", BUILD_CHANNEL_RELEASE) == BUILD_CHANNEL_RELEASE and state["serial"] in _ota_bad_serials()
+
+
 def _ota_bad_serials() -> List[int]:
     bad = _ota_read().get("bad", [])
     return [item for item in bad if isinstance(item, int) and not isinstance(item, bool)] if isinstance(bad, list) else []
@@ -13287,7 +13307,8 @@ def _slot_swap(log, heal: bool = False) -> Dict[str, Any]:
     _write_file_atomic(old, current)
     _ota_write({
         "state": "pending", "to": as_text(meta.get("version")), "serial": meta.get("serial"),
-        "prev": __build__, "path": path, "boots": 0, "bad": _ota_bad_serials(), "heal": bool(heal),
+        "prev": __build__, "path": path, "boots": 0, "bad": _ota_bad_serials(), "bad_builds": _ota_bad_builds(),
+        "heal": bool(heal),
     }, log)
     _write_file_atomic(path, incoming)
     try:
@@ -13334,8 +13355,8 @@ def _slot_housekeeping(log):
             _slot_clear(log)
             return
         if meta["role"] == SLOT_STAGED:
-            version = parse_version(meta.get("version"))
-            if not version or (version <= parse_version(__build__) and not meta.get("heal")):
+            version = label_key(meta.get("version"))
+            if not version or (version <= own_build_key() and not meta.get("heal")):
                 _slot_clear(log)
     except Exception as exc:
         log(f"Prefixfy slot check failed: {exc}")
@@ -13359,11 +13380,16 @@ def _ota_rollback(reason: str, log) -> bool:
         return False
     _slot_clear(log)
     bad = _ota_bad_serials()
-    serial = data.get("serial")
-    if isinstance(serial, int) and not isinstance(serial, bool) and serial not in bad:
+    bad_builds = _ota_bad_builds()
+    serial, failed = data.get("serial"), as_text(data.get("to"))
+    if failed and parse_version(failed) and failed not in bad_builds:
+        bad_builds.append(failed)
+    if (isinstance(serial, int) and not isinstance(serial, bool) and serial not in bad
+            and build_channel(failed) == BUILD_CHANNEL_RELEASE):
         bad.append(serial)
-    _ota_write({"bad": bad[-OTA_BAD_LIMIT:], "state": "rolled_back", "reason": as_text(reason)[:80]}, log)
-    log(f"Prefixfy OTA rolled back: {reason}")
+    _ota_write({"bad": bad[-OTA_BAD_LIMIT:], "bad_builds": bad_builds[-OTA_BAD_LIMIT:], "state": "rolled_back",
+                "reason": as_text(reason)[:80]}, log)
+    log(f"Prefixfy OTA rolled back {failed or 'the update'}: {reason}")
     return True
 
 
@@ -13443,10 +13469,11 @@ def _self_file_digests() -> Optional[Tuple[str, str, int]]:
 _WIPE_STATE_FILES = (
     "Prefixfy_remote.json", BLACKLIST_CACHE_FILE, FLAGS_CACHE_FILE, LEGACY_FLAGS_CACHE_FILE, AUTO_STATE_FILE,
     STORE_KEY_FILE, SERIALS_FILE, KNOWN_BUILDS_FILE, OTA_STATE_FILE, LEGACY_PREV_FILE, BLACKLIST_GUARD_FILE,
+    REMOTE_BETA_CACHE_FILE, BETA_PIN_FILE,
 )
 _WIPE_KEEP_ON_CLEAN = frozenset({STORE_KEY_FILE, SERIALS_FILE, KNOWN_BUILDS_FILE, OTA_STATE_FILE, BLACKLIST_GUARD_FILE})
 _WIPE_DIRS = ("Prefixfy_media", ConfigurationsManager.MEDIA_DIR_NAME, ConfigurationsManager.STORE_DIR_NAME, ACCT_DIR_NAME,
-              MEDIA_OUTBOX_DIR, DEBUG_DIR_NAME)
+              MEDIA_OUTBOX_DIR, DEBUG_DIR_NAME, CHANNEL_BACKUP_DIR)
 _WIPE_CACHE_DIRS = ("Prefixfy_tmp", "Prefixfy_imports", "Prefixfy_exports", "Prefixfy")
 _WIPE_TEMP_SUFFIXES = (".tmp", ".ota", ".bak")
 _WIPE_MEDIA_RESET = {
@@ -14976,7 +15003,7 @@ class RemoteControl:
             return state
         if state.get("channel") == BUILD_CHANNEL_BETA and self.channel() != BUILD_CHANNEL_BETA:
             return None
-        if state["serial"] in _ota_bad_serials() or format_version(state["version"]) == self._ota_done:
+        if _ota_is_bad(state) or same_build(self.latest_version_of(state), self._ota_done):
             return None
         return state
 
@@ -15013,8 +15040,14 @@ class RemoteControl:
         size = state["size"]
         data = b""
         for attempt in range(OTA_VERIFY_ATTEMPTS):
-            data = self._download(name, size or MANIFEST_MAX_FILE_SIZE, total_timeout=OTA_TOTAL_TIMEOUT,
-                                  stop=self._unloaded, channel=state.get("channel", BUILD_CHANNEL_RELEASE))
+            channel = state.get("channel", BUILD_CHANNEL_RELEASE)
+            try:
+                data = self._download(name, size or MANIFEST_MAX_FILE_SIZE, total_timeout=OTA_TOTAL_TIMEOUT,
+                                      stop=self._unloaded, channel=channel)
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy OTA: {name} from branch {UPDATE_BRANCHES.get(channel, 'main')} "
+                                f"({self._sources(channel)[0]}{name}) failed: {exc}")
+                raise
             problem = ""
             if size and len(data) != size:
                 problem = "size mismatch"
@@ -15035,7 +15068,7 @@ class RemoteControl:
         if (match is None or parse_version(match.group(1)) != state["version"]
                 or build_channel(match.group(1)) != state.get("channel", BUILD_CHANNEL_RELEASE)):
             raise ValueError("build label differs from the manifest")
-        if state["version"] <= parse_version(__build__) and not force:
+        if state_key(state) <= own_build_key() and not force:
             raise ValueError("not newer than the installed build")
         if re.search(r'^__id__\s*=\s*"' + re.escape(__id__) + r'"\s*$', source, re.MULTILINE) is None:
             raise ValueError("plugin id differs from the installed plugin")
@@ -15064,8 +15097,8 @@ class RemoteControl:
         meta = _slot_meta_read()
         if meta.get("role") != SLOT_STAGED:
             return None
-        version = parse_version(meta.get("version"))
-        if not version or (version <= parse_version(__build__) and not meta.get("heal")):
+        version = label_key(meta.get("version"))
+        if not version or (version <= own_build_key() and not meta.get("heal")):
             return None
         try:
             _slot_verified_bytes(meta, SLOT_STAGED)
@@ -15093,7 +15126,7 @@ class RemoteControl:
     def ota_install(self, state: Dict[str, Any], apply: bool = True, reinstall: bool = False) -> Tuple[str, Dict[str, Any]]:
         """Скачать и проверить версию в неактивный раздел. apply=True - сразу сменить раздел и перезапустить плагин
         (автообновление, самолечение, удаление данных); apply=False - остановиться на «почти готово»."""
-        version = format_version(state["version"])
+        version = self.latest_version_of(state)
         force = self._force_needed() or reinstall
         staged = self.staged_ready()
         reuse = staged is not None and staged.get("sha256") == state["sha256"]
@@ -15252,7 +15285,7 @@ class RemoteControl:
                 return False
             if time.monotonic() < self._force_retry_at:
                 return True
-            version = state.get("label") or format_version(state["version"])
+            version = self.latest_version_of(state)
             revoked = self.mismatch_reason() == "channel"
             if not self._force_notified:
                 self._force_notified = True
@@ -16769,7 +16802,7 @@ class PrefixfyPlugin(BasePlugin):
         if marker is not None:
             clear_wipe_marker()
             need = parse_version(marker["need"]) if marker["need"] else ()
-            if need and parse_version(__build__) < need:
+            if need and own_build_key() < label_key(marker["need"]):
                 self.log(f"Prefixfy: the update to {marker['need']} did not happen, data deletion cancelled")
             else:
                 clear_dormant_marker()
@@ -19096,7 +19129,7 @@ class PrefixfyPlugin(BasePlugin):
                 if candidate is not None:
                     rows.append(Text(
                         text=tr("ota_download"),
-                        subtext=tr("ota_download_subtext", version=format_version(candidate["version"])),
+                        subtext=tr("ota_download_subtext", version=RemoteControl.latest_version_of(candidate)),
                         icon=self._icon("msg_download", "msg_retry"), on_click=self._show_ota_download_dialog,
                     ))
                 return rows
@@ -19116,7 +19149,7 @@ class PrefixfyPlugin(BasePlugin):
                 if candidate is not None:
                     rows.append(Text(
                         text=tr("ota_download"),
-                        subtext=tr("ota_download_subtext", version=format_version(candidate["version"])),
+                        subtext=tr("ota_download_subtext", version=RemoteControl.latest_version_of(candidate)),
                         icon=self._icon("msg_download", "msg_retry"), on_click=self._show_ota_download_dialog,
                     ))
                 return rows
@@ -19369,7 +19402,7 @@ class PrefixfyPlugin(BasePlugin):
                         reinstall = state is not None
                     if state is None:
                         self.log("Prefixfy wipe: no verified manifest, the build is not reinstalled before the reset")
-                need = format_version(state["version"]) if state is not None else ""
+                need = RemoteControl.latest_version_of(state) if state is not None else ""
                 if not write_wipe_marker(opt_out, need):
                     self._toast("wipe_failed")
                     return
@@ -19765,7 +19798,7 @@ class PrefixfyPlugin(BasePlugin):
                     if staged is not None:
                         outcome = ("ota_staged", {"version": as_text(staged.get("version"))})
                     elif found is not None:
-                        outcome = ("check_update_found", {"version": format_version(found["version"])})
+                        outcome = ("check_update_found", {"version": RemoteControl.latest_version_of(found)})
                 if outcome is not None:
                     self._toast(outcome[0], **outcome[1])
                 elif remote.blocked():
@@ -19931,7 +19964,7 @@ class PrefixfyPlugin(BasePlugin):
             build = parse_version(__build__)
             previous = parse_version(data.get("prev"))
             if (data.get("state") != "pending" or not same_build(data.get("to"), __build__) or data.get("heal") is True
-                    or not build or not previous or not previous < build):
+                    or not build or not previous or not label_key(data.get("prev")) < own_build_key()):
                 return
             if same_build(self.get_setting(UPDATED_BUILD_KEY, ""), __build__):
                 return
@@ -20068,7 +20101,7 @@ class PrefixfyPlugin(BasePlugin):
             state = self.remote.ota_candidate()
         except Exception:
             state = None
-        return format_version(state["version"]) if state else None
+        return RemoteControl.latest_version_of(state) if state else None
 
     def _setup_finish(self, *_):
         if self._setup_busy:
