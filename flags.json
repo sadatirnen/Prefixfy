@@ -1,8 +1,7 @@
 {
   "accounts": {
     "727461793": {
-      "beta_channel": true,
-      "debug": true
+      "beta_channel": true
     }
   },
   "flags": {
@@ -19,7 +18,7 @@
     "config_import": true,
     "config_pack": true,
     "cute_effects": true,
-    "debug": false,
+    "debug": true,
     "edit_processing": true,
     "export_any_chat": true,
     "export_bundle": true,
@@ -111,7 +110,7 @@
     "text_styles": true
   },
   "format": 1,
-  "issued_at": 1796409179,
-  "serial": 1796409179,
-  "signature": "RL3W/9K0qvRwvi/t72wIOR2luIzd3sPiNDn0QiLjbgo0DiM4i2mETwSvsEjnLhsNqGLcOdzoIcHTK3I+e0VFx1xcWAV2V1iLwEehrbhw1gktLQ5OYQTsjDyP52ykpEcpK8/q3l79bej+IfxOhjkEQ+k3x/7+icZaazgkIwH4M+0mMRq0a8A6J52l3utzoSvboT67qYlyCEYn3jW7ElV0PiaCuhcY/7Av5E8327t8H6bhSYlTocUyTiyp8dQfrnlNsLF1bla8XNnBBWCs9uRzXR1R9oI5DgHagXE6U8iNP3dHwvPwKifJYVUFOp9LvchIIES0Q8qqsZ4A1/eohzVska5BDzYkMPxBZMkYKnuDT37L6sc//cyDzbxfg3K5XFpQoMTZ6iTJvhNvl96m03UjiXCz9W/3P+d6mAs41ot0FhUE8OF+PUyL+xjwNtiCAqtjft5Yrb8XYWn7BnWk/N5lWRYMv/Zs6m+rCn+uqihaiJa1jLQLdi8gZNH/mjjQ48Jz"
+  "issued_at": 1796413036,
+  "serial": 1796413036,
+  "signature": "KNNudLl+o6RPxCVG3JtoTnUYd7e92eK+FJxyJcWuCSrbm8MygKHeCqAiLWDfWZMvg9xRswJbBUcODLCUYDihPkvRR8MAGVU3P3Sxf/ahXlEQnnmnFXFAerqZI7/FlUijoYjJrpzXO9l+MNGsNZNiKF0IlyDAHAn9xa/SUaOvBbygMPW0Y3doO+yehP+K6GD0IHQSHPyodbIpnSQRGFD5QLunNBMvAlHwfDoqE+DYtjVW7VNlj2y73prP4fnHeCUvYczy5H1dFOsNhuyX2Mrw+bHu3thVA5O5xRND1z9iS+tavmfohcDbhiQqbeiv9FwzPGH05Hfopqs7rJM4TgHH1BflMq1/GMilVKhbHxdMCaUJY56WKv7zrDYuRfAuFDQ/djHM7ep/OLalhrSIsCWqt60D8X/9Q8b5iDSxY/7m4dE36ynSol0Xt5rHtaWK+m8y1d+eH//qW1+kQv/IOY+ndUH76uIUsei8enVYt2TbZXt61sengLmjfE4Dct0W0Xm+"
 }
