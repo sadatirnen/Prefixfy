@@ -102,7 +102,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-59.1.0"
-__build__ = "BETA-59.1.0_20261204.6_117"
+__build__ = "BETA-59.1.0_20261204.7_117"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -773,6 +773,7 @@ class LocalizationManager:
             "config_import_links_more": "…и ещё {n}",
             "config_import_failed": "Не удалось импортировать конфигурацию",
             "config_import_locked": "Импорт станет доступен после начальной настройки.",
+            "menu_setup_locked": "Доступно после начальной настройки Prefixfy.",
             "config_save_failed": "Не удалось сохранить конфигурацию",
             "config_export_done": "Конфигурация экспортирована",
             "config_export_failed": "Не удалось экспортировать конфигурацию",
@@ -1352,6 +1353,7 @@ class LocalizationManager:
             "config_import_links_more": "…and {n} more",
             "config_import_failed": "Couldn’t import the configuration",
             "config_import_locked": "Import becomes available after the initial setup.",
+            "menu_setup_locked": "Available after the Prefixfy initial setup.",
             "config_save_failed": "Couldn’t save the configuration",
             "config_export_done": "Configuration exported",
             "config_export_failed": "Couldn’t export the configuration",
@@ -1931,6 +1933,7 @@ class LocalizationManager:
             "config_import_links_more": "…ほか {n} 件",
             "config_import_failed": "設定セットをインポートできませんでした",
             "config_import_locked": "インポートは初期設定の完了後に使えます。",
+            "menu_setup_locked": "Prefixfy の初期設定の完了後に使えます。",
             "config_save_failed": "設定セットを保存できませんでした",
             "config_export_done": "設定セットをエクスポートしました",
             "config_export_failed": "設定セットをエクスポートできませんでした",
@@ -2510,6 +2513,7 @@ class LocalizationManager:
             "config_import_links_more": "…외 {n}개",
             "config_import_failed": "구성을 가져오지 못했습니다",
             "config_import_locked": "가져오기는 초기 설정을 마친 뒤에 사용할 수 있습니다.",
+            "menu_setup_locked": "Prefixfy 초기 설정을 마친 뒤에 사용할 수 있습니다.",
             "config_save_failed": "구성을 저장하지 못했습니다",
             "config_export_done": "구성을 내보냈습니다",
             "config_export_failed": "구성을 내보내지 못했습니다",
@@ -3089,6 +3093,7 @@ class LocalizationManager:
             "config_import_links_more": "…et {n} de plus",
             "config_import_failed": "Impossible d’importer la configuration",
             "config_import_locked": "L’importation sera disponible après la configuration initiale.",
+            "menu_setup_locked": "Disponible après la configuration initiale de Prefixfy.",
             "config_save_failed": "Impossible d’enregistrer la configuration",
             "config_export_done": "Configuration exportée",
             "config_export_failed": "Impossible d’exporter la configuration",
@@ -17445,13 +17450,22 @@ class PrefixfyPlugin(BasePlugin):
                         "_skip_message_menu_id")
 
     def _update_blocked(self, context=None) -> bool:
-        remote = getattr(self, "remote", None)
-        if remote is None or remote.allows():
-            return False
+        """Пункты контекстного меню закрыты так же, как импорт: требуется обновление, аккаунт в ЧС, изменённая сборка
+        или не пройден мастер настройки. При ошибке проверки мастера - закрыто."""
         fragment = context.get("fragment") if isinstance(context, dict) else None
-        key, kwargs = remote.notice()
-        self._toast(key, fragment, **kwargs)
-        return True
+        remote = getattr(self, "remote", None)
+        if remote is not None and not remote.allows():
+            key, kwargs = remote.notice()
+            self._toast(key, fragment, **kwargs)
+            return True
+        try:
+            done = self._setup_stage() >= SETUP_DONE
+        except Exception:
+            done = False
+        if not done:
+            self._toast("menu_setup_locked", fragment)
+            return True
+        return False
 
     def _chat_menu_entries(self):
         return (
@@ -19958,13 +19972,19 @@ class PrefixfyPlugin(BasePlugin):
     def _updated_arm(self):
         """50.4.0: включает плашку «Обновление завершено», если эту сборку поставил модуль OTA со старой версии.
         Признак: файл состояния OTA, который пишет установщик (старая версия) при смене разделов: state=pending,
-        to равен нашей сборке, prev старше её, это не самолечение (heal). Повторные загрузки той же сборки плашку не включают."""
+        to равен нашей сборке, prev старше её, это не самолечение (heal). Повторные загрузки той же сборки плашку не включают.
+        59.1.0: плашки нет после установки через Core и пока мастер настройки не пройден.
+        Откат или переустановка (возврат с беты, самолечение) запоминают текущую сборку, чтобы повторный переход
+        на ту же бету снова показал плашку."""
         try:
             data = _ota_read()
             build = parse_version(__build__)
             previous = parse_version(data.get("prev"))
-            if (data.get("state") != "pending" or not same_build(data.get("to"), __build__) or data.get("heal") is True
-                    or not build or not previous or not label_key(data.get("prev")) < own_build_key()):
+            if data.get("state") != "pending" or not same_build(data.get("to"), __build__) or not build:
+                return
+            if data.get("heal") is True or not previous or not label_key(data.get("prev")) < own_build_key():
+                if not same_build(self.get_setting(UPDATED_BUILD_KEY, ""), __build__):
+                    self.set_setting(UPDATED_BUILD_KEY, __build__, reload_settings=False)
                 return
             if same_build(self.get_setting(UPDATED_BUILD_KEY, ""), __build__):
                 return
