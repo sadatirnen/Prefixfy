@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.1.0"
-__build__ = "BETA-60.1.0_20261205.14_124"
+__build__ = "BETA-60.1.0_20261205.15_124"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -486,7 +486,6 @@ class LocalizationManager:
             "section_accounts": "Аккаунты",
             "section_updates": "Настройки обновлений",
             "section_update_now": "Обновление",
-            "section_notices": "Уведомления",
             "section_cute": "Милые эффекты",
             "plugin_enable": "Режим чёрного списка",
             "plugin_enable_subtext": "Вкл: плагин работает везде, кроме чатов из списка. Выкл: только в чатах из списка (белый список).",
@@ -1069,7 +1068,6 @@ class LocalizationManager:
             "section_accounts": "Accounts",
             "section_updates": "Update settings",
             "section_update_now": "Update",
-            "section_notices": "Notices",
             "section_cute": "Cute effects",
             "plugin_enable": "Blacklist mode",
             "plugin_enable_subtext": "On: the plugin works everywhere except chats in the list. Off: only in chats from the list (whitelist).",
@@ -1652,7 +1650,6 @@ class LocalizationManager:
             "section_accounts": "アカウント",
             "section_updates": "アップデートの設定",
             "section_update_now": "アップデート",
-            "section_notices": "お知らせ",
             "section_cute": "かわいいエフェクト",
             "plugin_enable": "ブラックリストモード",
             "plugin_enable_subtext": "オン：リスト内のチャット以外のすべてで動作。オフ：リスト内のチャットだけで動作（ホワイトリスト）。",
@@ -2235,7 +2232,6 @@ class LocalizationManager:
             "section_accounts": "계정",
             "section_updates": "업데이트 설정",
             "section_update_now": "업데이트",
-            "section_notices": "알림",
             "section_cute": "귀여운 효과",
             "plugin_enable": "블랙리스트 모드",
             "plugin_enable_subtext": "켜짐: 목록에 있는 채팅을 제외한 모든 곳에서 작동. 꺼짐: 목록에 있는 채팅에서만 작동 (화이트리스트).",
@@ -2818,7 +2814,6 @@ class LocalizationManager:
             "section_accounts": "Comptes",
             "section_updates": "Réglages des mises à jour",
             "section_update_now": "Mise à jour",
-            "section_notices": "Notifications",
             "section_cute": "Effets mignons",
             "plugin_enable": "Mode liste noire",
             "plugin_enable_subtext": "Activé : le plugin agit partout sauf dans les chats de la liste. Désactivé : uniquement dans les chats de la liste (liste blanche).",
@@ -21279,7 +21274,7 @@ class PrefixfyPlugin(BasePlugin):
             return items + self._footer_items()
         notices = self._welcome_items() + self._updated_items()
         if notices:
-            items += [Header(text=self._tr("section_notices"))] + notices
+            items += [Divider()] + notices
         specs = [self._page_spec(name) for name in
                  ("general", "appearance", "work", "debug")]
         items += [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
