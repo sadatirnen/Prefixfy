@@ -1,29 +1,69 @@
 {
   "changelog": {
     "en": [
-      "\u25cf 59.2.0 Release Candidate Beta"
+      "\u25cf 60.0.0 Beta 1",
+      "New: settings are split into pages by category",
+      "New: New Year theme on the main page \u2014 garland and snow",
+      "New: version, release channel, and check status in settings header",
+      "New: \"About plugin\" page with changelog and data deletion",
+      "New: \"Configurations and chats\" page combines configurations, accounts, and chats",
+      "New: updated plugin icon",
+      "Optimization: header status replaces notification buttons",
+      "Optimization: \"Check now\" and \"About plugin\" moved to the bottom of the main page"
     ],
     "fr": [
-      "\u25cf 59.2.0 Release Candidate B\u00eata"
+      "\u25cf 60.0.0 Beta 1",
+      "Nouveau : param\u00e8tres r\u00e9partis en pages par cat\u00e9gorie",
+      "Nouveau : th\u00e8me du Nouvel An sur la page principale \u2014 guirlande et neige",
+      "Nouveau : version, canal et statut de v\u00e9rification dans l'en-t\u00eate des param\u00e8tres",
+      "Nouveau : page \u00ab \u00c0 propos du plugin \u00bb avec liste des changements et suppression des donn\u00e9es",
+      "Nouveau : page \u00ab Configurations et chats \u00bb regroupant configurations, comptes et chats",
+      "Nouveau : ic\u00f4ne du plugin mise \u00e0 jour",
+      "Optimisation : le statut dans l'en-t\u00eate remplace les boutons de notification",
+      "Optimisation : \u00ab V\u00e9rifier maintenant \u00bb et \u00ab \u00c0 propos du plugin \u00bb d\u00e9plac\u00e9s en bas de la page principale"
     ],
     "ja": [
-      "\u25cf 59.2.0 Release Candidate Beta"
+      "\u25cf 60.0.0 Beta 1",
+      "\u65b0\u6a5f\u80fd: \u8a2d\u5b9a\u3092\u30ab\u30c6\u30b4\u30ea\u5225\u306e\u30da\u30fc\u30b8\u306b\u5206\u5272",
+      "\u65b0\u6a5f\u80fd: \u30e1\u30a4\u30f3\u30da\u30fc\u30b8\u306e\u65b0\u5e74\u30c7\u30b6\u30a4\u30f3\uff08\u30a4\u30eb\u30df\u30cd\u30fc\u30b7\u30e7\u30f3\u3068\u96ea\uff09",
+      "\u65b0\u6a5f\u80fd: \u8a2d\u5b9a\u30d8\u30c3\u30c0\u30fc\u306b\u30d0\u30fc\u30b8\u30e7\u30f3\u30fb\u30ea\u30ea\u30fc\u30b9\u30c1\u30e3\u30f3\u30cd\u30eb\u30fb\u78ba\u8a8d\u30b9\u30c6\u30fc\u30bf\u30b9\u3092\u8868\u793a",
+      "\u65b0\u6a5f\u80fd: \u5909\u66f4\u5c65\u6b74\u3068\u30c7\u30fc\u30bf\u524a\u9664\u3092\u5099\u3048\u305f\u300c\u30d7\u30e9\u30b0\u30a4\u30f3\u306b\u3064\u3044\u3066\u300d\u30da\u30fc\u30b8",
+      "\u65b0\u6a5f\u80fd: \u8a2d\u5b9a\u30fb\u30a2\u30ab\u30a6\u30f3\u30c8\u30fb\u30c1\u30e3\u30c3\u30c8\u3092\u7d71\u5408\u3057\u305f\u300c\u8a2d\u5b9a\u3068\u30c1\u30e3\u30c3\u30c8\u300d\u30da\u30fc\u30b8",
+      "\u65b0\u6a5f\u80fd: \u30d7\u30e9\u30b0\u30a4\u30f3\u30a2\u30a4\u30b3\u30f3\u3092\u66f4\u65b0",
+      "\u6700\u9069\u5316: \u30d8\u30c3\u30c0\u30fc\u306e\u30b9\u30c6\u30fc\u30bf\u30b9\u3067\u901a\u77e5\u30dc\u30bf\u30f3\u3092\u4ee3\u66ff",
+      "\u6700\u9069\u5316: \u300c\u4eca\u3059\u3050\u78ba\u8a8d\u300d\u3068\u300c\u30d7\u30e9\u30b0\u30a4\u30f3\u306b\u3064\u3044\u3066\u300d\u3092\u30e1\u30a4\u30f3\u30da\u30fc\u30b8\u4e0b\u90e8\u3078\u79fb\u52d5"
     ],
     "ko": [
-      "\u25cf 59.2.0 Release Candidate Beta"
+      "\u25cf 60.0.0 Beta 1",
+      "\uc2e0\uaddc: \uc124\uc815\uc744 \uce74\ud14c\uace0\ub9ac\ubcc4 \ud398\uc774\uc9c0\ub85c \ubd84\ub9ac",
+      "\uc2e0\uaddc: \uba54\uc778 \ud398\uc774\uc9c0 \uc0c8\ud574 \ud14c\ub9c8 \u2014 \uc804\uad6c \uc7a5\uc2dd\uacfc \ub208",
+      "\uc2e0\uaddc: \uc124\uc815 \uc0c1\ub2e8\uc5d0 \ubc84\uc804, \ucd9c\uc2dc \ucc44\ub110, \ud655\uc778 \uc0c1\ud0dc \ud45c\uc2dc",
+      "\uc2e0\uaddc: \ubcc0\uacbd \ub0b4\uc5ed\uacfc \ub370\uc774\ud130 \uc0ad\uc81c\uac00 \ud3ec\ud568\ub41c '\ud50c\ub7ec\uadf8\uc778 \uc815\ubcf4' \ud398\uc774\uc9c0",
+      "\uc2e0\uaddc: \uc124\uc815, \uacc4\uc815, \ucc44\ud305\uc744 \ud1b5\ud569\ud55c '\uc124\uc815 \ubc0f \ucc44\ud305' \ud398\uc774\uc9c0",
+      "\uc2e0\uaddc: \ud50c\ub7ec\uadf8\uc778 \uc544\uc774\ucf58 \uc5c5\ub370\uc774\ud2b8",
+      "\ucd5c\uc801\ud654: \uc0c1\ub2e8 \uc0c1\ud0dc \ud45c\uc2dc\ub85c \uc54c\ub9bc \ubc84\ud2bc \ub300\uccb4",
+      "\ucd5c\uc801\ud654: '\uc9c0\uae08 \ud655\uc778'\uacfc '\ud50c\ub7ec\uadf8\uc778 \uc815\ubcf4'\ub97c \uba54\uc778 \ud398\uc774\uc9c0 \ud558\ub2e8\uc73c\ub85c \uc774\ub3d9"
     ],
     "ru": [
-      "\u25cf 59.2.0 Release Candidate Beta"
+      "\u25cf 60.0.0 Beta 1",
+      "\u041d\u043e\u0432\u043e\u0435: \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u044b \u043d\u0430 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b \u043f\u043e \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044f\u043c",
+      "\u041d\u043e\u0432\u043e\u0435: \u043d\u043e\u0432\u043e\u0433\u043e\u0434\u043d\u0435\u0435 \u043e\u0444\u043e\u0440\u043c\u043b\u0435\u043d\u0438\u0435 \u0433\u043b\u0430\u0432\u043d\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b \u2014 \u0433\u0438\u0440\u043b\u044f\u043d\u0434\u0430 \u0438 \u0441\u043d\u0435\u0433",
+      "\u041d\u043e\u0432\u043e\u0435: \u0432 \u0448\u0430\u043f\u043a\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043a \u2014 \u0432\u0435\u0440\u0441\u0438\u044f, \u043a\u0430\u043d\u0430\u043b \u0432\u044b\u043f\u0443\u0441\u043a\u0430 \u0438 \u0441\u0442\u0430\u0442\u0443\u0441 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438",
+      "\u041d\u043e\u0432\u043e\u0435: \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u00ab\u041e \u043f\u043b\u0430\u0433\u0438\u043d\u0435\u00bb \u0441\u043e \u0441\u043f\u0438\u0441\u043a\u043e\u043c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0439 \u0438 \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u0435\u043c \u0434\u0430\u043d\u043d\u044b\u0445",
+      "\u041d\u043e\u0432\u043e\u0435: \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u00ab\u041a\u043e\u043d\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438 \u0438 \u0447\u0430\u0442\u044b\u00bb \u043e\u0431\u044a\u0435\u0434\u0438\u043d\u044f\u0435\u0442 \u043a\u043e\u043d\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438, \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u044b \u0438 \u0447\u0430\u0442\u044b",
+      "\u041d\u043e\u0432\u043e\u0435: \u043e\u0431\u043d\u043e\u0432\u043b\u0451\u043d\u043d\u0430\u044f \u0438\u043a\u043e\u043d\u043a\u0430 \u043f\u043b\u0430\u0433\u0438\u043d\u0430",
+      "\u041e\u043f\u0442\u0438\u043c\u0438\u0437\u0430\u0446\u0438\u044f: \u0441\u0442\u0430\u0442\u0443\u0441 \u0432 \u0448\u0430\u043f\u043a\u0435 \u0437\u0430\u043c\u0435\u043d\u044f\u0435\u0442 \u043a\u043d\u043e\u043f\u043a\u0438-\u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u044f",
+      "\u041e\u043f\u0442\u0438\u043c\u0438\u0437\u0430\u0446\u0438\u044f: \u00ab\u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u0441\u0435\u0439\u0447\u0430\u0441\u00bb \u0438 \u00ab\u041e \u043f\u043b\u0430\u0433\u0438\u043d\u0435\u00bb \u0432\u044b\u043d\u0435\u0441\u0435\u043d\u044b \u0432\u043d\u0438\u0437 \u0433\u043b\u0430\u0432\u043d\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b"
     ]
   },
   "channel": "beta",
   "file": "Prefixfy.py",
   "format": 1,
-  "issued_at": 1796465043,
-  "serial": 118,
-  "sha256": "36b15ab444df0ff7e09a9fff6e2aed240e1bfca6afaa69690ec0c1c9a3c1dfa6",
-  "sha512": "90241e393baadba6d5ce6fffd979b8b4d326d9c7bf8e858ef41d9bf7db7fbddb27729cfef6022b9c1bac88b7bd0f5829154cb33e3f4479b90a9b4941c563b478",
-  "signature": "MXA7943fDlL2hU8fwAjyR4mTtXyCAoDdHgY/e08ShMHiUHceNfsEN2RR7xWv+a6e01xVkAoZ2ZYRy0lWJATc/SA8d4cSBqcWvd4g1a87FSNWlFmwIj1H1eE3fV4ytwjqtUEQg7EdRMvCUbyWjjG7nQlKJkvc6eiTZn/aWILJtkKyiWbmMoWooK4xvi/olXXfApWqiOSJVdEvidKLoDZzKcStaCu9TB/4g76+2BUgBnly1QtmxQHtX97wQdeZGYCoqf/6ttrA37q9yWpS9UbS/CCu1F1ApIvgWbC+zjFJETGmc7hYCWSeAiHzgfKj+JUjVD82kLHOFRgfUMpq5YmcgpP/iBjpddlKsq/UP3NQYCGcWtFbXa95fiE3K+ptkDr04O9GMdEUPFJSo6fDV/Gpx0ymZ6jI9DPpHTtIIVy35V4/dzNa9Na18USXO78ikwrsltul8N6eDAGgcoLyl1a++gCIxypjsXUAPgr1hIm1agt1tD5/BpItxamiC7aLHL4u",
-  "size": 1103284,
-  "version": "BETA-59.2.0_20261205.5_118"
+  "issued_at": 1796469580,
+  "serial": 119,
+  "sha256": "6361d894affb6e43b944ae1cf9cbcc94d0560fbc84c12891e7208fff9b138783",
+  "sha512": "6f3dcc3c99b7d551a52251c18dd028dbfe720e47a7710c81afe05ea206dfb7fdb5cc7742f46d82640450d7f975e1116d9a37d99d42775b3c0ae787662d71d8af",
+  "signature": "chW2oMAgIcy5wGW5uVC9IM2ZdqyXOjhBCK+x+LBSqvS/3SoPuev85VBfXcMiT5SrwxEwb/RzGUfKLa9VmiW339k7a4NjWQYyS9lsHenJczvUFSx6qip7FkqXkdwwi2CYw7dxYZYTXSQ6+mzPWDD2SpYtRMBqNfu6iIGeCI8hIrpFZI1t0uJUbnz/CiEKvI60N84k7k9pdnvoBau9qZT7ufXhbLZj4IwKOErhq2nlhI3h7d6bUmb0wZKLAt1lEsXhm65NPHj+SuDbnZ42bBV6pPzhuVkUxWpYLjB0mZSlZGyRUh/fnV4VCydm2m1tx/cLtRC7x+bGnZmCDJfS8PU6DEXI546kE/1U8Xg6BmlpKg2pcXv+bXqFpYdU3S53V7CiXwBhvUPJuJ3/G5X7PMp1WfQzdbzxqwHrOTf/S7YFanXqji3RyFBLdVz58MfVFuIEe+Umd5v0Ka4cUATCkTuVv1/JphXNfosuVuw4C4N5PJRg6SrYa2qCI4KL6bPEm1A5",
+  "size": 1104563,
+  "version": "BETA-60.0.0_20261205.6_119"
 }
