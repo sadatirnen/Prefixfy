@@ -102,7 +102,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-59.2.0"
-__build__ = "BETA-59.2.0_20261205.1_118"
+__build__ = "BETA-59.2.0_20261205.2_118"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -147,6 +147,7 @@ UPDATE_MIRRORS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
 )
 UPDATE_BRANCHES = {"release": "main", "beta": "beta"}
 UPDATE_CHANNEL_KEY = "Prefixfy_update_channel"
+UPDATE_CHANNEL_AUTO = "auto"
 BETA_FLAG = "beta_channel"
 REMOTE_BETA_CACHE_FILE = "Prefixfy_remote_beta.json"
 BETA_PIN_FILE = ".pfx_beta_pin"
@@ -13335,7 +13336,7 @@ _WIPE_INTERNAL_KEYS = {
     SETUP_UPDATE_AT_KEY: 0, DEBUG_ENABLED_KEY: False, DEBUG_RECORDING_KEY: False,
     BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "",
     BACKUP_ENCRYPT_KEY: False, BACKUP_SECRET_KEY: "", BACKUP_LAST_KEY: 0, BACKUP_RESULT_KEY: "",
-    BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "", UPDATE_CHANNEL_KEY: False,
+    BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "", UPDATE_CHANNEL_KEY: UPDATE_CHANNEL_AUTO,
     "Prefixfy_markdown_style_pick": 0, "Prefixfy_text_style_pick": 0,
     CHAT_CONFIGS_KEY: "{}", SCHEDULE_KEY: "", ACCT_MODE_KEY: False, ACCT_TARGET_KEY: ACCT_AUTO, ACCT_LIVE_KEY: "", ACCT_PINS_KEY: "",
     **{key: "" for key in LEGACY_SETTING_KEYS},
@@ -13781,6 +13782,7 @@ class RemoteControl:
         self._force_retry_at = 0.0
         self._force_notified = False
         self._poll_devices(notify=False, force=True)
+        self._settle_channel_default()
         self._reselect(quiet=True)
 
     def max_age(self) -> float:
@@ -14244,12 +14246,40 @@ class RemoteControl:
             )
 
     def channel_wanted(self) -> str:
+        """Положение переключателя «Получать бета-обновления». Пока оно не выбрано (первый запуск, после сброса) -
+        по каналу установленной сборки: на бете включено, на стабильной выключено."""
         try:
-            value = self.plugin.get_setting(UPDATE_CHANNEL_KEY, False)
+            value = self.plugin.get_setting(UPDATE_CHANNEL_KEY, UPDATE_CHANNEL_AUTO)
         except Exception:
-            value = False
-        wanted = value is True or (isinstance(value, int) and not isinstance(value, bool) and value == 1)
-        return BUILD_CHANNEL_BETA if wanted else BUILD_CHANNEL_RELEASE
+            value = UPDATE_CHANNEL_AUTO
+        if isinstance(value, bool):
+            return BUILD_CHANNEL_BETA if value else BUILD_CHANNEL_RELEASE
+        if isinstance(value, int):
+            return BUILD_CHANNEL_BETA if value == 1 else BUILD_CHANNEL_RELEASE
+        return build_channel(__build__)
+
+    def _settle_channel_default(self):
+        """Переключатель хранится явным true/false (виджет настроек читает именно сохранённое значение): если выбора
+        ещё нет, записывается положение по каналу сборки."""
+        try:
+            value = self.plugin.get_setting(UPDATE_CHANNEL_KEY, UPDATE_CHANNEL_AUTO)
+            if not isinstance(value, bool):
+                self.plugin.set_setting(UPDATE_CHANNEL_KEY, self.channel_wanted() == BUILD_CHANNEL_BETA,
+                                        reload_settings=False)
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy channel default not saved: {exc}")
+
+    def wipe_target(self) -> Optional[Dict[str, Any]]:
+        """Сборка для установки перед сбросом. Бета-обновления включены и доступ есть - последняя сборка бета-канала
+        (бета или стабильная, если она новее). Выключены - стабильная, в том числе откат с беты."""
+        if not self.enabled or self._cache_stale:
+            return None
+        with self._lock:
+            stable, beta = self._stable, self._beta
+        if self.channel() == BUILD_CHANNEL_BETA:
+            found = [item for item in (stable, beta) if item is not None]
+            return max(found, key=state_key) if found else None
+        return stable
 
     def beta_allowed(self) -> Optional[bool]:
         """Флаг beta_channel хотя бы у одного аккаунта. None - решить пока нельзя: нет проверенного файла флагов
@@ -19252,7 +19282,11 @@ class PrefixfyPlugin(BasePlugin):
                 reinstall = False
                 if not opt_out and remote is not None:
                     remote.refresh(force=True)
-                    state = remote.ota_candidate()
+                    state = remote.wipe_target()
+                    if state is not None and not own_build_key() < state_key(state):
+                        reinstall = True
+                    if state is None:
+                        state = remote.ota_candidate()
                     if state is None:
                         state = remote.reinstall_state()
                         reinstall = state is not None
@@ -19277,7 +19311,7 @@ class PrefixfyPlugin(BasePlugin):
                         time.sleep(2.0)
                         try:
                             remote.refresh(force=True)
-                            state = remote.ota_candidate() or remote.reinstall_state() or state
+                            state = remote.wipe_target() or remote.ota_candidate() or remote.reinstall_state() or state
                         except Exception as exc:
                             self.log(f"Prefixfy wipe: manifest refresh before retry failed: {exc}")
                     if kind != "ota_installed":
