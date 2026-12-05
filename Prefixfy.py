@@ -101,8 +101,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-59.1.0"
-__build__ = "RELEASE-59.1.0_20261204.4_118"
+__version__ = "RELEASE-59.2.0"
+__build__ = "RELEASE-59.2.0_20261205.1_119"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -147,6 +147,7 @@ UPDATE_MIRRORS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
 )
 UPDATE_BRANCHES = {"release": "main", "beta": "beta"}
 UPDATE_CHANNEL_KEY = "Prefixfy_update_channel"
+UPDATE_CHANNEL_AUTO = "auto"
 BETA_FLAG = "beta_channel"
 REMOTE_BETA_CACHE_FILE = "Prefixfy_remote_beta.json"
 BETA_PIN_FILE = ".pfx_beta_pin"
@@ -263,7 +264,8 @@ CHAT_TITLE_TTL = 60
 CHAT_TITLE_CACHE_MAX = 64
 DIALOG_KINDS_MAX = 256
 SKIP_ONCE_TTL = 600
-CHAT_KINDS = ("private", "group", "channel")
+CHAT_KINDS = ("private", "bot", "group", "channel")
+CHAT_KIND_NO_BOT = "nobot"
 TAG_VALUE_LIMIT = 64
 MAX_CONDITIONAL_MASKS = 20
 COUNTER_KEY = "Prefixfy_message_count"
@@ -465,6 +467,7 @@ class LocalizationManager:
             "chat_types_all": "Все чаты",
             "chat_types_none": "Выберите хотя бы один тип",
             "chat_type_private": "Личные",
+            "chat_type_bot": "Боты",
             "chat_type_group": "Группы",
             "chat_type_channel": "Каналы",
             "scope_edit_message": "Редактирование текста",
@@ -591,6 +594,13 @@ class LocalizationManager:
             "backup_password_saved": "Пароль для копий сохранён",
             "backup_password_unavailable": "Не удалось надёжно сохранить пароль на этом устройстве, шифрование не включено",
             "backup_now": "Сделать копию сейчас",
+            "backup_manual": "Создать резервную копию",
+            "backup_manual_subtext": "Полная копия всех конфигураций и настроек — в «Избранное», другой чат или в память устройства",
+            "backup_manual_title": "Куда сохранить резервную копию?",
+            "backup_manual_building": "Создаю резервную копию…",
+            "backup_manual_saved": "Резервная копия сохранена на устройство",
+            "backup_manual_failed": "Не удалось создать резервную копию",
+            "backup_manual_save_failed": "Не удалось сохранить резервную копию на устройство",
             "backup_started": "Создаю резервную копию…",
             "backup_busy": "Резервная копия уже создаётся",
             "backup_done": "Резервная копия отправлена",
@@ -705,7 +715,7 @@ class LocalizationManager:
             "schedule": "Расписание конфигураций",
             "schedule_empty": "Не задано",
             "schedule_count": "Правил: {n}",
-            "schedule_message": "По одному правилу в строке: условие = конфигурация.\nУсловия: время ЧЧ:ММ-ЧЧ:ММ или часть суток (утро 05–12, день 12–17, вечер 17–23, ночь 23–05, диапазон вроде «утро-вечер»); дни (пн-пт, сб,вс, выходные, будни); дата ГГГГ-ММ-ДД, ДД.ММ.ГГГГ или ДД.ММ (каждый год), диапазон через «..»; тип чата (личные, группа, канал); «чат ID»; «аккаунт ID»; «случайно N%» (на каждое сообщение).\nУсловия соединяются словами и, или, не и скобками; без слова между ними подразумевается «и». «иначе» — правило на все остальные случаи. Можно писать и по-английски: and, or, not, else.\nПравила с датой важнее остальных, «иначе» проверяется последним, а среди равных выигрывает первое подходящее. Дни и дата у интервала через полночь считаются по дню его начала. На чаты со своей конфигурацией расписание не действует.",
+            "schedule_message": "По одному правилу в строке: условие = конфигурация.\nУсловия: время ЧЧ:ММ-ЧЧ:ММ или часть суток (утро 05–12, день 12–17, вечер 17–23, ночь 23–05, диапазон вроде «утро-вечер»); дни (пн-пт, сб,вс, выходные, будни); дата ГГГГ-ММ-ДД, ДД.ММ.ГГГГ или ДД.ММ (каждый год), диапазон через «..»; тип чата (личные, бот, группа, канал); «чат ID»; «аккаунт ID»; «случайно N%» (на каждое сообщение).\nУсловия соединяются словами и, или, не и скобками; без слова между ними подразумевается «и». «иначе» — правило на все остальные случаи. Можно писать и по-английски: and, or, not, else.\nПравила с датой важнее остальных, «иначе» проверяется последним, а среди равных выигрывает первое подходящее. Дни и дата у интервала через полночь считаются по дню его начала. На чаты со своей конфигурацией расписание не действует.",
             "schedule_hint": "22:00-07:00 = Ночная\n09:00-18:00 пн-пт = Рабочая\n(31.12 или 01.01) и не канал = Праздничная\nгруппа и вечер = Тихая\nчат -1001234567890 = Особая\nслучайно 20% = Весёлая\nиначе = Основная",
             "schedule_saved": "Расписание сохранено",
             "schedule_error": "Строка {n}: {reason}",
@@ -1028,6 +1038,7 @@ class LocalizationManager:
             "chat_types_all": "All chats",
             "chat_types_none": "Select at least one type",
             "chat_type_private": "Private",
+            "chat_type_bot": "Bots",
             "chat_type_group": "Groups",
             "chat_type_channel": "Channels",
             "scope_edit_message": "Edited text",
@@ -1154,6 +1165,13 @@ class LocalizationManager:
             "backup_password_saved": "Backup password saved",
             "backup_password_unavailable": "Couldn't store the password securely on this device, encryption is off",
             "backup_now": "Back up now",
+            "backup_manual": "Create a backup",
+            "backup_manual_subtext": "A full copy of all configurations and settings — to Saved Messages, another chat or the device storage",
+            "backup_manual_title": "Where to save the backup?",
+            "backup_manual_building": "Creating a backup…",
+            "backup_manual_saved": "The backup was saved to the device",
+            "backup_manual_failed": "Couldn't create the backup",
+            "backup_manual_save_failed": "Couldn't save the backup to the device",
             "backup_started": "Creating a backup…",
             "backup_busy": "A backup is already in progress",
             "backup_done": "Backup sent",
@@ -1268,7 +1286,7 @@ class LocalizationManager:
             "schedule": "Configuration schedule",
             "schedule_empty": "Not set",
             "schedule_count": "Rules: {n}",
-            "schedule_message": "One rule per line: condition = configuration.\nConditions: time HH:MM-HH:MM or a part of the day (morning 05–12, day 12–17, evening 17–23, night 23–05, or a range like “morning-evening”); days (mon-fri, sat,sun, weekend, weekdays); date YYYY-MM-DD, DD.MM.YYYY or DD.MM (every year), with “..” for a range; chat type (private, group, channel); “chat ID”; “account ID”; “random N%” (rolled for each message).\nCombine conditions with and, or, not and parentheses; with no word between them “and” is assumed. “else” is the rule for every other case. Words in Russian work too: и, или, не, иначе.\nDated rules beat the rest, “else” is checked last, and among equals the first match wins. Days and dates of an interval that crosses midnight refer to the day it started. Chats with their own configuration ignore the schedule.",
+            "schedule_message": "One rule per line: condition = configuration.\nConditions: time HH:MM-HH:MM or a part of the day (morning 05–12, day 12–17, evening 17–23, night 23–05, or a range like “morning-evening”); days (mon-fri, sat,sun, weekend, weekdays); date YYYY-MM-DD, DD.MM.YYYY or DD.MM (every year), with “..” for a range; chat type (private, bot, group, channel); “chat ID”; “account ID”; “random N%” (rolled for each message).\nCombine conditions with and, or, not and parentheses; with no word between them “and” is assumed. “else” is the rule for every other case. Words in Russian work too: и, или, не, иначе.\nDated rules beat the rest, “else” is checked last, and among equals the first match wins. Days and dates of an interval that crosses midnight refer to the day it started. Chats with their own configuration ignore the schedule.",
             "schedule_hint": "22:00-07:00 = Night\n09:00-18:00 mon-fri = Work\n(31.12 or 01.01) and not channel = Holiday\ngroup and evening = Quiet\nchat -1001234567890 = Special\nrandom 20% = Fun\nelse = Default",
             "schedule_saved": "Schedule saved",
             "schedule_error": "Line {n}: {reason}",
@@ -1591,6 +1609,7 @@ class LocalizationManager:
             "chat_types_all": "すべてのチャット",
             "chat_types_none": "少なくとも 1 つ選んでください",
             "chat_type_private": "個人チャット",
+            "chat_type_bot": "ボット",
             "chat_type_group": "グループ",
             "chat_type_channel": "チャンネル",
             "scope_edit_message": "テキストの編集",
@@ -1717,6 +1736,13 @@ class LocalizationManager:
             "backup_password_saved": "パスワードを保存しました",
             "backup_password_unavailable": "この端末にパスワードを安全に保存できないため、暗号化はオフのままです",
             "backup_now": "今すぐバックアップ",
+            "backup_manual": "バックアップを作成",
+            "backup_manual_subtext": "すべての構成と設定の完全なコピー。「保存済みメッセージ」、他のチャット、または端末のストレージへ",
+            "backup_manual_title": "バックアップの保存先は？",
+            "backup_manual_building": "バックアップを作成しています…",
+            "backup_manual_saved": "バックアップを端末に保存しました",
+            "backup_manual_failed": "バックアップを作成できませんでした",
+            "backup_manual_save_failed": "バックアップを端末に保存できませんでした",
             "backup_started": "バックアップを作成中…",
             "backup_busy": "バックアップはすでに作成中です",
             "backup_done": "バックアップを送信しました",
@@ -1831,7 +1857,7 @@ class LocalizationManager:
             "schedule": "設定セットのスケジュール",
             "schedule_empty": "未設定",
             "schedule_count": "ルール：{n}",
-            "schedule_message": "1 行に 1 つのルール：条件 = 設定セット。\n条件：時刻 HH:MM-HH:MM または時間帯（朝 05–12、昼 12–17、夕方 17–23、夜 23–05、「朝-夕方」のような範囲）、曜日（mon-fri、sat,sun、weekend、weekdays）、日付 YYYY-MM-DD・DD.MM.YYYY・DD.MM（毎年）で範囲は「..」、チャットの種類（private、group、channel）、「chat ID」、「account ID」、「random N%」（メッセージごとに判定）。\n条件は and、or、not と括弧でつなぎます。語がなければ and とみなします。else はそれ以外すべての場合のルールです。и、или、не、иначе も使えます。\n日付付きのルールが優先され、else は最後に確認され、同じ順位では最初に一致したルールが使われます。日付をまたぐ時間帯の曜日と日付は開始日で判定します。独自の設定セットがあるチャットにはスケジュールは適用されません。",
+            "schedule_message": "1 行に 1 つのルール：条件 = 設定セット。\n条件：時刻 HH:MM-HH:MM または時間帯（朝 05–12、昼 12–17、夕方 17–23、夜 23–05、「朝-夕方」のような範囲）、曜日（mon-fri、sat,sun、weekend、weekdays）、日付 YYYY-MM-DD・DD.MM.YYYY・DD.MM（毎年）で範囲は「..」、チャットの種類（private、bot、group、channel）、「chat ID」、「account ID」、「random N%」（メッセージごとに判定）。\n条件は and、or、not と括弧でつなぎます。語がなければ and とみなします。else はそれ以外すべての場合のルールです。и、или、не、иначе も使えます。\n日付付きのルールが優先され、else は最後に確認され、同じ順位では最初に一致したルールが使われます。日付をまたぐ時間帯の曜日と日付は開始日で判定します。独自の設定セットがあるチャットにはスケジュールは適用されません。",
             "schedule_hint": "22:00-07:00 = 夜\n09:00-18:00 mon-fri = 仕事\n(31.12 or 01.01) and not channel = 祝日\ngroup and 夕方 = 静か\nchat -1001234567890 = 特別\nrandom 20% = お楽しみ\nelse = 通常",
             "schedule_saved": "スケジュールを保存しました",
             "schedule_error": "{n} 行目：{reason}",
@@ -2154,6 +2180,7 @@ class LocalizationManager:
             "chat_types_all": "모든 채팅",
             "chat_types_none": "유형을 하나 이상 선택하세요",
             "chat_type_private": "개인 채팅",
+            "chat_type_bot": "봇",
             "chat_type_group": "그룹",
             "chat_type_channel": "채널",
             "scope_edit_message": "텍스트 편집",
@@ -2280,6 +2307,13 @@ class LocalizationManager:
             "backup_password_saved": "백업 비밀번호를 저장했습니다",
             "backup_password_unavailable": "이 기기에 비밀번호를 안전하게 저장할 수 없어 암호화를 켜지 않았습니다",
             "backup_now": "지금 백업",
+            "backup_manual": "백업 만들기",
+            "backup_manual_subtext": "모든 구성과 설정의 전체 사본 — '저장된 메시지', 다른 채팅 또는 기기 저장소로",
+            "backup_manual_title": "백업을 어디에 저장할까요?",
+            "backup_manual_building": "백업을 만드는 중…",
+            "backup_manual_saved": "백업을 기기에 저장했습니다",
+            "backup_manual_failed": "백업을 만들지 못했습니다",
+            "backup_manual_save_failed": "백업을 기기에 저장하지 못했습니다",
             "backup_started": "백업을 만드는 중…",
             "backup_busy": "이미 백업을 만들고 있습니다",
             "backup_done": "백업을 보냈습니다",
@@ -2394,7 +2428,7 @@ class LocalizationManager:
             "schedule": "구성 일정",
             "schedule_empty": "설정 안 됨",
             "schedule_count": "규칙: {n}개",
-            "schedule_message": "한 줄에 규칙 하나: 조건 = 구성.\n조건: 시간 HH:MM-HH:MM 또는 시간대(아침 05–12, 낮 12–17, 저녁 17–23, 밤 23–05, ‘아침-저녁’ 같은 범위), 요일(mon-fri, sat,sun, weekend, weekdays), 날짜 YYYY-MM-DD·DD.MM.YYYY·DD.MM(매년)이며 기간은 ‘..’로 잇습니다. 채팅 유형(private, group, channel), ‘chat ID’, ‘account ID’, ‘random N%’(메시지마다 판정).\n조건은 and, or, not과 괄호로 잇습니다. 단어가 없으면 and로 봅니다. else는 그 밖의 모든 경우를 위한 규칙입니다. и, или, не, иначе도 쓸 수 있습니다.\n날짜가 있는 규칙이 먼저이고, else는 마지막에 확인하며, 같은 순위에서는 처음 일치한 규칙이 적용됩니다. 자정을 넘는 시간대의 요일과 날짜는 시작한 날을 기준으로 합니다. 자체 구성이 있는 채팅에는 일정이 적용되지 않습니다.",
+            "schedule_message": "한 줄에 규칙 하나: 조건 = 구성.\n조건: 시간 HH:MM-HH:MM 또는 시간대(아침 05–12, 낮 12–17, 저녁 17–23, 밤 23–05, ‘아침-저녁’ 같은 범위), 요일(mon-fri, sat,sun, weekend, weekdays), 날짜 YYYY-MM-DD·DD.MM.YYYY·DD.MM(매년)이며 기간은 ‘..’로 잇습니다. 채팅 유형(private, bot, group, channel), ‘chat ID’, ‘account ID’, ‘random N%’(메시지마다 판정).\n조건은 and, or, not과 괄호로 잇습니다. 단어가 없으면 and로 봅니다. else는 그 밖의 모든 경우를 위한 규칙입니다. и, или, не, иначе도 쓸 수 있습니다.\n날짜가 있는 규칙이 먼저이고, else는 마지막에 확인하며, 같은 순위에서는 처음 일치한 규칙이 적용됩니다. 자정을 넘는 시간대의 요일과 날짜는 시작한 날을 기준으로 합니다. 자체 구성이 있는 채팅에는 일정이 적용되지 않습니다.",
             "schedule_hint": "22:00-07:00 = 밤\n09:00-18:00 mon-fri = 업무\n(31.12 or 01.01) and not channel = 휴일\ngroup and 저녁 = 조용히\nchat -1001234567890 = 특별\nrandom 20% = 재미\nelse = 기본",
             "schedule_saved": "일정을 저장했습니다",
             "schedule_error": "{n}번째 줄: {reason}",
@@ -2717,6 +2751,7 @@ class LocalizationManager:
             "chat_types_all": "Tous les chats",
             "chat_types_none": "Choisissez au moins un type",
             "chat_type_private": "Privés",
+            "chat_type_bot": "Bots",
             "chat_type_group": "Groupes",
             "chat_type_channel": "Canaux",
             "scope_edit_message": "Texte modifié",
@@ -2843,6 +2878,13 @@ class LocalizationManager:
             "backup_password_saved": "Mot de passe enregistré",
             "backup_password_unavailable": "Impossible de stocker le mot de passe de façon sûre sur cet appareil, chiffrement désactivé",
             "backup_now": "Sauvegarder maintenant",
+            "backup_manual": "Créer une sauvegarde",
+            "backup_manual_subtext": "Une copie complète de toutes les configurations et réglages — dans les Messages enregistrés, une autre discussion ou la mémoire de l’appareil",
+            "backup_manual_title": "Où enregistrer la sauvegarde ?",
+            "backup_manual_building": "Création de la sauvegarde…",
+            "backup_manual_saved": "La sauvegarde a été enregistrée sur l’appareil",
+            "backup_manual_failed": "Impossible de créer la sauvegarde",
+            "backup_manual_save_failed": "Impossible d’enregistrer la sauvegarde sur l’appareil",
             "backup_started": "Création de la sauvegarde…",
             "backup_busy": "Une sauvegarde est déjà en cours",
             "backup_done": "Sauvegarde envoyée",
@@ -2957,7 +2999,7 @@ class LocalizationManager:
             "schedule": "Planning des configurations",
             "schedule_empty": "Non défini",
             "schedule_count": "Règles : {n}",
-            "schedule_message": "Une règle par ligne : condition = configuration.\nConditions : heure HH:MM-HH:MM ou moment de la journée (matin 05–12, après-midi 12–17, soir 17–23, nuit 23–05, ou plage comme « matin-soir ») ; jours (mon-fri, sat,sun, weekend, weekdays) ; date AAAA-MM-JJ, JJ.MM.AAAA ou JJ.MM (chaque année), « .. » pour une plage ; type de chat (private, group, channel) ; « chat ID » ; « account ID » ; « random N% » (tiré à chaque message).\nCombinez les conditions avec and, or, not et des parenthèses ; sans mot entre elles, « and » est sous-entendu. « else » est la règle pour tous les autres cas. Les mots russes и, или, не, иначе fonctionnent aussi.\nLes règles avec date l’emportent, « else » est vérifiée en dernier, et à égalité la première règle qui correspond gagne. Les jours et dates d’un intervalle qui passe minuit se rapportent au jour où il a commencé. Les chats ayant leur propre configuration ne suivent pas le planning.",
+            "schedule_message": "Une règle par ligne : condition = configuration.\nConditions : heure HH:MM-HH:MM ou moment de la journée (matin 05–12, après-midi 12–17, soir 17–23, nuit 23–05, ou plage comme « matin-soir ») ; jours (mon-fri, sat,sun, weekend, weekdays) ; date AAAA-MM-JJ, JJ.MM.AAAA ou JJ.MM (chaque année), « .. » pour une plage ; type de chat (private, bot, group, channel) ; « chat ID » ; « account ID » ; « random N% » (tiré à chaque message).\nCombinez les conditions avec and, or, not et des parenthèses ; sans mot entre elles, « and » est sous-entendu. « else » est la règle pour tous les autres cas. Les mots russes и, или, не, иначе fonctionnent aussi.\nLes règles avec date l’emportent, « else » est vérifiée en dernier, et à égalité la première règle qui correspond gagne. Les jours et dates d’un intervalle qui passe minuit se rapportent au jour où il a commencé. Les chats ayant leur propre configuration ne suivent pas le planning.",
             "schedule_hint": "22:00-07:00 = Nuit\n09:00-18:00 mon-fri = Travail\n(31.12 or 01.01) and not channel = Fête\ngroup and soir = Calme\nchat -1001234567890 = Spécial\nrandom 20% = Fun\nelse = Défaut",
             "schedule_saved": "Planning enregistré",
             "schedule_error": "Ligne {n} : {reason}",
@@ -3319,6 +3361,9 @@ class LocalizationManager:
     def tr(self, key: str, **kwargs) -> str:
         table = self.STRINGS.get(self.language(), self.STRINGS["ru"])
         value = table.get(key) or self.STRINGS["en"].get(key) or self.STRINGS["ru"].get(key, key)
+        for name in ("version", "current"):
+            if isinstance(kwargs.get(name), str):
+                kwargs[name] = display_version(kwargs[name])
         if kwargs:
             try:
                 return value.format(**kwargs)
@@ -4069,15 +4114,23 @@ def parse_chat_ids(raw) -> frozenset:
 
 
 def parse_chat_type_rules(raw) -> frozenset:
+    """59.2.0: боты - отдельный тип. В правилах, сохранённых до него, боты считались личными чатами: там, где нет ни
+    "bot", ни "nobot", они идут вместе с личными. Новые правила без ботов помечаются "nobot"."""
     parts = {part.strip().lower() for part in as_text(raw).split(",")}
-    kinds = frozenset(part for part in parts if part in CHAT_KINDS)
-    return frozenset(CHAT_KINDS) if not kinds or "all" in parts else kinds
+    kinds = set(part for part in parts if part in CHAT_KINDS)
+    if "bot" not in parts and CHAT_KIND_NO_BOT not in parts and "private" in kinds:
+        kinds.add("bot")
+    return frozenset(CHAT_KINDS) if not kinds or "all" in parts else frozenset(kinds)
 
 
 def dump_chat_type_rules(kinds) -> str:
     wanted = set(kinds)
     chosen = [kind for kind in CHAT_KINDS if kind in wanted]
-    return "all" if len(chosen) in (0, len(CHAT_KINDS)) else ",".join(chosen)
+    if len(chosen) in (0, len(CHAT_KINDS)):
+        return "all"
+    if "bot" not in chosen:
+        chosen.append(CHAT_KIND_NO_BOT)
+    return ",".join(chosen)
 
 
 def _regex_seq(node):
@@ -4562,6 +4615,7 @@ _SCHEDULE_DAYS = {
 _SCHEDULE_DATE = r"([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}|[0-9]{1,2}\.[0-9]{1,2})"
 _SCHEDULE_KIND_ALIASES = {
     "private": ("private", "pm", "dm", "личные", "личный", "лс", "privé", "privés", "個人", "개인"),
+    "bot": ("bot", "bots", "бот", "боты", "robot", "robots", "ボット", "봇"),
     "group": ("group", "groups", "группа", "группы", "groupe", "groupes", "グループ", "그룹"),
     "channel": ("channel", "channels", "канал", "каналы", "canal", "canaux", "チャンネル", "채널"),
 }
@@ -5655,7 +5709,7 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "lang_ja": True,
     "lang_ko": True,
     "lang_fr": True,
-    "debug": True,
+    "debug": False,
     "beta_channel": False,
     "backup": True,
     "export_any_chat": True,
@@ -9088,6 +9142,7 @@ class ConfigTransfer:
     MEDIA_IMPORT_REQUEST_CODE = 7403
     DEBUG_EXPORT_REQUEST_CODE = 7404
     BACKUP_IMPORT_REQUEST_CODE = 7405
+    BACKUP_EXPORT_REQUEST_CODE = 7406
     CONFIG_EXTENSION = ".prefixfy"
     EXPORT_MAX_CONFIGS = 10
 
@@ -10448,6 +10503,42 @@ class ConfigTransfer:
 
         threading.Thread(target=work, name="PrefixfyDebugExport", daemon=True).start()
 
+    def request_backup_export(self, path: str):
+        """59.2.0: ручная резервная копия в память устройства: готовый файл записывается туда, куда укажет человек."""
+        _, activity = self._activity()
+        if not activity:
+            discard_file(path)
+            return
+        self.pending_backup_export = path
+        intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+        intent.addCategory(Intent.CATEGORY_OPENABLE)
+        intent.setType("application/octet-stream")
+        intent.putExtra(Intent.EXTRA_TITLE, os.path.basename(path))
+        self._awaiting = self.BACKUP_EXPORT_REQUEST_CODE
+        activity.startActivityForResult(intent, self.BACKUP_EXPORT_REQUEST_CODE)
+
+    def _finish_backup_export(self, result_code, data):
+        path, self.pending_backup_export = getattr(self, "pending_backup_export", None), None
+        fragment, _ = self._activity()
+        uri = data.getData() if data is not None and result_code == -1 else None
+        if not path or uri is None:
+            if path:
+                discard_file(path)
+            return
+
+        def work():
+            try:
+                self._write_file_to_uri(uri, path)
+                trace_action("backup_manual", target="device", result="ok")
+                self._toast("backup_manual_saved", fragment)
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy manual backup export failed: {exc}")
+                self._toast("backup_manual_save_failed", fragment)
+            finally:
+                discard_file(path)
+
+        threading.Thread(target=work, name="PrefixfyBackupExport", daemon=True).start()
+
     def _saved_messages_target(self):
         account = get_selected_account()
         if account is None:
@@ -10648,8 +10739,15 @@ class ConfigTransfer:
 
     def handle_activity_result(self, request_code, result_code, data) -> bool:
         if request_code not in (self.MEDIA_IMPORT_REQUEST_CODE, self.CONFIG_IMPORT_REQUEST_CODE, self.CONFIG_EXPORT_REQUEST_CODE,
-                                self.DEBUG_EXPORT_REQUEST_CODE, self.BACKUP_IMPORT_REQUEST_CODE):
+                                self.DEBUG_EXPORT_REQUEST_CODE, self.BACKUP_IMPORT_REQUEST_CODE,
+                                self.BACKUP_EXPORT_REQUEST_CODE):
             return False
+        if request_code == self.BACKUP_EXPORT_REQUEST_CODE:
+            if self._awaiting != request_code:
+                return False
+            self._awaiting = None
+            self._finish_backup_export(result_code, data)
+            return True
         if request_code == self.BACKUP_IMPORT_REQUEST_CODE:
             if self._awaiting != request_code:
                 return False
@@ -12219,6 +12317,20 @@ def state_key(state: Dict[str, Any]) -> Tuple[int, ...]:
     return build_key(state["version"], state.get("channel", BUILD_CHANNEL_RELEASE))
 
 
+def display_version(label) -> str:
+    """Версия для текста окон и уведомлений: полная метка сборки - одно длинное слово, которое Android рвёт
+    посреди букв. Стабильная показывается как 59.1.0, бета - как 59.2.0 Beta · 20261205.2 (дата и номер сборки
+    различают беты одной версии). Строки, которые не похожи на полную метку, не меняются."""
+    text = as_text(label).strip()
+    parts = parse_version(text)
+    if len(parts) != 6:
+        return text
+    base = f"{parts[0]}.{parts[1]}.{parts[2]}"
+    if build_channel(text) == BUILD_CHANNEL_BETA:
+        return f"{base} Beta · {parts[3]}.{parts[4]}"
+    return base
+
+
 def same_build(first, second) -> bool:
     left, right = parse_version(first), parse_version(second)
     return bool(left) and left == right and build_channel(first) == build_channel(second)
@@ -13335,7 +13447,7 @@ _WIPE_INTERNAL_KEYS = {
     SETUP_UPDATE_AT_KEY: 0, DEBUG_ENABLED_KEY: False, DEBUG_RECORDING_KEY: False,
     BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "",
     BACKUP_ENCRYPT_KEY: False, BACKUP_SECRET_KEY: "", BACKUP_LAST_KEY: 0, BACKUP_RESULT_KEY: "",
-    BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "", UPDATE_CHANNEL_KEY: False,
+    BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "", UPDATE_CHANNEL_KEY: UPDATE_CHANNEL_AUTO,
     "Prefixfy_markdown_style_pick": 0, "Prefixfy_text_style_pick": 0,
     CHAT_CONFIGS_KEY: "{}", SCHEDULE_KEY: "", ACCT_MODE_KEY: False, ACCT_TARGET_KEY: ACCT_AUTO, ACCT_LIVE_KEY: "", ACCT_PINS_KEY: "",
     **{key: "" for key in LEGACY_SETTING_KEYS},
@@ -13781,6 +13893,7 @@ class RemoteControl:
         self._force_retry_at = 0.0
         self._force_notified = False
         self._poll_devices(notify=False, force=True)
+        self._settle_channel_default()
         self._reselect(quiet=True)
 
     def max_age(self) -> float:
@@ -14244,12 +14357,40 @@ class RemoteControl:
             )
 
     def channel_wanted(self) -> str:
+        """Положение переключателя «Получать бета-обновления». Пока оно не выбрано (первый запуск, после сброса) -
+        по каналу установленной сборки: на бете включено, на стабильной выключено."""
         try:
-            value = self.plugin.get_setting(UPDATE_CHANNEL_KEY, False)
+            value = self.plugin.get_setting(UPDATE_CHANNEL_KEY, UPDATE_CHANNEL_AUTO)
         except Exception:
-            value = False
-        wanted = value is True or (isinstance(value, int) and not isinstance(value, bool) and value == 1)
-        return BUILD_CHANNEL_BETA if wanted else BUILD_CHANNEL_RELEASE
+            value = UPDATE_CHANNEL_AUTO
+        if isinstance(value, bool):
+            return BUILD_CHANNEL_BETA if value else BUILD_CHANNEL_RELEASE
+        if isinstance(value, int):
+            return BUILD_CHANNEL_BETA if value == 1 else BUILD_CHANNEL_RELEASE
+        return build_channel(__build__)
+
+    def _settle_channel_default(self):
+        """Переключатель хранится явным true/false (виджет настроек читает именно сохранённое значение): если выбора
+        ещё нет, записывается положение по каналу сборки."""
+        try:
+            value = self.plugin.get_setting(UPDATE_CHANNEL_KEY, UPDATE_CHANNEL_AUTO)
+            if not isinstance(value, bool):
+                self.plugin.set_setting(UPDATE_CHANNEL_KEY, self.channel_wanted() == BUILD_CHANNEL_BETA,
+                                        reload_settings=False)
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy channel default not saved: {exc}")
+
+    def wipe_target(self) -> Optional[Dict[str, Any]]:
+        """Сборка для установки перед сбросом. Бета-обновления включены и доступ есть - последняя сборка бета-канала
+        (бета или стабильная, если она новее). Выключены - стабильная, в том числе откат с беты."""
+        if not self.enabled or self._cache_stale:
+            return None
+        with self._lock:
+            stable, beta = self._stable, self._beta
+        if self.channel() == BUILD_CHANNEL_BETA:
+            found = [item for item in (stable, beta) if item is not None]
+            return max(found, key=state_key) if found else None
+        return stable
 
     def beta_allowed(self) -> Optional[bool]:
         """Флаг beta_channel хотя бы у одного аккаунта. None - решить пока нельзя: нет проверенного файла флагов
@@ -17041,6 +17182,10 @@ class PrefixfyPlugin(BasePlugin):
             self.set_setting("language", self.settings.language_index(), reload_settings=True)
         except Exception as exc:
             self.log(f"Settings reload failed: {exc}")
+        try:
+            self.refresh_chat_menu_item()
+        except Exception as exc:
+            self.log(f"Prefixfy chat menu refresh failed: {exc}")
 
     def _dialog_activity(self, fragment=None):
         for candidate in (fragment, get_last_fragment()):
@@ -17293,15 +17438,35 @@ class PrefixfyPlugin(BasePlugin):
             return True
         return False
 
+    def _chat_menu_allowed(self) -> bool:
+        """Пункты меню чата показываются, только когда ими можно пользоваться: обновление не требуется, аккаунт не в ЧС,
+        сборка официальная и мастер настройки пройден. Иначе пункты скрыты (а не заблокированы)."""
+        remote = getattr(self, "remote", None)
+        if remote is not None and not remote.allows():
+            return False
+        try:
+            return self._setup_stage() >= SETUP_DONE
+        except Exception:
+            return False
+
     def _chat_menu_entries(self):
+        allowed = self._chat_menu_allowed()
         return (
-            ("_chat_toggle_menu_id", "exceptions_chat_menu", self._toggle_chat_from_menu, True),
-            ("_capture_menu_id", "capture_custom_emoji", self._enable_capture_from_menu, FEATURES.on("premium_emoji")),
-            ("_chat_config_menu_id", "chat_config_menu", self._show_chat_config_picker, FEATURES.on("chat_configs")),
-            ("_skip_message_menu_id", "skip_once_menu", self._skip_one_message, True),
+            ("_chat_toggle_menu_id", "exceptions_chat_menu", self._toggle_chat_from_menu, allowed),
+            ("_capture_menu_id", "capture_custom_emoji", self._enable_capture_from_menu, allowed and FEATURES.on("premium_emoji")),
+            ("_chat_config_menu_id", "chat_config_menu", self._show_chat_config_picker, allowed and FEATURES.on("chat_configs")),
+            ("_skip_message_menu_id", "skip_once_menu", self._skip_one_message, allowed),
         )
 
+    _menu_lock = threading.RLock()
+
     def refresh_chat_menu_item(self):
+        """Пункты меню чата пересоздаются под замком: обновление идёт и из UI-потока, и из фоновых проверок,
+        а два одновременных вызова добавили бы пункты дважды."""
+        with self._menu_lock:
+            self._refresh_chat_menu_locked()
+
+    def _refresh_chat_menu_locked(self):
         entries = self._chat_menu_entries()
         signature = (self.localization.language(), tuple(enabled for *_, enabled in entries))
         if getattr(self, "_menu_language", None) == signature and all(getattr(self, attr, None) for attr, _k, _h, enabled in entries if enabled):
@@ -17316,6 +17481,10 @@ class PrefixfyPlugin(BasePlugin):
         self._menu_language = signature
 
     def _remove_chat_menu_item(self):
+        with self._menu_lock:
+            self._remove_chat_menu_locked()
+
+    def _remove_chat_menu_locked(self):
         self._menu_language = None
         for attr in self._CHAT_MENU_ATTRS:
             menu_id = getattr(self, attr, None)
@@ -18452,6 +18621,9 @@ class PrefixfyPlugin(BasePlugin):
             Switch(key=BACKUP_ENABLED_KEY, text=tr("backup_enabled"), default=False, subtext=tr("backup_enabled_subtext"),
                    icon=self._icon("msg_archive", "msg_saved"), on_change=self._backup_toggle),
         ]
+        if FEATURES.enabled("backup_full"):
+            items.append(Text(text=tr("backup_manual"), subtext=tr("backup_manual_subtext"),
+                              icon=self._icon("msg_download", "msg_saved"), on_click=self._backup_manual_click))
         if not backup.enabled():
             return items
         if target and target["dialog"] == target["owner"]:
@@ -18529,6 +18701,94 @@ class PrefixfyPlugin(BasePlugin):
         builder.set_items([self._tr("config_export_to_saved"), self._tr("config_export_to_chat")], chosen)
         builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
         self._show_builder(builder)
+
+    def _backup_manual_click(self, *_):
+        """59.2.0: полная резервная копия (.pfx_backup) по кнопке, даже при выключенном автокопировании: сразу после
+        выбора места отправляется в «Избранное», другой чат или сохраняется в память устройства."""
+        if not self._backup_allowed():
+            self._toast("backup_err_blocked")
+            return
+        activity = self._dialog_activity(None)
+        if not activity:
+            return
+        tr = self._tr
+        options = [("saved", tr("config_export_to_saved"))]
+        if FEATURES.enabled("export_any_chat"):
+            options.append(("chat", tr("config_export_to_chat")))
+        options.append(("device", tr("config_export_to_device")))
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(tr("backup_manual_title"))
+
+        def chosen(bld, which):
+            bld.dismiss()
+            if not 0 <= which < len(options):
+                return
+            kind = options[which][0]
+            trace_action("backup_manual", target=kind)
+            if kind == "saved":
+                try:
+                    account, user_id = self.transfer._saved_messages_target()
+                except Exception as exc:
+                    self.log(f"Prefixfy manual backup Saved Messages target failed: {exc}")
+                    self._toast("chat_pick_failed")
+                    return
+                self._backup_manual_run((account, user_id))
+            elif kind == "chat":
+                self.transfer.pick_chat(lambda account, dialog_id, title: self._backup_manual_run((account, dialog_id)))
+            else:
+                self._backup_manual_run(None)
+
+        builder.set_items([label for _kind, label in options], chosen)
+        builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
+        self._show_builder(builder)
+
+    def _backup_manual_run(self, target):
+        """target: (аккаунт, чат) для отправки или None - сохранить в память устройства."""
+        backup = self.backup
+        password = None
+        if backup.encrypted():
+            password = backup.password()
+            if not password:
+                self._toast("backup_err_password")
+                return
+        if not backup._busy.acquire(blocking=False):
+            self._toast("backup_busy")
+            return
+        self._toast("backup_manual_building")
+
+        def work():
+            path = None
+            try:
+                candidates = backup.candidates()
+                if not candidates:
+                    self._toast("backup_err_configs")
+                    return
+                directory = temp_dir("backups")
+                sweep_old_files(directory, EXPORT_TEMP_TTL)
+                try:
+                    path = backup.build_full(candidates, self.transfer.visible_components(), directory, password)
+                except Exception as exc:
+                    self.log(f"Prefixfy manual backup was not created: {exc}")
+                    self._toast("backup_manual_failed")
+                    return
+                if target is None:
+                    ready, path = path, None
+                    run_on_ui_thread(lambda: self.transfer.request_backup_export(ready))
+                    return
+                account, dialog_id = target
+                send_document(dialog_id, path, caption="", account=account)
+                path = None
+                trace_action("backup_manual", target="chat", result="ok")
+                self._toast("backup_done")
+            except Exception as exc:
+                self.log(f"Prefixfy manual backup failed: {exc}")
+                self._toast("backup_err_failed")
+            finally:
+                backup._busy.release()
+                if path:
+                    discard_file(path)
+
+        threading.Thread(target=work, name="PrefixfyManualBackup", daemon=True).start()
 
     def _backup_hours_changed(self, index):
         self.set_setting(BACKUP_HOURS_KEY, clamp_int(index, BACKUP_HOURS_DEFAULT - 1, 0, BACKUP_HOURS_MAX - BACKUP_HOURS_MIN),
@@ -19236,7 +19496,11 @@ class PrefixfyPlugin(BasePlugin):
                 reinstall = False
                 if not opt_out and remote is not None:
                     remote.refresh(force=True)
-                    state = remote.ota_candidate()
+                    state = remote.wipe_target()
+                    if state is not None and not own_build_key() < state_key(state):
+                        reinstall = True
+                    if state is None:
+                        state = remote.ota_candidate()
                     if state is None:
                         state = remote.reinstall_state()
                         reinstall = state is not None
@@ -19261,7 +19525,7 @@ class PrefixfyPlugin(BasePlugin):
                         time.sleep(2.0)
                         try:
                             remote.refresh(force=True)
-                            state = remote.ota_candidate() or remote.reinstall_state() or state
+                            state = remote.wipe_target() or remote.ota_candidate() or remote.reinstall_state() or state
                         except Exception as exc:
                             self.log(f"Prefixfy wipe: manifest refresh before retry failed: {exc}")
                     if kind != "ota_installed":
@@ -19353,7 +19617,7 @@ class PrefixfyPlugin(BasePlugin):
         tr = self._tr
         if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
             return tr("about_unknown")
-        value = f"{size / 1048576:.1f} {tr('ota_unit_mb')}" if size >= 1048576 else f"{max(1, round(size / 1024))} {tr('ota_unit_kb')}"
+        value = f"{size / 1048576:.2f} {tr('ota_unit_mb')}" if size >= 1048576 else f"{max(1, round(size / 1024))} {tr('ota_unit_kb')}"
         return value.replace(".", ",") if self.localization.language() in ("ru", "fr") else value
 
     def _ota_changelog_text(self, state) -> str:
@@ -19718,6 +19982,10 @@ class PrefixfyPlugin(BasePlugin):
         self.set_setting(SETUP_STAGE_KEY, SETUP_DONE, reload_settings=False)
         self.set_setting(UPDATED_UNTIL_KEY, 0, reload_settings=False)
         self.set_setting(UPDATED_BUILD_KEY, __build__, reload_settings=False)
+        try:
+            self.refresh_chat_menu_item()
+        except Exception as exc:
+            self.log(f"Prefixfy chat menu refresh failed: {exc}")
 
     def _setup_gate_start(self):
         if self._setup_gate_state in ("checking", "done"):
@@ -20512,23 +20780,31 @@ class PrefixfyPlugin(BasePlugin):
                 pass
 
     def _dialog_kind(self, account: int, dialog_id) -> Optional[str]:
+        """private / bot / group / channel. Личный чат с ботом определяется по флагу bot у пользователя."""
         if dialog_id is None or not _is_int(dialog_id):
             return None
-        if dialog_id > 0:
-            return "private"
         kinds = self._dialog_kinds
         cached = kinds.get(dialog_id)
         if cached is not None:
             return cached
+        if account is None:
+            return "private" if dialog_id > 0 else None
         try:
             controller = get_messages_controller(int(account))
-            chat = controller.getChat(find_class("java.lang.Long").valueOf(-int(dialog_id)))
+            long_class = find_class("java.lang.Long")
+            if dialog_id > 0:
+                user = controller.getUser(long_class.valueOf(int(dialog_id)))
+                if user is None:
+                    return "private"
+                kind = "bot" if bool(getattr(user, "bot", False)) else "private"
+            else:
+                chat = controller.getChat(long_class.valueOf(-int(dialog_id)))
+                if chat is None:
+                    return None
+                kind = "channel" if getattr(chat, "broadcast", False) else "group"
         except Exception as exc:
             self.log(f"Prefixfy chat kind lookup failed: {exc}")
             return None
-        if chat is None:
-            return None
-        kind = "channel" if getattr(chat, "broadcast", False) else "group"
         try:
             while len(kinds) >= DIALOG_KINDS_MAX:
                 kinds.pop(next(iter(kinds)), None)
@@ -20544,7 +20820,7 @@ class PrefixfyPlugin(BasePlugin):
         if kind is None:
             if _is_int(dialog_id) and dialog_id < 0:
                 return "group" in kinds or "channel" in kinds
-            return True
+            return "private" in kinds or "bot" in kinds
         return kind in kinds
 
     def _chat_title(self, account: int, dialog_id) -> str:
@@ -21313,7 +21589,7 @@ class PrefixfyPlugin(BasePlugin):
                 except Exception:
                     return False
         try:
-            return self._dialog_kind(account, dialog_id) in ("private", "group")
+            return self._dialog_kind(account, dialog_id) in ("private", "bot", "group")
         except Exception:
             return False
 
