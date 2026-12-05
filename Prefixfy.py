@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-60.0.1"
-__build__ = "RELEASE-60.0.1_20261205.10_124"
+__version__ = "RELEASE-60.1.0"
+__build__ = "RELEASE-60.1.0_20261205.20_125"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -117,6 +117,15 @@ MANIFEST_FILE = "version.json"
 MANIFEST_FORMAT = 1
 MANIFEST_DOMAIN = b"Prefixfy-manifest-v1\n"
 FLAGS_FILE = "flags.json"
+HEADER_FILE = "header.json"
+HEADER_FORMAT = 1
+HEADER_DOMAIN = b"Prefixfy-header-v1\n"
+HEADER_MAX_BYTES = 16 * 1024
+HEADER_IMAGE_MAX = 4 * 1024 * 1024
+HEADER_IMAGE_RE = re.compile(r"[A-Za-z0-9._\-]{1,80}\.(?:png|webp|jpe?g)", re.I)
+HEADER_CACHE_IMAGE = ".pfx_header_image"
+HEADER_CACHE_BG = ".pfx_header_bg.jpg"
+HEADER_CACHE_META = ".pfx_header.json"
 FLAGS_FORMAT = 1
 FLAGS_DOMAIN = b"Prefixfy-flags-v1\n"
 FLAGS_CACHE_FILE = ".pfx_profile"
@@ -905,7 +914,7 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} установлен. Перезапускаю…",
             "ota_restart_manual": "Prefixfy {version} установлен. Выключите и снова включите плагин, чтобы применить.",
             "ota_modified_found": "Файл плагина изменён. Устанавливаю официальную сборку {version}…",
-            "update_channel": "Получать бета-обновления",
+            "update_channel": "Бета-обновления",
             "update_channel_subtext": "Новые версии до релиза. Могут работать нестабильно.",
             "channel_return_now": "Вернуться на стабильную версию сейчас",
             "channel_waiting_subtext": "Установлена бета {current}. Обновление придёт, когда выйдет стабильная сборка новее неё. Сейчас можно вернуться на {version}.",
@@ -1486,7 +1495,7 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} installed. Restarting…",
             "ota_restart_manual": "Prefixfy {version} installed. Turn the plugin off and on again to apply it.",
             "ota_modified_found": "The plugin file was modified. Installing the official build {version}…",
-            "update_channel": "Get beta updates",
+            "update_channel": "Beta updates",
             "update_channel_subtext": "New versions before release. They may be unstable.",
             "channel_return_now": "Return to the stable version now",
             "channel_waiting_subtext": "Beta {current} is installed. The update arrives once a stable build newer than it is out. You can return to {version} now.",
@@ -2067,7 +2076,7 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} をインストールしました。再起動しています…",
             "ota_restart_manual": "Prefixfy {version} をインストールしました。適用するにはプラグインをオフにしてからオンにしてください。",
             "ota_modified_found": "プラグインのファイルが変更されています。公式ビルド {version} をインストールしています…",
-            "update_channel": "ベータ版アップデートを受け取る",
+            "update_channel": "ベータ版アップデート",
             "update_channel_subtext": "リリース前の新しいバージョン。不安定な場合があります。",
             "channel_return_now": "今すぐ安定版に戻す",
             "channel_waiting_subtext": "ベータ {current} がインストールされています。これより新しい安定版が出るとアップデートが届きます。今すぐ {version} に戻すこともできます。",
@@ -2648,7 +2657,7 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version}을(를) 설치했습니다. 다시 시작하는 중…",
             "ota_restart_manual": "Prefixfy {version}을(를) 설치했습니다. 적용하려면 플러그인을 껐다가 다시 켜세요.",
             "ota_modified_found": "플러그인 파일이 변경되었습니다. 공식 빌드 {version}을(를) 설치하는 중…",
-            "update_channel": "베타 업데이트 받기",
+            "update_channel": "베타 업데이트",
             "update_channel_subtext": "출시 전의 새 버전입니다. 불안정할 수 있습니다.",
             "channel_return_now": "지금 안정 버전으로 돌아가기",
             "channel_waiting_subtext": "베타 {current}이(가) 설치되어 있습니다. 이보다 새로운 안정 빌드가 나오면 업데이트가 도착합니다. 지금 {version}(으)로 돌아갈 수도 있습니다.",
@@ -3229,7 +3238,7 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} installé. Redémarrage…",
             "ota_restart_manual": "Prefixfy {version} installé. Désactivez puis réactivez le plugin pour l’appliquer.",
             "ota_modified_found": "Le fichier du plugin a été modifié. Installation de la version officielle {version}…",
-            "update_channel": "Recevoir les mises à jour bêta",
+            "update_channel": "Mises à jour bêta",
             "update_channel_subtext": "Nouvelles versions avant leur sortie. Elles peuvent être instables.",
             "channel_return_now": "Revenir à la version stable maintenant",
             "channel_waiting_subtext": "La bêta {current} est installée. La mise à jour arrivera dès qu’un build stable plus récent sortira. Vous pouvez revenir à {version} maintenant.",
@@ -5720,6 +5729,9 @@ def header_release():
     снимает сам при выгрузке; ранний release() мог бы сломать ещё открытый экран настроек."""
     while _HEADER_VIEWS:
         _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
+    while _HEADER_FITS:
+        _header_unfit(*_HEADER_FITS.pop(0))
+    _HEADER_BG_CACHE.clear()
     _TEXT_CARD_VIEWS.clear()
 
 
@@ -5893,19 +5905,22 @@ def _header_float(view, prop: str, start: float, finish: float, duration: int, d
     _ANIM_COLLECT.append(animator)
 
 
-def _build_snow(context, width: int, height: int, provider=None):
+def _build_snow(context, width: int, height: int, provider=None, light=None):
     """60.0.0: падающий снег на фоне шапки: снежинки разного размера падают с разной скоростью и покачиваются.
-    На светлой теме снег голубовато-серый, на тёмной - белый."""
+    60.1.0: на светлом фоне снег голубой и плотнее (полупрозрачный голубой на светлом фоне выглядел серым),
+    на тёмном - белый."""
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     frame_class = find_class("android.widget.FrameLayout")
     params_class = find_class("android.widget.FrameLayout$LayoutParams")
     frame = frame_class(context)
     frame.setClipChildren(True)
-    base = 0xFF9DB9D6 if _header_is_light(provider) else 0xFFFFFFFF
+    light = _header_is_light(provider) if light is None else bool(light)
+    base = 0xFF4FA3F7 if light else 0xFFFFFFFF
+    low, high = (0xB0, 0xF5) if light else (0x70, 0xE0)
     rng = random.Random(20261231)
     for _index in range(26):
         size = dp(rng.choice((3, 3, 4, 4, 5, 6)))
-        alpha = rng.randint(0x70, 0xE0)
+        alpha = rng.randint(low, high)
         flake = _header_oval(context, _with_alpha(base, alpha))
         frame.addView(flake, params_class(int(size), int(size)))
         x = rng.uniform(0, max(1, width - size))
@@ -6050,8 +6065,165 @@ def _header_label(context, text: str, size: float, color: int, bold: bool = Fals
     return view
 
 
+_HEADER_ON_IMAGE = {
+    "dark": {"primary": 0xFFFFFFFF, "secondary": 0xD9FFFFFF, "good": 0xFF8EF0A0, "bad": 0xFFFF8A80,
+             "accent": 0xFF9CC4FF, "muted": 0xD9FFFFFF, "shadow": 0x99000000},
+    "light": {"primary": 0xFF141414, "secondary": 0xCC1F1F1F, "good": 0xFF1B7F2C, "bad": 0xFFC62828,
+              "accent": 0xFF1E5FB5, "muted": 0xB31F1F1F, "shadow": 0x66FFFFFF},
+}
+
+
+def _header_color(role: str, mode, provider=None) -> int:
+    """Цвет текста шапки: на картинке - по её яркости (светлый текст на тёмной и наоборот), без картинки - тема."""
+    if mode in _HEADER_ON_IMAGE:
+        return _signed_argb(_HEADER_ON_IMAGE[mode][role])
+    if role == "primary":
+        return _theme_int(("key_windowBackgroundWhiteBlackText",), provider, 0xFF000000)
+    if role == "secondary":
+        return _header_tone_color("muted", provider)
+    return _header_tone_color(role, provider)
+
+
+def _header_shadow(view, mode):
+    if mode not in _HEADER_ON_IMAGE:
+        return
+    try:
+        dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+        view.setShadowLayer(float(dp(6)), 0.0, float(dp(1)), _signed_argb(_HEADER_ON_IMAGE[mode]["shadow"]))
+    except Exception:
+        pass
+
+
+def _header_fit_image(root, image, pad: int, fade=None):
+    """Высота шапки - только по её содержимому: картинка в измерении не участвует. После раскладки картинка
+    получает высоту шапки плюс зону под панелью сверху и заканчивается ровно по нижнему краю шапки, а полоса
+    растворения в фон (около 5% высоты) лежит внутри шапки у нижнего края. Ниже шапки ничего не выступает,
+    поэтому уведомления и разделы под ней не перекрываются."""
+    try:
+        from java import dynamic_proxy
+        listener_class = find_class("android.view.View$OnLayoutChangeListener")
+
+        class _Fit(dynamic_proxy(listener_class)):
+            def onLayoutChange(self, view, left, top, right, bottom, old_left, old_top, old_right, old_bottom):
+                try:
+                    height = int(bottom) - int(top)
+                    if height <= 0:
+                        return
+                    zone = max(1, int((height + pad) * 0.05))
+                    params = image.getLayoutParams()
+                    if params is not None and (int(params.height) != height + pad or int(params.topMargin) != -pad
+                                               or int(params.bottomMargin) != 0):
+                        params.height = height + pad
+                        params.topMargin = -pad
+                        params.bottomMargin = 0
+                        image.setLayoutParams(params)
+                    if fade is not None:
+                        fade_params = fade.getLayoutParams()
+                        if fade_params is not None and (int(fade_params.height) != zone
+                                                        or int(fade_params.topMargin) != height - zone):
+                            fade_params.height = zone
+                            fade_params.topMargin = height - zone
+                            fade_params.bottomMargin = 0
+                            fade.setLayoutParams(fade_params)
+                except Exception:
+                    pass
+
+        fit = _Fit()
+        root.addOnLayoutChangeListener(fit)
+        _HEADER_FITS.append((root, fit))
+        while len(_HEADER_FITS) > _HEADER_KEEP:
+            _header_unfit(*_HEADER_FITS.pop(0))
+    except Exception:
+        pass
+
+
+_HEADER_FITS: List[Any] = []
+HEADER_DARK_DIM = 0.85
+
+
+def _theme_is_dark() -> bool:
+    """Тёмный режим Telegram (ночная тема или тёмная тема как текущая)."""
+    try:
+        theme = find_class("org.telegram.ui.ActionBar.Theme")
+        try:
+            return bool(theme.isCurrentThemeDark())
+        except Exception:
+            return bool(theme.getActiveTheme().isDark())
+    except Exception:
+        return False
+
+
+def _header_dim(image, dim) -> None:
+    """В тёмном режиме фон шапки на 15% темнее исходного: умножение на серый 85%."""
+    try:
+        if dim:
+            level = int(round(255 * HEADER_DARK_DIM))
+            mode = find_class("android.graphics.PorterDuff$Mode").MULTIPLY
+            image.setColorFilter(_signed_color(0xFF000000 | (level << 16) | (level << 8) | level), mode)
+        else:
+            image.clearColorFilter()
+    except Exception:
+        pass
+
+
+def _header_unfit(root, fit):
+    try:
+        root.removeOnLayoutChangeListener(fit)
+    except Exception:
+        pass
+
+
+def _header_background(context, root, list_view, provider):
+    """60.1.0: фоновая картинка шапки. Поднимается под прозрачную панель экрана на высоту верхнего отступа списка,
+    заканчивается по нижнему краю шапки и в последних ~5% растворяется в цвет фона темы.
+    Возвращает режим текста или None."""
+    mode = _HEADER_TEXT.get("image_mode")
+    if mode not in _HEADER_ON_IMAGE:
+        return None
+    bitmap = header_background_bitmap()
+    if bitmap is None:
+        return None
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    fparams = find_class("android.widget.FrameLayout$LayoutParams")
+    pad = 0
+    if list_view is not None:
+        try:
+            pad = max(0, int(list_view.getPaddingTop()))
+            list_view.setClipChildren(False)
+        except Exception:
+            pad = 0
+    root.setClipChildren(False)
+    image = find_class("android.widget.ImageView")(context)
+    image.setScaleType(find_class("android.widget.ImageView$ScaleType").CENTER_CROP)
+    image.setImageBitmap(bitmap)
+    try:
+        image.setCropToPadding(True)
+    except Exception:
+        pass
+    _header_dim(image, _HEADER_TEXT.get("dim"))
+    image_params = fparams(-1, 0)
+    image_params.topMargin = -pad
+    root.addView(image, 0, image_params)
+    background = _theme_int(("key_windowBackgroundWhite", "key_windowBackgroundGray"), provider, 0xFFFFFFFF)
+    gradient_class = find_class("android.graphics.drawable.GradientDrawable")
+    fade = find_class("android.view.View")(context)
+    colors = [_with_alpha(background, 0x00), _with_alpha(background, 0x99), _signed_argb(background)]
+    try:
+        from java import jarray, jint
+        colors = jarray(jint)(colors)
+    except Exception:
+        pass
+    fade.setBackground(gradient_class(find_class("android.graphics.drawable.GradientDrawable$Orientation").TOP_BOTTOM, colors))
+    fade_params = fparams(-1, 0)
+    fade_params.gravity = find_class("android.view.Gravity").TOP
+    root.addView(fade, 1, fade_params)
+    _header_fit_image(root, image, pad, fade)
+    return mode
+
+
 def _create_header_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
-    """Шапка главной страницы: снег на фоне, гирлянда, «Prefixfy», «версия X.Y.Z • канал» и статус проверки сборки."""
+    """Шапка главной страницы: фоновая картинка (если есть), снег, гирлянда, иконка, «Prefixfy», «Версия X.Y.Z •
+    канал» и статус проверки. Гирлянда и снег включаются флагами функций header_garland и header_snow."""
     del _ANIM_COLLECT[:]
     try:
         dp = find_class("org.telegram.messenger.AndroidUtilities").dp
@@ -6062,19 +6234,30 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
         root = frame_class(context)
         root.setClipChildren(True)
         full_width = int(context.getResources().getDisplayMetrics().widthPixels)
+        mode = None
         try:
-            root.addView(_build_snow(context, full_width, dp(172), resources_provider), fparams(-1, -1))
+            mode = _header_background(context, root, list_view, resources_provider)
         except Exception:
-            pass
+            mode = None
+        if FEATURES.on("header_snow"):
+            try:
+                snow_light = None if mode is None else mode == "light"
+                root.addView(_build_snow(context, full_width, dp(200 if mode else 172), resources_provider, snow_light),
+                             fparams(-1, -1))
+            except Exception:
+                pass
         header = linear_class(context)
         header.setOrientation(linear_class.VERTICAL)
         header.setPadding(dp(16), dp(6), dp(16), dp(18))
         header.setClipChildren(False)
         root.addView(header, fparams(-1, -2))
-        try:
-            header.addView(_build_garland(context, full_width - dp(32), resources_provider), lparams(-1, dp(56)))
-        except Exception:
-            pass
+        if FEATURES.on("header_garland"):
+            try:
+                header.addView(_build_garland(context, full_width - dp(32), resources_provider), lparams(-1, dp(56)))
+            except Exception:
+                pass
+        else:
+            header.setPadding(dp(16), dp(16), dp(16), dp(18))
         icon = _header_icon(context, current_account, 84)
         if icon is not None:
             icon_params = lparams(dp(84), dp(84))
@@ -6082,11 +6265,12 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
             icon_params.topMargin = dp(4)
             icon_params.bottomMargin = dp(8)
             header.addView(icon, icon_params)
-        primary = _theme_int(("key_windowBackgroundWhiteBlackText",), resources_provider, 0xFF000000)
-        secondary = _header_tone_color("muted", resources_provider)
-        title = _header_label(context, _HEADER_TEXT["title"], 26.0, primary, bold=True)
-        version = _header_label(context, _HEADER_TEXT["version"], 15.0, secondary)
-        status = _header_label(context, _HEADER_TEXT["status"], 15.0, _header_tone_color(_HEADER_TEXT["tone"], resources_provider))
+        title = _header_label(context, _HEADER_TEXT["title"], 26.0, _header_color("primary", mode, resources_provider), bold=True)
+        version = _header_label(context, _HEADER_TEXT["version"], 15.0, _header_color("secondary", mode, resources_provider))
+        status = _header_label(context, _HEADER_TEXT["status"], 15.0,
+                               _header_color(_HEADER_TEXT["tone"], mode, resources_provider))
+        for label in (title, version, status):
+            _header_shadow(label, mode)
         header.addView(title, lparams(-1, -2))
         spaced = lparams(-1, -2)
         spaced.topMargin = dp(6)
@@ -6101,7 +6285,7 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
         previous = _HEADER_VIEWS.pop(key, None)
         if previous is not None:
             _header_forget(previous)
-        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch)
+        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode)
         while len(_HEADER_VIEWS) > _HEADER_KEEP:
             _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
         return root
@@ -6123,9 +6307,16 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
         if found is None:
             return
         version, status, provider = found[:3]
+        mode = found[5] if len(found) > 5 else None
         version.setText(_HEADER_TEXT["version"])
         status.setText(_HEADER_TEXT["status"])
-        status.setTextColor(_header_tone_color(_HEADER_TEXT["tone"], provider))
+        try:
+            first = view.getChildAt(0)
+            if first is not None and isinstance(first, find_class("android.widget.ImageView")):
+                _header_dim(first, _HEADER_TEXT.get("dim"))
+        except Exception:
+            pass
+        status.setTextColor(_header_color(_HEADER_TEXT["tone"], mode, provider))
     except Exception:
         pass
 
@@ -6157,6 +6348,122 @@ def header_factory():
     if _HEADER_FACTORY is None and SimpleSettingFactory is not None:
         _HEADER_FACTORY = _make_factory(_create_header_view, _bind_header_view, is_clickable=False, is_shadow=True)
     return _HEADER_FACTORY
+
+
+def header_image_meta() -> Dict[str, Any]:
+    try:
+        with open(_plugins_path(HEADER_CACHE_META), encoding="utf-8") as handle:
+            data = json.load(handle)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def header_image_clear(log=None):
+    for name in (HEADER_CACHE_IMAGE, HEADER_CACHE_BG, HEADER_CACHE_META):
+        discard_file(_plugins_path(name))
+    _HEADER_BG_CACHE.clear()
+    if log is not None:
+        log("Prefixfy header image removed")
+
+
+def _signed_color(value: int) -> int:
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def compose_header_background(source: str, target: str) -> float:
+    """60.1.0: фон шапки один раз при скачивании: картинка не шире 1440 px, а нижняя часть размывается всё
+    сильнее к краю - три копии с нарастающим размытием (уменьшение и обратное увеличение с фильтрацией,
+    работает на всех версиях Android), каждая проявляется своей маской-градиентом. Возвращает яркость зоны
+    текста (0..1), по ней шапка выбирает светлый или тёмный текст."""
+    factory = find_class("android.graphics.BitmapFactory")
+    bitmap_class = find_class("android.graphics.Bitmap")
+    config = find_class("android.graphics.Bitmap$Config").ARGB_8888
+    canvas_class = find_class("android.graphics.Canvas")
+    paint_class = find_class("android.graphics.Paint")
+    gradient_class = find_class("android.graphics.LinearGradient")
+    tile = find_class("android.graphics.Shader$TileMode").CLAMP
+    xfer = find_class("android.graphics.PorterDuffXfermode")
+    mode = find_class("android.graphics.PorterDuff$Mode")
+    options_class = find_class("android.graphics.BitmapFactory$Options")
+    bounds = options_class()
+    bounds.inJustDecodeBounds = True
+    factory.decodeFile(source, bounds)
+    if bounds.outWidth <= 0 or bounds.outHeight <= 0:
+        raise ValueError("header image cannot be decoded")
+    options = options_class()
+    sample = 1
+    while bounds.outWidth // (sample * 2) >= 1080:
+        sample *= 2
+    options.inSampleSize = sample
+    decoded = factory.decodeFile(source, options)
+    if decoded is None:
+        raise ValueError("header image cannot be decoded")
+    width, height = int(decoded.getWidth()), int(decoded.getHeight())
+    if width > 1440:
+        height = max(1, int(height * 1440 / width))
+        width = 1440
+        decoded = bitmap_class.createScaledBitmap(decoded, width, height, True)
+    result = decoded.copy(config, True)
+    canvas = canvas_class(result)
+    for factor, start in ((6, 0.90), (14, 0.93), (28, 0.96)):
+        small = bitmap_class.createScaledBitmap(decoded, max(1, width // factor), max(1, height // factor), True)
+        blurred = bitmap_class.createScaledBitmap(small, width, height, True)
+        layer = bitmap_class.createBitmap(width, height, config)
+        layer_canvas = canvas_class(layer)
+        layer_canvas.drawBitmap(blurred, 0.0, 0.0, None)
+        mask = paint_class()
+        mask.setShader(gradient_class(0.0, float(height * start), 0.0, float(height * min(1.0, start + 0.04)),
+                                      _signed_color(0x00000000), _signed_color(0xFF000000), tile))
+        mask.setXfermode(xfer(mode.DST_IN))
+        layer_canvas.drawRect(0.0, 0.0, float(width), float(height), mask)
+        canvas.drawBitmap(layer, 0.0, 0.0, None)
+        for temporary in (small, blurred, layer):
+            try:
+                temporary.recycle()
+            except Exception:
+                pass
+    tiny = bitmap_class.createScaledBitmap(result, 12, 16, True)
+    total = count = 0.0
+    for y in range(3, 12):
+        for x in range(12):
+            color = int(tiny.getPixel(x, y)) & 0xFFFFFF
+            total += (0.299 * ((color >> 16) & 0xFF) + 0.587 * ((color >> 8) & 0xFF) + 0.114 * (color & 0xFF)) / 255.0
+            count += 1
+    stream = find_class("java.io.FileOutputStream")(target + ".tmp")
+    try:
+        result.compress(find_class("android.graphics.Bitmap$CompressFormat").JPEG, 90, stream)
+        stream.flush()
+    finally:
+        stream.close()
+    os.replace(target + ".tmp", target)
+    for temporary in (tiny, result, decoded):
+        try:
+            temporary.recycle()
+        except Exception:
+            pass
+    return total / count if count else 0.5
+
+
+_HEADER_BG_CACHE: Dict[str, Any] = {}
+
+
+def header_background_bitmap():
+    """Готовый фон шапки (декодируется один раз, пока файл не сменился). None - картинки нет."""
+    path = _plugins_path(HEADER_CACHE_BG)
+    try:
+        stamp = os.path.getmtime(path)
+    except OSError:
+        _HEADER_BG_CACHE.clear()
+        return None
+    if _HEADER_BG_CACHE.get("stamp") != stamp:
+        bitmap = find_class("android.graphics.BitmapFactory").decodeFile(path)
+        if bitmap is None:
+            return None
+        _HEADER_BG_CACHE.clear()
+        _HEADER_BG_CACHE.update(stamp=stamp, bitmap=bitmap)
+    return _HEADER_BG_CACHE.get("bitmap")
 
 
 def _guard_hook(handler, name: str, log=None):
@@ -6245,6 +6552,9 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "lang_fr": True,
     "debug": False,
     "beta_channel": False,
+    "header_image": True,
+    "header_garland": True,
+    "header_snow": True,
     "backup": True,
     "export_any_chat": True,
     "backup_full": True,
@@ -13137,6 +13447,27 @@ def verify_manifest(raw: bytes, expected: str = BUILD_CHANNEL_RELEASE) -> Dict[s
     }
 
 
+def verify_header(raw: bytes) -> Dict[str, Any]:
+    """60.1.0: подписанное описание фоновой картинки шапки (header.json): имя файла, размер, sha256 и свой
+    счётчик. Отдельно от манифеста, чтобы менять картинку без выпуска новой сборки."""
+    signed, body = _verify_signed(raw, HEADER_DOMAIN, "header")
+    if _manifest_int(body, "format") != HEADER_FORMAT:
+        raise ValueError("unsupported header format")
+    _check_issued_at(_manifest_int(body, "issued_at"), "header")
+    serial = _manifest_int(body, "serial")
+    name = as_text(body.get("file"))
+    if not HEADER_IMAGE_RE.fullmatch(name):
+        raise ValueError("header: bad image name")
+    size = _manifest_int(body, "size")
+    if not 0 < size <= HEADER_IMAGE_MAX:
+        raise ValueError("header: bad image size")
+    sha256 = as_text(body.get("sha256")).lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", sha256):
+        raise ValueError("header: bad sha256")
+    digest = hashlib.sha256(json.dumps(signed, sort_keys=True, ensure_ascii=True).encode("utf-8")).hexdigest()
+    return {"serial": serial, "file": name, "size": size, "sha256": sha256, "digest": digest, "signed": signed}
+
+
 def verify_flags(raw: bytes) -> Dict[str, Any]:
     signed, body = _verify_signed(raw, FLAGS_DOMAIN, "flags")
     if _manifest_int(body, "format") != FLAGS_FORMAT:
@@ -13968,7 +14299,7 @@ def _self_file_digests() -> Optional[Tuple[str, str, int]]:
 _WIPE_STATE_FILES = (
     "Prefixfy_remote.json", BLACKLIST_CACHE_FILE, FLAGS_CACHE_FILE, LEGACY_FLAGS_CACHE_FILE, AUTO_STATE_FILE,
     STORE_KEY_FILE, SERIALS_FILE, KNOWN_BUILDS_FILE, OTA_STATE_FILE, LEGACY_PREV_FILE, BLACKLIST_GUARD_FILE,
-    REMOTE_BETA_CACHE_FILE, BETA_PIN_FILE,
+    REMOTE_BETA_CACHE_FILE, BETA_PIN_FILE, HEADER_CACHE_IMAGE, HEADER_CACHE_BG, HEADER_CACHE_META,
 )
 _WIPE_KEEP_ON_CLEAN = frozenset({STORE_KEY_FILE, SERIALS_FILE, KNOWN_BUILDS_FILE, OTA_STATE_FILE, BLACKLIST_GUARD_FILE})
 _WIPE_DIRS = ("Prefixfy_media", ConfigurationsManager.MEDIA_DIR_NAME, ConfigurationsManager.STORE_DIR_NAME, ACCT_DIR_NAME,
@@ -14710,7 +15041,7 @@ class RemoteControl:
         if not isinstance(raw, dict):
             return
         floor: Dict[str, Dict[str, Any]] = {}
-        for kind in ("m", "b", "f", "mb"):
+        for kind in ("m", "b", "f", "mb", "hrelease", "hbeta"):
             entry = raw.get(kind)
             if not isinstance(entry, dict):
                 continue
@@ -14844,6 +15175,10 @@ class RemoteControl:
         self._refresh_flags(fresh, bust)
         if self._beta_wanted() and self._beta is None:
             self._refresh_beta(bust)
+        try:
+            self._refresh_header(bust)
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy header image check failed: {exc}")
         self._reselect()
         if blacklist_ok:
             self._note_success()
@@ -15116,6 +15451,68 @@ class RemoteControl:
             return
         self.plugin.log(f"Prefixfy settings profile updated (serial {state['serial']})")
         self.plugin._on_features_changed()
+
+    def _header_channel(self) -> str:
+        """60.1.0: фон шапки берётся из ветки своего канала - тестировщики видят картинку из beta раньше всех."""
+        return BUILD_CHANNEL_BETA if self._beta_wanted() else BUILD_CHANNEL_RELEASE
+
+    def _refresh_header(self, bust: bool = False):
+        """header.json и картинка: подпись, счётчик против отката, размер и sha256 картинки. Картинка скачивается
+        и обрабатывается, только когда сменилась. Файла header.json нет (404) - картинка убирается."""
+        if not FEATURES.on("header_image"):
+            return
+        channel = self._header_channel()
+        tag = "h" + channel
+        meta: Dict[str, str] = {}
+        try:
+            raw = self._download(HEADER_FILE, HEADER_MAX_BYTES, etag=self._etags.get(tag, ""), bust=bust, meta=meta,
+                                 channel=channel)
+        except _NotModified:
+            return
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                self._etags.pop(tag, None)
+                if header_image_meta():
+                    header_image_clear(self.plugin.log)
+                    self._header_changed()
+            return
+        state = verify_header(raw)
+        floor = self._manifest_floor_plain(tag)
+        if floor is not None:
+            if state["serial"] < floor["serial"]:
+                raise ValueError(f"header rollback rejected ({state['serial']} < {floor['serial']})")
+            if state["serial"] == floor["serial"] and state["digest"] != floor["digest"]:
+                raise ValueError("header serial reused with different content")
+        cached = header_image_meta()
+        if cached.get("sha256") != state["sha256"] or not os.path.isfile(_plugins_path(HEADER_CACHE_BG)):
+            data = self._download(state["file"], state["size"], total_timeout=OTA_TOTAL_TIMEOUT, stop=self._unloaded,
+                                  channel=channel)
+            if len(data) != state["size"] or hashlib.sha256(data).hexdigest() != state["sha256"]:
+                raise ValueError("header image does not match header.json")
+            source = _plugins_path(HEADER_CACHE_IMAGE)
+            with open(source + ".tmp", "wb") as handle:
+                handle.write(data)
+            os.replace(source + ".tmp", source)
+            brightness = compose_header_background(source, _plugins_path(HEADER_CACHE_BG))
+            with open(_plugins_path(HEADER_CACHE_META) + ".tmp", "w", encoding="utf-8") as handle:
+                json.dump({"sha256": state["sha256"], "serial": state["serial"], "brightness": round(brightness, 4),
+                           "file": state["file"], "channel": channel}, handle)
+            os.replace(_plugins_path(HEADER_CACHE_META) + ".tmp", _plugins_path(HEADER_CACHE_META))
+            self.plugin.log(f"Prefixfy header image updated ({state['file']}, serial {state['serial']})")
+            self._header_changed()
+        if meta.get("etag"):
+            self._etags[tag] = meta["etag"]
+        self._remember(tag, state["serial"], state["digest"])
+
+    def _manifest_floor_plain(self, kind: str) -> Optional[Dict[str, Any]]:
+        entry = self._floor.get(kind)
+        return {"serial": entry["serial"], "digest": entry["digest"]} if entry else None
+
+    def _header_changed(self):
+        try:
+            self.plugin.reload_settings_ui()
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy settings refresh failed: {exc}")
 
     def _bl_hit(self, ids) -> bool:
         return bool(ids and self._bl_ids and not ids.isdisjoint(self._bl_ids))
@@ -20901,7 +21298,9 @@ class PrefixfyPlugin(BasePlugin):
         items = self._header_items()
         if self.remote.blacklisted():
             return items + self._footer_items()
-        items += self._remote_actions()
+        actions = self._remote_actions()
+        if actions:
+            items += [Divider()] + actions
         if blocked:
             rows: List[Any] = []
             if FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed():
@@ -20911,7 +21310,9 @@ class PrefixfyPlugin(BasePlugin):
                 items += [Header(text=self._tr("section_backup"))] + rows
             items += self._page_updates()
             return items + self._footer_items()
-        items += self._welcome_items() + self._updated_items()
+        notices = self._welcome_items() + self._updated_items()
+        if notices:
+            items += [Divider()] + notices
         specs = [self._page_spec(name) for name in
                  ("general", "appearance", "work", "debug")]
         items += [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
@@ -20949,7 +21350,19 @@ class PrefixfyPlugin(BasePlugin):
 
     def _header_items(self) -> List[Any]:
         version, status, tone = self._header_state()
-        _HEADER_TEXT.update(title="Prefixfy", version=version, status=status, tone=tone, plugin=weakref.ref(self))
+        image_mode = None
+        dim = _theme_is_dark()
+        try:
+            if FEATURES.on("header_image") and os.path.isfile(_plugins_path(HEADER_CACHE_BG)):
+                brightness = header_image_meta().get("brightness")
+                if isinstance(brightness, (int, float)) and not isinstance(brightness, bool):
+                    if dim:
+                        brightness *= HEADER_DARK_DIM
+                    image_mode = "light" if brightness >= 0.58 else "dark"
+        except Exception as exc:
+            self.log(f"Prefixfy header image state failed: {exc}")
+        _HEADER_TEXT.update(title="Prefixfy", version=version, status=status, tone=tone, plugin=weakref.ref(self),
+                            image_mode=image_mode, dim=dim)
         factory = header_factory() if Custom is not None else None
         if factory is not None:
             try:
