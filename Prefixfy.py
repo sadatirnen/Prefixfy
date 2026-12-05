@@ -101,14 +101,13 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-59.1.0"
-__build__ = "BETA-59.1.0_20261204.7_117"
+__version__ = "BETA-59.2.0"
+__build__ = "BETA-59.2.0_20261205.1_118"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
 
 
-REPO_URL = "https://github.com/sadatirnen/Prefixfy"
 UPDATE_BASE_URL = "https://raw.githubusercontent.com/sadatirnen/Prefixfy/main/"
 MANIFEST_FILE = "version.json"
 MANIFEST_FORMAT = 1
@@ -427,7 +426,6 @@ class LocalizationManager:
 
     STRINGS = {
         "ru": {
-            "editor_empty_means_default": "Оставьте поле пустым и нажмите «Сохранить», чтобы вернуть значение по умолчанию.",
             "action_save": "Сохранить",
             "action_delete": "Удалить",
             "action_cancel": "Отмена",
@@ -451,9 +449,7 @@ class LocalizationManager:
             "language_auto": "Язык как в Telegram",
             "language_auto_subtext": "Берётся язык интерфейса Telegram. Выключите, чтобы выбрать вручную.",
             "scope_message": "Сообщения",
-            "scope_message_subtext": "Оформлять обычные текстовые сообщения.",
             "scope_media": "Подписи к медиа",
-            "scope_media_subtext": "Оформлять подписи к фото, видео и файлам.",
             "scope_edit": "При редактировании",
             "scope_edit_subtext": "Оформлять отредактированные сообщения. Уже оформленный текст не меняется.",
             "skip_once_expired": "Пропуск истёк: следующее сообщение будет оформлено",
@@ -472,15 +468,10 @@ class LocalizationManager:
             "chat_type_group": "Группы",
             "chat_type_channel": "Каналы",
             "scope_edit_message": "Редактирование текста",
-            "scope_edit_message_subtext": "Оформлять обычные сообщения после редактирования.",
             "scope_edit_media": "Редактирование подписей",
-            "scope_edit_media_subtext": "Оформлять подписи к медиа после редактирования.",
             "scope_article": "Статьи",
-            "scope_article_subtext": "Оформлять текстовые блоки статей при отправке.",
             "scope_edit_article": "Редактирование статей",
-            "scope_edit_article_subtext": "Оформлять статьи после редактирования.",
             "skip_once_on_edit": "Пропуск действует и на редактирование",
-            "skip_once_on_edit_subtext": "Если включён пропуск, следующее редактирование в чате тоже обойдётся без оформления.",
             "mask": "Маска",
             "mask_text": "Текст маски",
             "markdown_style": "Стиль Markdown",
@@ -836,12 +827,6 @@ class LocalizationManager:
             "account_target": "Какой аккаунт настраивать",
             "account_auto": "Авто (текущий аккаунт)",
             "account_common": "Общие (для всех)",
-            "account_auto_now": "Сейчас выбран",
-            "account_editing": "Вы настраиваете",
-            "account_own": "свои настройки",
-            "account_shared": "общие настройки",
-            "account_common_hint": "общие настройки (для аккаунтов без своих)",
-            "account_none": "аккаунт не определён",
             "account_reset": "Вернуть общие настройки",
             "account_reset_subtext": "Удалить собственные настройки этого аккаунта.",
             "account_reset_title": "Сброс настроек аккаунта",
@@ -871,7 +856,6 @@ class LocalizationManager:
             "ota_time_subtext": "Время устройства в формате ЧЧ:ММ, например 04:00.",
             "ota_time_invalid": "Введите время в формате ЧЧ:ММ, например 04:00",
             "ota_disabled": "Обновления по воздуху отключены",
-            "ota_disabled_subtext": "Разработчик временно отключил их. Установите новую версию вручную из репозитория.",
             "ota_installed": "Prefixfy {version} установлен. Перезапускаю…",
             "ota_restart_manual": "Prefixfy {version} установлен. Выключите и снова включите плагин, чтобы применить.",
             "ota_modified_found": "Файл плагина изменён. Устанавливаю официальную сборку {version}…",
@@ -888,7 +872,6 @@ class LocalizationManager:
             "gate_beta_revoked_subtext": "Доступ к бета-версии Prefixfy отозван. Плагин сам установит стабильную версию {version}, а до этого оформление отключено.",
             "ota_failed": "Не удалось обновить: {reason}",
             "ota_busy": "Обновление уже идёт",
-            "ota_check_note": "Эта проверка не устанавливает новую версию: придёт уведомление, а установить её можно кнопкой «Скачать» под «Требуется обновление».",
             "ota_almost_ready": "Почти готово",
             "ota_almost_ready_subtext": "Версия {version} скачана. Осталось перезапустить плагин.",
             "ota_reload": "Перезапустить",
@@ -944,7 +927,6 @@ class LocalizationManager:
             "gate_soft_subtext": "Сейчас не удаётся проверить сборку, поэтому работает только базовое оформление. Проверьте интернет — после успешной проверки всё вернётся.",
             "gate_bypass_note": "Эта функция не снимает блокировку.",
             "wipe_row": "Удалить данные",
-            "wipe_row_subtext": "Стереть все данные плагина или полностью отказаться от него.",
             "wipe_title": "Удалить данные Prefixfy?",
             "wipe_body": "Будут удалены все данные плагина: конфигурации и настройки аккаунтов, общие настройки, медиа, импортированные файлы и кэш проверок. Плагин перезапустится и начнёт с мастера настройки, как после установки.\n\nЕсли плагин устарел, сначала установится последняя версия, а потом удалятся данные.\n\n«Отказаться от использования» дополнительно отключает плагин: останется только кнопка «Возобновить работу». Обновление в этом случае не скачивается.",
             "wipe_opt_out": "Отказаться от использования",
@@ -1007,7 +989,6 @@ class LocalizationManager:
             "updated_banner_subtext": "Нажмите для просмотра",
         },
         "en": {
-            "editor_empty_means_default": "Leave the field empty and tap “Save” to restore the default value.",
             "action_save": "Save",
             "action_delete": "Delete",
             "action_cancel": "Cancel",
@@ -1031,9 +1012,7 @@ class LocalizationManager:
             "language_auto": "Same as Telegram",
             "language_auto_subtext": "Uses the Telegram interface language. Turn off to choose manually.",
             "scope_message": "Messages",
-            "scope_message_subtext": "Style regular text messages.",
             "scope_media": "Media captions",
-            "scope_media_subtext": "Style captions of photos, videos and files.",
             "scope_edit": "When editing",
             "scope_edit_subtext": "Style edited messages. Text that is already styled stays as it is.",
             "skip_once_expired": "Skip expired: the next message will be styled",
@@ -1052,15 +1031,10 @@ class LocalizationManager:
             "chat_type_group": "Groups",
             "chat_type_channel": "Channels",
             "scope_edit_message": "Edited text",
-            "scope_edit_message_subtext": "Style regular messages after editing.",
             "scope_edit_media": "Edited captions",
-            "scope_edit_media_subtext": "Style media captions after editing.",
             "scope_article": "Articles",
-            "scope_article_subtext": "Style article text blocks when sending.",
             "scope_edit_article": "Edited articles",
-            "scope_edit_article_subtext": "Style articles after editing.",
             "skip_once_on_edit": "Skip also applies to edits",
-            "skip_once_on_edit_subtext": "When a skip is active, the next edit in the chat is left unstyled too.",
             "mask": "Mask",
             "mask_text": "Mask text",
             "markdown_style": "Markdown style",
@@ -1416,12 +1390,6 @@ class LocalizationManager:
             "account_target": "Account to configure",
             "account_auto": "Auto (current account)",
             "account_common": "Shared (for everyone)",
-            "account_auto_now": "Currently selected",
-            "account_editing": "You are configuring",
-            "account_own": "own settings",
-            "account_shared": "shared settings",
-            "account_common_hint": "shared settings (for accounts without their own)",
-            "account_none": "account not detected",
             "account_reset": "Return to shared settings",
             "account_reset_subtext": "Delete this account’s own settings.",
             "account_reset_title": "Reset account settings",
@@ -1451,7 +1419,6 @@ class LocalizationManager:
             "ota_time_subtext": "Device time as HH:MM, for example 04:00.",
             "ota_time_invalid": "Enter the time as HH:MM, for example 04:00",
             "ota_disabled": "Over-the-air updates are off",
-            "ota_disabled_subtext": "The developer has turned them off for now. Install the new version manually from the repository.",
             "ota_installed": "Prefixfy {version} installed. Restarting…",
             "ota_restart_manual": "Prefixfy {version} installed. Turn the plugin off and on again to apply it.",
             "ota_modified_found": "The plugin file was modified. Installing the official build {version}…",
@@ -1468,7 +1435,6 @@ class LocalizationManager:
             "gate_beta_revoked_subtext": "Access to the Prefixfy beta was revoked. The plugin will install the stable version {version} itself; until then styling is off.",
             "ota_failed": "Update failed: {reason}",
             "ota_busy": "An update is already in progress",
-            "ota_check_note": "This check doesn’t install a new version: you’ll get a notice, and you can install it with “Download” under “Update required”.",
             "ota_almost_ready": "Almost ready",
             "ota_almost_ready_subtext": "Version {version} is downloaded. Just restart the plugin.",
             "ota_reload": "Restart",
@@ -1524,7 +1490,6 @@ class LocalizationManager:
             "gate_soft_subtext": "The build can’t be verified right now, so only basic styling works. Check your connection — everything comes back after a successful check.",
             "gate_bypass_note": "This feature doesn’t lift the block.",
             "wipe_row": "Delete data",
-            "wipe_row_subtext": "Erase all plugin data or stop using the plugin altogether.",
             "wipe_title": "Delete Prefixfy data?",
             "wipe_body": "All plugin data will be deleted: configurations and account settings, shared settings, media, imported files and the verification cache. The plugin restarts and begins with the setup wizard, just like after installation.\n\nIf the plugin is outdated, the latest version is installed first, and then the data is deleted.\n\n“Stop using the plugin” also disables it: only the “Resume” button remains. No update is downloaded in this case.",
             "wipe_opt_out": "Stop using the plugin",
@@ -1587,7 +1552,6 @@ class LocalizationManager:
             "updated_banner_subtext": "Tap to view",
         },
         "ja": {
-            "editor_empty_means_default": "空欄のまま「保存」をタップすると、既定値に戻ります。",
             "action_save": "保存",
             "action_delete": "削除",
             "action_cancel": "キャンセル",
@@ -1611,9 +1575,7 @@ class LocalizationManager:
             "language_auto": "Telegram と同じ言語",
             "language_auto_subtext": "Telegram の表示言語を使います。手動で選ぶ場合はオフにしてください。",
             "scope_message": "メッセージ",
-            "scope_message_subtext": "通常のテキストメッセージを装飾します。",
             "scope_media": "メディアのキャプション",
-            "scope_media_subtext": "写真・動画・ファイルのキャプションを装飾します。",
             "scope_edit": "編集時",
             "scope_edit_subtext": "編集したメッセージを装飾します。装飾済みのテキストはそのままです。",
             "skip_once_expired": "スキップの期限が切れました。次のメッセージは装飾されます",
@@ -1632,15 +1594,10 @@ class LocalizationManager:
             "chat_type_group": "グループ",
             "chat_type_channel": "チャンネル",
             "scope_edit_message": "テキストの編集",
-            "scope_edit_message_subtext": "編集後の通常メッセージを装飾します。",
             "scope_edit_media": "キャプションの編集",
-            "scope_edit_media_subtext": "編集後のメディアのキャプションを装飾します。",
             "scope_article": "記事",
-            "scope_article_subtext": "送信時に記事のテキストブロックを装飾します。",
             "scope_edit_article": "記事の編集",
-            "scope_edit_article_subtext": "編集後の記事を装飾します。",
             "skip_once_on_edit": "スキップを編集にも適用",
-            "skip_once_on_edit_subtext": "スキップが有効なとき、チャットでの次の編集も装飾しません。",
             "mask": "マスク",
             "mask_text": "マスクのテキスト",
             "markdown_style": "Markdown のスタイル",
@@ -1996,12 +1953,6 @@ class LocalizationManager:
             "account_target": "設定するアカウント",
             "account_auto": "自動（現在のアカウント）",
             "account_common": "共通（全アカウント）",
-            "account_auto_now": "現在の選択",
-            "account_editing": "設定中",
-            "account_own": "独自の設定",
-            "account_shared": "共通の設定",
-            "account_common_hint": "共通の設定（独自の設定がないアカウント用）",
-            "account_none": "アカウントを特定できません",
             "account_reset": "共通の設定に戻す",
             "account_reset_subtext": "このアカウントの独自の設定を削除します。",
             "account_reset_title": "アカウントの設定をリセット",
@@ -2031,7 +1982,6 @@ class LocalizationManager:
             "ota_time_subtext": "端末の時刻を HH:MM 形式で（例：04:00）。",
             "ota_time_invalid": "時刻を HH:MM 形式で入力してください（例：04:00）",
             "ota_disabled": "OTA アップデートは無効です",
-            "ota_disabled_subtext": "開発者が一時的に無効にしています。新しいバージョンはリポジトリから手動でインストールしてください。",
             "ota_installed": "Prefixfy {version} をインストールしました。再起動しています…",
             "ota_restart_manual": "Prefixfy {version} をインストールしました。適用するにはプラグインをオフにしてからオンにしてください。",
             "ota_modified_found": "プラグインのファイルが変更されています。公式ビルド {version} をインストールしています…",
@@ -2048,7 +1998,6 @@ class LocalizationManager:
             "gate_beta_revoked_subtext": "Prefixfy ベータへのアクセスが取り消されました。プラグインが安定版 {version} を自動でインストールします。それまで装飾はオフです。",
             "ota_failed": "アップデートに失敗しました：{reason}",
             "ota_busy": "アップデートはすでに進行中です",
-            "ota_check_note": "この確認では新しいバージョンはインストールされません。通知が届いたら、「アップデートが必要」の下の「ダウンロード」からインストールできます。",
             "ota_almost_ready": "あと少し",
             "ota_almost_ready_subtext": "バージョン {version} をダウンロードしました。プラグインを再起動すれば完了です。",
             "ota_reload": "再起動",
@@ -2104,7 +2053,6 @@ class LocalizationManager:
             "gate_soft_subtext": "現在ビルドを確認できないため、基本の装飾だけが動作しています。接続を確認してください。確認に成功すれば元に戻ります。",
             "gate_bypass_note": "この機能でブロックは解除されません。",
             "wipe_row": "データを削除",
-            "wipe_row_subtext": "プラグインのデータをすべて消去するか、利用を完全にやめます。",
             "wipe_title": "Prefixfy のデータを削除しますか？",
             "wipe_body": "プラグインのすべてのデータが削除されます：設定セットとアカウントごとの設定、共通の設定、メディア、インポートしたファイル、検証キャッシュ。プラグインは再起動し、インストール直後と同じくセットアップウィザードから始まります。\n\nプラグインが古い場合は、先に最新バージョンをインストールしてからデータを削除します。\n\n「利用をやめる」を選ぶとプラグインも無効になり、「再開」ボタンだけが残ります。この場合アップデートはダウンロードされません。",
             "wipe_opt_out": "利用をやめる",
@@ -2167,7 +2115,6 @@ class LocalizationManager:
             "updated_banner_subtext": "タップして確認",
         },
         "ko": {
-            "editor_empty_means_default": "칸을 비워 두고 ‘저장’을 누르면 기본값으로 돌아갑니다.",
             "action_save": "저장",
             "action_delete": "삭제",
             "action_cancel": "취소",
@@ -2191,9 +2138,7 @@ class LocalizationManager:
             "language_auto": "Telegram과 같은 언어",
             "language_auto_subtext": "Telegram 인터페이스 언어를 사용합니다. 직접 고르려면 끄세요.",
             "scope_message": "메시지",
-            "scope_message_subtext": "일반 텍스트 메시지를 꾸밉니다.",
             "scope_media": "미디어 캡션",
-            "scope_media_subtext": "사진, 동영상, 파일의 캡션을 꾸밉니다.",
             "scope_edit": "편집할 때",
             "scope_edit_subtext": "편집한 메시지를 꾸밉니다. 이미 꾸며진 텍스트는 그대로 둡니다.",
             "skip_once_expired": "건너뛰기가 만료되었습니다. 다음 메시지는 꾸며집니다",
@@ -2212,15 +2157,10 @@ class LocalizationManager:
             "chat_type_group": "그룹",
             "chat_type_channel": "채널",
             "scope_edit_message": "텍스트 편집",
-            "scope_edit_message_subtext": "편집한 일반 메시지를 꾸밉니다.",
             "scope_edit_media": "캡션 편집",
-            "scope_edit_media_subtext": "편집한 미디어 캡션을 꾸밉니다.",
             "scope_article": "아티클",
-            "scope_article_subtext": "보낼 때 아티클의 텍스트 블록을 꾸밉니다.",
             "scope_edit_article": "아티클 편집",
-            "scope_edit_article_subtext": "편집한 아티클을 꾸밉니다.",
             "skip_once_on_edit": "건너뛰기를 편집에도 적용",
-            "skip_once_on_edit_subtext": "건너뛰기가 켜져 있으면 채팅에서의 다음 편집도 꾸미지 않습니다.",
             "mask": "마스크",
             "mask_text": "마스크 텍스트",
             "markdown_style": "Markdown 스타일",
@@ -2576,12 +2516,6 @@ class LocalizationManager:
             "account_target": "설정할 계정",
             "account_auto": "자동 (현재 계정)",
             "account_common": "공용 (모든 계정)",
-            "account_auto_now": "현재 선택",
-            "account_editing": "설정 중",
-            "account_own": "계정 전용 설정",
-            "account_shared": "공용 설정",
-            "account_common_hint": "공용 설정 (전용 설정이 없는 계정용)",
-            "account_none": "계정을 확인할 수 없음",
             "account_reset": "공용 설정으로 되돌리기",
             "account_reset_subtext": "이 계정의 전용 설정을 삭제합니다.",
             "account_reset_title": "계정 설정 초기화",
@@ -2611,7 +2545,6 @@ class LocalizationManager:
             "ota_time_subtext": "기기 시간 기준 HH:MM 형식 (예: 04:00).",
             "ota_time_invalid": "시간을 HH:MM 형식으로 입력하세요 (예: 04:00)",
             "ota_disabled": "OTA 업데이트가 꺼져 있습니다",
-            "ota_disabled_subtext": "개발자가 잠시 꺼 두었습니다. 새 버전은 저장소에서 직접 설치하세요.",
             "ota_installed": "Prefixfy {version}을(를) 설치했습니다. 다시 시작하는 중…",
             "ota_restart_manual": "Prefixfy {version}을(를) 설치했습니다. 적용하려면 플러그인을 껐다가 다시 켜세요.",
             "ota_modified_found": "플러그인 파일이 변경되었습니다. 공식 빌드 {version}을(를) 설치하는 중…",
@@ -2628,7 +2561,6 @@ class LocalizationManager:
             "gate_beta_revoked_subtext": "Prefixfy 베타 접근 권한이 취소되었습니다. 플러그인이 안정 버전 {version}을(를) 직접 설치하며, 그때까지 꾸미기는 꺼집니다.",
             "ota_failed": "업데이트 실패: {reason}",
             "ota_busy": "이미 업데이트가 진행 중입니다",
-            "ota_check_note": "이 확인으로는 새 버전이 설치되지 않습니다. 알림이 오면 ‘업데이트 필요’ 아래의 ‘다운로드’로 설치할 수 있습니다.",
             "ota_almost_ready": "거의 다 됐습니다",
             "ota_almost_ready_subtext": "{version} 버전을 내려받았습니다. 플러그인을 다시 시작하기만 하면 됩니다.",
             "ota_reload": "다시 시작",
@@ -2684,7 +2616,6 @@ class LocalizationManager:
             "gate_soft_subtext": "지금은 빌드를 확인할 수 없어 기본 꾸미기만 작동합니다. 인터넷 연결을 확인하세요. 확인에 성공하면 모두 돌아옵니다.",
             "gate_bypass_note": "이 기능으로는 차단이 풀리지 않습니다.",
             "wipe_row": "데이터 삭제",
-            "wipe_row_subtext": "플러그인 데이터를 모두 지우거나 사용을 완전히 그만둡니다.",
             "wipe_title": "Prefixfy 데이터를 삭제할까요?",
             "wipe_body": "플러그인의 모든 데이터가 삭제됩니다: 구성과 계정별 설정, 공용 설정, 미디어, 가져온 파일, 검증 캐시. 플러그인은 다시 시작되고, 설치 직후처럼 설정 마법사부터 시작합니다.\n\n플러그인이 오래된 경우 먼저 최신 버전을 설치한 다음 데이터를 삭제합니다.\n\n‘사용 그만두기’를 고르면 플러그인도 꺼지고 ‘다시 사용’ 버튼만 남습니다. 이 경우 업데이트는 내려받지 않습니다.",
             "wipe_opt_out": "사용 그만두기",
@@ -2747,7 +2678,6 @@ class LocalizationManager:
             "updated_banner_subtext": "눌러서 확인하기",
         },
         "fr": {
-            "editor_empty_means_default": "Laissez le champ vide et touchez « Enregistrer » pour revenir à la valeur par défaut.",
             "action_save": "Enregistrer",
             "action_delete": "Supprimer",
             "action_cancel": "Annuler",
@@ -2771,9 +2701,7 @@ class LocalizationManager:
             "language_auto": "Comme dans Telegram",
             "language_auto_subtext": "Utilise la langue de l’interface de Telegram. Désactivez pour choisir vous-même.",
             "scope_message": "Messages",
-            "scope_message_subtext": "Mettre en forme les messages texte ordinaires.",
             "scope_media": "Légendes des médias",
-            "scope_media_subtext": "Mettre en forme les légendes des photos, vidéos et fichiers.",
             "scope_edit": "Lors de la modification",
             "scope_edit_subtext": "Mettre en forme les messages modifiés. Le texte déjà mis en forme ne change pas.",
             "skip_once_expired": "Saut expiré : le prochain message sera mis en forme",
@@ -2792,15 +2720,10 @@ class LocalizationManager:
             "chat_type_group": "Groupes",
             "chat_type_channel": "Canaux",
             "scope_edit_message": "Texte modifié",
-            "scope_edit_message_subtext": "Mettre en forme les messages ordinaires après modification.",
             "scope_edit_media": "Légendes modifiées",
-            "scope_edit_media_subtext": "Mettre en forme les légendes des médias après modification.",
             "scope_article": "Articles",
-            "scope_article_subtext": "Mettre en forme les blocs de texte des articles à l’envoi.",
             "scope_edit_article": "Articles modifiés",
-            "scope_edit_article_subtext": "Mettre en forme les articles après modification.",
             "skip_once_on_edit": "Le saut s’applique aussi aux modifications",
-            "skip_once_on_edit_subtext": "Si un saut est actif, la prochaine modification dans le chat reste aussi sans mise en forme.",
             "mask": "Masque",
             "mask_text": "Texte du masque",
             "markdown_style": "Style Markdown",
@@ -3156,12 +3079,6 @@ class LocalizationManager:
             "account_target": "Compte à régler",
             "account_auto": "Auto (compte actuel)",
             "account_common": "Partagés (pour tous)",
-            "account_auto_now": "Sélectionné actuellement",
-            "account_editing": "Vous réglez",
-            "account_own": "réglages propres",
-            "account_shared": "réglages partagés",
-            "account_common_hint": "réglages partagés (pour les comptes sans réglages propres)",
-            "account_none": "compte non détecté",
             "account_reset": "Revenir aux réglages partagés",
             "account_reset_subtext": "Supprimer les réglages propres de ce compte.",
             "account_reset_title": "Réinitialiser les réglages du compte",
@@ -3191,7 +3108,6 @@ class LocalizationManager:
             "ota_time_subtext": "Heure de l’appareil au format HH:MM, par exemple 04:00.",
             "ota_time_invalid": "Saisissez l’heure au format HH:MM, par exemple 04:00",
             "ota_disabled": "Mises à jour à distance désactivées",
-            "ota_disabled_subtext": "Le développeur les a désactivées pour le moment. Installez la nouvelle version manuellement depuis le dépôt.",
             "ota_installed": "Prefixfy {version} installé. Redémarrage…",
             "ota_restart_manual": "Prefixfy {version} installé. Désactivez puis réactivez le plugin pour l’appliquer.",
             "ota_modified_found": "Le fichier du plugin a été modifié. Installation de la version officielle {version}…",
@@ -3208,7 +3124,6 @@ class LocalizationManager:
             "gate_beta_revoked_subtext": "L’accès à la bêta de Prefixfy a été révoqué. Le plugin installera lui-même la version stable {version} ; d’ici là, la mise en forme est désactivée.",
             "ota_failed": "Échec de la mise à jour : {reason}",
             "ota_busy": "Une mise à jour est déjà en cours",
-            "ota_check_note": "Cette vérification n’installe pas la nouvelle version : vous recevrez une notification, et vous pourrez l’installer avec « Télécharger » sous « Mise à jour requise ».",
             "ota_almost_ready": "Presque prêt",
             "ota_almost_ready_subtext": "La version {version} est téléchargée. Il reste à redémarrer le plugin.",
             "ota_reload": "Redémarrer",
@@ -3264,7 +3179,6 @@ class LocalizationManager:
             "gate_soft_subtext": "Le build ne peut pas être vérifié pour l’instant, seule la mise en forme de base fonctionne. Vérifiez votre connexion : tout revient après une vérification réussie.",
             "gate_bypass_note": "Cette fonction ne lève pas le blocage.",
             "wipe_row": "Supprimer les données",
-            "wipe_row_subtext": "Effacer toutes les données du plugin ou arrêter complètement de l’utiliser.",
             "wipe_title": "Supprimer les données de Prefixfy ?",
             "wipe_body": "Toutes les données du plugin seront supprimées : configurations et réglages des comptes, réglages partagés, médias, fichiers importés et cache de vérification. Le plugin redémarre et commence par l’assistant de configuration, comme après l’installation.\n\nSi le plugin est obsolète, la dernière version est d’abord installée, puis les données sont supprimées.\n\n« Arrêter d’utiliser le plugin » le désactive en plus : seul le bouton « Reprendre » reste. Aucune mise à jour n’est téléchargée dans ce cas.",
             "wipe_opt_out": "Arrêter d’utiliser le plugin",
@@ -3520,10 +3434,6 @@ def _zalgo_spans(text) -> List[Tuple[int, int]]:
     return spans
 
 
-def has_zalgo(text) -> bool:
-    return bool(_zalgo_spans(text))
-
-
 def strip_zalgo(text):
     """Убирает комбинирующие знаки из каждой стопки длиннее лимита; остальной текст не меняется. Не строки возвращаются как есть."""
     spans = _zalgo_spans(text)
@@ -3567,9 +3477,6 @@ _INVISIBLE_CLASS = (
     r"\u00ad\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u2060-\u2064\u206a-\u206f\u2800\u3164\ufe00-\ufe0d\ufeff\uffa0"
     r"\ufff9-\ufffc\U0001d173-\U0001d17a\U000e0000-\U000e001f\U000e0080-\U000e01ef"
 )
-_BIDI_RE = re.compile("[" + _BIDI_CLASS + "]")
-_CONTROL_RE = re.compile("[" + _CONTROL_CLASS + "]")
-_INVISIBLE_RE = re.compile("[" + _INVISIBLE_CLASS + "]")
 _ALWAYS_DROP_RE = re.compile("[" + _BIDI_CLASS + _CONTROL_CLASS + _INVISIBLE_CLASS + "]")
 _LINE_BREAKS = {0x85: "\n", 0x2028: "\n", 0x2029: "\n"}
 _CONDITIONAL_RE = re.compile(r"[\u200c\u200d\ufe0e\ufe0f\U000e0020-\U000e007f]")
@@ -3675,30 +3582,7 @@ def has_unsafe_text(text) -> bool:
     return isinstance(text, str) and sanitize_text(text) != text
 
 
-def unsafe_kinds(text) -> frozenset:
-    """Что именно не так с текстом: подмножество {"bidi", "invisible", "control", "zalgo", "emoji_chain"}. Для журнала и тестов."""
-    if not isinstance(text, str) or not text:
-        return frozenset()
-    kinds = set()
-    if _BIDI_RE.search(text):
-        kinds.add("bidi")
-    if _CONTROL_RE.search(text) or "\x85" in text:
-        kinds.add("control")
-    if _INVISIBLE_RE.search(text) or "\u2028" in text or "\u2029" in text:
-        kinds.add("invisible")
-    base = _ALWAYS_DROP_RE.sub("", text.translate(_LINE_BREAKS))
-    if _CONDITIONAL_RE.search(base) and _resolve_conditional(base) != base:
-        kinds.add("invisible")
-    if has_zalgo(text):
-        kinds.add("zalgo")
-    if limit_emoji_chains(text) != text:
-        kinds.add("emoji_chain")
-    return frozenset(kinds)
-
-
 MASK_TOKEN_RE = re.compile(r"\[text(?:[ \t]*:[ \t]*([^\[\]\r\n]*?))?[ \t]*\]")
-_LINK_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*:(?://|[^\s/])")
-
 
 _LINK_SCHEME_PREFIX_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+\-]*):")
 _LINK_SAFE_SCHEMES = frozenset(("http", "https", "tg", "mailto", "ton"))
@@ -4942,7 +4826,6 @@ def parse_schedule_expression(text: str):
     return tree, tier, parser.needs_chat, tuple(parser.wrapped)
 
 
-_CHAT_ID_RE = re.compile(r"-?[0-9]{1,20}")
 _CHAT_BIND_KEY_RE = re.compile(r"(?:[0-9]{1,16}:)?-?[0-9]{1,20}")
 
 
@@ -7705,31 +7588,6 @@ def entity_sources(params) -> List[Tuple[str, list]]:
             continue
         sources.append((name, _iter_entities(value)))
     return sources
-
-
-def custom_emoji_spans(side: str, table: List[Tuple[str, str]], base: int) -> List[Tuple[str, int, int, str]]:
-    """Позиции (UTF-16) Premium Emoji в одной стороне скомпилированной маски."""
-    spans: List[Tuple[str, int, int, str]] = []
-    opened: Dict[int, int] = {}
-    offset = base
-    limit = _MD_BASE + 2 * len(table)
-    for ch in side:
-        code = ord(ch)
-        if _MD_BASE <= code < limit:
-            entity_id, closing = divmod(code - _MD_BASE, 2)
-            if table[entity_id][0] != "CustomEmoji":
-                continue
-            if not closing:
-                opened[entity_id] = offset
-            else:
-                begin = opened.pop(entity_id, None)
-                if begin is not None and offset > begin:
-                    spans.append(("CustomEmoji", begin, offset - begin, table[entity_id][1]))
-        elif _MD_SENTINEL_RE.match(ch):
-            continue
-        else:
-            offset += 2 if code > 0xFFFF else 1
-    return spans
 
 
 def _format_emoji_markers(found) -> List[str]:
@@ -10601,11 +10459,6 @@ class ConfigTransfer:
             raise RuntimeError("active account user id is not available")
         return account, user_id
 
-    def _export_to_saved_messages(self, components, config_id=None, name="", password=None):
-        self._export_many_to_chat([(config_id, name, components, password)], single=True)
-
-    def _export_many_to_saved(self, items, single: bool = False):
-        self._export_many_to_chat(items, single=single)
 
     def _export_many_to_chat(self, items, single: bool = False, target=None):
         fragment, _ = self._activity()
@@ -12780,11 +12633,6 @@ def _scan_device_accounts_ex(logger=None) -> Tuple[Optional[Dict[int, int]], boo
     return result, not failed
 
 
-def device_account_ids(logger=None) -> Optional[frozenset]:
-    found = _scan_device_accounts(logger)
-    return None if found is None else frozenset(found.values())
-
-
 def device_account_map(logger=None) -> Optional[Dict[int, int]]:
     """{индекс_слота: user_id} для активных аккаунтов этого устройства; None, если узнать не удалось."""
     return _scan_device_accounts(logger)
@@ -13481,9 +13329,6 @@ _WIPE_DIRS = ("Prefixfy_media", ConfigurationsManager.MEDIA_DIR_NAME, Configurat
               MEDIA_OUTBOX_DIR, DEBUG_DIR_NAME, CHANNEL_BACKUP_DIR)
 _WIPE_CACHE_DIRS = ("Prefixfy_tmp", "Prefixfy_imports", "Prefixfy_exports", "Prefixfy")
 _WIPE_TEMP_SUFFIXES = (".tmp", ".ota", ".bak")
-_WIPE_MEDIA_RESET = {
-    "attached_media_path": "", "attached_media_name": "", "attached_media_mime": "", "attached_media_enabled": False,
-}
 _WIPE_INTERNAL_KEYS = {
     SCHEMA_KEY: SCHEMA_VERSION, CHAT_COUNTS_KEY: "", COUNTER_KEY: 0,
     SETUP_STAGE_KEY: SETUP_START, SETUP_SEEN_KEY: 1, WELCOME_UNTIL_KEY: 0, UPDATED_UNTIL_KEY: 0, UPDATED_NOTES_KEY: "",
@@ -14264,22 +14109,6 @@ class RemoteControl:
         self._note_success()
         self.plugin.log("Prefixfy: forced check, cached remote state kept until a verified one arrives")
 
-    def _invalidate_cache(self):
-        for path in (self._cache_path, self._flags_path):
-            for target in (path, path + ".tmp"):
-                try:
-                    os.remove(target)
-                except FileNotFoundError:
-                    pass
-                except OSError as exc:
-                    self.plugin.log(f"Prefixfy cache file not removed ({os.path.basename(target)}): {exc}")
-        self._last_ok = float("-inf")
-        self._bl_known = False
-        self._bl_last_ok = float("-inf")
-        self._dev_checked = float("-inf")
-        self._etags.clear()
-        self._note_success()
-        self.plugin.log("Prefixfy: cached remote state cleared, serial numbers kept, checking again")
 
     def _snapshot(self) -> Tuple[bool, str]:
         return self.blocked(), self.latest_version()
@@ -14474,6 +14303,12 @@ class RemoteControl:
             changed = state is not self._state
             self._state = state
         self._save_pin()
+        if self.beta_allowed() is False and self.channel_wanted() == BUILD_CHANNEL_BETA:
+            try:
+                self.plugin.set_setting(UPDATE_CHANNEL_KEY, False, reload_settings=False)
+                self.plugin.log("Prefixfy: beta access revoked, beta updates turned off")
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy channel reset failed: {exc}")
         if getattr(self, "_ota_lock", None) is not None:
             self._drop_staged_beta()
         if quiet or not changed:
@@ -14790,15 +14625,6 @@ class RemoteControl:
             return
         self._last_ok = self._anchor(self._cache_path)
 
-    def _save_cache(self):
-        with self._lock:
-            stable = self._stable
-        if stable is None:
-            return
-        try:
-            vault_write_json(self._cache_path, stable["signed"])
-        except OSError as exc:
-            self.plugin.log(f"Prefixfy remote cache not saved: {exc}")
 
     def _field(self, key: str, default=None):
         with self._lock:
@@ -17215,6 +17041,10 @@ class PrefixfyPlugin(BasePlugin):
             self.set_setting("language", self.settings.language_index(), reload_settings=True)
         except Exception as exc:
             self.log(f"Settings reload failed: {exc}")
+        try:
+            self.refresh_chat_menu_item()
+        except Exception as exc:
+            self.log(f"Prefixfy chat menu refresh failed: {exc}")
 
     def _dialog_activity(self, fragment=None):
         for candidate in (fragment, get_last_fragment()):
@@ -17467,12 +17297,24 @@ class PrefixfyPlugin(BasePlugin):
             return True
         return False
 
+    def _chat_menu_allowed(self) -> bool:
+        """Пункты меню чата показываются, только когда ими можно пользоваться: обновление не требуется, аккаунт не в ЧС,
+        сборка официальная и мастер настройки пройден. Иначе пункты скрыты (а не заблокированы)."""
+        remote = getattr(self, "remote", None)
+        if remote is not None and not remote.allows():
+            return False
+        try:
+            return self._setup_stage() >= SETUP_DONE
+        except Exception:
+            return False
+
     def _chat_menu_entries(self):
+        allowed = self._chat_menu_allowed()
         return (
-            ("_chat_toggle_menu_id", "exceptions_chat_menu", self._toggle_chat_from_menu, True),
-            ("_capture_menu_id", "capture_custom_emoji", self._enable_capture_from_menu, FEATURES.on("premium_emoji")),
-            ("_chat_config_menu_id", "chat_config_menu", self._show_chat_config_picker, FEATURES.on("chat_configs")),
-            ("_skip_message_menu_id", "skip_once_menu", self._skip_one_message, True),
+            ("_chat_toggle_menu_id", "exceptions_chat_menu", self._toggle_chat_from_menu, allowed),
+            ("_capture_menu_id", "capture_custom_emoji", self._enable_capture_from_menu, allowed and FEATURES.on("premium_emoji")),
+            ("_chat_config_menu_id", "chat_config_menu", self._show_chat_config_picker, allowed and FEATURES.on("chat_configs")),
+            ("_skip_message_menu_id", "skip_once_menu", self._skip_one_message, allowed),
         )
 
     def refresh_chat_menu_item(self):
@@ -19835,14 +19677,6 @@ class PrefixfyPlugin(BasePlugin):
 
         threading.Thread(target=work, name="PrefixfyCheckNow", daemon=True).start()
 
-    def _open_repo(self, *_):
-        try:
-            fragment = get_last_fragment()
-            activity = fragment.getParentActivity() if fragment else None
-            if activity is not None:
-                activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)))
-        except Exception as exc:
-            self.log(f"Prefixfy repo link failed: {exc}")
 
     _setup_busy = False
     _setup_gate_state = ""
@@ -19900,6 +19734,10 @@ class PrefixfyPlugin(BasePlugin):
         self.set_setting(SETUP_STAGE_KEY, SETUP_DONE, reload_settings=False)
         self.set_setting(UPDATED_UNTIL_KEY, 0, reload_settings=False)
         self.set_setting(UPDATED_BUILD_KEY, __build__, reload_settings=False)
+        try:
+            self.refresh_chat_menu_item()
+        except Exception as exc:
+            self.log(f"Prefixfy chat menu refresh failed: {exc}")
 
     def _setup_gate_start(self):
         if self._setup_gate_state in ("checking", "done"):
@@ -20856,9 +20694,6 @@ class PrefixfyPlugin(BasePlugin):
         if not bulk_set_settings(self, values):
             self.log("Prefixfy counter save failed")
 
-    def _chat_counts(self) -> Dict[str, int]:
-        with self._counter_lock:
-            return dict(self._counter_data()["chats"])
 
     def _chat_message_number(self, account, dialog_id) -> int:
         if dialog_id is None:
