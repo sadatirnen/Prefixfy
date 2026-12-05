@@ -102,7 +102,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-59.2.0"
-__build__ = "BETA-59.2.0_20261205.3_118"
+__build__ = "BETA-59.2.0_20261205.4_118"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -264,7 +264,8 @@ CHAT_TITLE_TTL = 60
 CHAT_TITLE_CACHE_MAX = 64
 DIALOG_KINDS_MAX = 256
 SKIP_ONCE_TTL = 600
-CHAT_KINDS = ("private", "group", "channel")
+CHAT_KINDS = ("private", "bot", "group", "channel")
+CHAT_KIND_NO_BOT = "nobot"
 TAG_VALUE_LIMIT = 64
 MAX_CONDITIONAL_MASKS = 20
 COUNTER_KEY = "Prefixfy_message_count"
@@ -466,6 +467,7 @@ class LocalizationManager:
             "chat_types_all": "Все чаты",
             "chat_types_none": "Выберите хотя бы один тип",
             "chat_type_private": "Личные",
+            "chat_type_bot": "Боты",
             "chat_type_group": "Группы",
             "chat_type_channel": "Каналы",
             "scope_edit_message": "Редактирование текста",
@@ -711,7 +713,7 @@ class LocalizationManager:
             "schedule": "Расписание конфигураций",
             "schedule_empty": "Не задано",
             "schedule_count": "Правил: {n}",
-            "schedule_message": "По одному правилу в строке: условие = конфигурация.\nУсловия: время ЧЧ:ММ-ЧЧ:ММ или часть суток (утро 05–12, день 12–17, вечер 17–23, ночь 23–05, диапазон вроде «утро-вечер»); дни (пн-пт, сб,вс, выходные, будни); дата ГГГГ-ММ-ДД, ДД.ММ.ГГГГ или ДД.ММ (каждый год), диапазон через «..»; тип чата (личные, группа, канал); «чат ID»; «аккаунт ID»; «случайно N%» (на каждое сообщение).\nУсловия соединяются словами и, или, не и скобками; без слова между ними подразумевается «и». «иначе» — правило на все остальные случаи. Можно писать и по-английски: and, or, not, else.\nПравила с датой важнее остальных, «иначе» проверяется последним, а среди равных выигрывает первое подходящее. Дни и дата у интервала через полночь считаются по дню его начала. На чаты со своей конфигурацией расписание не действует.",
+            "schedule_message": "По одному правилу в строке: условие = конфигурация.\nУсловия: время ЧЧ:ММ-ЧЧ:ММ или часть суток (утро 05–12, день 12–17, вечер 17–23, ночь 23–05, диапазон вроде «утро-вечер»); дни (пн-пт, сб,вс, выходные, будни); дата ГГГГ-ММ-ДД, ДД.ММ.ГГГГ или ДД.ММ (каждый год), диапазон через «..»; тип чата (личные, бот, группа, канал); «чат ID»; «аккаунт ID»; «случайно N%» (на каждое сообщение).\nУсловия соединяются словами и, или, не и скобками; без слова между ними подразумевается «и». «иначе» — правило на все остальные случаи. Можно писать и по-английски: and, or, not, else.\nПравила с датой важнее остальных, «иначе» проверяется последним, а среди равных выигрывает первое подходящее. Дни и дата у интервала через полночь считаются по дню его начала. На чаты со своей конфигурацией расписание не действует.",
             "schedule_hint": "22:00-07:00 = Ночная\n09:00-18:00 пн-пт = Рабочая\n(31.12 или 01.01) и не канал = Праздничная\nгруппа и вечер = Тихая\nчат -1001234567890 = Особая\nслучайно 20% = Весёлая\nиначе = Основная",
             "schedule_saved": "Расписание сохранено",
             "schedule_error": "Строка {n}: {reason}",
@@ -1034,6 +1036,7 @@ class LocalizationManager:
             "chat_types_all": "All chats",
             "chat_types_none": "Select at least one type",
             "chat_type_private": "Private",
+            "chat_type_bot": "Bots",
             "chat_type_group": "Groups",
             "chat_type_channel": "Channels",
             "scope_edit_message": "Edited text",
@@ -1279,7 +1282,7 @@ class LocalizationManager:
             "schedule": "Configuration schedule",
             "schedule_empty": "Not set",
             "schedule_count": "Rules: {n}",
-            "schedule_message": "One rule per line: condition = configuration.\nConditions: time HH:MM-HH:MM or a part of the day (morning 05–12, day 12–17, evening 17–23, night 23–05, or a range like “morning-evening”); days (mon-fri, sat,sun, weekend, weekdays); date YYYY-MM-DD, DD.MM.YYYY or DD.MM (every year), with “..” for a range; chat type (private, group, channel); “chat ID”; “account ID”; “random N%” (rolled for each message).\nCombine conditions with and, or, not and parentheses; with no word between them “and” is assumed. “else” is the rule for every other case. Words in Russian work too: и, или, не, иначе.\nDated rules beat the rest, “else” is checked last, and among equals the first match wins. Days and dates of an interval that crosses midnight refer to the day it started. Chats with their own configuration ignore the schedule.",
+            "schedule_message": "One rule per line: condition = configuration.\nConditions: time HH:MM-HH:MM or a part of the day (morning 05–12, day 12–17, evening 17–23, night 23–05, or a range like “morning-evening”); days (mon-fri, sat,sun, weekend, weekdays); date YYYY-MM-DD, DD.MM.YYYY or DD.MM (every year), with “..” for a range; chat type (private, bot, group, channel); “chat ID”; “account ID”; “random N%” (rolled for each message).\nCombine conditions with and, or, not and parentheses; with no word between them “and” is assumed. “else” is the rule for every other case. Words in Russian work too: и, или, не, иначе.\nDated rules beat the rest, “else” is checked last, and among equals the first match wins. Days and dates of an interval that crosses midnight refer to the day it started. Chats with their own configuration ignore the schedule.",
             "schedule_hint": "22:00-07:00 = Night\n09:00-18:00 mon-fri = Work\n(31.12 or 01.01) and not channel = Holiday\ngroup and evening = Quiet\nchat -1001234567890 = Special\nrandom 20% = Fun\nelse = Default",
             "schedule_saved": "Schedule saved",
             "schedule_error": "Line {n}: {reason}",
@@ -1602,6 +1605,7 @@ class LocalizationManager:
             "chat_types_all": "すべてのチャット",
             "chat_types_none": "少なくとも 1 つ選んでください",
             "chat_type_private": "個人チャット",
+            "chat_type_bot": "ボット",
             "chat_type_group": "グループ",
             "chat_type_channel": "チャンネル",
             "scope_edit_message": "テキストの編集",
@@ -1847,7 +1851,7 @@ class LocalizationManager:
             "schedule": "設定セットのスケジュール",
             "schedule_empty": "未設定",
             "schedule_count": "ルール：{n}",
-            "schedule_message": "1 行に 1 つのルール：条件 = 設定セット。\n条件：時刻 HH:MM-HH:MM または時間帯（朝 05–12、昼 12–17、夕方 17–23、夜 23–05、「朝-夕方」のような範囲）、曜日（mon-fri、sat,sun、weekend、weekdays）、日付 YYYY-MM-DD・DD.MM.YYYY・DD.MM（毎年）で範囲は「..」、チャットの種類（private、group、channel）、「chat ID」、「account ID」、「random N%」（メッセージごとに判定）。\n条件は and、or、not と括弧でつなぎます。語がなければ and とみなします。else はそれ以外すべての場合のルールです。и、или、не、иначе も使えます。\n日付付きのルールが優先され、else は最後に確認され、同じ順位では最初に一致したルールが使われます。日付をまたぐ時間帯の曜日と日付は開始日で判定します。独自の設定セットがあるチャットにはスケジュールは適用されません。",
+            "schedule_message": "1 行に 1 つのルール：条件 = 設定セット。\n条件：時刻 HH:MM-HH:MM または時間帯（朝 05–12、昼 12–17、夕方 17–23、夜 23–05、「朝-夕方」のような範囲）、曜日（mon-fri、sat,sun、weekend、weekdays）、日付 YYYY-MM-DD・DD.MM.YYYY・DD.MM（毎年）で範囲は「..」、チャットの種類（private、bot、group、channel）、「chat ID」、「account ID」、「random N%」（メッセージごとに判定）。\n条件は and、or、not と括弧でつなぎます。語がなければ and とみなします。else はそれ以外すべての場合のルールです。и、или、не、иначе も使えます。\n日付付きのルールが優先され、else は最後に確認され、同じ順位では最初に一致したルールが使われます。日付をまたぐ時間帯の曜日と日付は開始日で判定します。独自の設定セットがあるチャットにはスケジュールは適用されません。",
             "schedule_hint": "22:00-07:00 = 夜\n09:00-18:00 mon-fri = 仕事\n(31.12 or 01.01) and not channel = 祝日\ngroup and 夕方 = 静か\nchat -1001234567890 = 特別\nrandom 20% = お楽しみ\nelse = 通常",
             "schedule_saved": "スケジュールを保存しました",
             "schedule_error": "{n} 行目：{reason}",
@@ -2170,6 +2174,7 @@ class LocalizationManager:
             "chat_types_all": "모든 채팅",
             "chat_types_none": "유형을 하나 이상 선택하세요",
             "chat_type_private": "개인 채팅",
+            "chat_type_bot": "봇",
             "chat_type_group": "그룹",
             "chat_type_channel": "채널",
             "scope_edit_message": "텍스트 편집",
@@ -2415,7 +2420,7 @@ class LocalizationManager:
             "schedule": "구성 일정",
             "schedule_empty": "설정 안 됨",
             "schedule_count": "규칙: {n}개",
-            "schedule_message": "한 줄에 규칙 하나: 조건 = 구성.\n조건: 시간 HH:MM-HH:MM 또는 시간대(아침 05–12, 낮 12–17, 저녁 17–23, 밤 23–05, ‘아침-저녁’ 같은 범위), 요일(mon-fri, sat,sun, weekend, weekdays), 날짜 YYYY-MM-DD·DD.MM.YYYY·DD.MM(매년)이며 기간은 ‘..’로 잇습니다. 채팅 유형(private, group, channel), ‘chat ID’, ‘account ID’, ‘random N%’(메시지마다 판정).\n조건은 and, or, not과 괄호로 잇습니다. 단어가 없으면 and로 봅니다. else는 그 밖의 모든 경우를 위한 규칙입니다. и, или, не, иначе도 쓸 수 있습니다.\n날짜가 있는 규칙이 먼저이고, else는 마지막에 확인하며, 같은 순위에서는 처음 일치한 규칙이 적용됩니다. 자정을 넘는 시간대의 요일과 날짜는 시작한 날을 기준으로 합니다. 자체 구성이 있는 채팅에는 일정이 적용되지 않습니다.",
+            "schedule_message": "한 줄에 규칙 하나: 조건 = 구성.\n조건: 시간 HH:MM-HH:MM 또는 시간대(아침 05–12, 낮 12–17, 저녁 17–23, 밤 23–05, ‘아침-저녁’ 같은 범위), 요일(mon-fri, sat,sun, weekend, weekdays), 날짜 YYYY-MM-DD·DD.MM.YYYY·DD.MM(매년)이며 기간은 ‘..’로 잇습니다. 채팅 유형(private, bot, group, channel), ‘chat ID’, ‘account ID’, ‘random N%’(메시지마다 판정).\n조건은 and, or, not과 괄호로 잇습니다. 단어가 없으면 and로 봅니다. else는 그 밖의 모든 경우를 위한 규칙입니다. и, или, не, иначе도 쓸 수 있습니다.\n날짜가 있는 규칙이 먼저이고, else는 마지막에 확인하며, 같은 순위에서는 처음 일치한 규칙이 적용됩니다. 자정을 넘는 시간대의 요일과 날짜는 시작한 날을 기준으로 합니다. 자체 구성이 있는 채팅에는 일정이 적용되지 않습니다.",
             "schedule_hint": "22:00-07:00 = 밤\n09:00-18:00 mon-fri = 업무\n(31.12 or 01.01) and not channel = 휴일\ngroup and 저녁 = 조용히\nchat -1001234567890 = 특별\nrandom 20% = 재미\nelse = 기본",
             "schedule_saved": "일정을 저장했습니다",
             "schedule_error": "{n}번째 줄: {reason}",
@@ -2738,6 +2743,7 @@ class LocalizationManager:
             "chat_types_all": "Tous les chats",
             "chat_types_none": "Choisissez au moins un type",
             "chat_type_private": "Privés",
+            "chat_type_bot": "Bots",
             "chat_type_group": "Groupes",
             "chat_type_channel": "Canaux",
             "scope_edit_message": "Texte modifié",
@@ -2983,7 +2989,7 @@ class LocalizationManager:
             "schedule": "Planning des configurations",
             "schedule_empty": "Non défini",
             "schedule_count": "Règles : {n}",
-            "schedule_message": "Une règle par ligne : condition = configuration.\nConditions : heure HH:MM-HH:MM ou moment de la journée (matin 05–12, après-midi 12–17, soir 17–23, nuit 23–05, ou plage comme « matin-soir ») ; jours (mon-fri, sat,sun, weekend, weekdays) ; date AAAA-MM-JJ, JJ.MM.AAAA ou JJ.MM (chaque année), « .. » pour une plage ; type de chat (private, group, channel) ; « chat ID » ; « account ID » ; « random N% » (tiré à chaque message).\nCombinez les conditions avec and, or, not et des parenthèses ; sans mot entre elles, « and » est sous-entendu. « else » est la règle pour tous les autres cas. Les mots russes и, или, не, иначе fonctionnent aussi.\nLes règles avec date l’emportent, « else » est vérifiée en dernier, et à égalité la première règle qui correspond gagne. Les jours et dates d’un intervalle qui passe minuit se rapportent au jour où il a commencé. Les chats ayant leur propre configuration ne suivent pas le planning.",
+            "schedule_message": "Une règle par ligne : condition = configuration.\nConditions : heure HH:MM-HH:MM ou moment de la journée (matin 05–12, après-midi 12–17, soir 17–23, nuit 23–05, ou plage comme « matin-soir ») ; jours (mon-fri, sat,sun, weekend, weekdays) ; date AAAA-MM-JJ, JJ.MM.AAAA ou JJ.MM (chaque année), « .. » pour une plage ; type de chat (private, bot, group, channel) ; « chat ID » ; « account ID » ; « random N% » (tiré à chaque message).\nCombinez les conditions avec and, or, not et des parenthèses ; sans mot entre elles, « and » est sous-entendu. « else » est la règle pour tous les autres cas. Les mots russes и, или, не, иначе fonctionnent aussi.\nLes règles avec date l’emportent, « else » est vérifiée en dernier, et à égalité la première règle qui correspond gagne. Les jours et dates d’un intervalle qui passe minuit se rapportent au jour où il a commencé. Les chats ayant leur propre configuration ne suivent pas le planning.",
             "schedule_hint": "22:00-07:00 = Nuit\n09:00-18:00 mon-fri = Travail\n(31.12 or 01.01) and not channel = Fête\ngroup and soir = Calme\nchat -1001234567890 = Spécial\nrandom 20% = Fun\nelse = Défaut",
             "schedule_saved": "Planning enregistré",
             "schedule_error": "Ligne {n} : {reason}",
@@ -4098,15 +4104,23 @@ def parse_chat_ids(raw) -> frozenset:
 
 
 def parse_chat_type_rules(raw) -> frozenset:
+    """59.2.0: боты - отдельный тип. В правилах, сохранённых до него, боты считались личными чатами: там, где нет ни
+    "bot", ни "nobot", они идут вместе с личными. Новые правила без ботов помечаются "nobot"."""
     parts = {part.strip().lower() for part in as_text(raw).split(",")}
-    kinds = frozenset(part for part in parts if part in CHAT_KINDS)
-    return frozenset(CHAT_KINDS) if not kinds or "all" in parts else kinds
+    kinds = set(part for part in parts if part in CHAT_KINDS)
+    if "bot" not in parts and CHAT_KIND_NO_BOT not in parts and "private" in kinds:
+        kinds.add("bot")
+    return frozenset(CHAT_KINDS) if not kinds or "all" in parts else frozenset(kinds)
 
 
 def dump_chat_type_rules(kinds) -> str:
     wanted = set(kinds)
     chosen = [kind for kind in CHAT_KINDS if kind in wanted]
-    return "all" if len(chosen) in (0, len(CHAT_KINDS)) else ",".join(chosen)
+    if len(chosen) in (0, len(CHAT_KINDS)):
+        return "all"
+    if "bot" not in chosen:
+        chosen.append(CHAT_KIND_NO_BOT)
+    return ",".join(chosen)
 
 
 def _regex_seq(node):
@@ -4591,6 +4605,7 @@ _SCHEDULE_DAYS = {
 _SCHEDULE_DATE = r"([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}|[0-9]{1,2}\.[0-9]{1,2})"
 _SCHEDULE_KIND_ALIASES = {
     "private": ("private", "pm", "dm", "личные", "личный", "лс", "privé", "privés", "個人", "개인"),
+    "bot": ("bot", "bots", "бот", "боты", "robot", "robots", "ボット", "봇"),
     "group": ("group", "groups", "группа", "группы", "groupe", "groupes", "グループ", "그룹"),
     "channel": ("channel", "channels", "канал", "каналы", "canal", "canaux", "チャンネル", "채널"),
 }
@@ -20738,23 +20753,29 @@ class PrefixfyPlugin(BasePlugin):
                 pass
 
     def _dialog_kind(self, account: int, dialog_id) -> Optional[str]:
+        """private / bot / group / channel. Личный чат с ботом определяется по флагу bot у пользователя."""
         if dialog_id is None or not _is_int(dialog_id):
             return None
-        if dialog_id > 0:
-            return "private"
         kinds = self._dialog_kinds
         cached = kinds.get(dialog_id)
         if cached is not None:
             return cached
         try:
             controller = get_messages_controller(int(account))
-            chat = controller.getChat(find_class("java.lang.Long").valueOf(-int(dialog_id)))
+            long_class = find_class("java.lang.Long")
+            if dialog_id > 0:
+                user = controller.getUser(long_class.valueOf(int(dialog_id)))
+                if user is None:
+                    return None
+                kind = "bot" if bool(getattr(user, "bot", False)) else "private"
+            else:
+                chat = controller.getChat(long_class.valueOf(-int(dialog_id)))
+                if chat is None:
+                    return None
+                kind = "channel" if getattr(chat, "broadcast", False) else "group"
         except Exception as exc:
             self.log(f"Prefixfy chat kind lookup failed: {exc}")
             return None
-        if chat is None:
-            return None
-        kind = "channel" if getattr(chat, "broadcast", False) else "group"
         try:
             while len(kinds) >= DIALOG_KINDS_MAX:
                 kinds.pop(next(iter(kinds)), None)
@@ -20770,7 +20791,7 @@ class PrefixfyPlugin(BasePlugin):
         if kind is None:
             if _is_int(dialog_id) and dialog_id < 0:
                 return "group" in kinds or "channel" in kinds
-            return True
+            return "private" in kinds or "bot" in kinds
         return kind in kinds
 
     def _chat_title(self, account: int, dialog_id) -> str:
@@ -21539,7 +21560,7 @@ class PrefixfyPlugin(BasePlugin):
                 except Exception:
                     return False
         try:
-            return self._dialog_kind(account, dialog_id) in ("private", "group")
+            return self._dialog_kind(account, dialog_id) in ("private", "bot", "group")
         except Exception:
             return False
 
