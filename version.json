@@ -1,79 +1,34 @@
 {
   "changelog": {
     "en": [
-      "\u25cf Settings",
-      "New: pages (\"General\", \"Text formatting\", \"Configs & chats\", \"About\"), garland & snow, \"Why it failed\"",
-      "New: header (icon, version, channel, status replacing notifications)",
-      "Optimization: updates & \"About\" at bottom; mandatory update settings on main page",
-      "Fixed: subtitles & header language update immediately",
-      "\u25cf Backups",
-      "New: pick & save backup parts/configs; backup on mandatory update",
-      "\u25cf Stability",
-      "New: updated icon",
-      "Optimization: off-screen header animations pause",
-      "Fixed: handler errors no longer affect client or sending"
+      "\u25cf Other",
+      "Fixed: settings header could be displayed in Telegram's language instead of the plugin's language"
     ],
     "fr": [
-      "\u25cf Param\u00e8tres",
-      "Nouveau : pages (G\u00e9n\u00e9ral, Mise en forme, Configs et chats, \u00c0 propos), guirlande et neige, \u00ab Pourquoi l'\u00e9chec \u00bb",
-      "Nouveau : en-t\u00eate (ic\u00f4ne, version, canal, statut rempla\u00e7ant les notifications)",
-      "Optimisation : mises \u00e0 jour et \u00ab \u00c0 propos \u00bb en bas ; r\u00e9glages de m\u00e0j obligatoire sur la page principale",
-      "Corrig\u00e9 : sous-titres et langue de l'en-t\u00eate actualis\u00e9s aussit\u00f4t",
-      "\u25cf Sauvegardes",
-      "Nouveau : choix m\u00e9moris\u00e9 des configs/parties ; copie lors d'une m\u00e0j obligatoire",
-      "\u25cf Stabilit\u00e9",
-      "Nouveau : nouvelle ic\u00f4ne",
-      "Optimisation : pause des animations d'en-t\u00eate hors \u00e9cran",
-      "Corrig\u00e9 : les erreurs de gestionnaires n'affectent plus client ni envoi"
+      "\u25cf Autre",
+      "Corrig\u00e9 : l'en-t\u00eate des param\u00e8tres pouvait s'afficher dans la langue de Telegram au lieu de celle du plugin"
     ],
     "ja": [
-      "\u25cf \u8a2d\u5b9a",
-      "\u65b0\u6a5f\u80fd: \u30da\u30fc\u30b8\u5206\u5272\uff08\u4e00\u822c\u30fb\u88c5\u98fe\u30fb\u8a2d\u5b9a\u3068\u30c1\u30e3\u30c3\u30c8\u30fb\u60c5\u5831\uff09\u3001\u96fb\u98fe\u3068\u96ea\u3001\u300c\u5931\u6557\u3057\u305f\u7406\u7531\u300d",
-      "\u65b0\u6a5f\u80fd: \u30a2\u30a4\u30b3\u30f3\u30fb\u7248\u30fb\u30c1\u30e3\u30f3\u30cd\u30eb\u30fb\u72b6\u614b\u30d8\u30c3\u30c0\u30fc\uff08\u901a\u77e5\u4ee3\u66ff\uff09",
-      "\u6700\u9069\u5316: \u66f4\u65b0\u78ba\u8a8d\u3068\u60c5\u5831\u3092\u4e0b\u90e8\u3078\u3001\u5fc5\u9808\u66f4\u65b0\u8a2d\u5b9a\u3092\u30e1\u30a4\u30f3\u306b\u914d\u7f6e",
-      "\u4fee\u6b63: \u8aac\u660e\u3068\u30d8\u30c3\u30c0\u30fc\u8a00\u8a9e\u3092\u5373\u6642\u53cd\u6620",
-      "\u25cf \u30d0\u30c3\u30af\u30a2\u30c3\u30d7",
-      "\u65b0\u6a5f\u80fd: \u5bfe\u8c61\u306e\u8a2d\u5b9a\u30fb\u9805\u76ee\u3092\u9078\u629e\u3057\u8a18\u61b6\u3001\u5fc5\u9808\u66f4\u65b0\u6642\u3082\u4f5c\u6210\u53ef",
-      "\u25cf \u5b89\u5b9a\u6027",
-      "\u65b0\u6a5f\u80fd: \u30a2\u30a4\u30b3\u30f3\u66f4\u65b0",
-      "\u6700\u9069\u5316: \u975e\u8868\u793a\u6642\u306e\u30d8\u30c3\u30c0\u30fc\u30a2\u30cb\u30e1\u505c\u6b62",
-      "\u4fee\u6b63: \u30cf\u30f3\u30c9\u30e9\u30a8\u30e9\u30fc\u304c\u9001\u4fe1\u3084\u52d5\u4f5c\u306b\u5f71\u97ff\u3057\u306a\u3044\u3088\u3046\u4fee\u6b63"
+      "\u25cf \u305d\u306e\u4ed6",
+      "\u4fee\u6b63: \u8a2d\u5b9a\u30d8\u30c3\u30c0\u30fc\u304c\u30d7\u30e9\u30b0\u30a4\u30f3\u3067\u306f\u306a\u304fTelegram\u306e\u8a00\u8a9e\u3067\u8868\u793a\u3055\u308c\u308b\u5834\u5408\u304c\u3042\u3063\u305f\u554f\u984c\u3092\u4fee\u6b63"
     ],
     "ko": [
-      "\u25cf \uc124\uc815",
-      "\uc2e0\uaddc: \ud398\uc774\uc9c0(\uc77c\ubc18\u00b7\uafb8\ubbf8\uae30\u00b7\uc124\uc815/\ucc44\ud305\u00b7\uc815\ubcf4), \uc804\uad6c\uc640 \ub208, '\uc2e4\ud328 \uc774\uc720'",
-      "\uc2e0\uaddc: \uc0c1\ub2e8 \ud5e4\ub354(\uc544\uc774\ucf58\u00b7\ubc84\uc804\u00b7\ucc44\ub110\u00b7\uc0c1\ud0dc, \uc54c\ub9bc \ub300\uccb4)",
-      "\ucd5c\uc801\ud654: \uc5c5\ub370\uc774\ud2b8 \ud655\uc778\u00b7\uc815\ubcf4 \ud558\ub2e8 \uc774\ub3d9, \ud544\uc218 \uc5c5\ub370\uc774\ud2b8 \uc124\uc815 \uba54\uc778 \ud45c\uc2dc",
-      "\uc218\uc815: \uc124\uba85 \ubc0f \ud5e4\ub354 \uc5b8\uc5b4 \uc989\uc2dc \ubc18\uc601",
-      "\u25cf \ubc31\uc5c5",
-      "\uc2e0\uaddc: \uc124\uc815\u00b7\ud56d\ubaa9 \uc120\ud0dd \ubc0f \uae30\uc5b5, \ud544\uc218 \uc5c5\ub370\uc774\ud2b8 \uc2dc \ubc31\uc5c5",
-      "\u25cf \uc548\uc815\uc131",
-      "\uc2e0\uaddc: \uc544\uc774\ucf58 \uc5c5\ub370\uc774\ud2b8",
-      "\ucd5c\uc801\ud654: \uc228\uaca8\uc9c4 \ud5e4\ub354 \uc560\ub2c8\uba54\uc774\uc158 \uc815\uc9c0",
-      "\uc218\uc815: \ud578\ub4e4\ub7ec \uc624\ub958\uac00 \ud074\ub77c\uc774\uc5b8\ud2b8\u00b7\uc804\uc1a1\uc5d0 \uc601\ud5a5\uc744 \uc8fc\uc9c0 \uc54a\uc74c"
+      "\u25cf \uae30\ud0c0",
+      "\uc218\uc815: \uc124\uc815 \uc0c1\ub2e8\uc774 \ud50c\ub7ec\uadf8\uc778 \uc5b8\uc5b4 \ub300\uc2e0 Telegram \uc5b8\uc5b4\ub85c \ud45c\uc2dc\ub420 \uc218 \uc788\ub358 \ubb38\uc81c \uc218\uc815"
     ],
     "ru": [
-      "\u25cf \u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438",
-      "\u041d\u043e\u0432\u043e\u0435: \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b \u00ab\u041e\u0441\u043d\u043e\u0432\u043d\u044b\u0435\u00bb, \u00ab\u041e\u0444\u043e\u0440\u043c\u043b\u0435\u043d\u0438\u0435 \u0442\u0435\u043a\u0441\u0442\u0430\u00bb, \u00ab\u041a\u043e\u043d\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438 \u0438 \u0447\u0430\u0442\u044b\u00bb, \u00ab\u041e \u043f\u043b\u0430\u0433\u0438\u043d\u0435\u00bb; \u0433\u0438\u0440\u043b\u044f\u043d\u0434\u0430 \u0438 \u0441\u043d\u0435\u0433; \u00ab\u041f\u043e\u0447\u0435\u043c\u0443 \u043d\u0435 \u043f\u0440\u043e\u0439\u0434\u0435\u043d\u0430\u00bb",
-      "\u041d\u043e\u0432\u043e\u0435: \u0448\u0430\u043f\u043a\u0430 (\u0438\u043a\u043e\u043d\u043a\u0430, \u0432\u0435\u0440\u0441\u0438\u044f, \u043a\u0430\u043d\u0430\u043b, \u0441\u0442\u0430\u0442\u0443\u0441 \u0432\u043c\u0435\u0441\u0442\u043e \u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u0439)",
-      "\u041e\u043f\u0442\u0438\u043c\u0438\u0437\u0430\u0446\u0438\u044f: \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0439 \u0438 \u00ab\u041e \u043f\u043b\u0430\u0433\u0438\u043d\u0435\u00bb \u0432\u043d\u0438\u0437\u0443; \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e\u0433\u043e \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f \u043d\u0430 \u0433\u043b\u0430\u0432\u043d\u043e\u0439",
-      "\u0418\u0441\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e: \u043f\u043e\u0434\u043f\u0438\u0441\u0438 \u0438 \u044f\u0437\u044b\u043a \u0448\u0430\u043f\u043a\u0438 \u043e\u0431\u043d\u043e\u0432\u043b\u044f\u044e\u0442\u0441\u044f \u0441\u0440\u0430\u0437\u0443",
-      "\u25cf \u0420\u0435\u0437\u0435\u0440\u0432\u043d\u044b\u0435 \u043a\u043e\u043f\u0438\u0438",
-      "\u041d\u043e\u0432\u043e\u0435: \u0432\u044b\u0431\u043e\u0440 \u0438 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0447\u0430\u0441\u0442\u0435\u0439 \u0438 \u043a\u043e\u043d\u0444\u0438\u0433\u043e\u0432; \u043a\u043e\u043f\u0438\u044f \u043f\u0440\u0438 \u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e\u043c \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0438",
-      "\u25cf \u0421\u0442\u0430\u0431\u0438\u043b\u044c\u043d\u043e\u0441\u0442\u044c",
-      "\u041d\u043e\u0432\u043e\u0435: \u043e\u0431\u043d\u043e\u0432\u043b\u0451\u043d\u043d\u0430\u044f \u0438\u043a\u043e\u043d\u043a\u0430",
-      "\u041e\u043f\u0442\u0438\u043c\u0438\u0437\u0430\u0446\u0438\u044f: \u043f\u0430\u0443\u0437\u0430 \u0441\u043a\u0440\u044b\u0442\u044b\u0445 \u0430\u043d\u0438\u043c\u0430\u0446\u0438\u0439 \u0448\u0430\u043f\u043a\u0438",
-      "\u0418\u0441\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e: \u043e\u0448\u0438\u0431\u043a\u0438 \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u0447\u0438\u043a\u043e\u0432 \u043d\u0435 \u0432\u043b\u0438\u044f\u044e\u0442 \u043d\u0430 \u043a\u043b\u0438\u0435\u043d\u0442 \u0438 \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0443"
+      "\u25cf \u041f\u0440\u043e\u0447\u0435\u0435",
+      "\u0418\u0441\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e: \u0448\u0430\u043f\u043a\u0430 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043a \u043c\u043e\u0433\u043b\u0430 \u043e\u0442\u043e\u0431\u0440\u0430\u0436\u0430\u0442\u044c\u0441\u044f \u043d\u0430 \u044f\u0437\u044b\u043a\u0435 Telegram \u0432\u043c\u0435\u0441\u0442\u043e \u044f\u0437\u044b\u043a\u0430 \u043f\u043b\u0430\u0433\u0438\u043d\u0430"
     ]
   },
   "channel": "release",
   "file": "Prefixfy.py",
   "format": 1,
-  "issued_at": 1796477189,
-  "serial": 120,
-  "sha256": "07fa614251a65789489449f2b09a15e2156e03661c2a3ee14eede560cea0e7f5",
-  "sha512": "93f68c96ef9a4764e9a564bdd01864d92db99cfc46d47a5ca61129eb9f9ca20e0c07c9885c2d9fb1fa1066d0c0c8ac5e11acf26cf654bf77c4d98d9fed918c52",
-  "signature": "cA5+0Va4TcKQcS+y0DO4jIj6M89SceB6Xk8jQjAm1aVeQJStYRgdup3vQFK0Ooa/9U+bMdXNKCQDIzyn6DEywtZgwnXrgeyDbXR9uti/tr53b6WTMH+0rPYBwkGu3VKbiS0Gbl0ooVlwFDwhQXcO1BE/7XR5ZfxwKS1qIU+Tq02ErNaDaT2/Du+biHELiGC9Q4HInAgm9M7fr2eiuXBnKoWq3Ff+LbDewMUTnBAzG68K8xTy1Aett+3IPSD45CQ+Wa7rOB54GPsjDkriQsZYnqA5XY2Q0Bus20O8HfBNKgJmAiaD0CckKdKMgqCwekzEkqDb5/vZj0DsCjt9FiWsiJJ2qFMkQxrXpuWrGZ929tdeSCpT2xzCUWfNHx6wBoSD8WilUsmz0n85pP5eNBe9s5g7FmnxOcXS0sEHNtWgj2Yb8YiakkUS4hNLiSPlav2XoRFD0wRFJu9QKt9NJ0znqXWNYsfCgzAqOsKW6q59KiqUPk2rotEqdQNPWOkdgVh7",
-  "size": 1137044,
-  "version": "RELEASE-60.0.0_20261205.2_120"
+  "issued_at": 1796481970,
+  "serial": 124,
+  "sha256": "574a8f0ee161657d400cf558a3891964b223fb5573dc5b9ff8d1586298f83d4e",
+  "sha512": "ad72ec319f7e691e4cc6e0a3e18d24660e9a91e76598520b21403f18c8a7310d8340f0c08295ce5090747dc3d516768658b22fef623f1c8bf9ea707e207c81da",
+  "signature": "HYw3NRkIPwjHYe8eJvZqQ1rnvhhB7rrnAFibqI40Zrjz8m0a9iIKhctMFi1ctbEiU+R7Q313ud3iVOgZy0fRP7c3zVkL8Sk7o8xNCUZoqUDe/YrrWyGVcCrY64M2sf8PoqGFV4cuW+HAmUjoQLWWGuOV54gFy15h5mRMse1kk1c6JMeXNjSiJyWLqsk+a7V+fpAJNgCbZYMmRGtm5EJjLKP0wxxeuCb8IdA4sDtJobYQvCqkXVQzEdYGI3pJoUAr0J4QKCSTSnFy0BDwJepqbhH37ssQCl6dWnZ5LMLtZITFlFExHROIQR9qQhyUQCiQsjj4BboJIVW1tP90GYTFB6kSEoSC0BryNncDJMlkRQC8iyHD9Ly5MFGtJ8PDXnOc/pgk+dAG35Lk4yPOeFHQjAmtGOczG4p67BbnNONa+7S6LWEQtmEGEAwcO/whl41e5AwPTbV7lENwjn1B2HWT6DX/+elWfcfTisHQ4QuMDWdjP5/r8DcyjDkMwhTKc/ST",
+  "size": 1137304,
+  "version": "RELEASE-60.0.1_20261205.10_124"
 }

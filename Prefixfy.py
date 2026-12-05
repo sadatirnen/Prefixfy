@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-60.0.0"
-__build__ = "RELEASE-60.0.0_20261205.2_120"
+__version__ = "RELEASE-60.0.1"
+__build__ = "RELEASE-60.0.1_20261205.10_124"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -20879,7 +20879,8 @@ class PrefixfyPlugin(BasePlugin):
 
     def create_settings(self) -> List[Any]:
         """60.0.0: главная страница с шапкой и разделы на отдельных страницах. Сон, остановка после сброса и мастер
-        настройки остаются одной страницей без украшений."""
+        настройки остаются одной страницей без украшений. 60.0.1: конфигурация синхронизируется до шапки - язык
+        плагина хранится в конфигурации, и шапка иначе бралась с языком прежней конфигурации."""
         if self._wipe_halt:
             return self._settings_wipe_halt()
         if self._dormant:
@@ -20893,6 +20894,10 @@ class PrefixfyPlugin(BasePlugin):
             wizard = self._settings_setup(self._setup_stage())
             if wizard:
                 return wizard
+        try:
+            self.configurations.sync_target()
+        except Exception as exc:
+            self.log(f"Prefixfy account target sync failed: {exc}")
         items = self._header_items()
         if self.remote.blacklisted():
             return items + self._footer_items()
@@ -20907,10 +20912,6 @@ class PrefixfyPlugin(BasePlugin):
             items += self._page_updates()
             return items + self._footer_items()
         items += self._welcome_items() + self._updated_items()
-        try:
-            self.configurations.sync_target()
-        except Exception as exc:
-            self.log(f"Prefixfy account target sync failed: {exc}")
         specs = [self._page_spec(name) for name in
                  ("general", "appearance", "work", "debug")]
         items += [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
