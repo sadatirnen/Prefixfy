@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.1.0"
-__build__ = "BETA-60.1.0_20261205.12_124"
+__build__ = "BETA-60.1.0_20261205.13_124"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6093,9 +6093,9 @@ def _header_shadow(view, mode):
 
 def _header_fit_image(root, image, pad: int, fade=None):
     """Высота шапки - только по её содержимому: картинка в измерении не участвует. После раскладки картинка
-    получает высоту шапки плюс зону под панелью сверху и полосу перехода снизу (около 5% её высоты), а полоса
-    растворения в фон встаёт сразу под шапкой. Отрицательные отступы компенсируют выступы, поэтому высота шапки
-    не меняется и новой раскладки нет."""
+    получает высоту шапки плюс зону под панелью сверху и заканчивается ровно по нижнему краю шапки, а полоса
+    растворения в фон (около 5% высоты) лежит внутри шапки у нижнего края. Ниже шапки ничего не выступает,
+    поэтому уведомления и разделы под ней не перекрываются."""
     try:
         from java import dynamic_proxy
         listener_class = find_class("android.view.View$OnLayoutChangeListener")
@@ -6108,17 +6108,19 @@ def _header_fit_image(root, image, pad: int, fade=None):
                         return
                     zone = max(1, int((height + pad) * 0.05))
                     params = image.getLayoutParams()
-                    if params is not None and (int(params.height) != height + pad + zone or int(params.bottomMargin) != -zone):
-                        params.height = height + pad + zone
+                    if params is not None and (int(params.height) != height + pad or int(params.topMargin) != -pad
+                                               or int(params.bottomMargin) != 0):
+                        params.height = height + pad
                         params.topMargin = -pad
-                        params.bottomMargin = -zone
+                        params.bottomMargin = 0
                         image.setLayoutParams(params)
                     if fade is not None:
                         fade_params = fade.getLayoutParams()
-                        if fade_params is not None and (int(fade_params.height) != zone or int(fade_params.topMargin) != height):
+                        if fade_params is not None and (int(fade_params.height) != zone
+                                                        or int(fade_params.topMargin) != height - zone):
                             fade_params.height = zone
-                            fade_params.topMargin = height
-                            fade_params.bottomMargin = -zone
+                            fade_params.topMargin = height - zone
+                            fade_params.bottomMargin = 0
                             fade.setLayoutParams(fade_params)
                 except Exception:
                     pass
@@ -6137,7 +6139,7 @@ _HEADER_FITS: List[Any] = []
 
 def _header_background(context, root, list_view, provider):
     """60.1.0: фоновая картинка шапки. Поднимается под прозрачную панель экрана на высоту верхнего отступа списка,
-    в шапке видна целиком, а под ней узкой полосой (около 5% высоты) размыта и растворяется в цвет фона темы.
+    заканчивается по нижнему краю шапки и в последних ~5% растворяется в цвет фона темы.
     Возвращает режим текста или None."""
     mode = _HEADER_TEXT.get("image_mode")
     if mode not in _HEADER_ON_IMAGE:
@@ -6164,7 +6166,7 @@ def _header_background(context, root, list_view, provider):
     background = _theme_int(("key_windowBackgroundWhite", "key_windowBackgroundGray"), provider, 0xFFFFFFFF)
     gradient_class = find_class("android.graphics.drawable.GradientDrawable")
     fade = find_class("android.view.View")(context)
-    colors = [_with_alpha(background, 0x00), _with_alpha(background, 0xB3), _signed_argb(background)]
+    colors = [_with_alpha(background, 0x00), _with_alpha(background, 0x99), _signed_argb(background)]
     try:
         from java import jarray, jint
         colors = jarray(jint)(colors)
