@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-60.2.1"
-__build__ = "RELEASE-60.2.1_20261206.2_128"
+__version__ = "RELEASE-60.2.2"
+__build__ = "RELEASE-60.2.2_20261206.3_129"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -21312,7 +21312,7 @@ class PrefixfyPlugin(BasePlugin):
             items += [Divider()] + notices
         specs = [self._page_spec(name) for name in
                  ("general", "appearance", "work", "debug", "about")]
-        return items + self._page_rows([spec for spec in specs if spec])
+        return items + [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
 
     def _header_state(self) -> Tuple[str, str, str]:
         """(строка версии, статус, тон статуса) для шапки."""
