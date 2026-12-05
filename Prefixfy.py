@@ -102,7 +102,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-59.2.0"
-__build__ = "BETA-59.2.0_20261205.2_118"
+__build__ = "BETA-59.2.0_20261205.3_118"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -592,6 +592,11 @@ class LocalizationManager:
             "backup_password_saved": "Пароль для копий сохранён",
             "backup_password_unavailable": "Не удалось надёжно сохранить пароль на этом устройстве, шифрование не включено",
             "backup_now": "Сделать копию сейчас",
+            "backup_manual": "Создать резервную копию",
+            "backup_manual_subtext": "Полная копия всех конфигураций и настроек — в «Избранное», другой чат или в память устройства",
+            "backup_manual_title": "Куда сохранить резервную копию?",
+            "backup_manual_building": "Создаю резервную копию…",
+            "backup_manual_saved": "Резервная копия сохранена на устройство",
             "backup_started": "Создаю резервную копию…",
             "backup_busy": "Резервная копия уже создаётся",
             "backup_done": "Резервная копия отправлена",
@@ -1155,6 +1160,11 @@ class LocalizationManager:
             "backup_password_saved": "Backup password saved",
             "backup_password_unavailable": "Couldn't store the password securely on this device, encryption is off",
             "backup_now": "Back up now",
+            "backup_manual": "Create a backup",
+            "backup_manual_subtext": "A full copy of all configurations and settings — to Saved Messages, another chat or the device storage",
+            "backup_manual_title": "Where to save the backup?",
+            "backup_manual_building": "Creating a backup…",
+            "backup_manual_saved": "The backup was saved to the device",
             "backup_started": "Creating a backup…",
             "backup_busy": "A backup is already in progress",
             "backup_done": "Backup sent",
@@ -1718,6 +1728,11 @@ class LocalizationManager:
             "backup_password_saved": "パスワードを保存しました",
             "backup_password_unavailable": "この端末にパスワードを安全に保存できないため、暗号化はオフのままです",
             "backup_now": "今すぐバックアップ",
+            "backup_manual": "バックアップを作成",
+            "backup_manual_subtext": "すべての構成と設定の完全なコピー。「保存済みメッセージ」、他のチャット、または端末のストレージへ",
+            "backup_manual_title": "バックアップの保存先は？",
+            "backup_manual_building": "バックアップを作成しています…",
+            "backup_manual_saved": "バックアップを端末に保存しました",
             "backup_started": "バックアップを作成中…",
             "backup_busy": "バックアップはすでに作成中です",
             "backup_done": "バックアップを送信しました",
@@ -2281,6 +2296,11 @@ class LocalizationManager:
             "backup_password_saved": "백업 비밀번호를 저장했습니다",
             "backup_password_unavailable": "이 기기에 비밀번호를 안전하게 저장할 수 없어 암호화를 켜지 않았습니다",
             "backup_now": "지금 백업",
+            "backup_manual": "백업 만들기",
+            "backup_manual_subtext": "모든 구성과 설정의 전체 사본 — '저장된 메시지', 다른 채팅 또는 기기 저장소로",
+            "backup_manual_title": "백업을 어디에 저장할까요?",
+            "backup_manual_building": "백업을 만드는 중…",
+            "backup_manual_saved": "백업을 기기에 저장했습니다",
             "backup_started": "백업을 만드는 중…",
             "backup_busy": "이미 백업을 만들고 있습니다",
             "backup_done": "백업을 보냈습니다",
@@ -2844,6 +2864,11 @@ class LocalizationManager:
             "backup_password_saved": "Mot de passe enregistré",
             "backup_password_unavailable": "Impossible de stocker le mot de passe de façon sûre sur cet appareil, chiffrement désactivé",
             "backup_now": "Sauvegarder maintenant",
+            "backup_manual": "Créer une sauvegarde",
+            "backup_manual_subtext": "Une copie complète de toutes les configurations et réglages — dans les Messages enregistrés, une autre discussion ou la mémoire de l’appareil",
+            "backup_manual_title": "Où enregistrer la sauvegarde ?",
+            "backup_manual_building": "Création de la sauvegarde…",
+            "backup_manual_saved": "La sauvegarde a été enregistrée sur l’appareil",
             "backup_started": "Création de la sauvegarde…",
             "backup_busy": "Une sauvegarde est déjà en cours",
             "backup_done": "Sauvegarde envoyée",
@@ -3320,6 +3345,9 @@ class LocalizationManager:
     def tr(self, key: str, **kwargs) -> str:
         table = self.STRINGS.get(self.language(), self.STRINGS["ru"])
         value = table.get(key) or self.STRINGS["en"].get(key) or self.STRINGS["ru"].get(key, key)
+        for name in ("version", "current"):
+            if isinstance(kwargs.get(name), str):
+                kwargs[name] = display_version(kwargs[name])
         if kwargs:
             try:
                 return value.format(**kwargs)
@@ -9089,6 +9117,7 @@ class ConfigTransfer:
     MEDIA_IMPORT_REQUEST_CODE = 7403
     DEBUG_EXPORT_REQUEST_CODE = 7404
     BACKUP_IMPORT_REQUEST_CODE = 7405
+    BACKUP_EXPORT_REQUEST_CODE = 7406
     CONFIG_EXTENSION = ".prefixfy"
     EXPORT_MAX_CONFIGS = 10
 
@@ -10449,6 +10478,42 @@ class ConfigTransfer:
 
         threading.Thread(target=work, name="PrefixfyDebugExport", daemon=True).start()
 
+    def request_backup_export(self, path: str):
+        """59.2.0: ручная резервная копия в память устройства: готовый файл записывается туда, куда укажет человек."""
+        _, activity = self._activity()
+        if not activity:
+            discard_file(path)
+            return
+        self.pending_backup_export = path
+        intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+        intent.addCategory(Intent.CATEGORY_OPENABLE)
+        intent.setType("application/octet-stream")
+        intent.putExtra(Intent.EXTRA_TITLE, os.path.basename(path))
+        self._awaiting = self.BACKUP_EXPORT_REQUEST_CODE
+        activity.startActivityForResult(intent, self.BACKUP_EXPORT_REQUEST_CODE)
+
+    def _finish_backup_export(self, result_code, data):
+        path, self.pending_backup_export = getattr(self, "pending_backup_export", None), None
+        fragment, _ = self._activity()
+        uri = data.getData() if data is not None and result_code == -1 else None
+        if not path or uri is None:
+            if path:
+                discard_file(path)
+            return
+
+        def work():
+            try:
+                self._write_file_to_uri(uri, path)
+                trace_action("backup_manual", target="device", result="ok")
+                self._toast("backup_manual_saved", fragment)
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy manual backup export failed: {exc}")
+                self._toast("backup_err_failed", fragment)
+            finally:
+                discard_file(path)
+
+        threading.Thread(target=work, name="PrefixfyBackupExport", daemon=True).start()
+
     def _saved_messages_target(self):
         account = get_selected_account()
         if account is None:
@@ -10649,8 +10714,15 @@ class ConfigTransfer:
 
     def handle_activity_result(self, request_code, result_code, data) -> bool:
         if request_code not in (self.MEDIA_IMPORT_REQUEST_CODE, self.CONFIG_IMPORT_REQUEST_CODE, self.CONFIG_EXPORT_REQUEST_CODE,
-                                self.DEBUG_EXPORT_REQUEST_CODE, self.BACKUP_IMPORT_REQUEST_CODE):
+                                self.DEBUG_EXPORT_REQUEST_CODE, self.BACKUP_IMPORT_REQUEST_CODE,
+                                self.BACKUP_EXPORT_REQUEST_CODE):
             return False
+        if request_code == self.BACKUP_EXPORT_REQUEST_CODE:
+            if self._awaiting != request_code:
+                return False
+            self._awaiting = None
+            self._finish_backup_export(result_code, data)
+            return True
         if request_code == self.BACKUP_IMPORT_REQUEST_CODE:
             if self._awaiting != request_code:
                 return False
@@ -12218,6 +12290,20 @@ def own_build_key() -> Tuple[int, ...]:
 
 def state_key(state: Dict[str, Any]) -> Tuple[int, ...]:
     return build_key(state["version"], state.get("channel", BUILD_CHANNEL_RELEASE))
+
+
+def display_version(label) -> str:
+    """Версия для текста окон и уведомлений: полная метка сборки - одно длинное слово, которое Android рвёт
+    посреди букв. Стабильная показывается как 59.1.0, бета - как 59.2.0 Beta · 20261205.2 (дата и номер сборки
+    различают беты одной версии). Строки, которые не похожи на полную метку, не меняются."""
+    text = as_text(label).strip()
+    parts = parse_version(text)
+    if len(parts) != 6:
+        return text
+    base = f"{parts[0]}.{parts[1]}.{parts[2]}"
+    if build_channel(text) == BUILD_CHANNEL_BETA:
+        return f"{base} Beta · {parts[3]}.{parts[4]}"
+    return base
 
 
 def same_build(first, second) -> bool:
@@ -18498,6 +18584,9 @@ class PrefixfyPlugin(BasePlugin):
             Switch(key=BACKUP_ENABLED_KEY, text=tr("backup_enabled"), default=False, subtext=tr("backup_enabled_subtext"),
                    icon=self._icon("msg_archive", "msg_saved"), on_change=self._backup_toggle),
         ]
+        if FEATURES.enabled("backup_full"):
+            items.append(Text(text=tr("backup_manual"), subtext=tr("backup_manual_subtext"),
+                              icon=self._icon("msg_download", "msg_saved"), on_click=self._backup_manual_click))
         if not backup.enabled():
             return items
         if target and target["dialog"] == target["owner"]:
@@ -18575,6 +18664,89 @@ class PrefixfyPlugin(BasePlugin):
         builder.set_items([self._tr("config_export_to_saved"), self._tr("config_export_to_chat")], chosen)
         builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
         self._show_builder(builder)
+
+    def _backup_manual_click(self, *_):
+        """59.2.0: полная резервная копия (.pfx_backup) по кнопке, даже при выключенном автокопировании: сразу после
+        выбора места отправляется в «Избранное», другой чат или сохраняется в память устройства."""
+        if not self._backup_allowed():
+            self._toast("backup_err_blocked")
+            return
+        activity = self._dialog_activity(None)
+        if not activity:
+            return
+        tr = self._tr
+        options = [("saved", tr("config_export_to_saved"))]
+        if FEATURES.enabled("export_any_chat"):
+            options.append(("chat", tr("config_export_to_chat")))
+        options.append(("device", tr("config_export_to_device")))
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(tr("backup_manual_title"))
+
+        def chosen(bld, which):
+            bld.dismiss()
+            if not 0 <= which < len(options):
+                return
+            kind = options[which][0]
+            trace_action("backup_manual", target=kind)
+            if kind == "saved":
+                try:
+                    account, user_id = self.transfer._saved_messages_target()
+                except Exception as exc:
+                    self.log(f"Prefixfy manual backup Saved Messages target failed: {exc}")
+                    self._toast("chat_pick_failed")
+                    return
+                self._backup_manual_run((account, user_id))
+            elif kind == "chat":
+                self.transfer.pick_chat(lambda account, dialog_id, title: self._backup_manual_run((account, dialog_id)))
+            else:
+                self._backup_manual_run(None)
+
+        builder.set_items([label for _kind, label in options], chosen)
+        builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
+        self._show_builder(builder)
+
+    def _backup_manual_run(self, target):
+        """target: (аккаунт, чат) для отправки или None - сохранить в память устройства."""
+        backup = self.backup
+        password = None
+        if backup.encrypted():
+            password = backup.password()
+            if not password:
+                self._toast("backup_err_password")
+                return
+        if not backup._busy.acquire(blocking=False):
+            self._toast("backup_busy")
+            return
+        self._toast("backup_manual_building")
+
+        def work():
+            path = None
+            try:
+                candidates = backup.candidates()
+                if not candidates:
+                    self._toast("backup_err_configs")
+                    return
+                directory = temp_dir("backups")
+                sweep_old_files(directory, EXPORT_TEMP_TTL)
+                path = backup.build_full(candidates, self.transfer.visible_components(), directory, password)
+                if target is None:
+                    ready, path = path, None
+                    run_on_ui_thread(lambda: self.transfer.request_backup_export(ready))
+                    return
+                account, dialog_id = target
+                send_document(dialog_id, path, caption="", account=account)
+                path = None
+                trace_action("backup_manual", target="chat", result="ok")
+                self._toast("backup_done")
+            except Exception as exc:
+                self.log(f"Prefixfy manual backup failed: {exc}")
+                self._toast("backup_err_failed")
+            finally:
+                backup._busy.release()
+                if path:
+                    discard_file(path)
+
+        threading.Thread(target=work, name="PrefixfyManualBackup", daemon=True).start()
 
     def _backup_hours_changed(self, index):
         self.set_setting(BACKUP_HOURS_KEY, clamp_int(index, BACKUP_HOURS_DEFAULT - 1, 0, BACKUP_HOURS_MAX - BACKUP_HOURS_MIN),
