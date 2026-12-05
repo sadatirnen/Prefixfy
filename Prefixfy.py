@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.2.0"
-__build__ = "BETA-60.2.0_20261206.3_126"
+__build__ = "BETA-60.2.0_20261206.4_126"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -21353,9 +21353,9 @@ class PrefixfyPlugin(BasePlugin):
         return [Header(text="Prefixfy"), Text(text=version, subtext=status, icon=self._icon("msg_info"))]
 
     def _footer_items(self, blacklisted: bool = False) -> List[Any]:
-        """60.2.0: безымянный раздел внизу при блокировке: «О плагине» (там же «Проверить обновления») и «Отладка»,
-        если открыта. В чёрном списке - только «О плагине»."""
-        names = ("about",) if blacklisted else ("about", "debug")
+        """60.2.0: безымянный раздел внизу при блокировке: «Отладка» (если открыта) и под ней «О плагине» (там же
+        «Проверить обновления»), как в обычном списке разделов. В чёрном списке - только «О плагине»."""
+        names = ("about",) if blacklisted else ("debug", "about")
         specs = [spec for spec in (self._page_spec(name) for name in names) if spec]
         return [Divider()] + self._page_rows(specs)
 
