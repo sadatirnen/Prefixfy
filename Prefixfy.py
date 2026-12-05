@@ -37,6 +37,10 @@ except ImportError:
     HookFilter = None
 from ui.settings import Divider, Header, Input, Selector, Switch, Text
 from ui.settings import Input as _SdkInput, Selector as _SdkSelector, Switch as _SdkSwitch, Text as _SdkText
+try:
+    from ui.settings import Custom, SimpleSettingFactory
+except ImportError:
+    Custom = SimpleSettingFactory = None
 from ui.alert import AlertDialogBuilder
 from ui.bulletin import BulletinHelper
 from android.widget import CheckBox, EditText as AndroidEditText, LinearLayout
@@ -101,9 +105,9 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-59.2.0"
-__build__ = "RELEASE-59.2.0_20261205.1_119"
-__icon__ = "http_Prefixfy_by_fStikBot/3"
+__version__ = "RELEASE-60.0.0"
+__build__ = "RELEASE-60.0.0_20261205.2_120"
+__icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
 
@@ -232,6 +236,7 @@ BACKUP_START_DELAY = 60
 BACKUP_SECRET_AAD = b"Prefixfy-backup-password/v1"
 INTERNAL_SEAL_KEY = "Prefixfy_internal_seal"
 BACKUP_MODE_KEY = "Prefixfy_backup_mode"
+BACKUP_PARTS_OFF_KEY = "Prefixfy_backup_parts_off"
 BACKUP_MODE_CONFIGS = 0
 BACKUP_MODE_FULL = 1
 SETUP_UPDATE_WINDOW = 3600
@@ -440,10 +445,37 @@ class LocalizationManager:
             "section_language": "Язык плагина",
             "section_configurations": "Конфигурации",
             "section_appearance": "Оформление текста",
-            "section_general": "Основное",
+            "section_settings": "Настройки",
+            "page_general": "Основные",
+            "about_status_passed": "Пройдена",
+            "about_status_failed": "Не пройдена",
+            "about_status_pending": "Ещё не проводилась",
+            "about_status_why": "Почему не пройдена",
+            "about_status_why_title": "Почему проверка не пройдена",
+            "updated_banner": "Обновление завершено",
+            "welcome_ok": "Понятно",
+            "welcome_body": "Prefixfy добавляет к вашим сообщениям маску: текст до или после сообщения, оформление и украшения.\n\nЧто умеет плагин:\n• маска с Markdown, стилями текста и разделителями\n• милые эффекты: каомодзи, UwU, украшения\n• медиа, которое прикладывается к сообщениям\n• исключения: чаты, где плагин не работает, или наоборот, только они\n• несколько конфигураций с импортом, экспортом и расписанием\n• свои настройки для каждого аккаунта\n\nС чего начать:\n1. В разделе «Оформление текста» задайте маску.\n2. В разделе «Где работает» выберите, что оформлять.\n3. Чтобы исключить чат или вернуть его, откройте меню в самом чате.\n\nВот и всё — просто пишите сообщения.",
+            "welcome_title": "Добро пожаловать в Prefixfy",
+            "welcome_banner": "Спасибо, что установили Prefixfy!",
+            "page_work": "Конфигурации и чаты",
+            "header_version": "Версия",
+            "header_channel_release": "Стабильная",
+            "header_channel_beta": "Бета",
+            "header_status_latest": "Это последняя версия",
+            "header_status_update": "Требуется обновление",
+            "header_status_ready": "Почти готово, перезапустите плагин",
+            "header_status_failed": "Проверка не пройдена",
+            "header_status_denied": "Доступ запрещён",
+            "header_status_pending": "Проверка…",
+            "header_status_soft": "Не удалось проверить",
+            "page_locked": "Раздел сейчас недоступен. Вернитесь на главную страницу настроек.",
+            "page_empty": "Здесь пока ничего нет.",
+            "page_failed": "Не удалось открыть раздел. Попробуйте ещё раз.",
+            "page_changelog_none": "Для этой сборки список изменений не указан.",
+            "page_data": "Данные",
             "section_about": "О плагине",
             "section_accounts": "Аккаунты",
-            "section_updates": "Обновления и проверка",
+            "section_updates": "Настройки обновлений",
             "section_cute": "Милые эффекты",
             "plugin_enable": "Режим чёрного списка",
             "plugin_enable_subtext": "Вкл: плагин работает везде, кроме чатов из списка. Выкл: только в чатах из списка (белый список).",
@@ -595,6 +627,11 @@ class LocalizationManager:
             "backup_password_unavailable": "Не удалось надёжно сохранить пароль на этом устройстве, шифрование не включено",
             "backup_now": "Сделать копию сейчас",
             "backup_manual": "Создать резервную копию",
+            "backup_parts": "Части копии",
+            "backup_parts_all": "Все части",
+            "backup_parts_hint": "Отметьте, что сохранить в резервной копии. Части конфигураций сохраняются для каждой выбранной конфигурации.",
+            "backup_parts_none": "Выберите хотя бы одну часть конфигурации",
+            "backup_manual_configs_hint": "Отметьте конфигурации, которые попадут в копию.",
             "backup_manual_subtext": "Полная копия всех конфигураций и настроек — в «Избранное», другой чат или в память устройства",
             "backup_manual_title": "Куда сохранить резервную копию?",
             "backup_manual_building": "Создаю резервную копию…",
@@ -846,8 +883,7 @@ class LocalizationManager:
             "account_import_title": "Куда применить конфигурацию?",
             "account_import_all": "Ко всем аккаунтам",
             "account_import_common": "К общим (для аккаунтов без своих настроек)",
-            "check_now": "Проверить сейчас",
-            "check_now_subtext": "Проверить, что сборка плагина официальная.",
+            "check_now": "Проверить обновления",
             "check_started": "Проверяю…",
             "check_confirm_title": "Проверить сборку?",
             "check_confirm_body": "Что произойдёт: плагин заново скачает данные проверки (манифест, чёрный список, профиль настроек) в обход кэша и убедится, что сборка официальная. Сохранённые данные заменяются только после успешной проверки.\n\nКогда это нужно: сборку не удалось подтвердить и функции приостановлены, вы только что обновили или переустановили плагин, или статус выглядит устаревшим.\n\nЭто безопасно: настройки и конфигурации не затрагиваются. Нужен интернет. Если GitHub не отвечает, плагин повторит запрос и попробует зеркало. Если проверка всё же не пройдёт, всё останется как было.",
@@ -882,14 +918,10 @@ class LocalizationManager:
             "gate_beta_revoked_subtext": "Доступ к бета-версии Prefixfy отозван. Плагин сам установит стабильную версию {version}, а до этого оформление отключено.",
             "ota_failed": "Не удалось обновить: {reason}",
             "ota_busy": "Обновление уже идёт",
-            "ota_almost_ready": "Почти готово",
-            "ota_almost_ready_subtext": "Версия {version} скачана. Осталось перезапустить плагин.",
             "ota_reload": "Перезапустить",
-            "ota_reload_subtext": "Применить обновление и перезапустить плагин.",
             "ota_staged": "Prefixfy {version} скачан. Нажмите «Перезапустить».",
             "ota_download": "Скачать",
             "check_update_found": "Вышел Prefixfy {version}. Нажмите «Скачать» под «Требуется обновление».",
-            "ota_download_subtext": "Версия {version}. Сначала покажем сведения об обновлении.",
             "ota_dl_title": "Обновление Prefixfy",
             "ota_dl_size": "Размер",
             "ota_dl_changelog": "Что нового",
@@ -898,14 +930,10 @@ class LocalizationManager:
             "ota_dl_warning": "В мобильной сети оператор может взять плату за трафик. Лучше подключиться к Wi-Fi.",
             "ota_unit_kb": "КБ",
             "ota_unit_mb": "МБ",
-            "gate_update_required": "Требуется обновление",
             "gate_update_required_subtext": "Установите официальную сборку Prefixfy {version}. До этого плагин не оформляет сообщения.",
-            "gate_verify_required": "Проверка не пройдена",
             "gate_verify_required_subtext": "Не удалось проверить сборку, оформление отключено. Проверьте интернет.",
-            "gate_account_blocked": "Доступ запрещён",
             "gate_account_blocked_subtext": "Один из аккаунтов на устройстве в чёрном списке Prefixfy. Плагин отключён.",
             "about_plugin": "О плагине",
-            "about_plugin_subtext": "Версия, сборка и статус проверки.",
             "about_title": "О Prefixfy",
             "about_version": "Версия",
             "about_build_date": "Дата сборки",
@@ -925,15 +953,9 @@ class LocalizationManager:
             "status_blacklisted": "отказано: аккаунт в чёрном списке",
             "status_no_key": "не пройдена: в сборке нет ключа обновлений",
             "status_integrity": "не подтверждена: не удалось прочитать файл плагина",
-            "notice_ok": "OK",
             "status_outdated": "не пройдена: сборка устарела, вышла новая",
             "status_modified": "не пройдена: сборка изменена",
-            "gate_modified": "Изменённая сборка",
             "gate_modified_subtext": "Файл Prefixfy отличается от официального релиза {version}. Плагин сам установит официальную сборку, а до этого оформление отключено.",
-            "notice_verify_body": "Что случилось: эту сборку нельзя проверить — в ней нет действующего ключа для подписанного манифеста.\n\nЧто это значит: плагин не оформляет исходящие сообщения. Настройки сохранены.\n\nЧто делать: установите официальную сборку из репозитория.",
-            "notice_soft_body": "Что случилось: Prefixfy не может подтвердить, что сборка официальная. Проверка подписанного манифеста или чёрного списка не завершилась: нет интернета, GitHub недоступен, последняя проверка слишком старая или не читается файл плагина.\n\nЧто приостановлено: все дополнительные функции — стили, Markdown, ротация и маски по содержимому, теги, расписание, конфигурации чатов, медиа, Premium Emoji, оформление при редактировании и импорт. Работает только базовая маска.\n\nЧто делать: проверьте интернет и нажмите «Проверить сейчас». После успешной проверки всё вернётся само.",
-            "notice_account_body": "Что случилось: один из аккаунтов Telegram на этом устройстве в чёрном списке Prefixfy.\n\nЧто это значит: плагин на этом устройстве отключён. Настройки не меняются.\n\nЕсли это ошибка, свяжитесь с автором плагина.",
-            "gate_soft": "Функции приостановлены",
             "gate_soft_subtext": "Сейчас не удаётся проверить сборку, поэтому работает только базовое оформление. Проверьте интернет — после успешной проверки всё вернётся.",
             "gate_bypass_note": "Эта функция не снимает блокировку.",
             "wipe_row": "Удалить данные",
@@ -990,13 +1012,6 @@ class LocalizationManager:
             "restore_target_deny": "Не отправлять",
             "import_kind_export": "Набор конфигураций (.pfx_export)",
             "backup_target_saved_messages": "Избранное",
-            "welcome_banner": "Спасибо, что установили Prefixfy!",
-            "welcome_banner_subtext": "Нажмите, чтобы узнать, что умеет плагин и с чего начать.",
-            "welcome_title": "Добро пожаловать в Prefixfy",
-            "welcome_body": "Prefixfy добавляет к вашим сообщениям маску: текст до или после сообщения, оформление и украшения.\n\nЧто умеет плагин:\n• маска с Markdown, стилями текста и разделителями\n• милые эффекты: каомодзи, UwU, украшения\n• медиа, которое прикладывается к сообщениям\n• исключения: чаты, где плагин не работает, или наоборот, только они\n• несколько конфигураций с импортом, экспортом и расписанием\n• свои настройки для каждого аккаунта\n\nС чего начать:\n1. В разделе «Оформление текста» задайте маску.\n2. В разделе «Где работает» выберите, что оформлять.\n3. Чтобы исключить чат или вернуть его, откройте меню в самом чате.\n\nВот и всё — просто пишите сообщения.",
-            "welcome_ok": "Понятно",
-            "updated_banner": "Обновление завершено",
-            "updated_banner_subtext": "Нажмите для просмотра",
         },
         "en": {
             "action_save": "Save",
@@ -1011,10 +1026,37 @@ class LocalizationManager:
             "section_language": "Plugin language",
             "section_configurations": "Configurations",
             "section_appearance": "Text appearance",
-            "section_general": "General",
+            "section_settings": "Settings",
+            "page_general": "General",
+            "about_status_passed": "Passed",
+            "about_status_failed": "Failed",
+            "about_status_pending": "Not run yet",
+            "about_status_why": "Why it failed",
+            "about_status_why_title": "Why the check failed",
+            "updated_banner": "Update complete",
+            "welcome_ok": "Got it",
+            "welcome_body": "Prefixfy adds a mask to your messages: text before or after the message, styling and decorations.\n\nWhat it can do:\n• a mask with Markdown, text styles and separators\n• cute effects: kaomoji, UwU, decorations\n• media attached to your messages\n• exceptions: chats where the plugin is off, or only those chats\n• several configurations with import, export and a schedule\n• separate settings for each account\n\nGetting started:\n1. Set your mask in “Text appearance”.\n2. Choose what to style in “Where it works”.\n3. To exclude a chat or bring it back, open the menu inside that chat.\n\nThat’s it — just write messages.",
+            "welcome_title": "Welcome to Prefixfy",
+            "welcome_banner": "Thanks for installing Prefixfy!",
+            "page_work": "Configurations and chats",
+            "header_version": "Version",
+            "header_channel_release": "Stable",
+            "header_channel_beta": "Beta",
+            "header_status_latest": "This is the latest version",
+            "header_status_update": "Update required",
+            "header_status_ready": "Almost ready, restart the plugin",
+            "header_status_failed": "Check failed",
+            "header_status_denied": "Access denied",
+            "header_status_pending": "Checking…",
+            "header_status_soft": "Couldn’t check",
+            "page_locked": "This section isn’t available right now. Go back to the main settings page.",
+            "page_empty": "Nothing here yet.",
+            "page_failed": "Couldn’t open the section. Try again.",
+            "page_changelog_none": "No changelog was provided for this build.",
+            "page_data": "Data",
             "section_about": "About",
             "section_accounts": "Accounts",
-            "section_updates": "Updates and verification",
+            "section_updates": "Update settings",
             "section_cute": "Cute effects",
             "plugin_enable": "Blacklist mode",
             "plugin_enable_subtext": "On: the plugin works everywhere except chats in the list. Off: only in chats from the list (whitelist).",
@@ -1166,6 +1208,11 @@ class LocalizationManager:
             "backup_password_unavailable": "Couldn't store the password securely on this device, encryption is off",
             "backup_now": "Back up now",
             "backup_manual": "Create a backup",
+            "backup_parts": "Backup parts",
+            "backup_parts_all": "All parts",
+            "backup_parts_hint": "Choose what to save in the backup. Configuration parts are saved for every selected configuration.",
+            "backup_parts_none": "Choose at least one configuration part",
+            "backup_manual_configs_hint": "Choose the configurations to include in the backup.",
             "backup_manual_subtext": "A full copy of all configurations and settings — to Saved Messages, another chat or the device storage",
             "backup_manual_title": "Where to save the backup?",
             "backup_manual_building": "Creating a backup…",
@@ -1417,8 +1464,7 @@ class LocalizationManager:
             "account_import_title": "Where to apply the configuration?",
             "account_import_all": "To all accounts",
             "account_import_common": "To shared (accounts without their own settings)",
-            "check_now": "Check now",
-            "check_now_subtext": "Make sure the plugin build is official.",
+            "check_now": "Check for updates",
             "check_started": "Checking…",
             "check_confirm_title": "Check the build?",
             "check_confirm_body": "What happens: the plugin downloads the verification data (manifest, blacklist, settings profile) again, bypassing the cache, and makes sure the build is official. Saved data is replaced only after a successful check.\n\nWhen you need it: the build couldn’t be confirmed and features are paused, you have just updated or reinstalled the plugin, or the status looks out of date.\n\nIt’s safe: settings and configurations are not touched. Internet is required. If GitHub doesn’t respond, the plugin retries and tries a mirror. If the check still fails, everything stays as it was.",
@@ -1453,14 +1499,10 @@ class LocalizationManager:
             "gate_beta_revoked_subtext": "Access to the Prefixfy beta was revoked. The plugin will install the stable version {version} itself; until then styling is off.",
             "ota_failed": "Update failed: {reason}",
             "ota_busy": "An update is already in progress",
-            "ota_almost_ready": "Almost ready",
-            "ota_almost_ready_subtext": "Version {version} is downloaded. Just restart the plugin.",
             "ota_reload": "Restart",
-            "ota_reload_subtext": "Apply the update and restart the plugin.",
             "ota_staged": "Prefixfy {version} downloaded. Tap “Restart”.",
             "ota_download": "Download",
             "check_update_found": "Prefixfy {version} is out. Tap “Download” under “Update required”.",
-            "ota_download_subtext": "Version {version}. Update details come first.",
             "ota_dl_title": "Prefixfy update",
             "ota_dl_size": "Size",
             "ota_dl_changelog": "What’s new",
@@ -1469,14 +1511,10 @@ class LocalizationManager:
             "ota_dl_warning": "On mobile data your carrier may charge for traffic. Wi-Fi is better.",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
-            "gate_update_required": "Update required",
             "gate_update_required_subtext": "Install the official Prefixfy {version} build. Until then the plugin doesn’t style messages.",
-            "gate_verify_required": "Check failed",
             "gate_verify_required_subtext": "The build couldn’t be verified, so styling is off. Check your connection.",
-            "gate_account_blocked": "Access denied",
             "gate_account_blocked_subtext": "One of the accounts on this device is on the Prefixfy blacklist. The plugin is disabled.",
             "about_plugin": "About the plugin",
-            "about_plugin_subtext": "Version, build and verification status.",
             "about_title": "About Prefixfy",
             "about_version": "Version",
             "about_build_date": "Build date",
@@ -1496,15 +1534,9 @@ class LocalizationManager:
             "status_blacklisted": "denied: an account is blacklisted",
             "status_no_key": "failed: this build has no update key",
             "status_integrity": "not confirmed: the plugin file couldn’t be read",
-            "notice_ok": "OK",
             "status_outdated": "failed: the build is outdated, a new one is out",
             "status_modified": "failed: the build was modified",
-            "gate_modified": "Modified build",
             "gate_modified_subtext": "The Prefixfy file differs from the official {version} release. The plugin will install the official build itself; until then styling is off.",
-            "notice_verify_body": "What happened: this build can’t be verified — it has no valid key for the signed manifest.\n\nWhat it means: the plugin doesn’t style outgoing messages. Your settings are kept.\n\nWhat to do: install the official build from the repository.",
-            "notice_soft_body": "What happened: Prefixfy can’t confirm that the build is official. The check of the signed manifest or the blacklist didn’t finish: no internet, GitHub is unreachable, the last check is too old or the plugin file can’t be read.\n\nWhat’s paused: all optional features — text styles, Markdown, mask rotation and masks by content, tags, schedule, chat configurations, media, Premium Emoji, styling of edits and import. Only the basic mask works.\n\nWhat to do: check your connection and tap “Check now”. Everything comes back on its own after a successful check.",
-            "notice_account_body": "What happened: one of the Telegram accounts on this device is on the Prefixfy blacklist.\n\nWhat it means: the plugin is disabled on this device. Your settings are not changed.\n\nIf you think this is a mistake, contact the plugin author.",
-            "gate_soft": "Features paused",
             "gate_soft_subtext": "The build can’t be verified right now, so only basic styling works. Check your connection — everything comes back after a successful check.",
             "gate_bypass_note": "This feature doesn’t lift the block.",
             "wipe_row": "Delete data",
@@ -1561,13 +1593,6 @@ class LocalizationManager:
             "restore_target_deny": "Don't send",
             "import_kind_export": "A set of configurations (.pfx_export)",
             "backup_target_saved_messages": "Saved Messages",
-            "welcome_banner": "Thanks for installing Prefixfy!",
-            "welcome_banner_subtext": "Tap to see what the plugin can do and how to start.",
-            "welcome_title": "Welcome to Prefixfy",
-            "welcome_body": "Prefixfy adds a mask to your messages: text before or after the message, styling and decorations.\n\nWhat it can do:\n• a mask with Markdown, text styles and separators\n• cute effects: kaomoji, UwU, decorations\n• media attached to your messages\n• exceptions: chats where the plugin is off, or only those chats\n• several configurations with import, export and a schedule\n• separate settings for each account\n\nGetting started:\n1. Set your mask in “Text appearance”.\n2. Choose what to style in “Where it works”.\n3. To exclude a chat or bring it back, open the menu inside that chat.\n\nThat’s it — just write messages.",
-            "welcome_ok": "Got it",
-            "updated_banner": "Update complete",
-            "updated_banner_subtext": "Tap to view",
         },
         "ja": {
             "action_save": "保存",
@@ -1582,10 +1607,37 @@ class LocalizationManager:
             "section_language": "プラグインの言語",
             "section_configurations": "設定セット",
             "section_appearance": "テキストの装飾",
-            "section_general": "基本",
+            "section_settings": "設定",
+            "page_general": "一般",
+            "about_status_passed": "合格",
+            "about_status_failed": "不合格",
+            "about_status_pending": "まだ実行されていません",
+            "about_status_why": "不合格の理由",
+            "about_status_why_title": "チェックが不合格になった理由",
+            "updated_banner": "アップデートが完了しました",
+            "welcome_ok": "OK",
+            "welcome_body": "Prefixfy はメッセージにマスクを追加します。メッセージの前後のテキスト、装飾、デコレーションです。\n\nできること：\n• Markdown、テキストのスタイル、区切り文字を使ったマスク\n• かわいいエフェクト：顔文字、UwU、デコレーション\n• メッセージに添付するメディア\n• 除外：プラグインを使わないチャット、またはそのチャットだけで使う設定\n• インポート・エクスポート・スケジュールに対応した複数の設定セット\n• アカウントごとの設定\n\nはじめかた：\n1.「テキストの装飾」でマスクを設定します。\n2.「適用範囲」で装飾する対象を選びます。\n3. チャットを除外したり戻したりするには、そのチャットのメニューを開きます。\n\nあとはメッセージを書くだけです。",
+            "welcome_title": "Prefixfy へようこそ",
+            "welcome_banner": "Prefixfy をインストールしていただきありがとうございます！",
+            "page_work": "設定セットとチャット",
+            "header_version": "バージョン",
+            "header_channel_release": "安定版",
+            "header_channel_beta": "ベータ",
+            "header_status_latest": "最新バージョンです",
+            "header_status_update": "アップデートが必要です",
+            "header_status_ready": "もうすぐ完了。プラグインを再起動してください",
+            "header_status_failed": "チェックに失敗しました",
+            "header_status_denied": "アクセスが拒否されました",
+            "header_status_pending": "チェック中…",
+            "header_status_soft": "チェックできませんでした",
+            "page_locked": "このセクションは現在利用できません。設定のメインページに戻ってください。",
+            "page_empty": "まだ何もありません。",
+            "page_failed": "セクションを開けませんでした。もう一度お試しください。",
+            "page_changelog_none": "このビルドの変更履歴はありません。",
+            "page_data": "データ",
             "section_about": "プラグインについて",
             "section_accounts": "アカウント",
-            "section_updates": "アップデートと検証",
+            "section_updates": "アップデートの設定",
             "section_cute": "かわいいエフェクト",
             "plugin_enable": "ブラックリストモード",
             "plugin_enable_subtext": "オン：リスト内のチャット以外のすべてで動作。オフ：リスト内のチャットだけで動作（ホワイトリスト）。",
@@ -1737,6 +1789,11 @@ class LocalizationManager:
             "backup_password_unavailable": "この端末にパスワードを安全に保存できないため、暗号化はオフのままです",
             "backup_now": "今すぐバックアップ",
             "backup_manual": "バックアップを作成",
+            "backup_parts": "バックアップする項目",
+            "backup_parts_all": "すべての項目",
+            "backup_parts_hint": "バックアップに保存する項目を選んでください。設定セットの項目は選んだ設定セットごとに保存されます。",
+            "backup_parts_none": "設定セットの項目を1つ以上選んでください",
+            "backup_manual_configs_hint": "バックアップに含める設定セットを選んでください。",
             "backup_manual_subtext": "すべての構成と設定の完全なコピー。「保存済みメッセージ」、他のチャット、または端末のストレージへ",
             "backup_manual_title": "バックアップの保存先は？",
             "backup_manual_building": "バックアップを作成しています…",
@@ -1988,8 +2045,7 @@ class LocalizationManager:
             "account_import_title": "設定セットをどこに適用しますか？",
             "account_import_all": "すべてのアカウント",
             "account_import_common": "共通（独自の設定がないアカウント）",
-            "check_now": "今すぐ確認",
-            "check_now_subtext": "プラグインが公式ビルドかを確認します。",
+            "check_now": "アップデートを確認",
             "check_started": "確認しています…",
             "check_confirm_title": "ビルドを確認しますか？",
             "check_confirm_body": "内容：検証データ（マニフェスト、ブラックリスト、設定プロファイル）をキャッシュを使わずに再ダウンロードし、公式ビルドかを確認します。保存済みのデータは、確認に成功したときだけ置き換えられます。\n\n使う場面：ビルドを確認できず機能が停止しているとき、プラグインを更新・再インストールした直後、または状態が古いと感じたとき。\n\n安全性：設定と設定セットには影響しません。インターネットが必要です。GitHub が応答しない場合は再試行し、ミラーも試します。それでも失敗した場合は、何も変わりません。",
@@ -2024,14 +2080,10 @@ class LocalizationManager:
             "gate_beta_revoked_subtext": "Prefixfy ベータへのアクセスが取り消されました。プラグインが安定版 {version} を自動でインストールします。それまで装飾はオフです。",
             "ota_failed": "アップデートに失敗しました：{reason}",
             "ota_busy": "アップデートはすでに進行中です",
-            "ota_almost_ready": "あと少し",
-            "ota_almost_ready_subtext": "バージョン {version} をダウンロードしました。プラグインを再起動すれば完了です。",
             "ota_reload": "再起動",
-            "ota_reload_subtext": "アップデートを適用してプラグインを再起動します。",
             "ota_staged": "Prefixfy {version} をダウンロードしました。「再起動」をタップしてください。",
             "ota_download": "ダウンロード",
             "check_update_found": "Prefixfy {version} が公開されました。「アップデートが必要」の下の「ダウンロード」をタップしてください。",
-            "ota_download_subtext": "バージョン {version}。まずアップデートの詳細を表示します。",
             "ota_dl_title": "Prefixfy のアップデート",
             "ota_dl_size": "サイズ",
             "ota_dl_changelog": "新機能",
@@ -2040,14 +2092,10 @@ class LocalizationManager:
             "ota_dl_warning": "モバイル通信では通信料がかかる場合があります。Wi-Fi をおすすめします。",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
-            "gate_update_required": "アップデートが必要",
             "gate_update_required_subtext": "Prefixfy {version} の公式ビルドをインストールしてください。それまでメッセージは装飾されません。",
-            "gate_verify_required": "確認に失敗しました",
             "gate_verify_required_subtext": "ビルドを確認できなかったため、装飾はオフになっています。接続を確認してください。",
-            "gate_account_blocked": "アクセスが拒否されました",
             "gate_account_blocked_subtext": "この端末のアカウントのひとつが Prefixfy のブラックリストに入っています。プラグインは無効です。",
             "about_plugin": "プラグインについて",
-            "about_plugin_subtext": "バージョン、ビルド、検証の状態。",
             "about_title": "Prefixfy について",
             "about_version": "バージョン",
             "about_build_date": "ビルド日",
@@ -2067,15 +2115,9 @@ class LocalizationManager:
             "status_blacklisted": "拒否：アカウントがブラックリストに入っています",
             "status_no_key": "失敗：このビルドにはアップデート鍵がありません",
             "status_integrity": "未確認：プラグインのファイルを読み取れませんでした",
-            "notice_ok": "OK",
             "status_outdated": "失敗：ビルドが古く、新しいバージョンが出ています",
             "status_modified": "失敗：ビルドが変更されています",
-            "gate_modified": "変更されたビルド",
             "gate_modified_subtext": "Prefixfy のファイルが公式リリース {version} と異なります。プラグインが自動で公式ビルドをインストールします。それまで装飾はオフです。",
-            "notice_verify_body": "何が起きたか：このビルドは検証できません。署名付きマニフェスト用の有効な鍵がありません。\n\nどうなるか：プラグインは送信メッセージを装飾しません。設定は保持されます。\n\nどうすればよいか：リポジトリから公式ビルドをインストールしてください。",
-            "notice_soft_body": "何が起きたか：Prefixfy はビルドが公式であることを確認できません。署名付きマニフェストかブラックリストの確認が完了しませんでした（インターネットに接続していない、GitHub にアクセスできない、前回の確認が古すぎる、またはプラグインのファイルを読み取れない）。\n\n停止中の機能：すべての追加機能 — スタイル、Markdown、マスクのローテーションと内容に応じたマスク、タグ、スケジュール、チャットの設定セット、メディア、Premium 絵文字、編集時の装飾、インポート。基本のマスクだけが動作します。\n\nどうすればよいか：接続を確認して「今すぐ確認」をタップしてください。確認に成功すれば、すべて自動で元に戻ります。",
-            "notice_account_body": "何が起きたか：この端末の Telegram アカウントのひとつが Prefixfy のブラックリストに入っています。\n\nどうなるか：この端末ではプラグインが無効になります。設定は変更されません。\n\n誤りだと思われる場合は、プラグインの作者に連絡してください。",
-            "gate_soft": "機能を一時停止中",
             "gate_soft_subtext": "現在ビルドを確認できないため、基本の装飾だけが動作しています。接続を確認してください。確認に成功すれば元に戻ります。",
             "gate_bypass_note": "この機能でブロックは解除されません。",
             "wipe_row": "データを削除",
@@ -2132,13 +2174,6 @@ class LocalizationManager:
             "restore_target_deny": "送信しない",
             "import_kind_export": "設定セットのまとめ（.pfx_export）",
             "backup_target_saved_messages": "保存済みメッセージ",
-            "welcome_banner": "Prefixfy をインストールしていただきありがとうございます！",
-            "welcome_banner_subtext": "タップして、できることと始め方を確認しましょう。",
-            "welcome_title": "Prefixfy へようこそ",
-            "welcome_body": "Prefixfy はメッセージにマスクを追加します。メッセージの前後のテキスト、装飾、デコレーションです。\n\nできること：\n• Markdown、テキストのスタイル、区切り文字を使ったマスク\n• かわいいエフェクト：顔文字、UwU、デコレーション\n• メッセージに添付するメディア\n• 除外：プラグインを使わないチャット、またはそのチャットだけで使う設定\n• インポート・エクスポート・スケジュールに対応した複数の設定セット\n• アカウントごとの設定\n\nはじめかた：\n1.「テキストの装飾」でマスクを設定します。\n2.「適用範囲」で装飾する対象を選びます。\n3. チャットを除外したり戻したりするには、そのチャットのメニューを開きます。\n\nあとはメッセージを書くだけです。",
-            "welcome_ok": "OK",
-            "updated_banner": "アップデートが完了しました",
-            "updated_banner_subtext": "タップして確認",
         },
         "ko": {
             "action_save": "저장",
@@ -2153,10 +2188,37 @@ class LocalizationManager:
             "section_language": "플러그인 언어",
             "section_configurations": "구성",
             "section_appearance": "텍스트 꾸미기",
-            "section_general": "기본",
+            "section_settings": "설정",
+            "page_general": "일반",
+            "about_status_passed": "통과",
+            "about_status_failed": "통과하지 못함",
+            "about_status_pending": "아직 실행되지 않음",
+            "about_status_why": "통과하지 못한 이유",
+            "about_status_why_title": "확인을 통과하지 못한 이유",
+            "updated_banner": "업데이트가 완료되었습니다",
+            "welcome_ok": "확인",
+            "welcome_body": "Prefixfy는 메시지에 마스크를 더합니다. 메시지 앞뒤의 텍스트, 꾸미기, 장식입니다.\n\n할 수 있는 일:\n• Markdown, 텍스트 스타일, 구분자를 쓴 마스크\n• 귀여운 효과: 카오모지, UwU, 장식\n• 메시지에 첨부되는 미디어\n• 예외: 플러그인을 쓰지 않을 채팅, 또는 그 채팅에서만 쓰기\n• 가져오기, 내보내기, 일정을 지원하는 여러 구성\n• 계정별 설정\n\n시작하기:\n1. ‘텍스트 꾸미기’에서 마스크를 정합니다.\n2. ‘적용 범위’에서 꾸밀 대상을 고릅니다.\n3. 채팅을 제외하거나 되돌리려면 그 채팅의 메뉴를 엽니다.\n\n이제 메시지를 쓰기만 하면 됩니다.",
+            "welcome_title": "Prefixfy에 오신 것을 환영합니다",
+            "welcome_banner": "Prefixfy를 설치해 주셔서 감사합니다!",
+            "page_work": "구성과 채팅",
+            "header_version": "버전",
+            "header_channel_release": "안정",
+            "header_channel_beta": "베타",
+            "header_status_latest": "최신 버전입니다",
+            "header_status_update": "업데이트가 필요합니다",
+            "header_status_ready": "거의 완료되었습니다. 플러그인을 다시 시작하세요",
+            "header_status_failed": "확인에 실패했습니다",
+            "header_status_denied": "접근이 거부되었습니다",
+            "header_status_pending": "확인 중…",
+            "header_status_soft": "확인하지 못했습니다",
+            "page_locked": "지금은 이 섹션을 사용할 수 없습니다. 설정의 메인 페이지로 돌아가세요.",
+            "page_empty": "아직 아무것도 없습니다.",
+            "page_failed": "섹션을 열지 못했습니다. 다시 시도하세요.",
+            "page_changelog_none": "이 빌드의 변경 사항이 없습니다.",
+            "page_data": "데이터",
             "section_about": "플러그인 정보",
             "section_accounts": "계정",
-            "section_updates": "업데이트 및 검증",
+            "section_updates": "업데이트 설정",
             "section_cute": "귀여운 효과",
             "plugin_enable": "블랙리스트 모드",
             "plugin_enable_subtext": "켜짐: 목록에 있는 채팅을 제외한 모든 곳에서 작동. 꺼짐: 목록에 있는 채팅에서만 작동 (화이트리스트).",
@@ -2308,6 +2370,11 @@ class LocalizationManager:
             "backup_password_unavailable": "이 기기에 비밀번호를 안전하게 저장할 수 없어 암호화를 켜지 않았습니다",
             "backup_now": "지금 백업",
             "backup_manual": "백업 만들기",
+            "backup_parts": "백업 항목",
+            "backup_parts_all": "모든 항목",
+            "backup_parts_hint": "백업에 저장할 항목을 선택하세요. 구성 항목은 선택한 구성마다 저장됩니다.",
+            "backup_parts_none": "구성 항목을 하나 이상 선택하세요",
+            "backup_manual_configs_hint": "백업에 포함할 구성을 선택하세요.",
             "backup_manual_subtext": "모든 구성과 설정의 전체 사본 — '저장된 메시지', 다른 채팅 또는 기기 저장소로",
             "backup_manual_title": "백업을 어디에 저장할까요?",
             "backup_manual_building": "백업을 만드는 중…",
@@ -2559,8 +2626,7 @@ class LocalizationManager:
             "account_import_title": "구성을 어디에 적용할까요?",
             "account_import_all": "모든 계정",
             "account_import_common": "공용 (전용 설정이 없는 계정)",
-            "check_now": "지금 확인",
-            "check_now_subtext": "플러그인이 공식 빌드인지 확인합니다.",
+            "check_now": "업데이트 확인",
             "check_started": "확인하는 중…",
             "check_confirm_title": "빌드를 확인할까요?",
             "check_confirm_body": "하는 일: 검증 데이터(매니페스트, 블랙리스트, 설정 프로필)를 캐시를 거치지 않고 다시 내려받아 공식 빌드인지 확인합니다. 저장된 데이터는 확인에 성공했을 때만 바뀝니다.\n\n필요한 경우: 빌드를 확인하지 못해 기능이 중지되었을 때, 플러그인을 방금 업데이트하거나 다시 설치했을 때, 상태가 오래된 것처럼 보일 때.\n\n안전한가요: 설정과 구성은 건드리지 않습니다. 인터넷이 필요합니다. GitHub가 응답하지 않으면 다시 시도하고 미러도 사용해 봅니다. 그래도 실패하면 아무것도 바뀌지 않습니다.",
@@ -2595,14 +2661,10 @@ class LocalizationManager:
             "gate_beta_revoked_subtext": "Prefixfy 베타 접근 권한이 취소되었습니다. 플러그인이 안정 버전 {version}을(를) 직접 설치하며, 그때까지 꾸미기는 꺼집니다.",
             "ota_failed": "업데이트 실패: {reason}",
             "ota_busy": "이미 업데이트가 진행 중입니다",
-            "ota_almost_ready": "거의 다 됐습니다",
-            "ota_almost_ready_subtext": "{version} 버전을 내려받았습니다. 플러그인을 다시 시작하기만 하면 됩니다.",
             "ota_reload": "다시 시작",
-            "ota_reload_subtext": "업데이트를 적용하고 플러그인을 다시 시작합니다.",
             "ota_staged": "Prefixfy {version}을(를) 내려받았습니다. ‘다시 시작’을 누르세요.",
             "ota_download": "다운로드",
             "check_update_found": "Prefixfy {version}이(가) 나왔습니다. ‘업데이트 필요’ 아래의 ‘다운로드’를 누르세요.",
-            "ota_download_subtext": "{version} 버전. 먼저 업데이트 정보를 보여 드립니다.",
             "ota_dl_title": "Prefixfy 업데이트",
             "ota_dl_size": "크기",
             "ota_dl_changelog": "새로운 기능",
@@ -2611,14 +2673,10 @@ class LocalizationManager:
             "ota_dl_warning": "모바일 데이터에서는 통신사 요금이 부과될 수 있습니다. Wi-Fi 사용을 권장합니다.",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
-            "gate_update_required": "업데이트 필요",
             "gate_update_required_subtext": "Prefixfy {version} 공식 빌드를 설치하세요. 그때까지 메시지를 꾸미지 않습니다.",
-            "gate_verify_required": "확인 실패",
             "gate_verify_required_subtext": "빌드를 확인하지 못해 꾸미기가 꺼져 있습니다. 인터넷 연결을 확인하세요.",
-            "gate_account_blocked": "접근 거부",
             "gate_account_blocked_subtext": "이 기기의 계정 중 하나가 Prefixfy 블랙리스트에 있습니다. 플러그인이 꺼졌습니다.",
             "about_plugin": "플러그인 정보",
-            "about_plugin_subtext": "버전, 빌드, 검증 상태.",
             "about_title": "Prefixfy 정보",
             "about_version": "버전",
             "about_build_date": "빌드 날짜",
@@ -2638,15 +2696,9 @@ class LocalizationManager:
             "status_blacklisted": "거부: 블랙리스트에 있는 계정",
             "status_no_key": "실패: 이 빌드에 업데이트 키가 없음",
             "status_integrity": "미확인: 플러그인 파일을 읽지 못함",
-            "notice_ok": "확인",
             "status_outdated": "실패: 빌드가 오래되었고 새 버전이 나옴",
             "status_modified": "실패: 빌드가 변경됨",
-            "gate_modified": "변경된 빌드",
             "gate_modified_subtext": "Prefixfy 파일이 공식 릴리스 {version}과(와) 다릅니다. 플러그인이 공식 빌드를 알아서 설치하며, 그때까지 꾸미기는 꺼집니다.",
-            "notice_verify_body": "무슨 일인가요: 이 빌드는 검증할 수 없습니다. 서명된 매니페스트에 쓸 유효한 키가 없습니다.\n\n어떻게 되나요: 플러그인이 보내는 메시지를 꾸미지 않습니다. 설정은 유지됩니다.\n\n어떻게 하나요: 저장소에서 공식 빌드를 설치하세요.",
-            "notice_soft_body": "무슨 일인가요: Prefixfy가 빌드가 공식인지 확인하지 못했습니다. 서명된 매니페스트나 블랙리스트 확인이 끝나지 않았습니다(인터넷 없음, GitHub 접속 불가, 마지막 확인이 너무 오래됨, 플러그인 파일을 읽을 수 없음).\n\n중지된 기능: 모든 추가 기능 — 스타일, Markdown, 마스크 순환과 내용별 마스크, 태그, 일정, 채팅 구성, 미디어, Premium 이모지, 편집 시 꾸미기, 가져오기. 기본 마스크만 작동합니다.\n\n어떻게 하나요: 인터넷 연결을 확인하고 ‘지금 확인’을 누르세요. 확인에 성공하면 모두 자동으로 돌아옵니다.",
-            "notice_account_body": "무슨 일인가요: 이 기기의 Telegram 계정 중 하나가 Prefixfy 블랙리스트에 있습니다.\n\n어떻게 되나요: 이 기기에서 플러그인이 꺼집니다. 설정은 바뀌지 않습니다.\n\n잘못된 것 같다면 플러그인 제작자에게 문의하세요.",
-            "gate_soft": "기능 일시 중지",
             "gate_soft_subtext": "지금은 빌드를 확인할 수 없어 기본 꾸미기만 작동합니다. 인터넷 연결을 확인하세요. 확인에 성공하면 모두 돌아옵니다.",
             "gate_bypass_note": "이 기능으로는 차단이 풀리지 않습니다.",
             "wipe_row": "데이터 삭제",
@@ -2703,13 +2755,6 @@ class LocalizationManager:
             "restore_target_deny": "보내지 않기",
             "import_kind_export": "구성 묶음(.pfx_export)",
             "backup_target_saved_messages": "저장한 메시지",
-            "welcome_banner": "Prefixfy를 설치해 주셔서 감사합니다!",
-            "welcome_banner_subtext": "눌러서 플러그인으로 할 수 있는 일과 시작 방법을 확인하세요.",
-            "welcome_title": "Prefixfy에 오신 것을 환영합니다",
-            "welcome_body": "Prefixfy는 메시지에 마스크를 더합니다. 메시지 앞뒤의 텍스트, 꾸미기, 장식입니다.\n\n할 수 있는 일:\n• Markdown, 텍스트 스타일, 구분자를 쓴 마스크\n• 귀여운 효과: 카오모지, UwU, 장식\n• 메시지에 첨부되는 미디어\n• 예외: 플러그인을 쓰지 않을 채팅, 또는 그 채팅에서만 쓰기\n• 가져오기, 내보내기, 일정을 지원하는 여러 구성\n• 계정별 설정\n\n시작하기:\n1. ‘텍스트 꾸미기’에서 마스크를 정합니다.\n2. ‘적용 범위’에서 꾸밀 대상을 고릅니다.\n3. 채팅을 제외하거나 되돌리려면 그 채팅의 메뉴를 엽니다.\n\n이제 메시지를 쓰기만 하면 됩니다.",
-            "welcome_ok": "확인",
-            "updated_banner": "업데이트가 완료되었습니다",
-            "updated_banner_subtext": "눌러서 확인하기",
         },
         "fr": {
             "action_save": "Enregistrer",
@@ -2724,10 +2769,37 @@ class LocalizationManager:
             "section_language": "Langue du plugin",
             "section_configurations": "Configurations",
             "section_appearance": "Apparence du texte",
-            "section_general": "Général",
+            "section_settings": "Réglages",
+            "page_general": "Général",
+            "about_status_passed": "Réussie",
+            "about_status_failed": "Échouée",
+            "about_status_pending": "Pas encore effectuée",
+            "about_status_why": "Pourquoi elle a échoué",
+            "about_status_why_title": "Pourquoi la vérification a échoué",
+            "updated_banner": "Mise à jour terminée",
+            "welcome_ok": "Compris",
+            "welcome_body": "Prefixfy ajoute un masque à vos messages : du texte avant ou après le message, de la mise en forme et des décorations.\n\nCe qu’il sait faire :\n• un masque avec Markdown, styles de texte et séparateurs\n• des effets mignons : kaomoji, UwU, décorations\n• un média joint à vos messages\n• des exceptions : les chats où le plugin est désactivé, ou uniquement ceux-là\n• plusieurs configurations avec importation, exportation et planning\n• des réglages séparés pour chaque compte\n\nPour commencer :\n1. Définissez votre masque dans « Apparence du texte ».\n2. Choisissez ce qu’il faut mettre en forme dans « Où il agit ».\n3. Pour exclure un chat ou le réintégrer, ouvrez le menu dans ce chat.\n\nC’est tout : écrivez simplement vos messages.",
+            "welcome_title": "Bienvenue dans Prefixfy",
+            "welcome_banner": "Merci d’avoir installé Prefixfy !",
+            "page_work": "Configurations et discussions",
+            "header_version": "Version",
+            "header_channel_release": "Stable",
+            "header_channel_beta": "Bêta",
+            "header_status_latest": "C’est la dernière version",
+            "header_status_update": "Mise à jour requise",
+            "header_status_ready": "Presque prêt, redémarrez le plugin",
+            "header_status_failed": "Vérification échouée",
+            "header_status_denied": "Accès refusé",
+            "header_status_pending": "Vérification…",
+            "header_status_soft": "Vérification impossible",
+            "page_locked": "Cette section n’est pas disponible pour le moment. Revenez à la page principale des réglages.",
+            "page_empty": "Rien ici pour l’instant.",
+            "page_failed": "Impossible d’ouvrir la section. Réessayez.",
+            "page_changelog_none": "Aucune liste de changements pour cette version.",
+            "page_data": "Données",
             "section_about": "À propos",
             "section_accounts": "Comptes",
-            "section_updates": "Mises à jour et vérification",
+            "section_updates": "Réglages des mises à jour",
             "section_cute": "Effets mignons",
             "plugin_enable": "Mode liste noire",
             "plugin_enable_subtext": "Activé : le plugin agit partout sauf dans les chats de la liste. Désactivé : uniquement dans les chats de la liste (liste blanche).",
@@ -2879,6 +2951,11 @@ class LocalizationManager:
             "backup_password_unavailable": "Impossible de stocker le mot de passe de façon sûre sur cet appareil, chiffrement désactivé",
             "backup_now": "Sauvegarder maintenant",
             "backup_manual": "Créer une sauvegarde",
+            "backup_parts": "Éléments de la sauvegarde",
+            "backup_parts_all": "Tous les éléments",
+            "backup_parts_hint": "Choisissez ce qu’il faut enregistrer dans la sauvegarde. Les éléments de configuration sont enregistrés pour chaque configuration choisie.",
+            "backup_parts_none": "Choisissez au moins un élément de configuration",
+            "backup_manual_configs_hint": "Choisissez les configurations à inclure dans la sauvegarde.",
             "backup_manual_subtext": "Une copie complète de toutes les configurations et réglages — dans les Messages enregistrés, une autre discussion ou la mémoire de l’appareil",
             "backup_manual_title": "Où enregistrer la sauvegarde ?",
             "backup_manual_building": "Création de la sauvegarde…",
@@ -3130,8 +3207,7 @@ class LocalizationManager:
             "account_import_title": "Où appliquer la configuration ?",
             "account_import_all": "À tous les comptes",
             "account_import_common": "Aux réglages partagés (comptes sans réglages propres)",
-            "check_now": "Vérifier maintenant",
-            "check_now_subtext": "S’assurer que la version du plugin est officielle.",
+            "check_now": "Rechercher des mises à jour",
             "check_started": "Vérification…",
             "check_confirm_title": "Vérifier la version ?",
             "check_confirm_body": "Ce qui se passe : le plugin télécharge à nouveau les données de vérification (manifeste, liste noire, profil de réglages) sans passer par le cache et s’assure que le build est officiel. Les données enregistrées ne sont remplacées qu’après une vérification réussie.\n\nQuand l’utiliser : le build n’a pas pu être confirmé et les fonctions sont suspendues, vous venez de mettre à jour ou de réinstaller le plugin, ou le statut semble périmé.\n\nC’est sans risque : les réglages et configurations ne sont pas touchés. Internet est requis. Si GitHub ne répond pas, le plugin réessaie puis essaie un miroir. Si la vérification échoue malgré tout, rien ne change.",
@@ -3166,14 +3242,10 @@ class LocalizationManager:
             "gate_beta_revoked_subtext": "L’accès à la bêta de Prefixfy a été révoqué. Le plugin installera lui-même la version stable {version} ; d’ici là, la mise en forme est désactivée.",
             "ota_failed": "Échec de la mise à jour : {reason}",
             "ota_busy": "Une mise à jour est déjà en cours",
-            "ota_almost_ready": "Presque prêt",
-            "ota_almost_ready_subtext": "La version {version} est téléchargée. Il reste à redémarrer le plugin.",
             "ota_reload": "Redémarrer",
-            "ota_reload_subtext": "Appliquer la mise à jour et redémarrer le plugin.",
             "ota_staged": "Prefixfy {version} téléchargé. Touchez « Redémarrer ».",
             "ota_download": "Télécharger",
             "check_update_found": "Prefixfy {version} est disponible. Touchez « Télécharger » sous « Mise à jour requise ».",
-            "ota_download_subtext": "Version {version}. D’abord, les détails de la mise à jour.",
             "ota_dl_title": "Mise à jour de Prefixfy",
             "ota_dl_size": "Taille",
             "ota_dl_changelog": "Nouveautés",
@@ -3182,14 +3254,10 @@ class LocalizationManager:
             "ota_dl_warning": "En données mobiles, votre opérateur peut facturer le trafic. Le Wi-Fi est préférable.",
             "ota_unit_kb": "Ko",
             "ota_unit_mb": "Mo",
-            "gate_update_required": "Mise à jour requise",
             "gate_update_required_subtext": "Installez la version officielle de Prefixfy {version}. D’ici là, le plugin ne met pas les messages en forme.",
-            "gate_verify_required": "Échec de la vérification",
             "gate_verify_required_subtext": "La version n’a pas pu être vérifiée, la mise en forme est désactivée. Vérifiez votre connexion.",
-            "gate_account_blocked": "Accès refusé",
             "gate_account_blocked_subtext": "Un des comptes de cet appareil figure sur la liste noire de Prefixfy. Le plugin est désactivé.",
             "about_plugin": "À propos du plugin",
-            "about_plugin_subtext": "Version, build et statut de vérification.",
             "about_title": "À propos de Prefixfy",
             "about_version": "Version",
             "about_build_date": "Date du build",
@@ -3209,15 +3277,9 @@ class LocalizationManager:
             "status_blacklisted": "refusée : un compte est sur liste noire",
             "status_no_key": "échouée : ce build n’a pas de clé de mise à jour",
             "status_integrity": "non confirmée : le fichier du plugin n’a pas pu être lu",
-            "notice_ok": "OK",
             "status_outdated": "échouée : le build est obsolète, une nouvelle version est sortie",
             "status_modified": "échouée : le build a été modifié",
-            "gate_modified": "Build modifié",
             "gate_modified_subtext": "Le fichier Prefixfy diffère de la version officielle {version}. Le plugin installera lui-même le build officiel ; d’ici là, la mise en forme est désactivée.",
-            "notice_verify_body": "Ce qui s’est passé : ce build ne peut pas être vérifié, car il n’a pas de clé valide pour le manifeste signé.\n\nCe que cela signifie : le plugin ne met pas en forme les messages sortants. Vos réglages sont conservés.\n\nQue faire : installez le build officiel depuis le dépôt.",
-            "notice_soft_body": "Ce qui s’est passé : Prefixfy ne peut pas confirmer que le build est officiel. La vérification du manifeste signé ou de la liste noire n’a pas abouti : pas d’Internet, GitHub inaccessible, dernière vérification trop ancienne ou fichier du plugin illisible.\n\nCe qui est suspendu : toutes les fonctions supplémentaires — styles, Markdown, rotation et masques selon le contenu, balises, planning, configurations de chat, média, Premium Emoji, mise en forme des modifications et importation. Seul le masque de base fonctionne.\n\nQue faire : vérifiez votre connexion et touchez « Vérifier maintenant ». Tout revient de lui-même après une vérification réussie.",
-            "notice_account_body": "Ce qui s’est passé : un des comptes Telegram de cet appareil figure sur la liste noire de Prefixfy.\n\nCe que cela signifie : le plugin est désactivé sur cet appareil. Vos réglages ne changent pas.\n\nSi vous pensez que c’est une erreur, contactez l’auteur du plugin.",
-            "gate_soft": "Fonctions suspendues",
             "gate_soft_subtext": "Le build ne peut pas être vérifié pour l’instant, seule la mise en forme de base fonctionne. Vérifiez votre connexion : tout revient après une vérification réussie.",
             "gate_bypass_note": "Cette fonction ne lève pas le blocage.",
             "wipe_row": "Supprimer les données",
@@ -3274,13 +3336,6 @@ class LocalizationManager:
             "restore_target_deny": "Ne pas envoyer",
             "import_kind_export": "Un lot de configurations (.pfx_export)",
             "backup_target_saved_messages": "Messages enregistrés",
-            "welcome_banner": "Merci d’avoir installé Prefixfy !",
-            "welcome_banner_subtext": "Touchez pour découvrir ce que fait le plugin et comment commencer.",
-            "welcome_title": "Bienvenue dans Prefixfy",
-            "welcome_body": "Prefixfy ajoute un masque à vos messages : du texte avant ou après le message, de la mise en forme et des décorations.\n\nCe qu’il sait faire :\n• un masque avec Markdown, styles de texte et séparateurs\n• des effets mignons : kaomoji, UwU, décorations\n• un média joint à vos messages\n• des exceptions : les chats où le plugin est désactivé, ou uniquement ceux-là\n• plusieurs configurations avec importation, exportation et planning\n• des réglages séparés pour chaque compte\n\nPour commencer :\n1. Définissez votre masque dans « Apparence du texte ».\n2. Choisissez ce qu’il faut mettre en forme dans « Où il agit ».\n3. Pour exclure un chat ou le réintégrer, ouvrez le menu dans ce chat.\n\nC’est tout : écrivez simplement vos messages.",
-            "welcome_ok": "Compris",
-            "updated_banner": "Mise à jour terminée",
-            "updated_banner_subtext": "Touchez pour voir",
         },
     }
 
@@ -5639,6 +5694,485 @@ def trace_action(event: str, **fields):
             sink(event, fields)
         except Exception:
             pass
+
+
+_HEADER_TEXT = {"title": "Prefixfy", "version": "", "status": "", "tone": "muted"}
+_HEADER_VIEWS: "OrderedDict[int, Tuple[Any, Any]]" = OrderedDict()
+_HEADER_BULBS = (0xFFFFB74D, 0xFFFF6E6E, 0xFF64D8F0, 0xFFFFD54F, 0xFF7CE38B)
+_HEADER_KEEP = 3
+_ANIM_COLLECT: List[Any] = []
+
+
+def _header_forget(entry):
+    """Остановить анимации шапки, которую больше не показывают."""
+    try:
+        for animator in entry[3]:
+            try:
+                animator.cancel()
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
+def header_release():
+    """Выгрузка плагина: анимации шапки останавливаются, ссылки на виды отпускаются. Фабрики своих видов SDK
+    снимает сам при выгрузке; ранний release() мог бы сломать ещё открытый экран настроек."""
+    while _HEADER_VIEWS:
+        _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
+    _TEXT_CARD_VIEWS.clear()
+
+
+def _header_pause_on_detach(root, animators):
+    """Снег и мерцание идут, только пока шапка на экране: при уходе с экрана анимации ставятся на паузу,
+    при возвращении продолжаются."""
+    try:
+        from java import dynamic_proxy
+        listener_class = find_class("android.view.View$OnAttachStateChangeListener")
+
+        class _Watch(dynamic_proxy(listener_class)):
+            def onViewAttachedToWindow(self, view):
+                for animator in animators:
+                    try:
+                        animator.resume()
+                    except Exception:
+                        pass
+
+            def onViewDetachedFromWindow(self, view):
+                for animator in animators:
+                    try:
+                        animator.pause()
+                    except Exception:
+                        pass
+
+        watch = _Watch()
+        root.addOnAttachStateChangeListener(watch)
+        return watch
+    except Exception:
+        return None
+
+
+def _signed_argb(value: int) -> int:
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def _with_alpha(color: int, alpha: int) -> int:
+    return _signed_argb(((alpha & 0xFF) << 24) | (int(color) & 0x00FFFFFF))
+
+
+def _theme_int(names, provider=None, fallback=0xFF888888) -> int:
+    """Цвет темы по первому ключу, который есть в этой сборке клиента."""
+    try:
+        theme = find_class("org.telegram.ui.ActionBar.Theme")
+    except Exception:
+        return _signed_argb(fallback)
+    for name in names:
+        try:
+            key = getattr(theme, name)
+        except Exception:
+            continue
+        for call in ((lambda: theme.getColor(key, provider)) if provider is not None else None, lambda: theme.getColor(key)):
+            if call is None:
+                continue
+            try:
+                return int(call())
+            except Exception:
+                continue
+    return _signed_argb(fallback)
+
+
+def _header_tone_color(tone: str, provider=None) -> int:
+    if tone == "good":
+        return _theme_int(("key_windowBackgroundWhiteGreenText", "key_windowBackgroundWhiteGreenText2"), provider, 0xFF4CAF50)
+    if tone == "bad":
+        return _theme_int(("key_text_RedRegular", "key_windowBackgroundWhiteRedText", "key_text_RedBold"), provider, 0xFFE53935)
+    if tone == "accent":
+        return _theme_int(("key_windowBackgroundWhiteBlueText4", "key_windowBackgroundWhiteBlueText"), provider, 0xFF3D8BD8)
+    return _theme_int(("key_windowBackgroundWhiteGrayText",), provider, 0xFF8A8A8A)
+
+
+def _header_oval(context, color: int):
+    view = find_class("android.view.View")(context)
+    shape = find_class("android.graphics.drawable.GradientDrawable")()
+    shape.setShape(find_class("android.graphics.drawable.GradientDrawable").OVAL)
+    shape.setColor(_signed_argb(color))
+    view.setBackground(shape)
+    return view
+
+
+def _header_twinkle(view, low: float, high: float, duration: int, delay: int):
+    animator_class = find_class("android.animation.ObjectAnimator")
+    value_class = find_class("android.animation.ValueAnimator")
+    animator = animator_class.ofFloat(view, "alpha", float(high), float(low))
+    animator.setDuration(int(duration))
+    animator.setStartDelay(int(delay))
+    animator.setRepeatCount(value_class.INFINITE)
+    animator.setRepeatMode(value_class.REVERSE)
+    animator.start()
+    _ANIM_COLLECT.append(animator)
+
+
+def _build_garland(context, width: int, provider=None):
+    """60.0.0: новогодняя гирлянда шапки, нарисованная обычными виджетами Android: провисающий провод из коротких
+    отрезков и мерцающие лампочки с ореолом. Без картинок и сети; мерцание - ObjectAnimator, который сам
+    останавливается вместе с видом."""
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    frame_class = find_class("android.widget.FrameLayout")
+    params_class = find_class("android.widget.FrameLayout$LayoutParams")
+    view_class = find_class("android.view.View")
+    frame = frame_class(context)
+    frame.setClipChildren(False)
+    frame.setClipToPadding(False)
+    wire_color = _with_alpha(_theme_int(("key_windowBackgroundWhiteGrayText",), provider), 0x99)
+    left, right = dp(10), max(dp(60), width - dp(10))
+    top, sag, thick = dp(6), dp(16), max(2, dp(1.5))
+
+    def point(t: float):
+        return left + (right - left) * t, top + sag * (1.0 - (2.0 * t - 1.0) ** 2)
+
+    def place(view, w, h, x, y):
+        frame.addView(view, params_class(int(w), int(h)))
+        view.setTranslationX(float(x))
+        view.setTranslationY(float(y))
+
+    segments = 40
+    previous = point(0.0)
+    for index in range(1, segments + 1):
+        current = point(index / segments)
+        dx, dy = current[0] - previous[0], current[1] - previous[1]
+        length = math.hypot(dx, dy) + 1.0
+        piece = view_class(context)
+        piece.setBackgroundColor(wire_color)
+        place(piece, length, thick, previous[0], previous[1] - thick / 2.0)
+        piece.setPivotX(0.0)
+        piece.setPivotY(thick / 2.0)
+        piece.setRotation(math.degrees(math.atan2(dy, dx)))
+        previous = current
+    count = 11
+    rng = random.Random(20261231)
+    for index in range(count):
+        x, y = point((index + 0.5) / count)
+        color = _HEADER_BULBS[index % len(_HEADER_BULBS)]
+        socket = view_class(context)
+        socket.setBackgroundColor(_with_alpha(wire_color, 0xCC))
+        place(socket, dp(4), dp(5), x - dp(2), y)
+        glow = _header_oval(context, _with_alpha(color, 0x55))
+        place(glow, dp(26), dp(26), x - dp(13), y + dp(10) - dp(13))
+        bulb = _header_oval(context, color)
+        place(bulb, dp(9), dp(13), x - dp(4.5), y + dp(4))
+        try:
+            duration = rng.randint(900, 1900)
+            delay = rng.randint(0, 1200)
+            _header_twinkle(glow, 0.15, 1.0, duration, delay)
+            _header_twinkle(bulb, 0.6, 1.0, duration, delay)
+        except Exception:
+            pass
+    return frame
+
+
+def _header_is_light(provider=None) -> bool:
+    color = _theme_int(("key_windowBackgroundWhite",), provider, 0xFFFFFFFF) & 0xFFFFFF
+    red, green, blue = (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF
+    return (0.299 * red + 0.587 * green + 0.114 * blue) >= 140
+
+
+def _header_float(view, prop: str, start: float, finish: float, duration: int, delay: int, reverse: bool):
+    animator_class = find_class("android.animation.ObjectAnimator")
+    value_class = find_class("android.animation.ValueAnimator")
+    animator = animator_class.ofFloat(view, prop, float(start), float(finish))
+    animator.setDuration(int(duration))
+    animator.setStartDelay(int(delay))
+    animator.setRepeatCount(value_class.INFINITE)
+    animator.setRepeatMode(value_class.REVERSE if reverse else value_class.RESTART)
+    try:
+        animator.setInterpolator(find_class("android.view.animation.LinearInterpolator")())
+    except Exception:
+        pass
+    animator.start()
+    _ANIM_COLLECT.append(animator)
+
+
+def _build_snow(context, width: int, height: int, provider=None):
+    """60.0.0: падающий снег на фоне шапки: снежинки разного размера падают с разной скоростью и покачиваются.
+    На светлой теме снег голубовато-серый, на тёмной - белый."""
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    frame_class = find_class("android.widget.FrameLayout")
+    params_class = find_class("android.widget.FrameLayout$LayoutParams")
+    frame = frame_class(context)
+    frame.setClipChildren(True)
+    base = 0xFF9DB9D6 if _header_is_light(provider) else 0xFFFFFFFF
+    rng = random.Random(20261231)
+    for _index in range(26):
+        size = dp(rng.choice((3, 3, 4, 4, 5, 6)))
+        alpha = rng.randint(0x70, 0xE0)
+        flake = _header_oval(context, _with_alpha(base, alpha))
+        frame.addView(flake, params_class(int(size), int(size)))
+        x = rng.uniform(0, max(1, width - size))
+        flake.setTranslationX(float(x))
+        flake.setTranslationY(float(-size))
+        fall = rng.randint(5200, 11000)
+        delay = rng.randint(0, fall)
+        try:
+            _header_float(flake, "translationY", -size - dp(4), height + dp(4), fall, delay, False)
+            sway = rng.uniform(dp(6), dp(16))
+            _header_float(flake, "translationX", x - sway / 2.0, x + sway / 2.0, rng.randint(1600, 3200), rng.randint(0, 1500), True)
+        except Exception:
+            flake.setTranslationY(float(rng.uniform(0, height)))
+    return frame
+
+
+_HEADER_ICON_RETRIES = [0]
+
+
+def _header_icon_document(account):
+    """Стикер из __icon__ («набор/номер»). Набор берётся из кэша клиента; если его там нет, клиент начинает
+    загрузку, а шапка перерисовывается чуть позже (не больше трёх раз)."""
+    name, _sep, index = as_text(__icon__).rpartition("/")
+    if not name or not index.isdigit():
+        return None, None
+    controller = find_class("org.telegram.messenger.MediaDataController").getInstance(int(account or 0))
+    sticker_set = None
+    try:
+        sticker_set = controller.getStickerSetByName(name)
+    except Exception:
+        sticker_set = None
+    if sticker_set is None:
+        try:
+            short_name = find_class("org.telegram.tgnet.TLRPC$TL_inputStickerSetShortName")()
+            short_name.short_name = name
+            sticker_set = controller.getStickerSet(short_name, False)
+        except Exception:
+            sticker_set = None
+    if sticker_set is None:
+        if _HEADER_ICON_RETRIES[0] < 3:
+            _HEADER_ICON_RETRIES[0] += 1
+            plugin = _HEADER_TEXT.get("plugin")
+            plugin = plugin() if callable(plugin) else None
+            if plugin is not None:
+                try:
+                    plugin.reload_settings_ui(2500)
+                except Exception:
+                    pass
+        return None, None
+    _HEADER_ICON_RETRIES[0] = 0
+    documents = sticker_set.documents
+    position = int(index)
+    if documents is None or position >= int(documents.size()):
+        return None, None
+    return documents.get(position), sticker_set
+
+
+def _header_icon(context, account, size: int):
+    """Иконка плагина между гирляндой и названием - тот же стикер, что в списке плагинов. Углы скругляются, как у
+    иконок приложений: у сплошной квадратной иконки они станут круглыми, у прозрачного стикера это незаметно."""
+    try:
+        document, sticker_set = _header_icon_document(account)
+        if document is None:
+            return None
+        message_class = find_class("org.telegram.messenger.MessageObject")
+        location = find_class("org.telegram.messenger.ImageLocation").getForDocument(document)
+        image = find_class("org.telegram.ui.Components.BackupImageView")(context)
+        try:
+            image.setAspectFit(True)
+        except Exception:
+            pass
+        try:
+            image.setRoundRadius(int(find_class("org.telegram.messenger.AndroidUtilities").dp(size * 0.24)))
+        except Exception:
+            pass
+        try:
+            animated = bool(message_class.isAnimatedStickerDocument(document, True))
+        except Exception:
+            animated = False
+        image.setImage(location, f"{size}_{size}", "tgs" if animated else "webp", None, sticker_set)
+        return image
+    except Exception:
+        return None
+
+
+_TEXT_CARDS: Dict[str, str] = {}
+_TEXT_CARD_VIEWS: "OrderedDict[int, Tuple[str, Any]]" = OrderedDict()
+_TEXT_CARD_FACTORIES: Dict[str, Any] = {}
+
+
+def _text_card_factory(slot: str):
+    """60.0.0: многострочный текст в плашке, как у обычных пунктов (строка настроек обрезает текст до одной
+    строки). Текст берётся из _TEXT_CARDS[slot] при создании и при каждой привязке вида."""
+    if SimpleSettingFactory is None:
+        return None
+    if slot in _TEXT_CARD_FACTORIES:
+        return _TEXT_CARD_FACTORIES[slot]
+
+    def create(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
+        view = find_class("android.widget.TextView")(context)
+        try:
+            dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+            view.setPadding(dp(21), dp(14), dp(21), dp(14))
+            view.setTextSize(find_class("android.util.TypedValue").COMPLEX_UNIT_SP, 15.0)
+            view.setLineSpacing(0.0, 1.15)
+            view.setTextColor(_theme_int(("key_windowBackgroundWhiteBlackText",), resources_provider, 0xFF000000))
+        except Exception:
+            pass
+        view.setText(_TEXT_CARDS.get(slot, ""))
+        _TEXT_CARD_VIEWS[int(view.hashCode())] = (slot, view)
+        while len(_TEXT_CARD_VIEWS) > 4:
+            _TEXT_CARD_VIEWS.popitem(last=False)
+        return view
+
+    def bind(view, item=None, divider=None, adapter=None, list_view=None):
+        try:
+            found = _TEXT_CARD_VIEWS.get(int(view.hashCode()))
+            view.setText(_TEXT_CARDS.get(found[0] if found else slot, ""))
+        except Exception:
+            pass
+
+    factory = _make_factory(create, bind, is_clickable=False)
+    if factory is not None:
+        _TEXT_CARD_FACTORIES[slot] = factory
+    return factory
+
+
+def _header_label(context, text: str, size: float, color: int, bold: bool = False):
+    view = find_class("android.widget.TextView")(context)
+    view.setText(text)
+    view.setTextSize(find_class("android.util.TypedValue").COMPLEX_UNIT_SP, float(size))
+    view.setTextColor(color)
+    view.setGravity(find_class("android.view.Gravity").CENTER_HORIZONTAL)
+    if bold:
+        try:
+            view.setTypeface(find_class("org.telegram.messenger.AndroidUtilities").bold())
+        except Exception:
+            try:
+                view.setTypeface(find_class("android.graphics.Typeface").DEFAULT_BOLD)
+            except Exception:
+                pass
+    return view
+
+
+def _create_header_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
+    """Шапка главной страницы: снег на фоне, гирлянда, «Prefixfy», «версия X.Y.Z • канал» и статус проверки сборки."""
+    del _ANIM_COLLECT[:]
+    try:
+        dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+        linear_class = find_class("android.widget.LinearLayout")
+        lparams = find_class("android.widget.LinearLayout$LayoutParams")
+        frame_class = find_class("android.widget.FrameLayout")
+        fparams = find_class("android.widget.FrameLayout$LayoutParams")
+        root = frame_class(context)
+        root.setClipChildren(True)
+        full_width = int(context.getResources().getDisplayMetrics().widthPixels)
+        try:
+            root.addView(_build_snow(context, full_width, dp(172), resources_provider), fparams(-1, -1))
+        except Exception:
+            pass
+        header = linear_class(context)
+        header.setOrientation(linear_class.VERTICAL)
+        header.setPadding(dp(16), dp(6), dp(16), dp(18))
+        header.setClipChildren(False)
+        root.addView(header, fparams(-1, -2))
+        try:
+            header.addView(_build_garland(context, full_width - dp(32), resources_provider), lparams(-1, dp(56)))
+        except Exception:
+            pass
+        icon = _header_icon(context, current_account, 84)
+        if icon is not None:
+            icon_params = lparams(dp(84), dp(84))
+            icon_params.gravity = find_class("android.view.Gravity").CENTER_HORIZONTAL
+            icon_params.topMargin = dp(4)
+            icon_params.bottomMargin = dp(8)
+            header.addView(icon, icon_params)
+        primary = _theme_int(("key_windowBackgroundWhiteBlackText",), resources_provider, 0xFF000000)
+        secondary = _header_tone_color("muted", resources_provider)
+        title = _header_label(context, _HEADER_TEXT["title"], 26.0, primary, bold=True)
+        version = _header_label(context, _HEADER_TEXT["version"], 15.0, secondary)
+        status = _header_label(context, _HEADER_TEXT["status"], 15.0, _header_tone_color(_HEADER_TEXT["tone"], resources_provider))
+        header.addView(title, lparams(-1, -2))
+        spaced = lparams(-1, -2)
+        spaced.topMargin = dp(6)
+        header.addView(version, spaced)
+        tight = lparams(-1, -2)
+        tight.topMargin = dp(2)
+        header.addView(status, tight)
+        animators = list(_ANIM_COLLECT)
+        del _ANIM_COLLECT[:]
+        watch = _header_pause_on_detach(root, animators)
+        key = int(root.hashCode())
+        previous = _HEADER_VIEWS.pop(key, None)
+        if previous is not None:
+            _header_forget(previous)
+        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch)
+        while len(_HEADER_VIEWS) > _HEADER_KEEP:
+            _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
+        return root
+    except Exception:
+        fallback = find_class("android.widget.TextView")(context)
+        fallback.setText(f"{_HEADER_TEXT['title']}\n{_HEADER_TEXT['version']}\n{_HEADER_TEXT['status']}")
+        fallback.setGravity(find_class("android.view.Gravity").CENTER)
+        return fallback
+
+
+def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=None):
+    """Вид шапки может переиспользоваться: тексты и цвет статуса берутся заново при каждой привязке."""
+    try:
+        view.setBackground(None)
+    except Exception:
+        pass
+    try:
+        found = _HEADER_VIEWS.get(int(view.hashCode()))
+        if found is None:
+            return
+        version, status, provider = found[:3]
+        version.setText(_HEADER_TEXT["version"])
+        status.setText(_HEADER_TEXT["status"])
+        status.setTextColor(_header_tone_color(_HEADER_TEXT["tone"], provider))
+    except Exception:
+        pass
+
+
+_HEADER_FACTORY = None
+
+
+def _always_changed(first=None, second=None) -> bool:
+    """Сравнение содержимого для своих видов: по умолчанию Telegram считает пункт неизменным (та же фабрика,
+    те же поля) и не перепривязывает вид, поэтому после смены языка или статуса шапка оставалась со старым
+    текстом. «Всегда изменилось» - привязка лишь ставит текст заново."""
+    return False
+
+
+def _make_factory(create, bind, **options):
+    """Фабрика своего вида с перепривязкой при каждом обновлении. Если в SDK нет content_equals или других
+    параметров - без них."""
+    attempts = (dict(options, content_equals=_always_changed), dict(options), {})
+    for kwargs in attempts:
+        try:
+            return SimpleSettingFactory(create, bind, **kwargs)
+        except TypeError:
+            continue
+    return None
+
+
+def header_factory():
+    global _HEADER_FACTORY
+    if _HEADER_FACTORY is None and SimpleSettingFactory is not None:
+        _HEADER_FACTORY = _make_factory(_create_header_view, _bind_header_view, is_clickable=False, is_shadow=True)
+    return _HEADER_FACTORY
+
+
+def _guard_hook(handler, name: str, log=None):
+    """Обработчик перехвата метода клиента: его ошибка пишется в журнал и не уходит в перехваченный метод."""
+    def guarded(param):
+        try:
+            return handler(param)
+        except Exception as exc:
+            if log is not None:
+                try:
+                    log(f"Prefixfy hook {name} failed: {exc}")
+                except Exception:
+                    pass
+            return None
+
+    return guarded
 
 
 def _traced(event: str, label, fn, **extra):
@@ -13445,7 +13979,7 @@ _WIPE_INTERNAL_KEYS = {
     SCHEMA_KEY: SCHEMA_VERSION, CHAT_COUNTS_KEY: "", COUNTER_KEY: 0,
     SETUP_STAGE_KEY: SETUP_START, SETUP_SEEN_KEY: 1, WELCOME_UNTIL_KEY: 0, UPDATED_UNTIL_KEY: 0, UPDATED_NOTES_KEY: "",
     SETUP_UPDATE_AT_KEY: 0, DEBUG_ENABLED_KEY: False, DEBUG_RECORDING_KEY: False,
-    BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "",
+    BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "", BACKUP_PARTS_OFF_KEY: "",
     BACKUP_ENCRYPT_KEY: False, BACKUP_SECRET_KEY: "", BACKUP_LAST_KEY: 0, BACKUP_RESULT_KEY: "",
     BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "", UPDATE_CHANNEL_KEY: UPDATE_CHANNEL_AUTO,
     "Prefixfy_markdown_style_pick": 0, "Prefixfy_text_style_pick": 0,
@@ -14781,8 +15315,6 @@ class RemoteControl:
     def latest_version_of(state: Dict[str, Any]) -> str:
         return as_text(state.get("label")) or format_version(state["version"])
 
-    def latest_checksum(self) -> str:
-        return self._field("sha256", "") or ""
 
     def _integrity_unknown(self) -> bool:
         return bool(self._field("sha256", "")) and not self._self_hash
@@ -15852,6 +16384,27 @@ class BackupManager:
     def set_config_ids(self, ids: Optional[List[str]]):
         self._set(BACKUP_CONFIGS_KEY, "" if ids is None else json.dumps(list(ids)))
 
+    def part_keys(self) -> Tuple[str, ...]:
+        """60.0.0: части резервной копии - части конфигурации (как при экспорте) и служебные части сохранения."""
+        return tuple(ConfigTransfer.visible_components()) + BACKUP_STATE_PARTS
+
+    def parts(self) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+        """(части конфигураций, служебные части). Хранятся выключенные части, поэтому новые части, которые появятся
+        в следующих версиях, попадают в копию сами."""
+        raw = as_text(self.plugin.get_setting(BACKUP_PARTS_OFF_KEY, "")).strip()
+        off = {item for item in raw.split(",") if item}
+        components = tuple(c for c in ConfigTransfer.visible_components() if c not in off)
+        states = tuple(p for p in BACKUP_STATE_PARTS if p not in off)
+        return components, states
+
+    def set_parts(self, enabled) -> bool:
+        enabled = set(enabled)
+        components = [c for c in ConfigTransfer.visible_components() if c in enabled]
+        if not components:
+            return False
+        self._set(BACKUP_PARTS_OFF_KEY, ",".join(key for key in self.part_keys() if key not in enabled))
+        return True
+
     def candidates(self) -> List[Tuple[str, str]]:
         configurations = self.plugin.configurations
         found = []
@@ -16020,11 +16573,13 @@ class BackupManager:
         if not selected:
             return "configs"
         transfer = self.plugin.transfer
-        components = transfer.visible_components()
+        components, states = self.parts()
+        if not components:
+            components = transfer.visible_components()
         directory = temp_dir("backups")
         sweep_old_files(directory, EXPORT_TEMP_TTL)
         if self.mode() == BACKUP_MODE_FULL:
-            path = self.build_full(selected, components, directory, password)
+            path = self.build_full(selected, components, directory, password, states)
             send_document(target["dialog"], path, caption="", account=target["account"])
             return "ok"
         sent = 0
@@ -16066,10 +16621,12 @@ class BackupManager:
             "accounts": {"enabled": bool(plugin.get_setting(ACCT_MODE_KEY, False))},
             "counters": counters,
             "backup": {"enabled": self.enabled(), "hours": self.hours(), "mode": self.mode(),
-                       "target": target, "all_configs": self.config_ids() is None, "encrypted": self.encrypted()},
+                       "target": target, "all_configs": self.config_ids() is None, "encrypted": self.encrypted(),
+                       "parts_off": [item for item in as_text(plugin.get_setting(BACKUP_PARTS_OFF_KEY, "")).split(",") if item]},
         }
 
-    def build_full(self, selected, components, directory: str, password: Optional[str]) -> str:
+    def build_full(self, selected, components, directory: str, password: Optional[str],
+                   states: Optional[Tuple[str, ...]] = None) -> str:
         """56.0.0: всё состояние плагина одним файлом .pfx_backup (PFXBAK01, по желанию под PFXLOCK1)."""
         transfer, configurations = self.plugin.transfer, self.plugin.configurations
         active = self._active_ids()
@@ -16085,6 +16642,8 @@ class BackupManager:
                 parts.append(({"id": f"c{index}", "kind": "config", "name": record_name[:128],
                                "owner": configurations._owner_of(config_id), "active": config_id in active}, path))
             for part_id, value in self.state_parts().items():
+                if states is not None and part_id not in states:
+                    continue
                 path = os.path.join(directory, f"{uuid.uuid4().hex}.state")
                 with open(path, "w", encoding="utf-8") as handle:
                     json.dump(value, handle, ensure_ascii=False)
@@ -16526,6 +17085,12 @@ class BackupRestore:
                                                               BACKUP_MODE_FULL), reload_settings=False)
             if value.get("all_configs") is True:
                 backup.set_config_ids(None)
+            parts_off = value.get("parts_off")
+            if isinstance(parts_off, list):
+                known = set(backup.part_keys())
+                off = [item for item in parts_off if isinstance(item, str) and item in known][:64]
+                if any(key not in off for key in ConfigTransfer.visible_components()):
+                    plugin.set_setting(BACKUP_PARTS_OFF_KEY, ",".join(off), reload_settings=False)
             target = value.get("target")
             if isinstance(target, dict):
                 owner = target.get("owner")
@@ -16813,6 +17378,11 @@ class PrefixfyPlugin(BasePlugin):
         result = super().set_setting(key, value, *args, **kwargs)
         if key in _internal_seal_keys():
             reseal_internal(self)
+        if kwargs.get("reload_settings") or (args and args[0] is True):
+            try:
+                run_on_ui_thread(self._refresh_visible_page)
+            except Exception:
+                pass
         return result
 
     def _auto_reset_check(self):
@@ -16961,6 +17531,10 @@ class PrefixfyPlugin(BasePlugin):
         self.log(f"Prefixfy {__build__} loaded ({self.localization.language()})")
 
     def on_plugin_unload(self):
+        try:
+            header_release()
+        except Exception as exc:
+            self.log(f"Prefixfy header release failed: {exc}")
         recorder = self.__dict__.get("_debug")
         if recorder is not None and recorder.active and self._debug_allowed():
             recorder.write("--- plugin unloaded ---")
@@ -17057,6 +17631,10 @@ class PrefixfyPlugin(BasePlugin):
             return None
 
     def _hook_all(self, hook_class, method_name: str, before=None, after=None):
+        """Ошибка в обработчике перехвата не уходит в метод клиента: она пишется в журнал, а метод работает дальше."""
+        log = getattr(self, "log", None)
+        before = _guard_hook(before, method_name, log) if before is not None else None
+        after = _guard_hook(after, method_name, log) if after is not None else None
         try:
             return self.hook_all_methods(hook_class, method_name, before=before, after=after)
         except TypeError:
@@ -17110,6 +17688,8 @@ class PrefixfyPlugin(BasePlugin):
         if manager_class is None:
             self.log("Prefixfy edit: ConnectionsManager not found, message editing is unavailable")
             return
+        unguarded = before
+        before = _guard_hook(unguarded, "sendRequest", self.log)
         hooks = None
         if HookFilter is not None:
             try:
@@ -17121,7 +17701,7 @@ class PrefixfyPlugin(BasePlugin):
                 hooks = None
         if not hooks:
             self.log("Prefixfy edit: Java-side hook filter unavailable, falling back to the Python check")
-            hooks = self._hook_all(manager_class, "sendRequest", before=before)
+            hooks = self._hook_all(manager_class, "sendRequest", before=unguarded)
         if not hooks:
             self.log("Prefixfy edit: hooking sendRequest failed, message editing is unavailable")
             return
@@ -17186,6 +17766,47 @@ class PrefixfyPlugin(BasePlugin):
             self.refresh_chat_menu_item()
         except Exception as exc:
             self.log(f"Prefixfy chat menu refresh failed: {exc}")
+
+    @staticmethod
+    def _java_member(obj, name: str):
+        """Открытое поле Java-объекта, а если оно закрытое - то же поле через отражение."""
+        try:
+            value = getattr(obj, name)
+            if value is not None:
+                return value
+        except Exception:
+            pass
+        cls = obj.getClass()
+        while cls is not None:
+            try:
+                field = cls.getDeclaredField(name)
+                field.setAccessible(True)
+                return field.get(obj)
+            except Exception:
+                cls = cls.getSuperclass()
+        return None
+
+    def _refresh_visible_page(self):
+        """60.0.0: перерисовать открытую страницу настроек плагина, в том числе подстраницу. Перезагрузка из SDK
+        обновляет не все страницы, и подписи у пунктов оставались старыми до повторного открытия. Список
+        собирается заново - строки сразу показывают новые значения. Только на экранах настроек плагинов."""
+        try:
+            fragment = get_last_fragment()
+            if fragment is None:
+                return
+            name = as_text(fragment.getClass().getName()).lower()
+            if "plugin" not in name:
+                return
+            list_view = self._java_member(fragment, "listView")
+            adapter = self._java_member(list_view, "adapter") if list_view is not None else None
+            if adapter is None:
+                return
+            try:
+                adapter.update(True)
+            except Exception:
+                adapter.update(False)
+        except Exception as exc:
+            self.log(f"Prefixfy page refresh failed: {exc}")
 
     def _dialog_activity(self, fragment=None):
         for candidate in (fragment, get_last_fragment()):
@@ -17660,11 +18281,6 @@ class PrefixfyPlugin(BasePlugin):
         """Содержимое раздела без его собственного заголовка: для объединения нескольких разделов под одним."""
         return items[1:] if items and isinstance(items[0], Header) else items
 
-    def _settings_general(self) -> List[Any]:
-        return [
-            Header(text=self._tr("section_general")),
-            self._switch("chat_scope_enabled", self._tr("plugin_enable"), self._tr("plugin_enable_subtext"), "msg_settings"),
-        ] + self._section_body(self._settings_accounts())
 
     def _settings_appearance(self) -> List[Any]:
         items: List[Any] = [Header(text=self._tr("section_appearance"))]
@@ -18441,7 +19057,6 @@ class PrefixfyPlugin(BasePlugin):
             Header(text=tr("section_scope")),
             Text(text=tr("scope_targets"), subtext=self._scope_targets_subtext(), icon=self._icon("msg_text", "msg_info"), on_click=self._show_scope_targets_editor),
         ]
-        articles_on = FEATURES.on("articles")
         edit_on = FEATURES.on("edit_processing")
         if edit_on:
             items.append(self._switch("process_edit", tr("scope_edit"), tr("scope_edit_subtext"), "msg_edit", True))
@@ -18646,6 +19261,8 @@ class PrefixfyPlugin(BasePlugin):
                      icon=self._icon("msg_recent"), on_change=self._backup_hours_changed),
             Text(text=tr("backup_configs"), subtext=self._backup_configs_subtext(),
                  icon=self._icon("msg_list", "msg_saved"), on_click=self._backup_pick_configs),
+            Text(text=tr("backup_parts"), subtext=self._backup_parts_subtext(),
+                 icon=self._icon("msg_folders", "msg_list"), on_click=self._backup_pick_parts),
             Switch(key=BACKUP_ENCRYPT_KEY, text=tr("backup_encrypt"), default=False, subtext=tr("backup_encrypt_subtext"),
                    icon=self._icon("msg_secret", "msg_permissions"), on_change=self._backup_encrypt_toggle),
         ]
@@ -18702,12 +19319,83 @@ class PrefixfyPlugin(BasePlugin):
         builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
         self._show_builder(builder)
 
+    def _backup_part_rows(self, enabled) -> Tuple[List[Tuple[str, bool, bool]], Tuple[str, ...]]:
+        keys = self.backup.part_keys()
+        transfer = self.transfer
+        rows = []
+        for key in keys:
+            label = self._tr("restore_part_" + key) if key in BACKUP_STATE_PARTS else transfer._component_label(key)
+            rows.append((label, key in enabled, True))
+        return rows, keys
+
+    def _backup_parts_subtext(self) -> str:
+        components, states = self.backup.parts()
+        total = len(self.backup.part_keys())
+        chosen = len(components) + len(states)
+        return self._tr("backup_parts_all") if chosen >= total else self._tr("ignore_segments_count", n=chosen, total=total)
+
+    def _backup_pick_parts(self, *_):
+        components, states = self.backup.parts()
+        rows, keys = self._backup_part_rows(set(components) | set(states))
+
+        def save(selected, extra):
+            if not self.backup.set_parts(keys[index] for index in selected):
+                self._toast("backup_parts_none")
+                return False
+            self.reload_settings_ui()
+            return True
+
+        self.show_checklist(self._tr("backup_parts"), rows, save, message=self._tr("backup_parts_hint"))
+
     def _backup_manual_click(self, *_):
-        """59.2.0: полная резервная копия (.pfx_backup) по кнопке, даже при выключенном автокопировании: сразу после
-        выбора места отправляется в «Избранное», другой чат или сохраняется в память устройства."""
+        """59.2.0: копия по кнопке даже при выключенном автокопировании. 60.0.0: как при экспорте - сначала какие
+        конфигурации (если их несколько), затем какие части, затем куда отправить или сохранить."""
         if not self._backup_allowed():
             self._toast("backup_err_blocked")
             return
+        candidates = self.backup.candidates()
+        if not candidates:
+            self._toast("backup_err_configs")
+            return
+        if len(candidates) == 1:
+            self._backup_manual_parts(candidates)
+            return
+        rows = [(name, True, True) for _cid, name in candidates]
+
+        def chosen(selected, extra):
+            if not selected:
+                self._toast("backup_configs_none")
+                return False
+            picked = [candidates[index] for index in selected]
+            self._later(lambda: self._backup_manual_parts(picked))
+            return True
+
+        self.show_checklist(self._tr("backup_configs"), rows, chosen, message=self._tr("backup_manual_configs_hint"),
+                            positive=self._tr("action_next"))
+
+    def _later(self, action):
+        def queued():
+            run_on_ui_thread(action)
+        run_on_queue(queued, PLUGINS_QUEUE, 250)
+
+    def _backup_manual_parts(self, selected):
+        components, states = self.backup.parts()
+        rows, keys = self._backup_part_rows(set(components) | set(states))
+
+        def chosen(picked_rows, extra):
+            picked = [keys[index] for index in picked_rows]
+            parts = tuple(key for key in picked if key not in BACKUP_STATE_PARTS)
+            if not parts:
+                self._toast("backup_parts_none")
+                return False
+            states_picked = tuple(key for key in picked if key in BACKUP_STATE_PARTS)
+            self._later(lambda: self._backup_manual_destination(selected, parts, states_picked))
+            return True
+
+        self.show_checklist(self._tr("backup_parts"), rows, chosen, message=self._tr("backup_parts_hint"),
+                            positive=self._tr("action_next"))
+
+    def _backup_manual_destination(self, selected, components, states):
         activity = self._dialog_activity(None)
         if not activity:
             return
@@ -18718,6 +19406,7 @@ class PrefixfyPlugin(BasePlugin):
         options.append(("device", tr("config_export_to_device")))
         builder = AlertDialogBuilder(activity)
         builder.set_title(tr("backup_manual_title"))
+        content = (selected, components, states)
 
         def chosen(bld, which):
             bld.dismiss()
@@ -18732,18 +19421,18 @@ class PrefixfyPlugin(BasePlugin):
                     self.log(f"Prefixfy manual backup Saved Messages target failed: {exc}")
                     self._toast("chat_pick_failed")
                     return
-                self._backup_manual_run((account, user_id))
+                self._backup_manual_run((account, user_id), *content)
             elif kind == "chat":
-                self.transfer.pick_chat(lambda account, dialog_id, title: self._backup_manual_run((account, dialog_id)))
+                self.transfer.pick_chat(lambda account, dialog_id, title: self._backup_manual_run((account, dialog_id), *content))
             else:
-                self._backup_manual_run(None)
+                self._backup_manual_run(None, *content)
 
         builder.set_items([label for _kind, label in options], chosen)
         builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
         self._show_builder(builder)
 
-    def _backup_manual_run(self, target):
-        """target: (аккаунт, чат) для отправки или None - сохранить в память устройства."""
+    def _backup_manual_run(self, target, selected=None, components=None, states=None):
+        """target: (аккаунт, чат) для отправки или None - сохранить в память устройства. Без выбора - всё."""
         backup = self.backup
         password = None
         if backup.encrypted():
@@ -18759,14 +19448,15 @@ class PrefixfyPlugin(BasePlugin):
         def work():
             path = None
             try:
-                candidates = backup.candidates()
+                candidates = list(selected) if selected else backup.candidates()
                 if not candidates:
                     self._toast("backup_err_configs")
                     return
                 directory = temp_dir("backups")
                 sweep_old_files(directory, EXPORT_TEMP_TTL)
                 try:
-                    path = backup.build_full(candidates, self.transfer.visible_components(), directory, password)
+                    path = backup.build_full(candidates, tuple(components or self.transfer.visible_components()), directory,
+                                             password, None if states is None else tuple(states))
                 except Exception as exc:
                     self.log(f"Prefixfy manual backup was not created: {exc}")
                     self._toast("backup_manual_failed")
@@ -19194,192 +19884,36 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy features UI scheduling failed: {exc}")
 
-    def _settings_export_blocked(self) -> List[Any]:
-        """46.0.0: при «Требуется обновление» / «Изменённая сборка» оставляем только экспорт конфигураций."""
-        remote = getattr(self, "remote", None)
-        if remote is None or not remote.export_open():
-            return []
-        tr = self._tr
-        return [
-            Header(text=tr("section_configurations")),
-            Text(
-                text=tr("config_export"), subtext=tr("config_actions_subtext"),
-                icon="msg_share", on_click=self.transfer.request_export,
-            ),
-        ]
 
-    def _remote_notice(self) -> List[Any]:
+    def _remote_actions(self) -> List[Any]:
+        """60.0.0: кнопок-уведомлений нет, состояние показывает статус в шапке. Остаются только действия:
+        «Перезапустить», когда обновление уже скачано, и «Скачать», когда есть что ставить при обязательном обновлении."""
         remote = getattr(self, "remote", None)
         if remote is None:
             return []
         tr = self._tr
-        icon = self._icon("msg_report", "msg_info")
-        if remote.blocked():
-            key, kwargs = remote.notice()
-            subtext = tr(key, **kwargs)
-            checksum = remote.latest_checksum()
-            if checksum and key in ("gate_update_required_subtext", "gate_modified_subtext"):
-                subtext += f"\nSHA-256 {checksum[:12]}…"
-            if key == "gate_account_blocked_subtext":
-                return [Text(text=tr("gate_account_blocked"), subtext=subtext, icon=icon,
-                             on_click=lambda *_: self._show_notice_dialog("account"))]
-            if key == "gate_modified_subtext":
-                rows = [Text(text=tr("gate_modified"), subtext=subtext, icon=icon)]
-                candidate = remote.ota_candidate()
-                if candidate is not None:
-                    rows.append(Text(
-                        text=tr("ota_download"),
-                        subtext=tr("ota_download_subtext", version=RemoteControl.latest_version_of(candidate)),
-                        icon=self._icon("msg_download", "msg_retry"), on_click=self._show_ota_download_dialog,
-                    ))
-                return rows
-            if key == "gate_update_required_subtext":
-                staged = remote.staged_ready()
-                if staged is not None:
-                    return [Text(
-                        text=tr("ota_almost_ready"),
-                        subtext=tr("ota_almost_ready_subtext", version=as_text(staged.get("version"))),
-                        icon=icon,
-                    ), Text(
-                        text=tr("ota_reload"), subtext=tr("ota_reload_subtext"),
-                        icon=self._icon("msg_retry", "msg_download"), on_click=self._ota_reload_now,
-                    )]
-                rows = [Text(text=tr("gate_update_required"), subtext=subtext, icon=icon)]
-                candidate = remote.ota_candidate()
-                if candidate is not None:
-                    rows.append(Text(
-                        text=tr("ota_download"),
-                        subtext=tr("ota_download_subtext", version=RemoteControl.latest_version_of(candidate)),
-                        icon=self._icon("msg_download", "msg_retry"), on_click=self._show_ota_download_dialog,
-                    ))
-                return rows
-            return [Text(text=tr("gate_verify_required"), subtext=subtext, icon=icon,
-                         on_click=lambda *_: self._show_notice_dialog("verify"))]
-        if remote.suspended(False):
-            return [
-                Text(text=tr("gate_soft"), subtext=tr("gate_soft_subtext"), icon=icon,
-                     on_click=lambda *_: self._show_notice_dialog("soft")),
-            ]
+        try:
+            if remote.blocked() and remote.blacklisted():
+                return []
+            if remote.staged_ready() is not None:
+                return [Text(text=tr("ota_reload"), icon=self._icon("msg_retry", "msg_download"), on_click=self._ota_reload_now)]
+            if remote.blocked() and remote.ota_candidate() is not None:
+                return [Text(text=tr("ota_download"), icon=self._icon("msg_download", "msg_retry"), on_click=self._show_ota_download_dialog)]
+        except Exception as exc:
+            self.log(f"Prefixfy update actions failed: {exc}")
         return []
 
-    def _notice_dialog_text(self, kind: str) -> str:
-        tr = self._tr
-        if kind == "account":
-            return tr("notice_account_body")
-        if kind == "verify":
-            return tr("notice_verify_body")
-        if kind == "soft":
-            return tr("notice_soft_body")
-        return tr("notice_verify_body")
-
-    def _show_notice_dialog(self, kind: str):
-        tr = self._tr
-        activity = self._dialog_activity()
-        if not activity:
-            return
-        titles = {"verify": "gate_verify_required", "soft": "gate_soft", "account": "gate_account_blocked"}
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(tr(titles.get(kind, "gate_verify_required")))
-        try:
-            message = self._notice_dialog_text(kind)
-        except Exception as exc:
-            self.log(f"Prefixfy notice text failed: {exc}")
-            message = tr("notice_verify_body")
-        builder.set_message(message)
-        builder.set_positive_button(tr("notice_ok"), lambda bld, which: bld.dismiss())
-        if kind == "soft":
-            def check(bld, which):
-                bld.dismiss()
-                self._check_now()
-            builder.set_negative_button(tr("check_now"), check)
-        self._show_builder(builder)
 
     def _about_status_key(self) -> str:
         remote = getattr(self, "remote", None)
         return remote.status() if remote is not None else "status_pending"
 
-    def _about_text(self) -> str:
-        tr = self._tr
-        unknown = tr("about_unknown")
-        parts = parse_version(__build__)
-        main = date_text = number = serial = unknown
-        if len(parts) >= 3:
-            main = f"{parts[0]}.{parts[1]}.{parts[2]}"
-        if len(parts) == 6:
-            raw_date = f"{parts[3]:08d}"
-            try:
-                date_text = datetime.strptime(raw_date, "%Y%m%d").strftime("%Y-%m-%d")
-            except ValueError:
-                date_text = raw_date
-            number, serial = str(parts[4]), str(parts[5])
-        lines = [
-            f"{tr('about_version')}: {main}",
-            f"{tr('about_build_date')}: {date_text}",
-            f"{tr('about_build_number')}: {number}",
-            f"{tr('about_serial')}: {serial}",
-            f"{tr('about_build_label')}: {__build__ or unknown}",
-        ]
-        remote = getattr(self, "remote", None)
-        status_key = self._about_status_key()
-        latest = remote.latest_version() if remote is not None and status_key == "status_outdated" else ""
-        if latest:
-            lines.append(f"{tr('about_latest')}: {latest}")
-        lines.append(f"{tr('about_status')}: {tr(status_key)}")
-        lines.append(self._channel_line(__build__))
-        text = "\n".join(lines)
-        notes = self._about_changelog_block()
-        if notes:
-            text += "\n\n" + notes
-        return text + "\n\n" + tr("about_note")
 
     def _channel_line(self, label) -> str:
         tr = self._tr
         name = tr("about_channel_beta") if build_channel(label) == BUILD_CHANNEL_BETA else tr("about_channel_release")
         return f"{tr('about_channel')}: {name}"
 
-    def _about_changelog_block(self) -> str:
-        """50.4.1: «Что нового» для текущей сборки в сведениях о плагине. Сначала проверенный манифест, затем список,
-        сохранённый при обновлении. Если пунктов нет, блока нет вовсе. Ошибка здесь не должна ломать окно."""
-        try:
-            remote = getattr(self, "remote", None)
-            notes = (remote.release_notes() if remote is not None else None) or {}
-            if not notes and same_build(self.get_setting(UPDATED_BUILD_KEY, ""), __build__):
-                raw = self.get_setting(UPDATED_NOTES_KEY, "")
-                notes = parse_changelog(json.loads(raw)) if isinstance(raw, str) and raw else {}
-            if not changelog_for_language(notes, self.localization.language()):
-                return ""
-            return self._changelog_block(notes)
-        except Exception as exc:
-            self.log(f"Prefixfy about changelog failed: {exc}")
-            return ""
-
-    def _show_about(self, *_):
-        activity = self._dialog_activity()
-        if not activity:
-            return
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(self._tr("about_title"))
-        builder.set_message(self._about_text())
-        builder.set_positive_button(self._tr("notice_ok"), lambda bld, which: bld.dismiss())
-
-        def open_wipe(bld, which):
-            bld.dismiss()
-
-            def later():
-                run_on_ui_thread(self._show_wipe_dialog)
-            run_on_queue(later, PLUGINS_QUEUE, 250)
-
-        builder.set_neutral_button(self._tr("wipe_row"), open_wipe)
-        self._show_builder(builder, red=("neutral",))
-
-    def _settings_about(self) -> List[Any]:
-        return [
-            Header(text=self._tr("section_about")),
-            Text(
-                text=self._tr("about_plugin"), subtext=self._tr("about_plugin_subtext"),
-                icon=self._icon("msg_info"), on_click=self._show_about,
-            ),
-        ]
 
     def _bypass_note(self) -> str:
         """Пояснение про блокировку: только если плагин остановлен из-за аккаунта в чёрном списке."""
@@ -19585,8 +20119,7 @@ class PrefixfyPlugin(BasePlugin):
     def _check_items(self) -> List[Any]:
         return [
             Text(
-                text=self._tr("check_now"), subtext=self._tr("check_now_subtext"),
-                icon=self._icon("msg_retry"), on_click=self._check_now,
+                text=self._tr("check_now"), icon=self._icon("msg_retry"), on_click=self._check_now,
             ),
         ]
 
@@ -19709,8 +20242,6 @@ class PrefixfyPlugin(BasePlugin):
 
         threading.Thread(target=work, name="PrefixfyOTAReload", daemon=True).start()
 
-    def _settings_ota(self) -> List[Any]:
-        return [Header(text=self._tr("section_updates"))] + self._ota_auto_items() + self._channel_items() + self._check_items()
 
     def _channel_items(self) -> List[Any]:
         """59.0.0: канал обновлений виден только с флагом beta_channel; кнопка возврата - когда выбран стабильный
@@ -19824,7 +20355,6 @@ class PrefixfyPlugin(BasePlugin):
 
     def _ota_auto_items(self) -> List[Any]:
         tr = self._tr
-        remote = getattr(self, "remote", None)
         icon = self._icon("msg_download", "msg_retry")
         items: List[Any] = []
         items.append(Switch(
@@ -20017,43 +20547,6 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy welcome start failed: {exc}")
 
-    def _welcome_items(self) -> List[Any]:
-        """Кнопка-благодарность в самом верху настроек: WELCOME_SECONDS (4 часа) после успешного завершения мастера или до нажатия «Понятно»."""
-        try:
-            until = float(self.get_setting(WELCOME_UNTIL_KEY, 0) or 0)
-        except Exception:
-            return []
-        if until <= 0:
-            return []
-        if time.time() >= until:
-            try:
-                self.set_setting(WELCOME_UNTIL_KEY, 0, reload_settings=False)
-            except Exception as exc:
-                self.log(f"Prefixfy welcome clear failed: {exc}")
-            return []
-        tr = self._tr
-        return [self._setup_button(
-            tr("welcome_banner"), tr("welcome_banner_subtext"), self._icon("msg_info"),
-            self._show_welcome_dialog, accent=True,
-        )]
-
-    def _show_welcome_dialog(self, *_):
-        activity = self._dialog_activity()
-        if not activity:
-            return
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(self._tr("welcome_title"))
-        builder.set_message(self._tr("welcome_body"))
-        def understood(bld, which):
-            bld.dismiss()
-            try:
-                self.set_setting(WELCOME_UNTIL_KEY, 0, reload_settings=False)
-                self.reload_settings_ui()
-            except Exception as exc:
-                self.log(f"Prefixfy welcome dismiss failed: {exc}")
-
-        builder.set_positive_button(self._tr("welcome_ok"), understood)
-        self._show_builder(builder)
 
     def _updated_arm(self):
         """50.4.0: включает плашку «Обновление завершено», если эту сборку поставил модуль OTA со старой версии.
@@ -20101,6 +20594,45 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy update notice failed: {exc}")
 
+
+    def _welcome_items(self) -> List[Any]:
+        """Кнопка-благодарность в самом верху настроек: WELCOME_SECONDS (4 часа) после успешного завершения мастера или до нажатия «Понятно»."""
+        try:
+            until = float(self.get_setting(WELCOME_UNTIL_KEY, 0) or 0)
+        except Exception:
+            return []
+        if until <= 0:
+            return []
+        if time.time() >= until:
+            try:
+                self.set_setting(WELCOME_UNTIL_KEY, 0, reload_settings=False)
+            except Exception as exc:
+                self.log(f"Prefixfy welcome clear failed: {exc}")
+            return []
+        tr = self._tr
+        return [self._setup_button(
+            tr("welcome_banner"), None, self._icon("msg_info"),
+            self._show_welcome_dialog, accent=True,
+        )]
+
+    def _show_welcome_dialog(self, *_):
+        activity = self._dialog_activity()
+        if not activity:
+            return
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("welcome_title"))
+        builder.set_message(self._tr("welcome_body"))
+        def understood(bld, which):
+            bld.dismiss()
+            try:
+                self.set_setting(WELCOME_UNTIL_KEY, 0, reload_settings=False)
+                self.reload_settings_ui()
+            except Exception as exc:
+                self.log(f"Prefixfy welcome dismiss failed: {exc}")
+
+        builder.set_positive_button(self._tr("welcome_ok"), understood)
+        self._show_builder(builder)
+
     def _updated_items(self) -> List[Any]:
         """Плашка «Обновление завершено» вверху настроек: те же правила, что у плашки-благодарности."""
         try:
@@ -20117,7 +20649,7 @@ class PrefixfyPlugin(BasePlugin):
             return []
         tr = self._tr
         return [self._setup_button(
-            tr("updated_banner"), tr("updated_banner_subtext"), self._icon("msg_download", "msg_info"),
+            tr("updated_banner"), None, self._icon("msg_download", "msg_info"),
             self._show_updated_dialog, accent=True,
         )]
 
@@ -20346,6 +20878,8 @@ class PrefixfyPlugin(BasePlugin):
         return items
 
     def create_settings(self) -> List[Any]:
+        """60.0.0: главная страница с шапкой и разделы на отдельных страницах. Сон, остановка после сброса и мастер
+        настройки остаются одной страницей без украшений."""
         if self._wipe_halt:
             return self._settings_wipe_halt()
         if self._dormant:
@@ -20354,28 +20888,272 @@ class PrefixfyPlugin(BasePlugin):
         self.remote.ensure_fresh()
         in_setup = self._setup_stage() < SETUP_DONE
         setup_defers_update = in_setup and self._setup_update_deferred()
-        notice = [] if setup_defers_update else self._remote_notice()
-        if notice and self.remote.blocked():
-            if self.remote.blacklisted():
-                return (notice + [Header(text=self._tr("section_updates"))] + self._check_items()[:1] + self._settings_about()
-                        + self._settings_debug())
-            return notice + self._settings_export_blocked() + self._settings_ota() + self._settings_about() + self._settings_debug()
-        if in_setup:
+        blocked = self.remote.blocked()
+        if in_setup and not (blocked and not setup_defers_update):
             wizard = self._settings_setup(self._setup_stage())
             if wizard:
                 return wizard
-        settings: List[Any] = self._welcome_items() + self._updated_items() + list(notice)
+        items = self._header_items()
+        if self.remote.blacklisted():
+            return items + self._footer_items()
+        items += self._remote_actions()
+        if blocked:
+            rows: List[Any] = []
+            if FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed():
+                rows.append(Text(text=self._tr("backup_manual"), icon=self._icon("msg_download", "msg_saved"),
+                                 on_click=self._backup_manual_click))
+            if rows:
+                items += [Header(text=self._tr("section_backup"))] + rows
+            items += self._page_updates()
+            return items + self._footer_items()
+        items += self._welcome_items() + self._updated_items()
         try:
             self.configurations.sync_target()
         except Exception as exc:
             self.log(f"Prefixfy account target sync failed: {exc}")
-        for section in (
-            self._settings_general, self._settings_configurations, self._settings_backup, self._settings_scope,
-            self._settings_appearance,
-            self._settings_language, self._settings_ota, self._settings_about, self._settings_debug,
-        ):
-            settings += section()
-        return settings
+        specs = [self._page_spec(name) for name in
+                 ("general", "appearance", "work", "debug")]
+        items += [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
+        return items + self._footer_items()
+
+    def _header_state(self) -> Tuple[str, str, str]:
+        """(строка версии, статус, тон статуса) для шапки."""
+        tr = self._tr
+        parts = parse_version(__build__)
+        number = f"{parts[0]}.{parts[1]}.{parts[2]}" if len(parts) >= 3 else tr("about_unknown")
+        channel = tr("header_channel_beta" if build_channel(__build__) == BUILD_CHANNEL_BETA else "header_channel_release")
+        version = f"{tr('header_version')} {number} • {channel}"
+        remote = getattr(self, "remote", None)
+        if remote is None:
+            return version, tr("header_status_pending"), "muted"
+        try:
+            status = remote.status()
+            ready = remote.staged_ready() is not None
+        except Exception as exc:
+            self.log(f"Prefixfy header status failed: {exc}")
+            return version, tr("header_status_pending"), "muted"
+        if status == "status_blacklisted":
+            return version, tr("header_status_denied"), "bad"
+        if ready and status in ("status_outdated", "status_ok", "status_soft"):
+            return version, tr("header_status_ready"), "accent"
+        if status == "status_outdated":
+            return version, tr("header_status_update"), "bad"
+        if status == "status_ok":
+            return version, tr("header_status_latest"), "good"
+        if status == "status_soft":
+            return version, tr("header_status_soft"), "muted"
+        if status == "status_pending":
+            return version, tr("header_status_pending"), "muted"
+        return version, tr("header_status_failed"), "bad"
+
+    def _header_items(self) -> List[Any]:
+        version, status, tone = self._header_state()
+        _HEADER_TEXT.update(title="Prefixfy", version=version, status=status, tone=tone, plugin=weakref.ref(self))
+        factory = header_factory() if Custom is not None else None
+        if factory is not None:
+            try:
+                return [Custom(factory=factory.instance.java)]
+            except Exception as exc:
+                self.log(f"Prefixfy header is not available: {exc}")
+        return [Header(text="Prefixfy"), Text(text=version, subtext=status, icon=self._icon("msg_info"))]
+
+    def _footer_items(self) -> List[Any]:
+        """«Проверить сейчас» и «О плагине» отдельным блоком в самом низу."""
+        return [Header(text=self._tr("section_about"))] + self._check_items() + self._page_rows([self._page_spec("about")])
+
+    def _page_spec(self, name: str):
+        """(название, подпись, значок, построитель страницы, имя для ссылки) или None, если раздела сейчас нет."""
+        tr = self._tr
+        try:
+            if name == "appearance":
+                return (tr("section_appearance"), None, self._icon("msg_customize", "msg_edit"),
+                        self._settings_appearance, "appearance")
+            if name == "work":
+                return (tr("page_work"), None, self._icon("msg_folders", "msg_list"),
+                        self._page_work, "work")
+            if name == "general":
+                return (tr("page_general"), None, self._icon("msg_settings"), self._page_general, "general")
+            if name == "debug":
+                if not self._settings_debug():
+                    return None
+                return (tr("section_debug"), None, self._icon("msg_log", "msg_info"), self._settings_debug, "debug")
+            if name == "about":
+                return (tr("about_plugin"), None, self._icon("msg_info"), self._page_about, "about")
+        except Exception as exc:
+            self.log(f"Prefixfy page {name} row failed: {exc}")
+        return None
+
+    def _page_rows(self, specs) -> List[Any]:
+        """Пункты, открывающие страницы. Если в этой сборке SDK нет подстраниц, раздел встраивается целиком,
+        как было до 60.0.0."""
+        rows: List[Any] = []
+        for spec in specs:
+            if not spec:
+                continue
+            title, subtext, icon, builder, alias = spec
+            opener = self._page_opener(builder, alias)
+            row = None
+            for extra in ({"link_alias": "prefixfy_" + alias}, {}):
+                try:
+                    row = Text(text=title, subtext=subtext, icon=icon, create_sub_fragment=opener, **extra)
+                    break
+                except TypeError:
+                    continue
+            if row is not None:
+                rows.append(row)
+            else:
+                rows += opener()
+        return rows
+
+    def _page_opener(self, builder, alias: str):
+        ref = weakref.ref(self)
+
+        def build():
+            plugin = ref()
+            if plugin is None:
+                return []
+            return plugin._page_items(builder, alias)
+
+        return build
+
+    def _page_items(self, builder, alias: str) -> List[Any]:
+        """Страница строится заново при каждом открытии и перерисовке. Если за это время плагин заблокировался
+        или ушёл в мастер настройки, вместо раздела - пояснение (кроме «О плагине» и обновлений)."""
+        tr = self._tr
+        try:
+            if alias != "about":
+                remote = getattr(self, "remote", None)
+                if self._wipe_halt or self._dormant or self._setup_stage() < SETUP_DONE or (remote is not None and remote.blocked()):
+                    return [Divider(text=tr("page_locked"))]
+            items = list(builder() or [])
+            return items or [Divider(text=tr("page_empty"))]
+        except Exception as exc:
+            self.log(f"Prefixfy page {alias} failed: {exc}")
+            return [Divider(text=tr("page_failed"))]
+
+
+    def _page_work(self) -> List[Any]:
+        """«Конфигурации и чаты»: конфигурации и расписание, аккаунты (если их несколько), затем где работает плагин -
+        режим чёрного списка чатов, области обработки, типы чатов и исключения."""
+        items: List[Any] = list(self._settings_configurations())
+        if self._acct_available():
+            items += self._settings_accounts()
+        items += [Header(text=self._tr("section_scope")),
+                  self._switch("chat_scope_enabled", self._tr("plugin_enable"), self._tr("plugin_enable_subtext"), "msg_settings")]
+        scope = list(self._settings_scope())
+        if scope and getattr(scope[0], "text", None) == self._tr("section_scope"):
+            scope = scope[1:]
+        return items + scope
+
+    def _page_updates(self) -> List[Any]:
+        return [Header(text=self._tr("section_updates"))] + self._ota_auto_items() + self._channel_items()
+
+    def _page_general(self) -> List[Any]:
+        """«Основные»: резервное копирование, язык и настройки обновлений."""
+        items: List[Any] = []
+        if FEATURES.enabled("backup"):
+            items += self._settings_backup()
+        if has_language_choice():
+            items += self._settings_language()
+        return items + self._page_updates()
+
+    def _page_about(self) -> List[Any]:
+        """Сведения о сборке, «Что нового» для неё и «Удалить данные» в самом низу."""
+        tr = self._tr
+        unknown = tr("about_unknown")
+        parts = parse_version(__build__)
+        main = date_text = number = serial = unknown
+        if len(parts) >= 3:
+            main = f"{parts[0]}.{parts[1]}.{parts[2]}"
+        if len(parts) == 6:
+            raw_date = f"{parts[3]:08d}"
+            try:
+                date_text = datetime.strptime(raw_date, "%Y%m%d").strftime("%Y-%m-%d")
+            except ValueError:
+                date_text = raw_date
+            number, serial = str(parts[4]), str(parts[5])
+        channel = tr("about_channel_beta") if build_channel(__build__) == BUILD_CHANNEL_BETA else tr("about_channel_release")
+        rows = [
+            ("about_version", main), ("about_channel", channel), ("about_build_date", date_text),
+            ("about_build_number", number), ("about_serial", serial), ("about_build_label", as_text(__build__) or unknown),
+        ]
+        remote = getattr(self, "remote", None)
+        status_key = self._about_status_key()
+        latest = remote.latest_version() if remote is not None and status_key == "status_outdated" else ""
+        if latest:
+            rows.append(("about_latest", display_version(latest)))
+        short = {"status_ok": "about_status_passed", "status_pending": "about_status_pending"}.get(status_key, "about_status_failed")
+        rows.append(("about_status", tr(short)))
+        items: List[Any] = [Header(text=tr("about_title"))]
+        items += [Text(text=tr(key), subtext=value) for key, value in rows]
+        if short == "about_status_failed":
+            items.append(Text(text=tr("about_status_why"), icon=self._icon("msg_info"),
+                              on_click=lambda *_: self._show_status_reason(status_key)))
+        items.append(Divider(text=tr("about_note")))
+        items.append(Header(text=tr("ota_dl_changelog")))
+        lines = self._about_changelog_lines()
+        items.append(self._text_card("about_changelog", "\n".join(lines) if lines else tr("page_changelog_none")))
+        wipe = None
+        try:
+            wipe = Text(text=tr("wipe_row"), icon=self._icon("msg_delete", "msg_clear"), red=True, on_click=self._show_wipe_dialog)
+        except TypeError:
+            wipe = Text(text=tr("wipe_row"), icon=self._icon("msg_delete", "msg_clear"), on_click=self._show_wipe_dialog)
+        items += [Header(text=tr("page_data")), wipe]
+        return items
+
+    def _text_card(self, slot: str, text: str):
+        """Многострочный текст в плашке; без поддержки своих видов в SDK - обычная подпись под блоком."""
+        _TEXT_CARDS[slot] = text
+        factory = _text_card_factory(slot) if Custom is not None else None
+        if factory is not None:
+            try:
+                return Custom(factory=factory.instance.java)
+            except Exception as exc:
+                self.log(f"Prefixfy text card is not available: {exc}")
+        return Divider(text=text)
+
+    def _status_reason(self, status_key: str) -> str:
+        """Причина непройденной проверки: суть из строки статуса и пояснение, что с этим делать."""
+        tr = self._tr
+        raw = tr(status_key)
+        reason = raw.split(": ", 1)[1] if ": " in raw else raw
+        reason = reason[:1].upper() + reason[1:]
+        detail = ""
+        remote = getattr(self, "remote", None)
+        try:
+            if status_key in ("status_outdated", "status_modified", "status_beta_revoked", "status_blacklisted") and remote is not None:
+                key, kwargs = remote.notice()
+                kwargs = {name: display_version(value) if isinstance(value, str) else value for name, value in kwargs.items()}
+                detail = tr(key, **kwargs)
+            elif status_key == "status_soft":
+                detail = tr("gate_soft_subtext")
+            elif status_key == "status_integrity":
+                detail = tr("gate_verify_required_subtext")
+        except Exception as exc:
+            self.log(f"Prefixfy status reason failed: {exc}")
+        return reason + "." + ("\n\n" + detail if detail else "")
+
+    def _show_status_reason(self, status_key: str):
+        activity = self._dialog_activity()
+        if not activity:
+            return
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("about_status_why_title"))
+        builder.set_message(self._status_reason(status_key))
+        builder.set_positive_button(self._tr("welcome_ok"), lambda bld, which: bld.dismiss())
+        self._show_builder(builder)
+
+    def _about_changelog_lines(self) -> List[str]:
+        try:
+            remote = getattr(self, "remote", None)
+            notes = (remote.release_notes() if remote is not None else None) or {}
+            if not notes and same_build(self.get_setting(UPDATED_BUILD_KEY, ""), __build__):
+                raw = self.get_setting(UPDATED_NOTES_KEY, "")
+                notes = parse_changelog(json.loads(raw)) if isinstance(raw, str) and raw else {}
+            return list(changelog_for_language(notes, self.localization.language()))
+        except Exception as exc:
+            self.log(f"Prefixfy about changelog failed: {exc}")
+            return []
 
     _MEDIA_FIELDS = ("photo", "document", "video", "media", "path")
     INTERNAL_SENDS_MAX = 128
@@ -20525,10 +21303,14 @@ class PrefixfyPlugin(BasePlugin):
         self._forget_internal_send(dialog_id, text)
 
     def on_send_message_hook(self, account: int, params: Any) -> HookResult:
-        tracing = _TRACE_SINK is not None and self._debug_tracing()
-        if tracing:
-            started = time.perf_counter()
-            before = self._trace_lengths(params)
+        tracing, started, before = False, 0.0, ""
+        try:
+            tracing = _TRACE_SINK is not None and self._debug_tracing()
+            if tracing:
+                started = time.perf_counter()
+                before = self._trace_lengths(params)
+        except Exception:
+            tracing = False
         try:
             result = self._process_outgoing(account, params)
         except Exception as exc:
@@ -20536,9 +21318,12 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy send hook failed: {exc}\n{traceback.format_exc()}")
             result = HookResult()
         if tracing:
-            trace_action("send", account=account, peer=getattr(params, "peer", None), before=before,
-                         after=self._trace_lengths(params), result=result.strategy.name,
-                         ms=round((time.perf_counter() - started) * 1000, 1))
+            try:
+                trace_action("send", account=account, peer=getattr(params, "peer", None), before=before,
+                             after=self._trace_lengths(params), result=result.strategy.name,
+                             ms=round((time.perf_counter() - started) * 1000, 1))
+            except Exception:
+                pass
         return result
 
     def _debug_tracing(self) -> bool:
