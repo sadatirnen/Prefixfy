@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.2.0"
-__build__ = "BETA-60.2.0_20261206.2_126"
+__build__ = "BETA-60.2.0_20261206.3_126"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -21279,7 +21279,7 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy account target sync failed: {exc}")
         items = self._header_items()
         if self.remote.blacklisted():
-            return items + self._footer_items(with_check=True)
+            return items + self._footer_items(blacklisted=True)
         actions = self._remote_actions()
         if actions:
             items += [Divider()] + actions
@@ -21352,12 +21352,12 @@ class PrefixfyPlugin(BasePlugin):
                 self.log(f"Prefixfy header is not available: {exc}")
         return [Header(text="Prefixfy"), Text(text=version, subtext=status, icon=self._icon("msg_info"))]
 
-    def _footer_items(self, with_check: bool = False) -> List[Any]:
-        """60.2.0: безымянный раздел внизу при блокировке: «О плагине» и «Отладка» (если открыта), а в чёрном списке
-        «Проверить обновления» и «О плагине» (настройки обновлений и отладка там недоступны)."""
-        names = ("about",) if with_check else ("about", "debug")
+    def _footer_items(self, blacklisted: bool = False) -> List[Any]:
+        """60.2.0: безымянный раздел внизу при блокировке: «О плагине» (там же «Проверить обновления») и «Отладка»,
+        если открыта. В чёрном списке - только «О плагине»."""
+        names = ("about",) if blacklisted else ("about", "debug")
         specs = [spec for spec in (self._page_spec(name) for name in names) if spec]
-        return [Divider()] + (self._check_items() if with_check else []) + self._page_rows(specs)
+        return [Divider()] + self._page_rows(specs)
 
     def _page_spec(self, name: str):
         """(название, подпись, значок, построитель страницы, имя для ссылки) или None, если раздела сейчас нет."""
@@ -21447,12 +21447,10 @@ class PrefixfyPlugin(BasePlugin):
         return items + scope
 
     def _page_updates(self) -> List[Any]:
-        return ([Header(text=self._tr("section_updates"))] + self._check_items() + self._ota_auto_items()
-                + self._channel_items())
+        return [Header(text=self._tr("section_updates"))] + self._ota_auto_items() + self._channel_items()
 
     def _page_general(self) -> List[Any]:
-        """«Основные»: сначала настройки обновлений («Проверить обновления», автообновление, бета-канал), затем
-        резервное копирование и язык."""
+        """«Основные»: сначала настройки обновлений (автообновление, бета-канал), затем резервное копирование и язык."""
         items: List[Any] = self._page_updates()
         if FEATURES.enabled("backup"):
             items += self._settings_backup()
@@ -21461,7 +21459,7 @@ class PrefixfyPlugin(BasePlugin):
         return items
 
     def _page_about(self) -> List[Any]:
-        """Сведения о сборке, «Что нового» для неё и «Удалить данные» в самом низу."""
+        """60.2.0: «Проверить обновления» в самом верху, затем сведения о сборке, «Что нового» и «Удалить данные»."""
         tr = self._tr
         unknown = tr("about_unknown")
         parts = parse_version(__build__)
@@ -21487,7 +21485,7 @@ class PrefixfyPlugin(BasePlugin):
             rows.append(("about_latest", display_version(latest)))
         short = {"status_ok": "about_status_passed", "status_pending": "about_status_pending"}.get(status_key, "about_status_failed")
         rows.append(("about_status", tr(short)))
-        items: List[Any] = [Header(text=tr("about_title"))]
+        items: List[Any] = self._check_items() + [Header(text=tr("about_title"))]
         for key, value in rows:
             if key == "about_build_label":
                 items.append(Text(text=tr(key), subtext=value, on_click=self._build_label_tap))
