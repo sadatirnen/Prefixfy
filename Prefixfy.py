@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.0.0"
-__build__ = "BETA-60.0.0_20261205.6_119"
+__build__ = "BETA-60.0.0_20261205.7_119"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -446,7 +446,7 @@ class LocalizationManager:
             "section_appearance": "Оформление текста",
             "section_settings": "Настройки",
             "page_work": "Конфигурации и чаты",
-            "header_version": "версия",
+            "header_version": "Версия",
             "header_channel_release": "Стабильная",
             "header_channel_beta": "Бета",
             "header_status_latest": "Это последняя версия",
@@ -459,7 +459,6 @@ class LocalizationManager:
             "page_locked": "Раздел сейчас недоступен. Вернитесь на главную страницу настроек.",
             "page_empty": "Здесь пока ничего нет.",
             "page_failed": "Не удалось открыть раздел. Попробуйте ещё раз.",
-            "page_backup_off": "Автоматическое копирование выключено",
             "page_changelog_none": "Для этой сборки список изменений не указан.",
             "page_data": "Данные",
             "section_about": "О плагине",
@@ -868,7 +867,6 @@ class LocalizationManager:
             "account_import_all": "Ко всем аккаунтам",
             "account_import_common": "К общим (для аккаунтов без своих настроек)",
             "check_now": "Проверить сейчас",
-            "check_now_subtext": "Проверить, что сборка плагина официальная.",
             "check_started": "Проверяю…",
             "check_confirm_title": "Проверить сборку?",
             "check_confirm_body": "Что произойдёт: плагин заново скачает данные проверки (манифест, чёрный список, профиль настроек) в обход кэша и убедится, что сборка официальная. Сохранённые данные заменяются только после успешной проверки.\n\nКогда это нужно: сборку не удалось подтвердить и функции приостановлены, вы только что обновили или переустановили плагин, или статус выглядит устаревшим.\n\nЭто безопасно: настройки и конфигурации не затрагиваются. Нужен интернет. Если GitHub не отвечает, плагин повторит запрос и попробует зеркало. Если проверка всё же не пройдёт, всё останется как было.",
@@ -1013,7 +1011,7 @@ class LocalizationManager:
             "section_appearance": "Text appearance",
             "section_settings": "Settings",
             "page_work": "Configurations and chats",
-            "header_version": "version",
+            "header_version": "Version",
             "header_channel_release": "Stable",
             "header_channel_beta": "Beta",
             "header_status_latest": "This is the latest version",
@@ -1026,7 +1024,6 @@ class LocalizationManager:
             "page_locked": "This section isn’t available right now. Go back to the main settings page.",
             "page_empty": "Nothing here yet.",
             "page_failed": "Couldn’t open the section. Try again.",
-            "page_backup_off": "Automatic backups are off",
             "page_changelog_none": "No changelog was provided for this build.",
             "page_data": "Data",
             "section_about": "About",
@@ -1435,7 +1432,6 @@ class LocalizationManager:
             "account_import_all": "To all accounts",
             "account_import_common": "To shared (accounts without their own settings)",
             "check_now": "Check now",
-            "check_now_subtext": "Make sure the plugin build is official.",
             "check_started": "Checking…",
             "check_confirm_title": "Check the build?",
             "check_confirm_body": "What happens: the plugin downloads the verification data (manifest, blacklist, settings profile) again, bypassing the cache, and makes sure the build is official. Saved data is replaced only after a successful check.\n\nWhen you need it: the build couldn’t be confirmed and features are paused, you have just updated or reinstalled the plugin, or the status looks out of date.\n\nIt’s safe: settings and configurations are not touched. Internet is required. If GitHub doesn’t respond, the plugin retries and tries a mirror. If the check still fails, everything stays as it was.",
@@ -1593,7 +1589,6 @@ class LocalizationManager:
             "page_locked": "このセクションは現在利用できません。設定のメインページに戻ってください。",
             "page_empty": "まだ何もありません。",
             "page_failed": "セクションを開けませんでした。もう一度お試しください。",
-            "page_backup_off": "自動バックアップはオフです",
             "page_changelog_none": "このビルドの変更履歴はありません。",
             "page_data": "データ",
             "section_about": "プラグインについて",
@@ -2002,7 +1997,6 @@ class LocalizationManager:
             "account_import_all": "すべてのアカウント",
             "account_import_common": "共通（独自の設定がないアカウント）",
             "check_now": "今すぐ確認",
-            "check_now_subtext": "プラグインが公式ビルドかを確認します。",
             "check_started": "確認しています…",
             "check_confirm_title": "ビルドを確認しますか？",
             "check_confirm_body": "内容：検証データ（マニフェスト、ブラックリスト、設定プロファイル）をキャッシュを使わずに再ダウンロードし、公式ビルドかを確認します。保存済みのデータは、確認に成功したときだけ置き換えられます。\n\n使う場面：ビルドを確認できず機能が停止しているとき、プラグインを更新・再インストールした直後、または状態が古いと感じたとき。\n\n安全性：設定と設定セットには影響しません。インターネットが必要です。GitHub が応答しない場合は再試行し、ミラーも試します。それでも失敗した場合は、何も変わりません。",
@@ -2160,7 +2154,6 @@ class LocalizationManager:
             "page_locked": "지금은 이 섹션을 사용할 수 없습니다. 설정의 메인 페이지로 돌아가세요.",
             "page_empty": "아직 아무것도 없습니다.",
             "page_failed": "섹션을 열지 못했습니다. 다시 시도하세요.",
-            "page_backup_off": "자동 백업이 꺼져 있습니다",
             "page_changelog_none": "이 빌드의 변경 사항이 없습니다.",
             "page_data": "데이터",
             "section_about": "플러그인 정보",
@@ -2569,7 +2562,6 @@ class LocalizationManager:
             "account_import_all": "모든 계정",
             "account_import_common": "공용 (전용 설정이 없는 계정)",
             "check_now": "지금 확인",
-            "check_now_subtext": "플러그인이 공식 빌드인지 확인합니다.",
             "check_started": "확인하는 중…",
             "check_confirm_title": "빌드를 확인할까요?",
             "check_confirm_body": "하는 일: 검증 데이터(매니페스트, 블랙리스트, 설정 프로필)를 캐시를 거치지 않고 다시 내려받아 공식 빌드인지 확인합니다. 저장된 데이터는 확인에 성공했을 때만 바뀝니다.\n\n필요한 경우: 빌드를 확인하지 못해 기능이 중지되었을 때, 플러그인을 방금 업데이트하거나 다시 설치했을 때, 상태가 오래된 것처럼 보일 때.\n\n안전한가요: 설정과 구성은 건드리지 않습니다. 인터넷이 필요합니다. GitHub가 응답하지 않으면 다시 시도하고 미러도 사용해 봅니다. 그래도 실패하면 아무것도 바뀌지 않습니다.",
@@ -2714,7 +2706,7 @@ class LocalizationManager:
             "section_appearance": "Apparence du texte",
             "section_settings": "Réglages",
             "page_work": "Configurations et discussions",
-            "header_version": "version",
+            "header_version": "Version",
             "header_channel_release": "Stable",
             "header_channel_beta": "Bêta",
             "header_status_latest": "C’est la dernière version",
@@ -2727,7 +2719,6 @@ class LocalizationManager:
             "page_locked": "Cette section n’est pas disponible pour le moment. Revenez à la page principale des réglages.",
             "page_empty": "Rien ici pour l’instant.",
             "page_failed": "Impossible d’ouvrir la section. Réessayez.",
-            "page_backup_off": "Les sauvegardes automatiques sont désactivées",
             "page_changelog_none": "Aucune liste de changements pour cette version.",
             "page_data": "Données",
             "section_about": "À propos",
@@ -3136,7 +3127,6 @@ class LocalizationManager:
             "account_import_all": "À tous les comptes",
             "account_import_common": "Aux réglages partagés (comptes sans réglages propres)",
             "check_now": "Vérifier maintenant",
-            "check_now_subtext": "S’assurer que la version du plugin est officielle.",
             "check_started": "Vérification…",
             "check_confirm_title": "Vérifier la version ?",
             "check_confirm_body": "Ce qui se passe : le plugin télécharge à nouveau les données de vérification (manifeste, liste noire, profil de réglages) sans passer par le cache et s’assure que le build est officiel. Les données enregistrées ne sont remplacées qu’après une vérification réussie.\n\nQuand l’utiliser : le build n’a pas pu être confirmé et les fonctions sont suspendues, vous venez de mettre à jour ou de réinstaller le plugin, ou le statut semble périmé.\n\nC’est sans risque : les réglages et configurations ne sont pas touchés. Internet est requis. Si GitHub ne répond pas, le plugin réessaie puis essaie un miroir. Si la vérification échoue malgré tout, rien ne change.",
@@ -5798,6 +5788,119 @@ def _build_snow(context, width: int, height: int, provider=None):
     return frame
 
 
+_HEADER_ICON_RETRIES = [0]
+
+
+def _header_icon_document(account):
+    """Стикер из __icon__ («набор/номер»). Набор берётся из кэша клиента; если его там нет, клиент начинает
+    загрузку, а шапка перерисовывается чуть позже (не больше трёх раз)."""
+    name, _sep, index = as_text(__icon__).rpartition("/")
+    if not name or not index.isdigit():
+        return None, None
+    controller = find_class("org.telegram.messenger.MediaDataController").getInstance(int(account or 0))
+    sticker_set = None
+    try:
+        sticker_set = controller.getStickerSetByName(name)
+    except Exception:
+        sticker_set = None
+    if sticker_set is None:
+        try:
+            short_name = find_class("org.telegram.tgnet.TLRPC$TL_inputStickerSetShortName")()
+            short_name.short_name = name
+            sticker_set = controller.getStickerSet(short_name, False)
+        except Exception:
+            sticker_set = None
+    if sticker_set is None:
+        if _HEADER_ICON_RETRIES[0] < 3:
+            _HEADER_ICON_RETRIES[0] += 1
+            plugin = _HEADER_TEXT.get("plugin")
+            plugin = plugin() if callable(plugin) else None
+            if plugin is not None:
+                try:
+                    plugin.reload_settings_ui(2500)
+                except Exception:
+                    pass
+        return None, None
+    _HEADER_ICON_RETRIES[0] = 0
+    documents = sticker_set.documents
+    position = int(index)
+    if documents is None or position >= int(documents.size()):
+        return None, None
+    return documents.get(position), sticker_set
+
+
+def _header_icon(context, account, size: int):
+    """Иконка плагина между гирляндой и названием - тот же стикер, что в списке плагинов. Углы скругляются, как у
+    иконок приложений: у сплошной квадратной иконки они станут круглыми, у прозрачного стикера это незаметно."""
+    try:
+        document, sticker_set = _header_icon_document(account)
+        if document is None:
+            return None
+        message_class = find_class("org.telegram.messenger.MessageObject")
+        location = find_class("org.telegram.messenger.ImageLocation").getForDocument(document)
+        image = find_class("org.telegram.ui.Components.BackupImageView")(context)
+        try:
+            image.setAspectFit(True)
+        except Exception:
+            pass
+        try:
+            image.setRoundRadius(int(find_class("org.telegram.messenger.AndroidUtilities").dp(size * 0.24)))
+        except Exception:
+            pass
+        try:
+            animated = bool(message_class.isAnimatedStickerDocument(document, True))
+        except Exception:
+            animated = False
+        image.setImage(location, f"{size}_{size}", "tgs" if animated else "webp", None, sticker_set)
+        return image
+    except Exception:
+        return None
+
+
+_TEXT_CARDS: Dict[str, str] = {}
+_TEXT_CARD_VIEWS: "OrderedDict[int, Tuple[str, Any]]" = OrderedDict()
+_TEXT_CARD_FACTORIES: Dict[str, Any] = {}
+
+
+def _text_card_factory(slot: str):
+    """60.0.0: многострочный текст в плашке, как у обычных пунктов (строка настроек обрезает текст до одной
+    строки). Текст берётся из _TEXT_CARDS[slot] при создании и при каждой привязке вида."""
+    if SimpleSettingFactory is None:
+        return None
+    if slot in _TEXT_CARD_FACTORIES:
+        return _TEXT_CARD_FACTORIES[slot]
+
+    def create(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
+        view = find_class("android.widget.TextView")(context)
+        try:
+            dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+            view.setPadding(dp(21), dp(14), dp(21), dp(14))
+            view.setTextSize(find_class("android.util.TypedValue").COMPLEX_UNIT_SP, 15.0)
+            view.setLineSpacing(0.0, 1.15)
+            view.setTextColor(_theme_int(("key_windowBackgroundWhiteBlackText",), resources_provider, 0xFF000000))
+        except Exception:
+            pass
+        view.setText(_TEXT_CARDS.get(slot, ""))
+        _TEXT_CARD_VIEWS[int(view.hashCode())] = (slot, view)
+        while len(_TEXT_CARD_VIEWS) > 8:
+            _TEXT_CARD_VIEWS.popitem(last=False)
+        return view
+
+    def bind(view, item=None, divider=None, adapter=None, list_view=None):
+        try:
+            found = _TEXT_CARD_VIEWS.get(int(view.hashCode()))
+            view.setText(_TEXT_CARDS.get(found[0] if found else slot, ""))
+        except Exception:
+            pass
+
+    try:
+        factory = SimpleSettingFactory(create, bind, is_clickable=False)
+    except TypeError:
+        factory = SimpleSettingFactory(create, bind)
+    _TEXT_CARD_FACTORIES[slot] = factory
+    return factory
+
+
 def _header_label(context, text: str, size: float, color: int, bold: bool = False):
     view = find_class("android.widget.TextView")(context)
     view.setText(text)
@@ -5839,6 +5942,13 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
             header.addView(_build_garland(context, full_width - dp(32), resources_provider), lparams(-1, dp(56)))
         except Exception:
             pass
+        icon = _header_icon(context, current_account, 84)
+        if icon is not None:
+            icon_params = lparams(dp(84), dp(84))
+            icon_params.gravity = find_class("android.view.Gravity").CENTER_HORIZONTAL
+            icon_params.topMargin = dp(4)
+            icon_params.bottomMargin = dp(8)
+            header.addView(icon, icon_params)
         primary = _theme_int(("key_windowBackgroundWhiteBlackText",), resources_provider, 0xFF000000)
         secondary = _header_tone_color("muted", resources_provider)
         title = _header_label(context, _HEADER_TEXT["title"], 26.0, primary, bold=True)
@@ -19687,8 +19797,7 @@ class PrefixfyPlugin(BasePlugin):
     def _check_items(self) -> List[Any]:
         return [
             Text(
-                text=self._tr("check_now"), subtext=self._tr("check_now_subtext"),
-                icon=self._icon("msg_retry"), on_click=self._check_now,
+                text=self._tr("check_now"), icon=self._icon("msg_retry"), on_click=self._check_now,
             ),
         ]
 
@@ -20409,7 +20518,7 @@ class PrefixfyPlugin(BasePlugin):
 
     def _header_items(self) -> List[Any]:
         version, status, tone = self._header_state()
-        _HEADER_TEXT.update(title="Prefixfy", version=version, status=status, tone=tone)
+        _HEADER_TEXT.update(title="Prefixfy", version=version, status=status, tone=tone, plugin=weakref.ref(self))
         factory = header_factory() if Custom is not None else None
         if factory is not None:
             try:
@@ -20427,17 +20536,15 @@ class PrefixfyPlugin(BasePlugin):
         tr = self._tr
         try:
             if name == "appearance":
-                mask = as_text(self.settings.get("mask")).replace("\n", " ").strip()
-                return (tr("section_appearance"), mask[:48] or None, self._icon("msg_customize", "msg_edit"),
+                return (tr("section_appearance"), None, self._icon("msg_customize", "msg_edit"),
                         self._settings_appearance, "appearance")
             if name == "work":
-                return (tr("page_work"), self._configurations_subtext(), self._icon("msg_folders", "msg_list"),
+                return (tr("page_work"), None, self._icon("msg_folders", "msg_list"),
                         self._page_work, "work")
             if name == "backup":
                 if not FEATURES.enabled("backup"):
                     return None
-                subtext = self._backup_status() if self.backup.enabled() else tr("page_backup_off")
-                return (tr("section_backup"), subtext, self._icon("msg_archive", "msg_saved"), self._settings_backup, "backup")
+                return (tr("section_backup"), None, self._icon("msg_archive", "msg_saved"), self._settings_backup, "backup")
             if name == "updates":
                 return (tr("section_updates"), None, self._icon("msg_download", "msg_retry"), self._page_updates, "updates")
             if name == "language":
@@ -20502,17 +20609,6 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy page {alias} failed: {exc}")
             return [Divider(text=tr("page_failed"))]
 
-    def _configurations_subtext(self) -> Optional[str]:
-        try:
-            configs = self.configurations
-            names = configs.selector_display_items()
-            if len(configs.selector_ids()) >= 2:
-                index = configs.selector_display_index()
-                if 0 <= index < len(names):
-                    return as_text(names[index])
-        except Exception as exc:
-            self.log(f"Prefixfy configurations subtext failed: {exc}")
-        return None
 
     def _page_work(self) -> List[Any]:
         """«Конфигурации и чаты»: конфигурации и расписание, аккаунты (если их несколько), затем где работает плагин -
@@ -20561,7 +20657,7 @@ class PrefixfyPlugin(BasePlugin):
         items.append(Divider(text=tr("about_note")))
         items.append(Header(text=tr("ota_dl_changelog")))
         lines = self._about_changelog_lines()
-        items.append(Divider(text="\n".join(lines) if lines else tr("page_changelog_none")))
+        items.append(self._text_card("about_changelog", "\n".join(lines) if lines else tr("page_changelog_none")))
         wipe = None
         try:
             wipe = Text(text=tr("wipe_row"), icon=self._icon("msg_delete", "msg_clear"), red=True, on_click=self._show_wipe_dialog)
@@ -20569,6 +20665,17 @@ class PrefixfyPlugin(BasePlugin):
             wipe = Text(text=tr("wipe_row"), icon=self._icon("msg_delete", "msg_clear"), on_click=self._show_wipe_dialog)
         items += [Header(text=tr("page_data")), wipe]
         return items
+
+    def _text_card(self, slot: str, text: str):
+        """Многострочный текст в плашке; без поддержки своих видов в SDK - обычная подпись под блоком."""
+        _TEXT_CARDS[slot] = text
+        factory = _text_card_factory(slot) if Custom is not None else None
+        if factory is not None:
+            try:
+                return Custom(factory=factory.instance.java)
+            except Exception as exc:
+                self.log(f"Prefixfy text card is not available: {exc}")
+        return Divider(text=text)
 
     def _about_changelog_lines(self) -> List[str]:
         try:
