@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.2.0"
-__build__ = "BETA-60.2.0_20261206.4_126"
+__build__ = "BETA-60.2.0_20261206.5_126"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -479,7 +479,6 @@ class LocalizationManager:
             "page_failed": "Не удалось открыть раздел. Попробуйте ещё раз.",
             "page_changelog_none": "Для этой сборки список изменений не указан.",
             "page_data": "Данные",
-            "section_about": "О плагине",
             "section_accounts": "Аккаунты",
             "section_updates": "Настройки обновлений",
             "section_cute": "Милые эффекты",
@@ -1061,7 +1060,6 @@ class LocalizationManager:
             "page_failed": "Couldn’t open the section. Try again.",
             "page_changelog_none": "No changelog was provided for this build.",
             "page_data": "Data",
-            "section_about": "About",
             "section_accounts": "Accounts",
             "section_updates": "Update settings",
             "section_cute": "Cute effects",
@@ -1643,7 +1641,6 @@ class LocalizationManager:
             "page_failed": "セクションを開けませんでした。もう一度お試しください。",
             "page_changelog_none": "このビルドの変更履歴はありません。",
             "page_data": "データ",
-            "section_about": "プラグインについて",
             "section_accounts": "アカウント",
             "section_updates": "アップデートの設定",
             "section_cute": "かわいいエフェクト",
@@ -2225,7 +2222,6 @@ class LocalizationManager:
             "page_failed": "섹션을 열지 못했습니다. 다시 시도하세요.",
             "page_changelog_none": "이 빌드의 변경 사항이 없습니다.",
             "page_data": "데이터",
-            "section_about": "플러그인 정보",
             "section_accounts": "계정",
             "section_updates": "업데이트 설정",
             "section_cute": "귀여운 효과",
@@ -2807,7 +2803,6 @@ class LocalizationManager:
             "page_failed": "Impossible d’ouvrir la section. Réessayez.",
             "page_changelog_none": "Aucune liste de changements pour cette version.",
             "page_data": "Données",
-            "section_about": "À propos",
             "section_accounts": "Comptes",
             "section_updates": "Réglages des mises à jour",
             "section_cute": "Effets mignons",
@@ -6142,6 +6137,19 @@ def _theme_is_dark() -> bool:
         return False
 
 
+def _header_fade_drawable(provider):
+    """Растворение низа картинки в текущий цвет фона темы."""
+    background = _theme_int(("key_windowBackgroundWhite", "key_windowBackgroundGray"), provider, 0xFFFFFFFF)
+    colors = [_with_alpha(background, 0x00), _with_alpha(background, 0x99), _signed_argb(background)]
+    try:
+        from java import jarray, jint
+        colors = jarray(jint)(colors)
+    except Exception:
+        pass
+    return find_class("android.graphics.drawable.GradientDrawable")(
+        find_class("android.graphics.drawable.GradientDrawable$Orientation").TOP_BOTTOM, colors)
+
+
 def _header_dim(image, dim) -> None:
     """В тёмном режиме фон шапки на 20% темнее исходного: умножение на серый 80%."""
     try:
@@ -6193,16 +6201,8 @@ def _header_background(context, root, list_view, provider):
     image_params = fparams(-1, 0)
     image_params.topMargin = -pad
     root.addView(image, 0, image_params)
-    background = _theme_int(("key_windowBackgroundWhite", "key_windowBackgroundGray"), provider, 0xFFFFFFFF)
-    gradient_class = find_class("android.graphics.drawable.GradientDrawable")
     fade = find_class("android.view.View")(context)
-    colors = [_with_alpha(background, 0x00), _with_alpha(background, 0x99), _signed_argb(background)]
-    try:
-        from java import jarray, jint
-        colors = jarray(jint)(colors)
-    except Exception:
-        pass
-    fade.setBackground(gradient_class(find_class("android.graphics.drawable.GradientDrawable$Orientation").TOP_BOTTOM, colors))
+    fade.setBackground(_header_fade_drawable(provider))
     fade_params = fparams(-1, 0)
     fade_params.gravity = find_class("android.view.Gravity").TOP
     root.addView(fade, 1, fade_params)
@@ -6303,6 +6303,9 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
             first = view.getChildAt(0)
             if first is not None and isinstance(first, find_class("android.widget.ImageView")):
                 _header_dim(first, _HEADER_TEXT.get("dim"))
+                fade = view.getChildAt(1)
+                if fade is not None:
+                    fade.setBackground(_header_fade_drawable(provider))
         except Exception:
             pass
         status.setTextColor(_header_color(_HEADER_TEXT["tone"], mode, provider))
