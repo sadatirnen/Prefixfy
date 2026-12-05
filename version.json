@@ -1,29 +1,12 @@
 {
-  "changelog": {
-    "en": [
-      "\u25cf 60.0.0 Release Candidate Beta"
-    ],
-    "fr": [
-      "\u25cf 60.0.0 Release Candidate B\u00eata"
-    ],
-    "ja": [
-      "\u25cf 60.0.0 Release Candidate Beta"
-    ],
-    "ko": [
-      "\u25cf 60.0.0 Release Candidate Beta"
-    ],
-    "ru": [
-      "\u25cf 60.0.0 Release Candidate Beta"
-    ]
-  },
   "channel": "beta",
   "file": "Prefixfy.py",
   "format": 1,
-  "issued_at": 1796475306,
-  "serial": 119,
-  "sha256": "241e904b5d2b0adc4087d69e32f00b371b84c84eecc5550ef3f2d3774cbe3ad3",
-  "sha512": "470ab7b468842c06342dfd8711b80f312e7a845573964f0817a9fbb19897c365d9e5b10069d854a8c72a9f480fae9052897fcdf9aec5230639fd23cf06d512fa",
-  "signature": "Ag5ijd35J1jPRvdQOcQcZ4flUneXsbjVr6PQKWaH27M25YEZ4n6b5/vgiCycEDbugC04Rz0NnLyXVneBrU1bDYDHZmH0T3K3u1ED9h5whNvjM6IuT+efaLXmK86Cq3ub2/6l6to8BJw6Wqp4POB9D0uOvZCjucDQ8qwCz/rOiJbHDWkBAM/jzo62mquBtxnVWB6NeR/BWdNnKf0WTcIgfxaXLWwExRd7+hHkGSg2vCZu+hRNxmN+IMcKUg6bIj+SZIO/K71z31VO+sNBU9BKFsSsH54vYo8Gk2GNuh0uivkb1W7cUsgcO/lFf5orCV4Dh3jMLgkfJECAABKStJIn2O84HFFr8zoch7vFErux9CsHcIjqNdGru3lnts5fZY+JNezelpK/4J+4viyRPjkbw452On4yjkIVGOhN/1fSDN9TfZnsp0NaZOEFYUSMVwdwH0QB11kqjYgFL7TaYObQ3M93QZtmJNZ3VcCmzXZVsjv5+13VJCi5hNliCJDIIKe2",
-  "size": 1135400,
-  "version": "BETA-60.0.0_20261205.10_119"
+  "issued_at": 1796484996,
+  "serial": 124,
+  "sha256": "dfd27560081486cc5eb06db9319de83fd0df0e5032940a96aaab89edeff42401",
+  "sha512": "a468a53c38632789452705d188dda24668e4c8a83f0265e26d919534788d45ead0cc792ac6ab00326fdb1d44560e117d7712a8cea5408ea130f222dd236d6bcd",
+  "signature": "Qaf9gFE4Rwm0gAd3ckOKlBt23LjiyFk6xQ3MV5PqT8or5JY7iPg2k+9bOIZigYywRTuz3BAO1SjAHaePfutDZ15heAvcZw52H9n8iwdvc1u0kETDdmBJbeW6aAO6h1gfn8/N09QdNRTtRWNQpsLvBg6vyVHxbY2hRmD2bBy3MvqVtzwndCowYc2o/PiMJx9ekFk/TvCwj/zMf0YMtPNA7ru3zEErpYtt1ngk8e6kMKCsmhCH8hPVv/Dgeo+7hmQDPgHqTd9xM6DjcYNURUOWIE8SDsgpFB/lM9A9QT5ZYTjCQC7cFv2q29biNHxK90nhgEyOQhy6ZPeiyzUG3w7WdRiPFfl+JOscuWdazoWNsEiC/qWXGXQhxosxYnVuoJU66cvrBtcpyn+JV5BO+KCEDRBoEzuzNJ8VJA5rfxIA7Iogt1f+fr+BLgfEXk98ZNUo0TXo6eTI0CJ4AreO6F/wkXZirS4EXfdcYvafQiWe+pIo1Ilmnrnl2osD8B3Nc6XY",
+  "size": 1153057,
+  "version": "BETA-60.1.0_20261205.11_124"
 }

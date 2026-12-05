@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-60.0.0"
-__build__ = "BETA-60.0.0_20261205.10_119"
+__version__ = "BETA-60.1.0"
+__build__ = "BETA-60.1.0_20261205.11_124"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -117,6 +117,15 @@ MANIFEST_FILE = "version.json"
 MANIFEST_FORMAT = 1
 MANIFEST_DOMAIN = b"Prefixfy-manifest-v1\n"
 FLAGS_FILE = "flags.json"
+HEADER_FILE = "header.json"
+HEADER_FORMAT = 1
+HEADER_DOMAIN = b"Prefixfy-header-v1\n"
+HEADER_MAX_BYTES = 16 * 1024
+HEADER_IMAGE_MAX = 4 * 1024 * 1024
+HEADER_IMAGE_RE = re.compile(r"[A-Za-z0-9._\-]{1,80}\.(?:png|webp|jpe?g)", re.I)
+HEADER_CACHE_IMAGE = ".pfx_header_image"
+HEADER_CACHE_BG = ".pfx_header_bg.jpg"
+HEADER_CACHE_META = ".pfx_header.json"
 FLAGS_FORMAT = 1
 FLAGS_DOMAIN = b"Prefixfy-flags-v1\n"
 FLAGS_CACHE_FILE = ".pfx_profile"
@@ -5716,20 +5725,11 @@ def _header_forget(entry):
 
 
 def header_release():
-    """Выгрузка плагина: все анимации шапки останавливаются, виды и фабрики отпускаются."""
-    global _HEADER_FACTORY
+    """Выгрузка плагина: анимации шапки останавливаются, ссылки на виды отпускаются. Фабрики своих видов SDK
+    снимает сам при выгрузке; ранний release() мог бы сломать ещё открытый экран настроек."""
     while _HEADER_VIEWS:
         _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
     _TEXT_CARD_VIEWS.clear()
-    for factory in [_HEADER_FACTORY] + list(_TEXT_CARD_FACTORIES.values()):
-        if factory is None:
-            continue
-        try:
-            factory.release()
-        except Exception:
-            pass
-    _HEADER_FACTORY = None
-    _TEXT_CARD_FACTORIES.clear()
 
 
 def _header_pause_on_detach(root, animators):
@@ -5902,19 +5902,22 @@ def _header_float(view, prop: str, start: float, finish: float, duration: int, d
     _ANIM_COLLECT.append(animator)
 
 
-def _build_snow(context, width: int, height: int, provider=None):
+def _build_snow(context, width: int, height: int, provider=None, light=None):
     """60.0.0: падающий снег на фоне шапки: снежинки разного размера падают с разной скоростью и покачиваются.
-    На светлой теме снег голубовато-серый, на тёмной - белый."""
+    60.1.0: на светлом фоне снег голубой и плотнее (полупрозрачный голубой на светлом фоне выглядел серым),
+    на тёмном - белый."""
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     frame_class = find_class("android.widget.FrameLayout")
     params_class = find_class("android.widget.FrameLayout$LayoutParams")
     frame = frame_class(context)
     frame.setClipChildren(True)
-    base = 0xFF9DB9D6 if _header_is_light(provider) else 0xFFFFFFFF
+    light = _header_is_light(provider) if light is None else bool(light)
+    base = 0xFF4FA3F7 if light else 0xFFFFFFFF
+    low, high = (0xB0, 0xF5) if light else (0x70, 0xE0)
     rng = random.Random(20261231)
     for _index in range(26):
         size = dp(rng.choice((3, 3, 4, 4, 5, 6)))
-        alpha = rng.randint(0x70, 0xE0)
+        alpha = rng.randint(low, high)
         flake = _header_oval(context, _with_alpha(base, alpha))
         frame.addView(flake, params_class(int(size), int(size)))
         x = rng.uniform(0, max(1, width - size))
@@ -6059,8 +6062,79 @@ def _header_label(context, text: str, size: float, color: int, bold: bool = Fals
     return view
 
 
+_HEADER_ON_IMAGE = {
+    "dark": {"primary": 0xFFFFFFFF, "secondary": 0xD9FFFFFF, "good": 0xFF8EF0A0, "bad": 0xFFFF8A80,
+             "accent": 0xFF9CC4FF, "muted": 0xD9FFFFFF, "shadow": 0x99000000},
+    "light": {"primary": 0xFF141414, "secondary": 0xCC1F1F1F, "good": 0xFF1B7F2C, "bad": 0xFFC62828,
+              "accent": 0xFF1E5FB5, "muted": 0xB31F1F1F, "shadow": 0x66FFFFFF},
+}
+
+
+def _header_color(role: str, mode, provider=None) -> int:
+    """Цвет текста шапки: на картинке - по её яркости (светлый текст на тёмной и наоборот), без картинки - тема."""
+    if mode in _HEADER_ON_IMAGE:
+        return _signed_argb(_HEADER_ON_IMAGE[mode][role])
+    if role == "primary":
+        return _theme_int(("key_windowBackgroundWhiteBlackText",), provider, 0xFF000000)
+    if role == "secondary":
+        return _header_tone_color("muted", provider)
+    return _header_tone_color(role, provider)
+
+
+def _header_shadow(view, mode):
+    if mode not in _HEADER_ON_IMAGE:
+        return
+    try:
+        dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+        view.setShadowLayer(float(dp(6)), 0.0, float(dp(1)), _signed_argb(_HEADER_ON_IMAGE[mode]["shadow"]))
+    except Exception:
+        pass
+
+
+def _header_background(context, root, list_view, provider):
+    """60.1.0: фоновая картинка шапки. Поднимается под прозрачную панель экрана на высоту верхнего отступа списка,
+    внизу размыта (запечено заранее) и плавно растворяется в цвет фона темы. Возвращает режим текста или None."""
+    mode = _HEADER_TEXT.get("image_mode")
+    if mode not in _HEADER_ON_IMAGE:
+        return None
+    bitmap = header_background_bitmap()
+    if bitmap is None:
+        return None
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    fparams = find_class("android.widget.FrameLayout$LayoutParams")
+    pad = 0
+    if list_view is not None:
+        try:
+            pad = max(0, int(list_view.getPaddingTop()))
+            list_view.setClipChildren(False)
+        except Exception:
+            pad = 0
+    root.setClipChildren(False)
+    image = find_class("android.widget.ImageView")(context)
+    image.setScaleType(find_class("android.widget.ImageView$ScaleType").CENTER_CROP)
+    image.setImageBitmap(bitmap)
+    image_params = fparams(-1, -1)
+    image_params.topMargin = -pad
+    root.addView(image, 0, image_params)
+    background = _theme_int(("key_windowBackgroundWhite", "key_windowBackgroundGray"), provider, 0xFFFFFFFF)
+    gradient_class = find_class("android.graphics.drawable.GradientDrawable")
+    fade = find_class("android.view.View")(context)
+    colors = [_with_alpha(background, 0x00), _with_alpha(background, 0x99), _signed_argb(background)]
+    try:
+        from java import jarray, jint
+        colors = jarray(jint)(colors)
+    except Exception:
+        pass
+    fade.setBackground(gradient_class(find_class("android.graphics.drawable.GradientDrawable$Orientation").TOP_BOTTOM, colors))
+    fade_params = fparams(-1, dp(100))
+    fade_params.gravity = find_class("android.view.Gravity").BOTTOM
+    root.addView(fade, 1, fade_params)
+    return mode
+
+
 def _create_header_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
-    """Шапка главной страницы: снег на фоне, гирлянда, «Prefixfy», «версия X.Y.Z • канал» и статус проверки сборки."""
+    """Шапка главной страницы: фоновая картинка (если есть), снег, гирлянда, иконка, «Prefixfy», «Версия X.Y.Z •
+    канал» и статус проверки. Гирлянда и снег включаются флагами функций header_garland и header_snow."""
     del _ANIM_COLLECT[:]
     try:
         dp = find_class("org.telegram.messenger.AndroidUtilities").dp
@@ -6071,19 +6145,30 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
         root = frame_class(context)
         root.setClipChildren(True)
         full_width = int(context.getResources().getDisplayMetrics().widthPixels)
+        mode = None
         try:
-            root.addView(_build_snow(context, full_width, dp(172), resources_provider), fparams(-1, -1))
+            mode = _header_background(context, root, list_view, resources_provider)
         except Exception:
-            pass
+            mode = None
+        if FEATURES.on("header_snow"):
+            try:
+                snow_light = None if mode is None else mode == "light"
+                root.addView(_build_snow(context, full_width, dp(200 if mode else 172), resources_provider, snow_light),
+                             fparams(-1, -1))
+            except Exception:
+                pass
         header = linear_class(context)
         header.setOrientation(linear_class.VERTICAL)
-        header.setPadding(dp(16), dp(6), dp(16), dp(18))
+        header.setPadding(dp(16), dp(6), dp(16), dp(64 if mode else 18))
         header.setClipChildren(False)
         root.addView(header, fparams(-1, -2))
-        try:
-            header.addView(_build_garland(context, full_width - dp(32), resources_provider), lparams(-1, dp(56)))
-        except Exception:
-            pass
+        if FEATURES.on("header_garland"):
+            try:
+                header.addView(_build_garland(context, full_width - dp(32), resources_provider), lparams(-1, dp(56)))
+            except Exception:
+                pass
+        else:
+            header.setPadding(dp(16), dp(16), dp(16), dp(64 if mode else 18))
         icon = _header_icon(context, current_account, 84)
         if icon is not None:
             icon_params = lparams(dp(84), dp(84))
@@ -6091,11 +6176,12 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
             icon_params.topMargin = dp(4)
             icon_params.bottomMargin = dp(8)
             header.addView(icon, icon_params)
-        primary = _theme_int(("key_windowBackgroundWhiteBlackText",), resources_provider, 0xFF000000)
-        secondary = _header_tone_color("muted", resources_provider)
-        title = _header_label(context, _HEADER_TEXT["title"], 26.0, primary, bold=True)
-        version = _header_label(context, _HEADER_TEXT["version"], 15.0, secondary)
-        status = _header_label(context, _HEADER_TEXT["status"], 15.0, _header_tone_color(_HEADER_TEXT["tone"], resources_provider))
+        title = _header_label(context, _HEADER_TEXT["title"], 26.0, _header_color("primary", mode, resources_provider), bold=True)
+        version = _header_label(context, _HEADER_TEXT["version"], 15.0, _header_color("secondary", mode, resources_provider))
+        status = _header_label(context, _HEADER_TEXT["status"], 15.0,
+                               _header_color(_HEADER_TEXT["tone"], mode, resources_provider))
+        for label in (title, version, status):
+            _header_shadow(label, mode)
         header.addView(title, lparams(-1, -2))
         spaced = lparams(-1, -2)
         spaced.topMargin = dp(6)
@@ -6110,7 +6196,7 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
         previous = _HEADER_VIEWS.pop(key, None)
         if previous is not None:
             _header_forget(previous)
-        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch)
+        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode)
         while len(_HEADER_VIEWS) > _HEADER_KEEP:
             _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
         return root
@@ -6132,9 +6218,10 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
         if found is None:
             return
         version, status, provider = found[:3]
+        mode = found[5] if len(found) > 5 else None
         version.setText(_HEADER_TEXT["version"])
         status.setText(_HEADER_TEXT["status"])
-        status.setTextColor(_header_tone_color(_HEADER_TEXT["tone"], provider))
+        status.setTextColor(_header_color(_HEADER_TEXT["tone"], mode, provider))
     except Exception:
         pass
 
@@ -6166,6 +6253,138 @@ def header_factory():
     if _HEADER_FACTORY is None and SimpleSettingFactory is not None:
         _HEADER_FACTORY = _make_factory(_create_header_view, _bind_header_view, is_clickable=False, is_shadow=True)
     return _HEADER_FACTORY
+
+
+def header_image_meta() -> Dict[str, Any]:
+    try:
+        with open(_plugins_path(HEADER_CACHE_META), encoding="utf-8") as handle:
+            data = json.load(handle)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def header_image_clear(log=None):
+    for name in (HEADER_CACHE_IMAGE, HEADER_CACHE_BG, HEADER_CACHE_META):
+        discard_file(_plugins_path(name))
+    _HEADER_BG_CACHE.clear()
+    if log is not None:
+        log("Prefixfy header image removed")
+
+
+def _signed_color(value: int) -> int:
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def compose_header_background(source: str, target: str) -> float:
+    """60.1.0: фон шапки один раз при скачивании: картинка не шире 1440 px, а нижняя часть размывается всё
+    сильнее к краю - три копии с нарастающим размытием (уменьшение и обратное увеличение с фильтрацией,
+    работает на всех версиях Android), каждая проявляется своей маской-градиентом. Возвращает яркость зоны
+    текста (0..1), по ней шапка выбирает светлый или тёмный текст."""
+    factory = find_class("android.graphics.BitmapFactory")
+    bitmap_class = find_class("android.graphics.Bitmap")
+    config = find_class("android.graphics.Bitmap$Config").ARGB_8888
+    canvas_class = find_class("android.graphics.Canvas")
+    paint_class = find_class("android.graphics.Paint")
+    gradient_class = find_class("android.graphics.LinearGradient")
+    tile = find_class("android.graphics.Shader$TileMode").CLAMP
+    xfer = find_class("android.graphics.PorterDuffXfermode")
+    mode = find_class("android.graphics.PorterDuff$Mode")
+    options_class = find_class("android.graphics.BitmapFactory$Options")
+    bounds = options_class()
+    bounds.inJustDecodeBounds = True
+    factory.decodeFile(source, bounds)
+    if bounds.outWidth <= 0 or bounds.outHeight <= 0:
+        raise ValueError("header image cannot be decoded")
+    options = options_class()
+    sample = 1
+    while bounds.outWidth // (sample * 2) >= 1080:
+        sample *= 2
+    options.inSampleSize = sample
+    decoded = factory.decodeFile(source, options)
+    if decoded is None:
+        raise ValueError("header image cannot be decoded")
+    width, height = int(decoded.getWidth()), int(decoded.getHeight())
+    if width > 1440:
+        height = max(1, int(height * 1440 / width))
+        width = 1440
+        decoded = bitmap_class.createScaledBitmap(decoded, width, height, True)
+    result = decoded.copy(config, True)
+    canvas = canvas_class(result)
+    for factor, start in ((6, 0.58), (14, 0.70), (28, 0.82)):
+        small = bitmap_class.createScaledBitmap(decoded, max(1, width // factor), max(1, height // factor), True)
+        blurred = bitmap_class.createScaledBitmap(small, width, height, True)
+        layer = bitmap_class.createBitmap(width, height, config)
+        layer_canvas = canvas_class(layer)
+        layer_canvas.drawBitmap(blurred, 0.0, 0.0, None)
+        mask = paint_class()
+        mask.setShader(gradient_class(0.0, float(height * start), 0.0, float(height * min(1.0, start + 0.16)),
+                                      _signed_color(0x00000000), _signed_color(0xFF000000), tile))
+        mask.setXfermode(xfer(mode.DST_IN))
+        layer_canvas.drawRect(0.0, 0.0, float(width), float(height), mask)
+        canvas.drawBitmap(layer, 0.0, 0.0, None)
+        for temporary in (small, blurred, layer):
+            try:
+                temporary.recycle()
+            except Exception:
+                pass
+    tiny = bitmap_class.createScaledBitmap(result, 12, 16, True)
+    total = count = 0.0
+    for y in range(3, 12):
+        for x in range(12):
+            color = int(tiny.getPixel(x, y)) & 0xFFFFFF
+            total += (0.299 * ((color >> 16) & 0xFF) + 0.587 * ((color >> 8) & 0xFF) + 0.114 * (color & 0xFF)) / 255.0
+            count += 1
+    stream = find_class("java.io.FileOutputStream")(target + ".tmp")
+    try:
+        result.compress(find_class("android.graphics.Bitmap$CompressFormat").JPEG, 90, stream)
+        stream.flush()
+    finally:
+        stream.close()
+    os.replace(target + ".tmp", target)
+    for temporary in (tiny, result, decoded):
+        try:
+            temporary.recycle()
+        except Exception:
+            pass
+    return total / count if count else 0.5
+
+
+_HEADER_BG_CACHE: Dict[str, Any] = {}
+
+
+def header_background_bitmap():
+    """Готовый фон шапки (декодируется один раз, пока файл не сменился). None - картинки нет."""
+    path = _plugins_path(HEADER_CACHE_BG)
+    try:
+        stamp = os.path.getmtime(path)
+    except OSError:
+        _HEADER_BG_CACHE.clear()
+        return None
+    if _HEADER_BG_CACHE.get("stamp") != stamp:
+        bitmap = find_class("android.graphics.BitmapFactory").decodeFile(path)
+        if bitmap is None:
+            return None
+        _HEADER_BG_CACHE.clear()
+        _HEADER_BG_CACHE.update(stamp=stamp, bitmap=bitmap)
+    return _HEADER_BG_CACHE.get("bitmap")
+
+
+def _guard_hook(handler, name: str, log=None):
+    """Обработчик перехвата метода клиента: его ошибка пишется в журнал и не уходит в перехваченный метод."""
+    def guarded(param):
+        try:
+            return handler(param)
+        except Exception as exc:
+            if log is not None:
+                try:
+                    log(f"Prefixfy hook {name} failed: {exc}")
+                except Exception:
+                    pass
+            return None
+
+    return guarded
 
 
 def _traced(event: str, label, fn, **extra):
@@ -6238,6 +6457,9 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "lang_fr": True,
     "debug": False,
     "beta_channel": False,
+    "header_image": True,
+    "header_garland": True,
+    "header_snow": True,
     "backup": True,
     "export_any_chat": True,
     "backup_full": True,
@@ -13130,6 +13352,27 @@ def verify_manifest(raw: bytes, expected: str = BUILD_CHANNEL_RELEASE) -> Dict[s
     }
 
 
+def verify_header(raw: bytes) -> Dict[str, Any]:
+    """60.1.0: подписанное описание фоновой картинки шапки (header.json): имя файла, размер, sha256 и свой
+    счётчик. Отдельно от манифеста, чтобы менять картинку без выпуска новой сборки."""
+    signed, body = _verify_signed(raw, HEADER_DOMAIN, "header")
+    if _manifest_int(body, "format") != HEADER_FORMAT:
+        raise ValueError("unsupported header format")
+    _check_issued_at(_manifest_int(body, "issued_at"), "header")
+    serial = _manifest_int(body, "serial")
+    name = as_text(body.get("file"))
+    if not HEADER_IMAGE_RE.fullmatch(name):
+        raise ValueError("header: bad image name")
+    size = _manifest_int(body, "size")
+    if not 0 < size <= HEADER_IMAGE_MAX:
+        raise ValueError("header: bad image size")
+    sha256 = as_text(body.get("sha256")).lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", sha256):
+        raise ValueError("header: bad sha256")
+    digest = hashlib.sha256(json.dumps(signed, sort_keys=True, ensure_ascii=True).encode("utf-8")).hexdigest()
+    return {"serial": serial, "file": name, "size": size, "sha256": sha256, "digest": digest, "signed": signed}
+
+
 def verify_flags(raw: bytes) -> Dict[str, Any]:
     signed, body = _verify_signed(raw, FLAGS_DOMAIN, "flags")
     if _manifest_int(body, "format") != FLAGS_FORMAT:
@@ -13961,7 +14204,7 @@ def _self_file_digests() -> Optional[Tuple[str, str, int]]:
 _WIPE_STATE_FILES = (
     "Prefixfy_remote.json", BLACKLIST_CACHE_FILE, FLAGS_CACHE_FILE, LEGACY_FLAGS_CACHE_FILE, AUTO_STATE_FILE,
     STORE_KEY_FILE, SERIALS_FILE, KNOWN_BUILDS_FILE, OTA_STATE_FILE, LEGACY_PREV_FILE, BLACKLIST_GUARD_FILE,
-    REMOTE_BETA_CACHE_FILE, BETA_PIN_FILE,
+    REMOTE_BETA_CACHE_FILE, BETA_PIN_FILE, HEADER_CACHE_IMAGE, HEADER_CACHE_BG, HEADER_CACHE_META,
 )
 _WIPE_KEEP_ON_CLEAN = frozenset({STORE_KEY_FILE, SERIALS_FILE, KNOWN_BUILDS_FILE, OTA_STATE_FILE, BLACKLIST_GUARD_FILE})
 _WIPE_DIRS = ("Prefixfy_media", ConfigurationsManager.MEDIA_DIR_NAME, ConfigurationsManager.STORE_DIR_NAME, ACCT_DIR_NAME,
@@ -14703,7 +14946,7 @@ class RemoteControl:
         if not isinstance(raw, dict):
             return
         floor: Dict[str, Dict[str, Any]] = {}
-        for kind in ("m", "b", "f", "mb"):
+        for kind in ("m", "b", "f", "mb", "hrelease", "hbeta"):
             entry = raw.get(kind)
             if not isinstance(entry, dict):
                 continue
@@ -14837,6 +15080,10 @@ class RemoteControl:
         self._refresh_flags(fresh, bust)
         if self._beta_wanted() and self._beta is None:
             self._refresh_beta(bust)
+        try:
+            self._refresh_header(bust)
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy header image check failed: {exc}")
         self._reselect()
         if blacklist_ok:
             self._note_success()
@@ -15109,6 +15356,68 @@ class RemoteControl:
             return
         self.plugin.log(f"Prefixfy settings profile updated (serial {state['serial']})")
         self.plugin._on_features_changed()
+
+    def _header_channel(self) -> str:
+        """60.1.0: фон шапки берётся из ветки своего канала - тестировщики видят картинку из beta раньше всех."""
+        return BUILD_CHANNEL_BETA if self._beta_wanted() else BUILD_CHANNEL_RELEASE
+
+    def _refresh_header(self, bust: bool = False):
+        """header.json и картинка: подпись, счётчик против отката, размер и sha256 картинки. Картинка скачивается
+        и обрабатывается, только когда сменилась. Файла header.json нет (404) - картинка убирается."""
+        if not FEATURES.on("header_image"):
+            return
+        channel = self._header_channel()
+        tag = "h" + channel
+        meta: Dict[str, str] = {}
+        try:
+            raw = self._download(HEADER_FILE, HEADER_MAX_BYTES, etag=self._etags.get(tag, ""), bust=bust, meta=meta,
+                                 channel=channel)
+        except _NotModified:
+            return
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                self._etags.pop(tag, None)
+                if header_image_meta():
+                    header_image_clear(self.plugin.log)
+                    self._header_changed()
+            return
+        state = verify_header(raw)
+        floor = self._manifest_floor_plain(tag)
+        if floor is not None:
+            if state["serial"] < floor["serial"]:
+                raise ValueError(f"header rollback rejected ({state['serial']} < {floor['serial']})")
+            if state["serial"] == floor["serial"] and state["digest"] != floor["digest"]:
+                raise ValueError("header serial reused with different content")
+        cached = header_image_meta()
+        if cached.get("sha256") != state["sha256"] or not os.path.isfile(_plugins_path(HEADER_CACHE_BG)):
+            data = self._download(state["file"], state["size"], total_timeout=OTA_TOTAL_TIMEOUT, stop=self._unloaded,
+                                  channel=channel)
+            if len(data) != state["size"] or hashlib.sha256(data).hexdigest() != state["sha256"]:
+                raise ValueError("header image does not match header.json")
+            source = _plugins_path(HEADER_CACHE_IMAGE)
+            with open(source + ".tmp", "wb") as handle:
+                handle.write(data)
+            os.replace(source + ".tmp", source)
+            brightness = compose_header_background(source, _plugins_path(HEADER_CACHE_BG))
+            with open(_plugins_path(HEADER_CACHE_META) + ".tmp", "w", encoding="utf-8") as handle:
+                json.dump({"sha256": state["sha256"], "serial": state["serial"], "brightness": round(brightness, 4),
+                           "file": state["file"], "channel": channel}, handle)
+            os.replace(_plugins_path(HEADER_CACHE_META) + ".tmp", _plugins_path(HEADER_CACHE_META))
+            self.plugin.log(f"Prefixfy header image updated ({state['file']}, serial {state['serial']})")
+            self._header_changed()
+        if meta.get("etag"):
+            self._etags[tag] = meta["etag"]
+        self._remember(tag, state["serial"], state["digest"])
+
+    def _manifest_floor_plain(self, kind: str) -> Optional[Dict[str, Any]]:
+        entry = self._floor.get(kind)
+        return {"serial": entry["serial"], "digest": entry["digest"]} if entry else None
+
+    def _header_changed(self):
+        try:
+            self.plugin.reload_settings_ui()
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy settings refresh failed: {exc}")
 
     def _bl_hit(self, ids) -> bool:
         return bool(ids and self._bl_ids and not ids.isdisjoint(self._bl_ids))
@@ -16614,7 +16923,8 @@ class BackupManager:
             "accounts": {"enabled": bool(plugin.get_setting(ACCT_MODE_KEY, False))},
             "counters": counters,
             "backup": {"enabled": self.enabled(), "hours": self.hours(), "mode": self.mode(),
-                       "target": target, "all_configs": self.config_ids() is None, "encrypted": self.encrypted()},
+                       "target": target, "all_configs": self.config_ids() is None, "encrypted": self.encrypted(),
+                       "parts_off": [item for item in as_text(plugin.get_setting(BACKUP_PARTS_OFF_KEY, "")).split(",") if item]},
         }
 
     def build_full(self, selected, components, directory: str, password: Optional[str],
@@ -17077,6 +17387,12 @@ class BackupRestore:
                                                               BACKUP_MODE_FULL), reload_settings=False)
             if value.get("all_configs") is True:
                 backup.set_config_ids(None)
+            parts_off = value.get("parts_off")
+            if isinstance(parts_off, list):
+                known = set(backup.part_keys())
+                off = [item for item in parts_off if isinstance(item, str) and item in known][:64]
+                if any(key not in off for key in ConfigTransfer.visible_components()):
+                    plugin.set_setting(BACKUP_PARTS_OFF_KEY, ",".join(off), reload_settings=False)
             target = value.get("target")
             if isinstance(target, dict):
                 owner = target.get("owner")
@@ -17617,6 +17933,10 @@ class PrefixfyPlugin(BasePlugin):
             return None
 
     def _hook_all(self, hook_class, method_name: str, before=None, after=None):
+        """Ошибка в обработчике перехвата не уходит в метод клиента: она пишется в журнал, а метод работает дальше."""
+        log = getattr(self, "log", None)
+        before = _guard_hook(before, method_name, log) if before is not None else None
+        after = _guard_hook(after, method_name, log) if after is not None else None
         try:
             return self.hook_all_methods(hook_class, method_name, before=before, after=after)
         except TypeError:
@@ -17670,6 +17990,8 @@ class PrefixfyPlugin(BasePlugin):
         if manager_class is None:
             self.log("Prefixfy edit: ConnectionsManager not found, message editing is unavailable")
             return
+        unguarded = before
+        before = _guard_hook(unguarded, "sendRequest", self.log)
         hooks = None
         if HookFilter is not None:
             try:
@@ -17681,7 +18003,7 @@ class PrefixfyPlugin(BasePlugin):
                 hooks = None
         if not hooks:
             self.log("Prefixfy edit: Java-side hook filter unavailable, falling back to the Python check")
-            hooks = self._hook_all(manager_class, "sendRequest", before=before)
+            hooks = self._hook_all(manager_class, "sendRequest", before=unguarded)
         if not hooks:
             self.log("Prefixfy edit: hooking sendRequest failed, message editing is unavailable")
             return
@@ -19037,7 +19359,6 @@ class PrefixfyPlugin(BasePlugin):
             Header(text=tr("section_scope")),
             Text(text=tr("scope_targets"), subtext=self._scope_targets_subtext(), icon=self._icon("msg_text", "msg_info"), on_click=self._show_scope_targets_editor),
         ]
-        articles_on = FEATURES.on("articles")
         edit_on = FEATURES.on("edit_processing")
         if edit_on:
             items.append(self._switch("process_edit", tr("scope_edit"), tr("scope_edit_subtext"), "msg_edit", True))
@@ -20336,7 +20657,6 @@ class PrefixfyPlugin(BasePlugin):
 
     def _ota_auto_items(self) -> List[Any]:
         tr = self._tr
-        remote = getattr(self, "remote", None)
         icon = self._icon("msg_download", "msg_retry")
         items: List[Any] = []
         items.append(Switch(
@@ -20861,7 +21181,8 @@ class PrefixfyPlugin(BasePlugin):
 
     def create_settings(self) -> List[Any]:
         """60.0.0: главная страница с шапкой и разделы на отдельных страницах. Сон, остановка после сброса и мастер
-        настройки остаются одной страницей без украшений."""
+        настройки остаются одной страницей без украшений. 60.0.1: конфигурация синхронизируется до шапки - язык
+        плагина хранится в конфигурации, и шапка иначе бралась с языком прежней конфигурации."""
         if self._wipe_halt:
             return self._settings_wipe_halt()
         if self._dormant:
@@ -20875,6 +21196,10 @@ class PrefixfyPlugin(BasePlugin):
             wizard = self._settings_setup(self._setup_stage())
             if wizard:
                 return wizard
+        try:
+            self.configurations.sync_target()
+        except Exception as exc:
+            self.log(f"Prefixfy account target sync failed: {exc}")
         items = self._header_items()
         if self.remote.blacklisted():
             return items + self._footer_items()
@@ -20889,10 +21214,6 @@ class PrefixfyPlugin(BasePlugin):
             items += self._page_updates()
             return items + self._footer_items()
         items += self._welcome_items() + self._updated_items()
-        try:
-            self.configurations.sync_target()
-        except Exception as exc:
-            self.log(f"Prefixfy account target sync failed: {exc}")
         specs = [self._page_spec(name) for name in
                  ("general", "appearance", "work", "debug")]
         items += [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
@@ -20930,7 +21251,16 @@ class PrefixfyPlugin(BasePlugin):
 
     def _header_items(self) -> List[Any]:
         version, status, tone = self._header_state()
-        _HEADER_TEXT.update(title="Prefixfy", version=version, status=status, tone=tone, plugin=weakref.ref(self))
+        image_mode = None
+        try:
+            if FEATURES.on("header_image") and os.path.isfile(_plugins_path(HEADER_CACHE_BG)):
+                brightness = header_image_meta().get("brightness")
+                if isinstance(brightness, (int, float)) and not isinstance(brightness, bool):
+                    image_mode = "light" if brightness >= 0.58 else "dark"
+        except Exception as exc:
+            self.log(f"Prefixfy header image state failed: {exc}")
+        _HEADER_TEXT.update(title="Prefixfy", version=version, status=status, tone=tone, plugin=weakref.ref(self),
+                            image_mode=image_mode)
         factory = header_factory() if Custom is not None else None
         if factory is not None:
             try:
@@ -21285,10 +21615,14 @@ class PrefixfyPlugin(BasePlugin):
         self._forget_internal_send(dialog_id, text)
 
     def on_send_message_hook(self, account: int, params: Any) -> HookResult:
-        tracing = _TRACE_SINK is not None and self._debug_tracing()
-        if tracing:
-            started = time.perf_counter()
-            before = self._trace_lengths(params)
+        tracing, started, before = False, 0.0, ""
+        try:
+            tracing = _TRACE_SINK is not None and self._debug_tracing()
+            if tracing:
+                started = time.perf_counter()
+                before = self._trace_lengths(params)
+        except Exception:
+            tracing = False
         try:
             result = self._process_outgoing(account, params)
         except Exception as exc:
@@ -21296,9 +21630,12 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy send hook failed: {exc}\n{traceback.format_exc()}")
             result = HookResult()
         if tracing:
-            trace_action("send", account=account, peer=getattr(params, "peer", None), before=before,
-                         after=self._trace_lengths(params), result=result.strategy.name,
-                         ms=round((time.perf_counter() - started) * 1000, 1))
+            try:
+                trace_action("send", account=account, peer=getattr(params, "peer", None), before=before,
+                             after=self._trace_lengths(params), result=result.strategy.name,
+                             ms=round((time.perf_counter() - started) * 1000, 1))
+            except Exception:
+                pass
         return result
 
     def _debug_tracing(self) -> bool:
