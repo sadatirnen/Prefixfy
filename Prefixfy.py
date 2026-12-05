@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.0.0"
-__build__ = "BETA-60.0.0_20261205.9_119"
+__build__ = "BETA-60.0.0_20261205.10_119"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -2202,7 +2202,7 @@ class LocalizationManager:
             "welcome_banner": "Prefixfy를 설치해 주셔서 감사합니다!",
             "page_work": "구성과 채팅",
             "header_version": "버전",
-            "header_channel_release": "안정 버전",
+            "header_channel_release": "안정",
             "header_channel_beta": "베타",
             "header_status_latest": "최신 버전입니다",
             "header_status_update": "업데이트가 필요합니다",
@@ -5699,6 +5699,66 @@ def trace_action(event: str, **fields):
 _HEADER_TEXT = {"title": "Prefixfy", "version": "", "status": "", "tone": "muted"}
 _HEADER_VIEWS: "OrderedDict[int, Tuple[Any, Any]]" = OrderedDict()
 _HEADER_BULBS = (0xFFFFB74D, 0xFFFF6E6E, 0xFF64D8F0, 0xFFFFD54F, 0xFF7CE38B)
+_HEADER_KEEP = 3
+_ANIM_COLLECT: List[Any] = []
+
+
+def _header_forget(entry):
+    """Остановить анимации шапки, которую больше не показывают."""
+    try:
+        for animator in entry[3]:
+            try:
+                animator.cancel()
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
+def header_release():
+    """Выгрузка плагина: все анимации шапки останавливаются, виды и фабрики отпускаются."""
+    global _HEADER_FACTORY
+    while _HEADER_VIEWS:
+        _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
+    _TEXT_CARD_VIEWS.clear()
+    for factory in [_HEADER_FACTORY] + list(_TEXT_CARD_FACTORIES.values()):
+        if factory is None:
+            continue
+        try:
+            factory.release()
+        except Exception:
+            pass
+    _HEADER_FACTORY = None
+    _TEXT_CARD_FACTORIES.clear()
+
+
+def _header_pause_on_detach(root, animators):
+    """Снег и мерцание идут, только пока шапка на экране: при уходе с экрана анимации ставятся на паузу,
+    при возвращении продолжаются."""
+    try:
+        from java import dynamic_proxy
+        listener_class = find_class("android.view.View$OnAttachStateChangeListener")
+
+        class _Watch(dynamic_proxy(listener_class)):
+            def onViewAttachedToWindow(self, view):
+                for animator in animators:
+                    try:
+                        animator.resume()
+                    except Exception:
+                        pass
+
+            def onViewDetachedFromWindow(self, view):
+                for animator in animators:
+                    try:
+                        animator.pause()
+                    except Exception:
+                        pass
+
+        watch = _Watch()
+        root.addOnAttachStateChangeListener(watch)
+        return watch
+    except Exception:
+        return None
 
 
 def _signed_argb(value: int) -> int:
@@ -5759,6 +5819,7 @@ def _header_twinkle(view, low: float, high: float, duration: int, delay: int):
     animator.setRepeatCount(value_class.INFINITE)
     animator.setRepeatMode(value_class.REVERSE)
     animator.start()
+    _ANIM_COLLECT.append(animator)
 
 
 def _build_garland(context, width: int, provider=None):
@@ -5838,6 +5899,7 @@ def _header_float(view, prop: str, start: float, finish: float, duration: int, d
     except Exception:
         pass
     animator.start()
+    _ANIM_COLLECT.append(animator)
 
 
 def _build_snow(context, width: int, height: int, provider=None):
@@ -5963,7 +6025,7 @@ def _text_card_factory(slot: str):
             pass
         view.setText(_TEXT_CARDS.get(slot, ""))
         _TEXT_CARD_VIEWS[int(view.hashCode())] = (slot, view)
-        while len(_TEXT_CARD_VIEWS) > 8:
+        while len(_TEXT_CARD_VIEWS) > 4:
             _TEXT_CARD_VIEWS.popitem(last=False)
         return view
 
@@ -5974,11 +6036,9 @@ def _text_card_factory(slot: str):
         except Exception:
             pass
 
-    try:
-        factory = SimpleSettingFactory(create, bind, is_clickable=False)
-    except TypeError:
-        factory = SimpleSettingFactory(create, bind)
-    _TEXT_CARD_FACTORIES[slot] = factory
+    factory = _make_factory(create, bind, is_clickable=False)
+    if factory is not None:
+        _TEXT_CARD_FACTORIES[slot] = factory
     return factory
 
 
@@ -6001,6 +6061,7 @@ def _header_label(context, text: str, size: float, color: int, bold: bool = Fals
 
 def _create_header_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
     """Шапка главной страницы: снег на фоне, гирлянда, «Prefixfy», «версия X.Y.Z • канал» и статус проверки сборки."""
+    del _ANIM_COLLECT[:]
     try:
         dp = find_class("org.telegram.messenger.AndroidUtilities").dp
         linear_class = find_class("android.widget.LinearLayout")
@@ -6042,9 +6103,16 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
         tight = lparams(-1, -2)
         tight.topMargin = dp(2)
         header.addView(status, tight)
-        _HEADER_VIEWS[int(root.hashCode())] = (version, status, resources_provider)
-        while len(_HEADER_VIEWS) > 6:
-            _HEADER_VIEWS.popitem(last=False)
+        animators = list(_ANIM_COLLECT)
+        del _ANIM_COLLECT[:]
+        watch = _header_pause_on_detach(root, animators)
+        key = int(root.hashCode())
+        previous = _HEADER_VIEWS.pop(key, None)
+        if previous is not None:
+            _header_forget(previous)
+        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch)
+        while len(_HEADER_VIEWS) > _HEADER_KEEP:
+            _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
         return root
     except Exception:
         fallback = find_class("android.widget.TextView")(context)
@@ -6063,7 +6131,7 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
         found = _HEADER_VIEWS.get(int(view.hashCode()))
         if found is None:
             return
-        version, status, provider = found
+        version, status, provider = found[:3]
         version.setText(_HEADER_TEXT["version"])
         status.setText(_HEADER_TEXT["status"])
         status.setTextColor(_header_tone_color(_HEADER_TEXT["tone"], provider))
@@ -6074,13 +6142,29 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
 _HEADER_FACTORY = None
 
 
+def _always_changed(first=None, second=None) -> bool:
+    """Сравнение содержимого для своих видов: по умолчанию Telegram считает пункт неизменным (та же фабрика,
+    те же поля) и не перепривязывает вид, поэтому после смены языка или статуса шапка оставалась со старым
+    текстом. «Всегда изменилось» - привязка лишь ставит текст заново."""
+    return False
+
+
+def _make_factory(create, bind, **options):
+    """Фабрика своего вида с перепривязкой при каждом обновлении. Если в SDK нет content_equals или других
+    параметров - без них."""
+    attempts = (dict(options, content_equals=_always_changed), dict(options), {})
+    for kwargs in attempts:
+        try:
+            return SimpleSettingFactory(create, bind, **kwargs)
+        except TypeError:
+            continue
+    return None
+
+
 def header_factory():
     global _HEADER_FACTORY
     if _HEADER_FACTORY is None and SimpleSettingFactory is not None:
-        try:
-            _HEADER_FACTORY = SimpleSettingFactory(_create_header_view, _bind_header_view, is_clickable=False, is_shadow=True)
-        except TypeError:
-            _HEADER_FACTORY = SimpleSettingFactory(_create_header_view, _bind_header_view)
+        _HEADER_FACTORY = _make_factory(_create_header_view, _bind_header_view, is_clickable=False, is_shadow=True)
     return _HEADER_FACTORY
 
 
@@ -17433,6 +17517,10 @@ class PrefixfyPlugin(BasePlugin):
         self.log(f"Prefixfy {__build__} loaded ({self.localization.language()})")
 
     def on_plugin_unload(self):
+        try:
+            header_release()
+        except Exception as exc:
+            self.log(f"Prefixfy header release failed: {exc}")
         recorder = self.__dict__.get("_debug")
         if recorder is not None and recorder.active and self._debug_allowed():
             recorder.write("--- plugin unloaded ---")
@@ -17654,10 +17742,6 @@ class PrefixfyPlugin(BasePlugin):
             self.set_setting("language", self.settings.language_index(), reload_settings=True)
         except Exception as exc:
             self.log(f"Settings reload failed: {exc}")
-        try:
-            run_on_ui_thread(self._refresh_visible_page)
-        except Exception as exc:
-            self.log(f"Prefixfy page refresh scheduling failed: {exc}")
         try:
             self.refresh_chat_menu_item()
         except Exception as exc:

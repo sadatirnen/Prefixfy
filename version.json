@@ -1,49 +1,29 @@
 {
   "changelog": {
     "en": [
-      "\u25cf 60.0.0 Beta 4",
-      "New: the \"General\" section combines backup, language, and update settings",
-      "Optimization: \"General\" is now the first section on the main page",
-      "Optimization: update settings are accessible directly on the main page during a mandatory update",
-      "Optimization: \"Updates and verification\" renamed to \"Update settings\""
+      "\u25cf 60.0.0 Release Candidate Beta"
     ],
     "fr": [
-      "\u25cf 60.0.0 Beta 4",
-      "Nouveau : la section \u00ab G\u00e9n\u00e9ral \u00bb regroupe la sauvegarde, la langue et les param\u00e8tres de mise \u00e0 jour",
-      "Optimisation : \u00ab G\u00e9n\u00e9ral \u00bb est d\u00e9sormais la premi\u00e8re section de la page principale",
-      "Optimisation : lors d'une mise \u00e0 jour obligatoire, les param\u00e8tres de mise \u00e0 jour sont accessibles directement sur la page principale",
-      "Optimisation : \u00ab Mises \u00e0 jour et v\u00e9rification \u00bb renomm\u00e9 en \u00ab Param\u00e8tres de mise \u00e0 jour \u00bb"
+      "\u25cf 60.0.0 Release Candidate B\u00eata"
     ],
     "ja": [
-      "\u25cf 60.0.0 Beta 4",
-      "\u65b0\u6a5f\u80fd: \u300c\u4e00\u822c\u300d\u30bb\u30af\u30b7\u30e7\u30f3\u306b\u30d0\u30c3\u30af\u30a2\u30c3\u30d7\u3001\u8a00\u8a9e\u3001\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u8a2d\u5b9a\u3092\u7d71\u5408",
-      "\u6700\u9069\u5316: \u300c\u4e00\u822c\u300d\u3092\u30e1\u30a4\u30f3\u30da\u30fc\u30b8\u306e\u6700\u521d\u306e\u30bb\u30af\u30b7\u30e7\u30f3\u306b\u914d\u7f6e",
-      "\u6700\u9069\u5316: \u5fc5\u9808\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u6642\u306b\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u8a2d\u5b9a\u304c\u30e1\u30a4\u30f3\u30da\u30fc\u30b8\u304b\u3089\u76f4\u63a5\u5229\u7528\u53ef\u80fd\u306b",
-      "\u6700\u9069\u5316: \u300c\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u3068\u691c\u8a3c\u300d\u3092\u300c\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u8a2d\u5b9a\u300d\u306b\u540d\u79f0\u5909\u66f4"
+      "\u25cf 60.0.0 Release Candidate Beta"
     ],
     "ko": [
-      "\u25cf 60.0.0 Beta 4",
-      "\uc2e0\uaddc: '\uc77c\ubc18' \uc139\uc158\uc5d0 \ubc31\uc5c5, \uc5b8\uc5b4, \uc5c5\ub370\uc774\ud2b8 \uc124\uc815 \ud1b5\ud569",
-      "\ucd5c\uc801\ud654: '\uc77c\ubc18'\uc744 \uba54\uc778 \ud398\uc774\uc9c0\uc758 \uccab \ubc88\uc9f8 \uc139\uc158\uc73c\ub85c \ubc30\uce58",
-      "\ucd5c\uc801\ud654: \ud544\uc218 \uc5c5\ub370\uc774\ud2b8 \uc2dc \uba54\uc778 \ud398\uc774\uc9c0\uc5d0\uc11c \uc5c5\ub370\uc774\ud2b8 \uc124\uc815\uc5d0 \ubc14\ub85c \uc811\uadfc \uac00\ub2a5",
-      "\ucd5c\uc801\ud654: '\uc5c5\ub370\uc774\ud2b8 \ubc0f \ud655\uc778'\uc744 '\uc5c5\ub370\uc774\ud2b8 \uc124\uc815'\uc73c\ub85c \uc774\ub984 \ubcc0\uacbd"
+      "\u25cf 60.0.0 Release Candidate Beta"
     ],
     "ru": [
-      "\u25cf 60.0.0 Beta 4",
-      "\u041d\u043e\u0432\u043e\u0435: \u0440\u0430\u0437\u0434\u0435\u043b \u00ab\u041e\u0441\u043d\u043e\u0432\u043d\u044b\u0435\u00bb \u043e\u0431\u044a\u0435\u0434\u0438\u043d\u044f\u0435\u0442 \u0440\u0435\u0437\u0435\u0440\u0432\u043d\u043e\u0435 \u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435, \u044f\u0437\u044b\u043a \u0438 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0439",
-      "\u041e\u043f\u0442\u0438\u043c\u0438\u0437\u0430\u0446\u0438\u044f: \u00ab\u041e\u0441\u043d\u043e\u0432\u043d\u044b\u0435\u00bb \u2014 \u043f\u0435\u0440\u0432\u044b\u0439 \u0440\u0430\u0437\u0434\u0435\u043b \u0433\u043b\u0430\u0432\u043d\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b",
-      "\u041e\u043f\u0442\u0438\u043c\u0438\u0437\u0430\u0446\u0438\u044f: \u043f\u0440\u0438 \u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e\u043c \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0438 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0439 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b \u043f\u0440\u044f\u043c\u043e \u043d\u0430 \u0433\u043b\u0430\u0432\u043d\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435",
-      "\u041e\u043f\u0442\u0438\u043c\u0438\u0437\u0430\u0446\u0438\u044f: \u00ab\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f \u0438 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0430\u00bb \u043f\u0435\u0440\u0435\u0438\u043c\u0435\u043d\u043e\u0432\u0430\u043d\u044b \u0432 \u00ab\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0439\u00bb"
+      "\u25cf 60.0.0 Release Candidate Beta"
     ]
   },
   "channel": "beta",
   "file": "Prefixfy.py",
   "format": 1,
-  "issued_at": 1796474073,
+  "issued_at": 1796475306,
   "serial": 119,
-  "sha256": "4fc384d98bf97a4d3f5bf6e25973e41d11da241440b796f52246f83ee22abd03",
-  "sha512": "b7459f675806f4fe8029d779045cb36654330fd379628a17fd4f3248b6f947d42f9afac6fb4d14db18748a8ef2508ee5aca0133b7419c90b6b6a82e948d91e3f",
-  "signature": "RjeYYIagx+FDXmYMyFU0J5S+qaQ6VsAJZmBq35SxRvR2bjeBO93i79o1PYxZy7Mz6javxLcDdpd850GP6l+2jTnMSOZ8K8IpqvtWX2dT9YFitKlqlm0KWbrYDrPm+NxF3hLyy5eyvAPA2a5p67UFGFGv0OENvLx2Ikhyx5nRnXlVE1+k48km3ucWv3ljOUmNLD7xcr1WvziPKvRoTC3KnRkbAzWcUkjShaQ2zp3NhDD6264lD+2JNi2j1Cj4VAR0I6wsPH7V/eEEmrtqtpAy8mh1OIfYwPCm6Lnz7zqlQtJOLb0w2vYnJXlnNXEtjw7yd+WuU14dYtd/6KIDM3/8+tSMBKQXHoXio0KU+AvgwZw1mDt4mpAtxpK+UEjffm+c8W74VaSRpsL5Jo6SjmmQvoWYXyebY5sGkY5xcXusTNK28nT7yV4zGV3UDWE7LlDi6+eMdqOmawS/sZsMrryRNUyYD/lNPbEYdrdgfFdTBL9dQYXpz6NY1OJSjXxZOuo3",
-  "size": 1132096,
-  "version": "BETA-60.0.0_20261205.9_119"
+  "sha256": "241e904b5d2b0adc4087d69e32f00b371b84c84eecc5550ef3f2d3774cbe3ad3",
+  "sha512": "470ab7b468842c06342dfd8711b80f312e7a845573964f0817a9fbb19897c365d9e5b10069d854a8c72a9f480fae9052897fcdf9aec5230639fd23cf06d512fa",
+  "signature": "Ag5ijd35J1jPRvdQOcQcZ4flUneXsbjVr6PQKWaH27M25YEZ4n6b5/vgiCycEDbugC04Rz0NnLyXVneBrU1bDYDHZmH0T3K3u1ED9h5whNvjM6IuT+efaLXmK86Cq3ub2/6l6to8BJw6Wqp4POB9D0uOvZCjucDQ8qwCz/rOiJbHDWkBAM/jzo62mquBtxnVWB6NeR/BWdNnKf0WTcIgfxaXLWwExRd7+hHkGSg2vCZu+hRNxmN+IMcKUg6bIj+SZIO/K71z31VO+sNBU9BKFsSsH54vYo8Gk2GNuh0uivkb1W7cUsgcO/lFf5orCV4Dh3jMLgkfJECAABKStJIn2O84HFFr8zoch7vFErux9CsHcIjqNdGru3lnts5fZY+JNezelpK/4J+4viyRPjkbw452On4yjkIVGOhN/1fSDN9TfZnsp0NaZOEFYUSMVwdwH0QB11kqjYgFL7TaYObQ3M93QZtmJNZ3VcCmzXZVsjv5+13VJCi5hNliCJDIIKe2",
+  "size": 1135400,
+  "version": "BETA-60.0.0_20261205.10_119"
 }
