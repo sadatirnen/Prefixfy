@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-60.1.0"
-__build__ = "RELEASE-60.1.0_20261205.12_126"
+__version__ = "RELEASE-60.2.0"
+__build__ = "RELEASE-60.2.0_20261206.1_127"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -223,11 +223,8 @@ DEBUG_RECORDING_KEY = "Prefixfy_debug_recording"
 DEBUG_DIR_NAME = "Prefixfy_debug"
 DEBUG_LOG_NAME = "recording.log"
 DEBUG_MAX_BYTES = 4 * 1024 * 1024
-DEBUG_COMBO = (
-    ("separator_enabled", True), ("text_style_enabled", True), ("cute_enabled", True), ("text_style_enabled", False),
-    ("mask_rotation_enabled", True), ("separator_enabled", False), ("cute_enabled", False), ("mask_rotation_enabled", False),
-)
-DEBUG_COMBO_IDLE = 60.0
+DEBUG_TAPS = 7
+DEBUG_TAP_GAP = 1.0
 BACKUP_ENABLED_KEY = "Prefixfy_backup_enabled"
 BACKUP_TARGET_KEY = "Prefixfy_backup_target"
 BACKUP_HOURS_KEY = "Prefixfy_backup_hours"
@@ -482,7 +479,6 @@ class LocalizationManager:
             "page_failed": "Не удалось открыть раздел. Попробуйте ещё раз.",
             "page_changelog_none": "Для этой сборки список изменений не указан.",
             "page_data": "Данные",
-            "section_about": "О плагине",
             "section_accounts": "Аккаунты",
             "section_updates": "Настройки обновлений",
             "section_cute": "Милые эффекты",
@@ -591,6 +587,7 @@ class LocalizationManager:
             "cute_preview": "Предпросмотр",
             "section_debug": "Отладка",
             "debug_enabled": "Отладка включена",
+            "debug_already": "Отладка уже включена",
             "debug_start": "Начать запись",
             "debug_start_subtext": "Записывает все действия плагина: нажатия, изменения настроек, окна, уведомления, обработку сообщений (только длины, без текста) и служебный журнал. Изменённые значения настроек и id чатов попадают в журнал — проверьте его, прежде чем кому-то отправлять.",
             "debug_stop": "Остановить запись",
@@ -897,7 +894,7 @@ class LocalizationManager:
             "check_confirm_title": "Проверить сборку?",
             "check_confirm_body": "Что произойдёт: плагин заново скачает данные проверки (манифест, чёрный список, профиль настроек) в обход кэша и убедится, что сборка официальная. Сохранённые данные заменяются только после успешной проверки.\n\nКогда это нужно: сборку не удалось подтвердить и функции приостановлены, вы только что обновили или переустановили плагин, или статус выглядит устаревшим.\n\nЭто безопасно: настройки и конфигурации не затрагиваются. Нужен интернет. Если GitHub не отвечает, плагин повторит запрос и попробует зеркало. Если проверка всё же не пройдёт, всё останется как было.",
             "check_confirm_yes": "Проверить",
-            "check_ok": "Проверка пройдена",
+            "check_ok": "Обновления не найдены",
             "check_failed": "Проверка не пройдена. Проверьте интернет и попробуйте ещё раз.",
             "ota_auto": "Автообновление",
             "ota_auto_subtext": "Плагин сам скачивает и устанавливает обновления, проверяя подпись и контрольные суммы.",
@@ -948,7 +945,7 @@ class LocalizationManager:
             "about_build_date": "Дата сборки",
             "about_build_number": "Номер сборки за день",
             "about_serial": "Серийный номер",
-            "about_build_label": "Полная метка сборки",
+            "about_build_label": "Номер сборки",
             "about_channel": "Канал выпуска",
             "about_channel_release": "Стабильная версия",
             "about_channel_beta": "Бета-версия",
@@ -1063,7 +1060,6 @@ class LocalizationManager:
             "page_failed": "Couldn’t open the section. Try again.",
             "page_changelog_none": "No changelog was provided for this build.",
             "page_data": "Data",
-            "section_about": "About",
             "section_accounts": "Accounts",
             "section_updates": "Update settings",
             "section_cute": "Cute effects",
@@ -1172,6 +1168,7 @@ class LocalizationManager:
             "cute_preview": "Preview",
             "section_debug": "Debugging",
             "debug_enabled": "Debugging enabled",
+            "debug_already": "Debugging is already enabled",
             "debug_start": "Start recording",
             "debug_start_subtext": "Records every plugin action: taps, setting changes, dialogs, notices, message processing (lengths only, no text) and the service log. Changed setting values and chat IDs end up in the log, so check it before sending it to anyone.",
             "debug_stop": "Stop recording",
@@ -1478,7 +1475,7 @@ class LocalizationManager:
             "check_confirm_title": "Check the build?",
             "check_confirm_body": "What happens: the plugin downloads the verification data (manifest, blacklist, settings profile) again, bypassing the cache, and makes sure the build is official. Saved data is replaced only after a successful check.\n\nWhen you need it: the build couldn’t be confirmed and features are paused, you have just updated or reinstalled the plugin, or the status looks out of date.\n\nIt’s safe: settings and configurations are not touched. Internet is required. If GitHub doesn’t respond, the plugin retries and tries a mirror. If the check still fails, everything stays as it was.",
             "check_confirm_yes": "Check",
-            "check_ok": "Check passed",
+            "check_ok": "No updates found",
             "check_failed": "Check failed. Check your connection and try again.",
             "ota_auto": "Auto-update",
             "ota_auto_subtext": "The plugin downloads and installs updates itself, verifying the signature and checksums.",
@@ -1529,7 +1526,7 @@ class LocalizationManager:
             "about_build_date": "Build date",
             "about_build_number": "Build number of the day",
             "about_serial": "Serial number",
-            "about_build_label": "Full build label",
+            "about_build_label": "Build number",
             "about_channel": "Release channel",
             "about_channel_release": "Stable version",
             "about_channel_beta": "Beta version",
@@ -1644,7 +1641,6 @@ class LocalizationManager:
             "page_failed": "セクションを開けませんでした。もう一度お試しください。",
             "page_changelog_none": "このビルドの変更履歴はありません。",
             "page_data": "データ",
-            "section_about": "プラグインについて",
             "section_accounts": "アカウント",
             "section_updates": "アップデートの設定",
             "section_cute": "かわいいエフェクト",
@@ -1753,6 +1749,7 @@ class LocalizationManager:
             "cute_preview": "プレビュー",
             "section_debug": "デバッグ",
             "debug_enabled": "デバッグを有効にしました",
+            "debug_already": "デバッグはすでに有効です",
             "debug_start": "記録を開始",
             "debug_start_subtext": "プラグインのすべての操作を記録します：タップ、設定の変更、ダイアログ、通知、メッセージ処理（長さのみ、本文なし）、内部ログ。変更した設定値やチャット ID が含まれるため、誰かに送る前に確認してください。",
             "debug_stop": "記録を停止",
@@ -2059,7 +2056,7 @@ class LocalizationManager:
             "check_confirm_title": "ビルドを確認しますか？",
             "check_confirm_body": "内容：検証データ（マニフェスト、ブラックリスト、設定プロファイル）をキャッシュを使わずに再ダウンロードし、公式ビルドかを確認します。保存済みのデータは、確認に成功したときだけ置き換えられます。\n\n使う場面：ビルドを確認できず機能が停止しているとき、プラグインを更新・再インストールした直後、または状態が古いと感じたとき。\n\n安全性：設定と設定セットには影響しません。インターネットが必要です。GitHub が応答しない場合は再試行し、ミラーも試します。それでも失敗した場合は、何も変わりません。",
             "check_confirm_yes": "確認",
-            "check_ok": "確認に成功しました",
+            "check_ok": "アップデートは見つかりませんでした",
             "check_failed": "確認に失敗しました。接続を確認してもう一度お試しください。",
             "ota_auto": "自動アップデート",
             "ota_auto_subtext": "署名とチェックサムを検証したうえで、アップデートを自動でダウンロード・インストールします。",
@@ -2110,7 +2107,7 @@ class LocalizationManager:
             "about_build_date": "ビルド日",
             "about_build_number": "その日のビルド番号",
             "about_serial": "シリアル番号",
-            "about_build_label": "ビルドラベル（完全）",
+            "about_build_label": "ビルド番号",
             "about_channel": "リリースチャンネル",
             "about_channel_release": "安定版",
             "about_channel_beta": "ベータ版",
@@ -2225,7 +2222,6 @@ class LocalizationManager:
             "page_failed": "섹션을 열지 못했습니다. 다시 시도하세요.",
             "page_changelog_none": "이 빌드의 변경 사항이 없습니다.",
             "page_data": "데이터",
-            "section_about": "플러그인 정보",
             "section_accounts": "계정",
             "section_updates": "업데이트 설정",
             "section_cute": "귀여운 효과",
@@ -2334,6 +2330,7 @@ class LocalizationManager:
             "cute_preview": "미리보기",
             "section_debug": "디버그",
             "debug_enabled": "디버그를 켰습니다",
+            "debug_already": "디버그가 이미 켜져 있습니다",
             "debug_start": "기록 시작",
             "debug_start_subtext": "플러그인의 모든 동작을 기록합니다: 탭, 설정 변경, 대화상자, 알림, 메시지 처리(길이만, 본문 없음), 내부 로그. 바뀐 설정 값과 채팅 ID가 들어가니 다른 사람에게 보내기 전에 확인하세요.",
             "debug_stop": "기록 중지",
@@ -2640,7 +2637,7 @@ class LocalizationManager:
             "check_confirm_title": "빌드를 확인할까요?",
             "check_confirm_body": "하는 일: 검증 데이터(매니페스트, 블랙리스트, 설정 프로필)를 캐시를 거치지 않고 다시 내려받아 공식 빌드인지 확인합니다. 저장된 데이터는 확인에 성공했을 때만 바뀝니다.\n\n필요한 경우: 빌드를 확인하지 못해 기능이 중지되었을 때, 플러그인을 방금 업데이트하거나 다시 설치했을 때, 상태가 오래된 것처럼 보일 때.\n\n안전한가요: 설정과 구성은 건드리지 않습니다. 인터넷이 필요합니다. GitHub가 응답하지 않으면 다시 시도하고 미러도 사용해 봅니다. 그래도 실패하면 아무것도 바뀌지 않습니다.",
             "check_confirm_yes": "확인",
-            "check_ok": "확인 완료",
+            "check_ok": "업데이트가 없습니다",
             "check_failed": "확인하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
             "ota_auto": "자동 업데이트",
             "ota_auto_subtext": "서명과 체크섬을 검증한 뒤 업데이트를 알아서 내려받아 설치합니다.",
@@ -2691,7 +2688,7 @@ class LocalizationManager:
             "about_build_date": "빌드 날짜",
             "about_build_number": "당일 빌드 번호",
             "about_serial": "일련번호",
-            "about_build_label": "전체 빌드 라벨",
+            "about_build_label": "빌드 번호",
             "about_channel": "릴리스 채널",
             "about_channel_release": "안정 버전",
             "about_channel_beta": "베타 버전",
@@ -2806,7 +2803,6 @@ class LocalizationManager:
             "page_failed": "Impossible d’ouvrir la section. Réessayez.",
             "page_changelog_none": "Aucune liste de changements pour cette version.",
             "page_data": "Données",
-            "section_about": "À propos",
             "section_accounts": "Comptes",
             "section_updates": "Réglages des mises à jour",
             "section_cute": "Effets mignons",
@@ -2915,6 +2911,7 @@ class LocalizationManager:
             "cute_preview": "Aperçu",
             "section_debug": "Débogage",
             "debug_enabled": "Débogage activé",
+            "debug_already": "Le débogage est déjà activé",
             "debug_start": "Démarrer l’enregistrement",
             "debug_start_subtext": "Enregistre toutes les actions du plugin : touches, changements de réglages, dialogues, notifications, traitement des messages (longueurs seulement, sans texte) et le journal interne. Les valeurs de réglages modifiées et les ID de chats y figurent : vérifiez-le avant de l’envoyer à qui que ce soit.",
             "debug_stop": "Arrêter l’enregistrement",
@@ -3221,7 +3218,7 @@ class LocalizationManager:
             "check_confirm_title": "Vérifier la version ?",
             "check_confirm_body": "Ce qui se passe : le plugin télécharge à nouveau les données de vérification (manifeste, liste noire, profil de réglages) sans passer par le cache et s’assure que le build est officiel. Les données enregistrées ne sont remplacées qu’après une vérification réussie.\n\nQuand l’utiliser : le build n’a pas pu être confirmé et les fonctions sont suspendues, vous venez de mettre à jour ou de réinstaller le plugin, ou le statut semble périmé.\n\nC’est sans risque : les réglages et configurations ne sont pas touchés. Internet est requis. Si GitHub ne répond pas, le plugin réessaie puis essaie un miroir. Si la vérification échoue malgré tout, rien ne change.",
             "check_confirm_yes": "Vérifier",
-            "check_ok": "Vérification réussie",
+            "check_ok": "Aucune mise à jour trouvée",
             "check_failed": "Échec de la vérification. Vérifiez votre connexion et réessayez.",
             "ota_auto": "Mise à jour automatique",
             "ota_auto_subtext": "Le plugin télécharge et installe lui-même les mises à jour en vérifiant la signature et les sommes de contrôle.",
@@ -3272,7 +3269,7 @@ class LocalizationManager:
             "about_build_date": "Date du build",
             "about_build_number": "Numéro du build du jour",
             "about_serial": "Numéro de série",
-            "about_build_label": "Étiquette complète du build",
+            "about_build_label": "Numéro de build",
             "about_channel": "Canal de publication",
             "about_channel_release": "Version stable",
             "about_channel_beta": "Version bêta",
@@ -5682,19 +5679,6 @@ def unique_name(base: str, taken, ignore: str = "") -> str:
 _TRACE_SINK = None
 
 
-_GESTURE_SINK = None
-_GESTURE_EVENTS = ("tap", "long_tap", "switch", "select", "input")
-
-
-def _gesture(event: str, key, value=None):
-    sink = _GESTURE_SINK
-    if sink is not None and event in _GESTURE_EVENTS:
-        try:
-            sink(event, key, value)
-        except Exception:
-            pass
-
-
 def trace_action(event: str, **fields):
     """Записать действие плагина в журнал отладки (если запись идёт и отладка разрешена флагом)."""
     sink = _TRACE_SINK
@@ -6138,7 +6122,7 @@ def _header_fit_image(root, image, pad: int, fade=None):
 
 
 _HEADER_FITS: List[Any] = []
-HEADER_DARK_DIM = 0.85
+HEADER_DARK_DIM = 0.80
 
 
 def _theme_is_dark() -> bool:
@@ -6153,8 +6137,21 @@ def _theme_is_dark() -> bool:
         return False
 
 
+def _header_fade_drawable(provider):
+    """Растворение низа картинки в текущий цвет фона темы."""
+    background = _theme_int(("key_windowBackgroundWhite", "key_windowBackgroundGray"), provider, 0xFFFFFFFF)
+    colors = [_with_alpha(background, 0x00), _with_alpha(background, 0x99), _signed_argb(background)]
+    try:
+        from java import jarray, jint
+        colors = jarray(jint)(colors)
+    except Exception:
+        pass
+    return find_class("android.graphics.drawable.GradientDrawable")(
+        find_class("android.graphics.drawable.GradientDrawable$Orientation").TOP_BOTTOM, colors)
+
+
 def _header_dim(image, dim) -> None:
-    """В тёмном режиме фон шапки на 15% темнее исходного: умножение на серый 85%."""
+    """В тёмном режиме фон шапки на 20% темнее исходного: умножение на серый 80%."""
     try:
         if dim:
             level = int(round(255 * HEADER_DARK_DIM))
@@ -6204,16 +6201,8 @@ def _header_background(context, root, list_view, provider):
     image_params = fparams(-1, 0)
     image_params.topMargin = -pad
     root.addView(image, 0, image_params)
-    background = _theme_int(("key_windowBackgroundWhite", "key_windowBackgroundGray"), provider, 0xFFFFFFFF)
-    gradient_class = find_class("android.graphics.drawable.GradientDrawable")
     fade = find_class("android.view.View")(context)
-    colors = [_with_alpha(background, 0x00), _with_alpha(background, 0x99), _signed_argb(background)]
-    try:
-        from java import jarray, jint
-        colors = jarray(jint)(colors)
-    except Exception:
-        pass
-    fade.setBackground(gradient_class(find_class("android.graphics.drawable.GradientDrawable$Orientation").TOP_BOTTOM, colors))
+    fade.setBackground(_header_fade_drawable(provider))
     fade_params = fparams(-1, 0)
     fade_params.gravity = find_class("android.view.Gravity").TOP
     root.addView(fade, 1, fade_params)
@@ -6285,7 +6274,7 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
         previous = _HEADER_VIEWS.pop(key, None)
         if previous is not None:
             _header_forget(previous)
-        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode)
+        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode, title)
         while len(_HEADER_VIEWS) > _HEADER_KEEP:
             _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
         return root
@@ -6297,7 +6286,8 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
 
 
 def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=None):
-    """Вид шапки может переиспользоваться: тексты и цвет статуса берутся заново при каждой привязке."""
+    """Вид шапки может переиспользоваться: тексты, цвета текста на фоне, затемнение и переход в цвет темы берутся
+    заново при каждой привязке (смена дня и ночи при открытых настройках)."""
     try:
         view.setBackground(None)
     except Exception:
@@ -6308,12 +6298,26 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
             return
         version, status, provider = found[:3]
         mode = found[5] if len(found) > 5 else None
+        title = found[6] if len(found) > 6 else None
         version.setText(_HEADER_TEXT["version"])
         status.setText(_HEADER_TEXT["status"])
         try:
             first = view.getChildAt(0)
             if first is not None and isinstance(first, find_class("android.widget.ImageView")):
                 _header_dim(first, _HEADER_TEXT.get("dim"))
+                fade = view.getChildAt(1)
+                if fade is not None:
+                    fade.setBackground(_header_fade_drawable(provider))
+                current = _HEADER_TEXT.get("image_mode")
+                if current in _HEADER_ON_IMAGE and current != mode:
+                    mode = current
+                    _HEADER_VIEWS[int(view.hashCode())] = found[:5] + (mode,) + found[6:]
+                    if title is not None:
+                        title.setTextColor(_header_color("primary", mode, provider))
+                    version.setTextColor(_header_color("secondary", mode, provider))
+                    for label in (title, version, status):
+                        if label is not None:
+                            _header_shadow(label, mode)
         except Exception:
             pass
         status.setTextColor(_header_color(_HEADER_TEXT["tone"], mode, provider))
@@ -6488,7 +6492,6 @@ def _traced(event: str, label, fn, **extra):
 
     def wrapper(*args, **kwargs):
         trace_action(event, item=label, **extra)
-        _gesture(event, label)
         return fn(*args, **kwargs)
 
     return wrapper
@@ -6500,7 +6503,6 @@ def _traced_change(event: str, key, fn):
 
     def wrapper(value, *args, **kwargs):
         trace_action(event, key=key, value=value)
-        _gesture(event, key, value)
         return fn(value, *args, **kwargs)
 
     return wrapper
@@ -17657,10 +17659,9 @@ class PrefixfyPlugin(BasePlugin):
     def _debug_init(self):
         try:
             self._debug = DebugRecorder(os.path.join(get_plugins_dir(), DEBUG_DIR_NAME))
-            global _TRACE_SINK, _GESTURE_SINK
+            global _TRACE_SINK
             _TRACE_SINK = self._trace_sink
-            _GESTURE_SINK = self._debug_gesture
-            self._debug_combo = 0
+            self._debug_taps = 0
             if self.get_setting(DEBUG_ENABLED_KEY, False) and self.get_setting(DEBUG_RECORDING_KEY, False):
                 self._debug.start(self._debug_header(True), resume=True)
         except Exception as exc:
@@ -17935,11 +17936,9 @@ class PrefixfyPlugin(BasePlugin):
         recorder = self.__dict__.get("_debug")
         if recorder is not None and recorder.active and self._debug_allowed():
             recorder.write("--- plugin unloaded ---")
-        global _TRACE_SINK, _GESTURE_SINK
+        global _TRACE_SINK
         if _TRACE_SINK == self._trace_sink:
             _TRACE_SINK = None
-        if _GESTURE_SINK == self._debug_gesture:
-            _GESTURE_SINK = None
         try:
             self._flush_counters()
         except Exception as exc:
@@ -19571,28 +19570,26 @@ class PrefixfyPlugin(BasePlugin):
     def _on_preview_tap(self, *_):
         self.reload_settings_ui()
 
-    def _debug_gesture(self, event: str, key, value):
-        """Единственный способ открыть отладку: комбинация из DEBUG_COMBO подряд. Любое другое действие в настройках
-        сбрасывает прогресс; исходные положения переключателей не важны (шаг, совпавший с первым, начинает заново).
-        Скорость не важна, но после минуты без следующего шага прогресс сбрасывается."""
+    def _build_label_tap(self, *_):
+        """60.2.0: отладка открывается семью нажатиями на «Номер сборки» в «О плагине», между нажатиями не больше
+        DEBUG_TAP_GAP секунды. Работает и когда требуется обновление."""
         if not self._debug_allowed():
-            self._debug_combo = 0
+            self._debug_taps = 0
             return
-        step = (as_text(key), bool(value)) if event == "switch" else None
-        progress = getattr(self, "_debug_combo", 0)
         now = time.monotonic()
-        if progress and now - getattr(self, "_debug_combo_at", now) > DEBUG_COMBO_IDLE:
-            progress = 0
-        if step is not None and progress < len(DEBUG_COMBO) and step == DEBUG_COMBO[progress]:
-            progress += 1
-        else:
-            progress = 1 if step == DEBUG_COMBO[0] else 0
-        if progress >= len(DEBUG_COMBO):
-            progress = 0
-            if not self.get_setting(DEBUG_ENABLED_KEY, False):
-                run_on_ui_thread(self._debug_unlock, 350)
-        self._debug_combo = progress
-        self._debug_combo_at = now
+        taps = getattr(self, "_debug_taps", 0)
+        if taps and now - getattr(self, "_debug_tap_at", 0.0) > DEBUG_TAP_GAP:
+            taps = 0
+        taps += 1
+        self._debug_tap_at = now
+        if taps < DEBUG_TAPS:
+            self._debug_taps = taps
+            return
+        self._debug_taps = 0
+        if self.get_setting(DEBUG_ENABLED_KEY, False):
+            self._toast("debug_already")
+            return
+        run_on_ui_thread(self._debug_unlock, 150)
 
     def _debug_unlock(self):
         try:
@@ -21297,7 +21294,7 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy account target sync failed: {exc}")
         items = self._header_items()
         if self.remote.blacklisted():
-            return items + self._footer_items()
+            return items + self._footer_items(blacklisted=True)
         actions = self._remote_actions()
         if actions:
             items += [Divider()] + actions
@@ -21314,9 +21311,8 @@ class PrefixfyPlugin(BasePlugin):
         if notices:
             items += [Divider()] + notices
         specs = [self._page_spec(name) for name in
-                 ("general", "appearance", "work", "debug")]
-        items += [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
-        return items + self._footer_items()
+                 ("general", "appearance", "work", "debug", "about")]
+        return items + [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
 
     def _header_state(self) -> Tuple[str, str, str]:
         """(строка версии, статус, тон статуса) для шапки."""
@@ -21371,9 +21367,12 @@ class PrefixfyPlugin(BasePlugin):
                 self.log(f"Prefixfy header is not available: {exc}")
         return [Header(text="Prefixfy"), Text(text=version, subtext=status, icon=self._icon("msg_info"))]
 
-    def _footer_items(self) -> List[Any]:
-        """«Проверить сейчас» и «О плагине» отдельным блоком в самом низу."""
-        return [Header(text=self._tr("section_about"))] + self._check_items() + self._page_rows([self._page_spec("about")])
+    def _footer_items(self, blacklisted: bool = False) -> List[Any]:
+        """60.2.0: безымянный раздел внизу при блокировке: «Отладка» (если открыта) и под ней «О плагине» (там же
+        «Проверить обновления»), как в обычном списке разделов. В чёрном списке - только «О плагине»."""
+        names = ("about",) if blacklisted else ("debug", "about")
+        specs = [spec for spec in (self._page_spec(name) for name in names) if spec]
+        return [Divider()] + self._page_rows(specs)
 
     def _page_spec(self, name: str):
         """(название, подпись, значок, построитель страницы, имя для ссылки) или None, если раздела сейчас нет."""
@@ -21432,12 +21431,15 @@ class PrefixfyPlugin(BasePlugin):
 
     def _page_items(self, builder, alias: str) -> List[Any]:
         """Страница строится заново при каждом открытии и перерисовке. Если за это время плагин заблокировался
-        или ушёл в мастер настройки, вместо раздела - пояснение (кроме «О плагине» и обновлений)."""
+        или ушёл в мастер настройки, вместо раздела - пояснение (кроме «О плагине», а при обязательном обновлении и «Отладки»)."""
         tr = self._tr
         try:
             if alias != "about":
                 remote = getattr(self, "remote", None)
-                if self._wipe_halt or self._dormant or self._setup_stage() < SETUP_DONE or (remote is not None and remote.blocked()):
+                blocked = remote is not None and remote.blocked()
+                if alias == "debug" and blocked and not remote.blacklisted():
+                    blocked = False
+                if self._wipe_halt or self._dormant or self._setup_stage() < SETUP_DONE or blocked:
                     return [Divider(text=tr("page_locked"))]
             items = list(builder() or [])
             return items or [Divider(text=tr("page_empty"))]
@@ -21463,16 +21465,16 @@ class PrefixfyPlugin(BasePlugin):
         return [Header(text=self._tr("section_updates"))] + self._ota_auto_items() + self._channel_items()
 
     def _page_general(self) -> List[Any]:
-        """«Основные»: резервное копирование, язык и настройки обновлений."""
-        items: List[Any] = []
+        """«Основные»: сначала настройки обновлений (автообновление, бета-канал), затем резервное копирование и язык."""
+        items: List[Any] = self._page_updates()
         if FEATURES.enabled("backup"):
             items += self._settings_backup()
         if has_language_choice():
             items += self._settings_language()
-        return items + self._page_updates()
+        return items
 
     def _page_about(self) -> List[Any]:
-        """Сведения о сборке, «Что нового» для неё и «Удалить данные» в самом низу."""
+        """60.2.0: «Проверить обновления» в самом верху, затем сведения о сборке, «Что нового» и «Удалить данные»."""
         tr = self._tr
         unknown = tr("about_unknown")
         parts = parse_version(__build__)
@@ -21498,8 +21500,12 @@ class PrefixfyPlugin(BasePlugin):
             rows.append(("about_latest", display_version(latest)))
         short = {"status_ok": "about_status_passed", "status_pending": "about_status_pending"}.get(status_key, "about_status_failed")
         rows.append(("about_status", tr(short)))
-        items: List[Any] = [Header(text=tr("about_title"))]
-        items += [Text(text=tr(key), subtext=value) for key, value in rows]
+        items: List[Any] = self._check_items() + [Header(text=tr("about_title"))]
+        for key, value in rows:
+            if key == "about_build_label":
+                items.append(Text(text=tr(key), subtext=value, on_click=self._build_label_tap))
+            else:
+                items.append(Text(text=tr(key), subtext=value))
         if short == "about_status_failed":
             items.append(Text(text=tr("about_status_why"), icon=self._icon("msg_info"),
                               on_click=lambda *_: self._show_status_reason(status_key)))
