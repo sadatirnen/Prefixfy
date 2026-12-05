@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.1.0"
-__build__ = "BETA-60.1.0_20261205.11_124"
+__build__ = "BETA-60.1.0_20261205.12_124"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6091,9 +6091,54 @@ def _header_shadow(view, mode):
         pass
 
 
+def _header_fit_image(root, image, pad: int, fade=None):
+    """Высота шапки - только по её содержимому: картинка в измерении не участвует. После раскладки картинка
+    получает высоту шапки плюс зону под панелью сверху и полосу перехода снизу (около 5% её высоты), а полоса
+    растворения в фон встаёт сразу под шапкой. Отрицательные отступы компенсируют выступы, поэтому высота шапки
+    не меняется и новой раскладки нет."""
+    try:
+        from java import dynamic_proxy
+        listener_class = find_class("android.view.View$OnLayoutChangeListener")
+
+        class _Fit(dynamic_proxy(listener_class)):
+            def onLayoutChange(self, view, left, top, right, bottom, old_left, old_top, old_right, old_bottom):
+                try:
+                    height = int(bottom) - int(top)
+                    if height <= 0:
+                        return
+                    zone = max(1, int((height + pad) * 0.05))
+                    params = image.getLayoutParams()
+                    if params is not None and (int(params.height) != height + pad + zone or int(params.bottomMargin) != -zone):
+                        params.height = height + pad + zone
+                        params.topMargin = -pad
+                        params.bottomMargin = -zone
+                        image.setLayoutParams(params)
+                    if fade is not None:
+                        fade_params = fade.getLayoutParams()
+                        if fade_params is not None and (int(fade_params.height) != zone or int(fade_params.topMargin) != height):
+                            fade_params.height = zone
+                            fade_params.topMargin = height
+                            fade_params.bottomMargin = -zone
+                            fade.setLayoutParams(fade_params)
+                except Exception:
+                    pass
+
+        fit = _Fit()
+        root.addOnLayoutChangeListener(fit)
+        _HEADER_FITS.append(fit)
+        while len(_HEADER_FITS) > _HEADER_KEEP:
+            _HEADER_FITS.pop(0)
+    except Exception:
+        pass
+
+
+_HEADER_FITS: List[Any] = []
+
+
 def _header_background(context, root, list_view, provider):
     """60.1.0: фоновая картинка шапки. Поднимается под прозрачную панель экрана на высоту верхнего отступа списка,
-    внизу размыта (запечено заранее) и плавно растворяется в цвет фона темы. Возвращает режим текста или None."""
+    в шапке видна целиком, а под ней узкой полосой (около 5% высоты) размыта и растворяется в цвет фона темы.
+    Возвращает режим текста или None."""
     mode = _HEADER_TEXT.get("image_mode")
     if mode not in _HEADER_ON_IMAGE:
         return None
@@ -6113,22 +6158,23 @@ def _header_background(context, root, list_view, provider):
     image = find_class("android.widget.ImageView")(context)
     image.setScaleType(find_class("android.widget.ImageView$ScaleType").CENTER_CROP)
     image.setImageBitmap(bitmap)
-    image_params = fparams(-1, -1)
+    image_params = fparams(-1, 0)
     image_params.topMargin = -pad
     root.addView(image, 0, image_params)
     background = _theme_int(("key_windowBackgroundWhite", "key_windowBackgroundGray"), provider, 0xFFFFFFFF)
     gradient_class = find_class("android.graphics.drawable.GradientDrawable")
     fade = find_class("android.view.View")(context)
-    colors = [_with_alpha(background, 0x00), _with_alpha(background, 0x99), _signed_argb(background)]
+    colors = [_with_alpha(background, 0x00), _with_alpha(background, 0xB3), _signed_argb(background)]
     try:
         from java import jarray, jint
         colors = jarray(jint)(colors)
     except Exception:
         pass
     fade.setBackground(gradient_class(find_class("android.graphics.drawable.GradientDrawable$Orientation").TOP_BOTTOM, colors))
-    fade_params = fparams(-1, dp(100))
-    fade_params.gravity = find_class("android.view.Gravity").BOTTOM
+    fade_params = fparams(-1, 0)
+    fade_params.gravity = find_class("android.view.Gravity").TOP
     root.addView(fade, 1, fade_params)
+    _header_fit_image(root, image, pad, fade)
     return mode
 
 
@@ -6159,7 +6205,7 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
                 pass
         header = linear_class(context)
         header.setOrientation(linear_class.VERTICAL)
-        header.setPadding(dp(16), dp(6), dp(16), dp(64 if mode else 18))
+        header.setPadding(dp(16), dp(6), dp(16), dp(18))
         header.setClipChildren(False)
         root.addView(header, fparams(-1, -2))
         if FEATURES.on("header_garland"):
@@ -6168,7 +6214,7 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
             except Exception:
                 pass
         else:
-            header.setPadding(dp(16), dp(16), dp(16), dp(64 if mode else 18))
+            header.setPadding(dp(16), dp(16), dp(16), dp(18))
         icon = _header_icon(context, current_account, 84)
         if icon is not None:
             icon_params = lparams(dp(84), dp(84))
@@ -6312,14 +6358,14 @@ def compose_header_background(source: str, target: str) -> float:
         decoded = bitmap_class.createScaledBitmap(decoded, width, height, True)
     result = decoded.copy(config, True)
     canvas = canvas_class(result)
-    for factor, start in ((6, 0.58), (14, 0.70), (28, 0.82)):
+    for factor, start in ((6, 0.90), (14, 0.93), (28, 0.96)):
         small = bitmap_class.createScaledBitmap(decoded, max(1, width // factor), max(1, height // factor), True)
         blurred = bitmap_class.createScaledBitmap(small, width, height, True)
         layer = bitmap_class.createBitmap(width, height, config)
         layer_canvas = canvas_class(layer)
         layer_canvas.drawBitmap(blurred, 0.0, 0.0, None)
         mask = paint_class()
-        mask.setShader(gradient_class(0.0, float(height * start), 0.0, float(height * min(1.0, start + 0.16)),
+        mask.setShader(gradient_class(0.0, float(height * start), 0.0, float(height * min(1.0, start + 0.04)),
                                       _signed_color(0x00000000), _signed_color(0xFF000000), tile))
         mask.setXfermode(xfer(mode.DST_IN))
         layer_canvas.drawRect(0.0, 0.0, float(width), float(height), mask)
