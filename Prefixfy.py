@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-60.1.0"
-__build__ = "BETA-60.1.0_20261205.15_124"
+__version__ = "BETA-60.2.0"
+__build__ = "BETA-60.2.0_20261206.1_126"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -485,7 +485,6 @@ class LocalizationManager:
             "section_about": "О плагине",
             "section_accounts": "Аккаунты",
             "section_updates": "Настройки обновлений",
-            "section_update_now": "Обновление",
             "section_cute": "Милые эффекты",
             "plugin_enable": "Режим чёрного списка",
             "plugin_enable_subtext": "Вкл: плагин работает везде, кроме чатов из списка. Выкл: только в чатах из списка (белый список).",
@@ -898,7 +897,7 @@ class LocalizationManager:
             "check_confirm_title": "Проверить сборку?",
             "check_confirm_body": "Что произойдёт: плагин заново скачает данные проверки (манифест, чёрный список, профиль настроек) в обход кэша и убедится, что сборка официальная. Сохранённые данные заменяются только после успешной проверки.\n\nКогда это нужно: сборку не удалось подтвердить и функции приостановлены, вы только что обновили или переустановили плагин, или статус выглядит устаревшим.\n\nЭто безопасно: настройки и конфигурации не затрагиваются. Нужен интернет. Если GitHub не отвечает, плагин повторит запрос и попробует зеркало. Если проверка всё же не пройдёт, всё останется как было.",
             "check_confirm_yes": "Проверить",
-            "check_ok": "Проверка пройдена",
+            "check_ok": "Обновления не найдены",
             "check_failed": "Проверка не пройдена. Проверьте интернет и попробуйте ещё раз.",
             "ota_auto": "Автообновление",
             "ota_auto_subtext": "Плагин сам скачивает и устанавливает обновления, проверяя подпись и контрольные суммы.",
@@ -915,7 +914,7 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} установлен. Перезапускаю…",
             "ota_restart_manual": "Prefixfy {version} установлен. Выключите и снова включите плагин, чтобы применить.",
             "ota_modified_found": "Файл плагина изменён. Устанавливаю официальную сборку {version}…",
-            "update_channel": "Получать бета-обновления",
+            "update_channel": "Бета-обновления",
             "update_channel_subtext": "Новые версии до релиза. Могут работать нестабильно.",
             "channel_return_now": "Вернуться на стабильную версию сейчас",
             "channel_waiting_subtext": "Установлена бета {current}. Обновление придёт, когда выйдет стабильная сборка новее неё. Сейчас можно вернуться на {version}.",
@@ -1067,7 +1066,6 @@ class LocalizationManager:
             "section_about": "About",
             "section_accounts": "Accounts",
             "section_updates": "Update settings",
-            "section_update_now": "Update",
             "section_cute": "Cute effects",
             "plugin_enable": "Blacklist mode",
             "plugin_enable_subtext": "On: the plugin works everywhere except chats in the list. Off: only in chats from the list (whitelist).",
@@ -1480,7 +1478,7 @@ class LocalizationManager:
             "check_confirm_title": "Check the build?",
             "check_confirm_body": "What happens: the plugin downloads the verification data (manifest, blacklist, settings profile) again, bypassing the cache, and makes sure the build is official. Saved data is replaced only after a successful check.\n\nWhen you need it: the build couldn’t be confirmed and features are paused, you have just updated or reinstalled the plugin, or the status looks out of date.\n\nIt’s safe: settings and configurations are not touched. Internet is required. If GitHub doesn’t respond, the plugin retries and tries a mirror. If the check still fails, everything stays as it was.",
             "check_confirm_yes": "Check",
-            "check_ok": "Check passed",
+            "check_ok": "No updates found",
             "check_failed": "Check failed. Check your connection and try again.",
             "ota_auto": "Auto-update",
             "ota_auto_subtext": "The plugin downloads and installs updates itself, verifying the signature and checksums.",
@@ -1497,7 +1495,7 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} installed. Restarting…",
             "ota_restart_manual": "Prefixfy {version} installed. Turn the plugin off and on again to apply it.",
             "ota_modified_found": "The plugin file was modified. Installing the official build {version}…",
-            "update_channel": "Get beta updates",
+            "update_channel": "Beta updates",
             "update_channel_subtext": "New versions before release. They may be unstable.",
             "channel_return_now": "Return to the stable version now",
             "channel_waiting_subtext": "Beta {current} is installed. The update arrives once a stable build newer than it is out. You can return to {version} now.",
@@ -1649,7 +1647,6 @@ class LocalizationManager:
             "section_about": "プラグインについて",
             "section_accounts": "アカウント",
             "section_updates": "アップデートの設定",
-            "section_update_now": "アップデート",
             "section_cute": "かわいいエフェクト",
             "plugin_enable": "ブラックリストモード",
             "plugin_enable_subtext": "オン：リスト内のチャット以外のすべてで動作。オフ：リスト内のチャットだけで動作（ホワイトリスト）。",
@@ -2062,7 +2059,7 @@ class LocalizationManager:
             "check_confirm_title": "ビルドを確認しますか？",
             "check_confirm_body": "内容：検証データ（マニフェスト、ブラックリスト、設定プロファイル）をキャッシュを使わずに再ダウンロードし、公式ビルドかを確認します。保存済みのデータは、確認に成功したときだけ置き換えられます。\n\n使う場面：ビルドを確認できず機能が停止しているとき、プラグインを更新・再インストールした直後、または状態が古いと感じたとき。\n\n安全性：設定と設定セットには影響しません。インターネットが必要です。GitHub が応答しない場合は再試行し、ミラーも試します。それでも失敗した場合は、何も変わりません。",
             "check_confirm_yes": "確認",
-            "check_ok": "確認に成功しました",
+            "check_ok": "アップデートは見つかりませんでした",
             "check_failed": "確認に失敗しました。接続を確認してもう一度お試しください。",
             "ota_auto": "自動アップデート",
             "ota_auto_subtext": "署名とチェックサムを検証したうえで、アップデートを自動でダウンロード・インストールします。",
@@ -2079,7 +2076,7 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} をインストールしました。再起動しています…",
             "ota_restart_manual": "Prefixfy {version} をインストールしました。適用するにはプラグインをオフにしてからオンにしてください。",
             "ota_modified_found": "プラグインのファイルが変更されています。公式ビルド {version} をインストールしています…",
-            "update_channel": "ベータ版アップデートを受け取る",
+            "update_channel": "ベータ版アップデート",
             "update_channel_subtext": "リリース前の新しいバージョン。不安定な場合があります。",
             "channel_return_now": "今すぐ安定版に戻す",
             "channel_waiting_subtext": "ベータ {current} がインストールされています。これより新しい安定版が出るとアップデートが届きます。今すぐ {version} に戻すこともできます。",
@@ -2231,7 +2228,6 @@ class LocalizationManager:
             "section_about": "플러그인 정보",
             "section_accounts": "계정",
             "section_updates": "업데이트 설정",
-            "section_update_now": "업데이트",
             "section_cute": "귀여운 효과",
             "plugin_enable": "블랙리스트 모드",
             "plugin_enable_subtext": "켜짐: 목록에 있는 채팅을 제외한 모든 곳에서 작동. 꺼짐: 목록에 있는 채팅에서만 작동 (화이트리스트).",
@@ -2644,7 +2640,7 @@ class LocalizationManager:
             "check_confirm_title": "빌드를 확인할까요?",
             "check_confirm_body": "하는 일: 검증 데이터(매니페스트, 블랙리스트, 설정 프로필)를 캐시를 거치지 않고 다시 내려받아 공식 빌드인지 확인합니다. 저장된 데이터는 확인에 성공했을 때만 바뀝니다.\n\n필요한 경우: 빌드를 확인하지 못해 기능이 중지되었을 때, 플러그인을 방금 업데이트하거나 다시 설치했을 때, 상태가 오래된 것처럼 보일 때.\n\n안전한가요: 설정과 구성은 건드리지 않습니다. 인터넷이 필요합니다. GitHub가 응답하지 않으면 다시 시도하고 미러도 사용해 봅니다. 그래도 실패하면 아무것도 바뀌지 않습니다.",
             "check_confirm_yes": "확인",
-            "check_ok": "확인 완료",
+            "check_ok": "업데이트가 없습니다",
             "check_failed": "확인하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
             "ota_auto": "자동 업데이트",
             "ota_auto_subtext": "서명과 체크섬을 검증한 뒤 업데이트를 알아서 내려받아 설치합니다.",
@@ -2661,7 +2657,7 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version}을(를) 설치했습니다. 다시 시작하는 중…",
             "ota_restart_manual": "Prefixfy {version}을(를) 설치했습니다. 적용하려면 플러그인을 껐다가 다시 켜세요.",
             "ota_modified_found": "플러그인 파일이 변경되었습니다. 공식 빌드 {version}을(를) 설치하는 중…",
-            "update_channel": "베타 업데이트 받기",
+            "update_channel": "베타 업데이트",
             "update_channel_subtext": "출시 전의 새 버전입니다. 불안정할 수 있습니다.",
             "channel_return_now": "지금 안정 버전으로 돌아가기",
             "channel_waiting_subtext": "베타 {current}이(가) 설치되어 있습니다. 이보다 새로운 안정 빌드가 나오면 업데이트가 도착합니다. 지금 {version}(으)로 돌아갈 수도 있습니다.",
@@ -2813,7 +2809,6 @@ class LocalizationManager:
             "section_about": "À propos",
             "section_accounts": "Comptes",
             "section_updates": "Réglages des mises à jour",
-            "section_update_now": "Mise à jour",
             "section_cute": "Effets mignons",
             "plugin_enable": "Mode liste noire",
             "plugin_enable_subtext": "Activé : le plugin agit partout sauf dans les chats de la liste. Désactivé : uniquement dans les chats de la liste (liste blanche).",
@@ -3226,7 +3221,7 @@ class LocalizationManager:
             "check_confirm_title": "Vérifier la version ?",
             "check_confirm_body": "Ce qui se passe : le plugin télécharge à nouveau les données de vérification (manifeste, liste noire, profil de réglages) sans passer par le cache et s’assure que le build est officiel. Les données enregistrées ne sont remplacées qu’après une vérification réussie.\n\nQuand l’utiliser : le build n’a pas pu être confirmé et les fonctions sont suspendues, vous venez de mettre à jour ou de réinstaller le plugin, ou le statut semble périmé.\n\nC’est sans risque : les réglages et configurations ne sont pas touchés. Internet est requis. Si GitHub ne répond pas, le plugin réessaie puis essaie un miroir. Si la vérification échoue malgré tout, rien ne change.",
             "check_confirm_yes": "Vérifier",
-            "check_ok": "Vérification réussie",
+            "check_ok": "Aucune mise à jour trouvée",
             "check_failed": "Échec de la vérification. Vérifiez votre connexion et réessayez.",
             "ota_auto": "Mise à jour automatique",
             "ota_auto_subtext": "Le plugin télécharge et installe lui-même les mises à jour en vérifiant la signature et les sommes de contrôle.",
@@ -3243,7 +3238,7 @@ class LocalizationManager:
             "ota_installed": "Prefixfy {version} installé. Redémarrage…",
             "ota_restart_manual": "Prefixfy {version} installé. Désactivez puis réactivez le plugin pour l’appliquer.",
             "ota_modified_found": "Le fichier du plugin a été modifié. Installation de la version officielle {version}…",
-            "update_channel": "Recevoir les mises à jour bêta",
+            "update_channel": "Mises à jour bêta",
             "update_channel_subtext": "Nouvelles versions avant leur sortie. Elles peuvent être instables.",
             "channel_return_now": "Revenir à la version stable maintenant",
             "channel_waiting_subtext": "La bêta {current} est installée. La mise à jour arrivera dès qu’un build stable plus récent sortira. Vous pouvez revenir à {version} maintenant.",
@@ -5734,6 +5729,9 @@ def header_release():
     снимает сам при выгрузке; ранний release() мог бы сломать ещё открытый экран настроек."""
     while _HEADER_VIEWS:
         _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
+    while _HEADER_FITS:
+        _header_unfit(*_HEADER_FITS.pop(0))
+    _HEADER_BG_CACHE.clear()
     _TEXT_CARD_VIEWS.clear()
 
 
@@ -6132,14 +6130,47 @@ def _header_fit_image(root, image, pad: int, fade=None):
 
         fit = _Fit()
         root.addOnLayoutChangeListener(fit)
-        _HEADER_FITS.append(fit)
+        _HEADER_FITS.append((root, fit))
         while len(_HEADER_FITS) > _HEADER_KEEP:
-            _HEADER_FITS.pop(0)
+            _header_unfit(*_HEADER_FITS.pop(0))
     except Exception:
         pass
 
 
 _HEADER_FITS: List[Any] = []
+HEADER_DARK_DIM = 0.80
+
+
+def _theme_is_dark() -> bool:
+    """Тёмный режим Telegram (ночная тема или тёмная тема как текущая)."""
+    try:
+        theme = find_class("org.telegram.ui.ActionBar.Theme")
+        try:
+            return bool(theme.isCurrentThemeDark())
+        except Exception:
+            return bool(theme.getActiveTheme().isDark())
+    except Exception:
+        return False
+
+
+def _header_dim(image, dim) -> None:
+    """В тёмном режиме фон шапки на 20% темнее исходного: умножение на серый 80%."""
+    try:
+        if dim:
+            level = int(round(255 * HEADER_DARK_DIM))
+            mode = find_class("android.graphics.PorterDuff$Mode").MULTIPLY
+            image.setColorFilter(_signed_color(0xFF000000 | (level << 16) | (level << 8) | level), mode)
+        else:
+            image.clearColorFilter()
+    except Exception:
+        pass
+
+
+def _header_unfit(root, fit):
+    try:
+        root.removeOnLayoutChangeListener(fit)
+    except Exception:
+        pass
 
 
 def _header_background(context, root, list_view, provider):
@@ -6169,6 +6200,7 @@ def _header_background(context, root, list_view, provider):
         image.setCropToPadding(True)
     except Exception:
         pass
+    _header_dim(image, _HEADER_TEXT.get("dim"))
     image_params = fparams(-1, 0)
     image_params.topMargin = -pad
     root.addView(image, 0, image_params)
@@ -6278,6 +6310,12 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
         mode = found[5] if len(found) > 5 else None
         version.setText(_HEADER_TEXT["version"])
         status.setText(_HEADER_TEXT["status"])
+        try:
+            first = view.getChildAt(0)
+            if first is not None and isinstance(first, find_class("android.widget.ImageView")):
+                _header_dim(first, _HEADER_TEXT.get("dim"))
+        except Exception:
+            pass
         status.setTextColor(_header_color(_HEADER_TEXT["tone"], mode, provider))
     except Exception:
         pass
@@ -21259,10 +21297,10 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy account target sync failed: {exc}")
         items = self._header_items()
         if self.remote.blacklisted():
-            return items + self._footer_items()
+            return items + self._footer_items(with_check=True)
         actions = self._remote_actions()
         if actions:
-            items += [Header(text=self._tr("section_update_now"))] + actions
+            items += [Divider()] + actions
         if blocked:
             rows: List[Any] = []
             if FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed():
@@ -21276,9 +21314,8 @@ class PrefixfyPlugin(BasePlugin):
         if notices:
             items += [Divider()] + notices
         specs = [self._page_spec(name) for name in
-                 ("general", "appearance", "work", "debug")]
-        items += [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
-        return items + self._footer_items()
+                 ("general", "appearance", "work", "debug", "about")]
+        return items + [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
 
     def _header_state(self) -> Tuple[str, str, str]:
         """(строка версии, статус, тон статуса) для шапки."""
@@ -21313,15 +21350,18 @@ class PrefixfyPlugin(BasePlugin):
     def _header_items(self) -> List[Any]:
         version, status, tone = self._header_state()
         image_mode = None
+        dim = _theme_is_dark()
         try:
             if FEATURES.on("header_image") and os.path.isfile(_plugins_path(HEADER_CACHE_BG)):
                 brightness = header_image_meta().get("brightness")
                 if isinstance(brightness, (int, float)) and not isinstance(brightness, bool):
+                    if dim:
+                        brightness *= HEADER_DARK_DIM
                     image_mode = "light" if brightness >= 0.58 else "dark"
         except Exception as exc:
             self.log(f"Prefixfy header image state failed: {exc}")
         _HEADER_TEXT.update(title="Prefixfy", version=version, status=status, tone=tone, plugin=weakref.ref(self),
-                            image_mode=image_mode)
+                            image_mode=image_mode, dim=dim)
         factory = header_factory() if Custom is not None else None
         if factory is not None:
             try:
@@ -21330,9 +21370,10 @@ class PrefixfyPlugin(BasePlugin):
                 self.log(f"Prefixfy header is not available: {exc}")
         return [Header(text="Prefixfy"), Text(text=version, subtext=status, icon=self._icon("msg_info"))]
 
-    def _footer_items(self) -> List[Any]:
-        """«Проверить сейчас» и «О плагине» отдельным блоком в самом низу."""
-        return [Header(text=self._tr("section_about"))] + self._check_items() + self._page_rows([self._page_spec("about")])
+    def _footer_items(self, with_check: bool = False) -> List[Any]:
+        """60.2.0: безымянный раздел внизу при блокировке: «О плагине», а в чёрном списке ещё и «Проверить
+        обновления» над ним (настройки обновлений там недоступны)."""
+        return [Divider()] + (self._check_items() if with_check else []) + self._page_rows([self._page_spec("about")])
 
     def _page_spec(self, name: str):
         """(название, подпись, значок, построитель страницы, имя для ссылки) или None, если раздела сейчас нет."""
@@ -21419,16 +21460,18 @@ class PrefixfyPlugin(BasePlugin):
         return items + scope
 
     def _page_updates(self) -> List[Any]:
-        return [Header(text=self._tr("section_updates"))] + self._ota_auto_items() + self._channel_items()
+        return ([Header(text=self._tr("section_updates"))] + self._check_items() + self._ota_auto_items()
+                + self._channel_items())
 
     def _page_general(self) -> List[Any]:
-        """«Основные»: резервное копирование, язык и настройки обновлений."""
-        items: List[Any] = []
+        """«Основные»: сначала настройки обновлений («Проверить обновления», автообновление, бета-канал), затем
+        резервное копирование и язык."""
+        items: List[Any] = self._page_updates()
         if FEATURES.enabled("backup"):
             items += self._settings_backup()
         if has_language_choice():
             items += self._settings_language()
-        return items + self._page_updates()
+        return items
 
     def _page_about(self) -> List[Any]:
         """Сведения о сборке, «Что нового» для неё и «Удалить данные» в самом низу."""
