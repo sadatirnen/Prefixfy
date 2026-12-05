@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.2.0"
-__build__ = "BETA-60.2.0_20261206.1_126"
+__build__ = "BETA-60.2.0_20261206.2_126"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -223,11 +223,8 @@ DEBUG_RECORDING_KEY = "Prefixfy_debug_recording"
 DEBUG_DIR_NAME = "Prefixfy_debug"
 DEBUG_LOG_NAME = "recording.log"
 DEBUG_MAX_BYTES = 4 * 1024 * 1024
-DEBUG_COMBO = (
-    ("separator_enabled", True), ("text_style_enabled", True), ("cute_enabled", True), ("text_style_enabled", False),
-    ("mask_rotation_enabled", True), ("separator_enabled", False), ("cute_enabled", False), ("mask_rotation_enabled", False),
-)
-DEBUG_COMBO_IDLE = 60.0
+DEBUG_TAPS = 7
+DEBUG_TAP_GAP = 1.0
 BACKUP_ENABLED_KEY = "Prefixfy_backup_enabled"
 BACKUP_TARGET_KEY = "Prefixfy_backup_target"
 BACKUP_HOURS_KEY = "Prefixfy_backup_hours"
@@ -591,6 +588,7 @@ class LocalizationManager:
             "cute_preview": "Предпросмотр",
             "section_debug": "Отладка",
             "debug_enabled": "Отладка включена",
+            "debug_already": "Отладка уже включена",
             "debug_start": "Начать запись",
             "debug_start_subtext": "Записывает все действия плагина: нажатия, изменения настроек, окна, уведомления, обработку сообщений (только длины, без текста) и служебный журнал. Изменённые значения настроек и id чатов попадают в журнал — проверьте его, прежде чем кому-то отправлять.",
             "debug_stop": "Остановить запись",
@@ -948,7 +946,7 @@ class LocalizationManager:
             "about_build_date": "Дата сборки",
             "about_build_number": "Номер сборки за день",
             "about_serial": "Серийный номер",
-            "about_build_label": "Полная метка сборки",
+            "about_build_label": "Номер сборки",
             "about_channel": "Канал выпуска",
             "about_channel_release": "Стабильная версия",
             "about_channel_beta": "Бета-версия",
@@ -1172,6 +1170,7 @@ class LocalizationManager:
             "cute_preview": "Preview",
             "section_debug": "Debugging",
             "debug_enabled": "Debugging enabled",
+            "debug_already": "Debugging is already enabled",
             "debug_start": "Start recording",
             "debug_start_subtext": "Records every plugin action: taps, setting changes, dialogs, notices, message processing (lengths only, no text) and the service log. Changed setting values and chat IDs end up in the log, so check it before sending it to anyone.",
             "debug_stop": "Stop recording",
@@ -1529,7 +1528,7 @@ class LocalizationManager:
             "about_build_date": "Build date",
             "about_build_number": "Build number of the day",
             "about_serial": "Serial number",
-            "about_build_label": "Full build label",
+            "about_build_label": "Build number",
             "about_channel": "Release channel",
             "about_channel_release": "Stable version",
             "about_channel_beta": "Beta version",
@@ -1753,6 +1752,7 @@ class LocalizationManager:
             "cute_preview": "プレビュー",
             "section_debug": "デバッグ",
             "debug_enabled": "デバッグを有効にしました",
+            "debug_already": "デバッグはすでに有効です",
             "debug_start": "記録を開始",
             "debug_start_subtext": "プラグインのすべての操作を記録します：タップ、設定の変更、ダイアログ、通知、メッセージ処理（長さのみ、本文なし）、内部ログ。変更した設定値やチャット ID が含まれるため、誰かに送る前に確認してください。",
             "debug_stop": "記録を停止",
@@ -2110,7 +2110,7 @@ class LocalizationManager:
             "about_build_date": "ビルド日",
             "about_build_number": "その日のビルド番号",
             "about_serial": "シリアル番号",
-            "about_build_label": "ビルドラベル（完全）",
+            "about_build_label": "ビルド番号",
             "about_channel": "リリースチャンネル",
             "about_channel_release": "安定版",
             "about_channel_beta": "ベータ版",
@@ -2334,6 +2334,7 @@ class LocalizationManager:
             "cute_preview": "미리보기",
             "section_debug": "디버그",
             "debug_enabled": "디버그를 켰습니다",
+            "debug_already": "디버그가 이미 켜져 있습니다",
             "debug_start": "기록 시작",
             "debug_start_subtext": "플러그인의 모든 동작을 기록합니다: 탭, 설정 변경, 대화상자, 알림, 메시지 처리(길이만, 본문 없음), 내부 로그. 바뀐 설정 값과 채팅 ID가 들어가니 다른 사람에게 보내기 전에 확인하세요.",
             "debug_stop": "기록 중지",
@@ -2691,7 +2692,7 @@ class LocalizationManager:
             "about_build_date": "빌드 날짜",
             "about_build_number": "당일 빌드 번호",
             "about_serial": "일련번호",
-            "about_build_label": "전체 빌드 라벨",
+            "about_build_label": "빌드 번호",
             "about_channel": "릴리스 채널",
             "about_channel_release": "안정 버전",
             "about_channel_beta": "베타 버전",
@@ -2915,6 +2916,7 @@ class LocalizationManager:
             "cute_preview": "Aperçu",
             "section_debug": "Débogage",
             "debug_enabled": "Débogage activé",
+            "debug_already": "Le débogage est déjà activé",
             "debug_start": "Démarrer l’enregistrement",
             "debug_start_subtext": "Enregistre toutes les actions du plugin : touches, changements de réglages, dialogues, notifications, traitement des messages (longueurs seulement, sans texte) et le journal interne. Les valeurs de réglages modifiées et les ID de chats y figurent : vérifiez-le avant de l’envoyer à qui que ce soit.",
             "debug_stop": "Arrêter l’enregistrement",
@@ -3272,7 +3274,7 @@ class LocalizationManager:
             "about_build_date": "Date du build",
             "about_build_number": "Numéro du build du jour",
             "about_serial": "Numéro de série",
-            "about_build_label": "Étiquette complète du build",
+            "about_build_label": "Numéro de build",
             "about_channel": "Canal de publication",
             "about_channel_release": "Version stable",
             "about_channel_beta": "Version bêta",
@@ -5682,19 +5684,6 @@ def unique_name(base: str, taken, ignore: str = "") -> str:
 _TRACE_SINK = None
 
 
-_GESTURE_SINK = None
-_GESTURE_EVENTS = ("tap", "long_tap", "switch", "select", "input")
-
-
-def _gesture(event: str, key, value=None):
-    sink = _GESTURE_SINK
-    if sink is not None and event in _GESTURE_EVENTS:
-        try:
-            sink(event, key, value)
-        except Exception:
-            pass
-
-
 def trace_action(event: str, **fields):
     """Записать действие плагина в журнал отладки (если запись идёт и отладка разрешена флагом)."""
     sink = _TRACE_SINK
@@ -6488,7 +6477,6 @@ def _traced(event: str, label, fn, **extra):
 
     def wrapper(*args, **kwargs):
         trace_action(event, item=label, **extra)
-        _gesture(event, label)
         return fn(*args, **kwargs)
 
     return wrapper
@@ -6500,7 +6488,6 @@ def _traced_change(event: str, key, fn):
 
     def wrapper(value, *args, **kwargs):
         trace_action(event, key=key, value=value)
-        _gesture(event, key, value)
         return fn(value, *args, **kwargs)
 
     return wrapper
@@ -17657,10 +17644,9 @@ class PrefixfyPlugin(BasePlugin):
     def _debug_init(self):
         try:
             self._debug = DebugRecorder(os.path.join(get_plugins_dir(), DEBUG_DIR_NAME))
-            global _TRACE_SINK, _GESTURE_SINK
+            global _TRACE_SINK
             _TRACE_SINK = self._trace_sink
-            _GESTURE_SINK = self._debug_gesture
-            self._debug_combo = 0
+            self._debug_taps = 0
             if self.get_setting(DEBUG_ENABLED_KEY, False) and self.get_setting(DEBUG_RECORDING_KEY, False):
                 self._debug.start(self._debug_header(True), resume=True)
         except Exception as exc:
@@ -17935,11 +17921,9 @@ class PrefixfyPlugin(BasePlugin):
         recorder = self.__dict__.get("_debug")
         if recorder is not None and recorder.active and self._debug_allowed():
             recorder.write("--- plugin unloaded ---")
-        global _TRACE_SINK, _GESTURE_SINK
+        global _TRACE_SINK
         if _TRACE_SINK == self._trace_sink:
             _TRACE_SINK = None
-        if _GESTURE_SINK == self._debug_gesture:
-            _GESTURE_SINK = None
         try:
             self._flush_counters()
         except Exception as exc:
@@ -19571,28 +19555,26 @@ class PrefixfyPlugin(BasePlugin):
     def _on_preview_tap(self, *_):
         self.reload_settings_ui()
 
-    def _debug_gesture(self, event: str, key, value):
-        """Единственный способ открыть отладку: комбинация из DEBUG_COMBO подряд. Любое другое действие в настройках
-        сбрасывает прогресс; исходные положения переключателей не важны (шаг, совпавший с первым, начинает заново).
-        Скорость не важна, но после минуты без следующего шага прогресс сбрасывается."""
+    def _build_label_tap(self, *_):
+        """60.2.0: отладка открывается семью нажатиями на «Номер сборки» в «О плагине», между нажатиями не больше
+        DEBUG_TAP_GAP секунды. Работает и когда требуется обновление."""
         if not self._debug_allowed():
-            self._debug_combo = 0
+            self._debug_taps = 0
             return
-        step = (as_text(key), bool(value)) if event == "switch" else None
-        progress = getattr(self, "_debug_combo", 0)
         now = time.monotonic()
-        if progress and now - getattr(self, "_debug_combo_at", now) > DEBUG_COMBO_IDLE:
-            progress = 0
-        if step is not None and progress < len(DEBUG_COMBO) and step == DEBUG_COMBO[progress]:
-            progress += 1
-        else:
-            progress = 1 if step == DEBUG_COMBO[0] else 0
-        if progress >= len(DEBUG_COMBO):
-            progress = 0
-            if not self.get_setting(DEBUG_ENABLED_KEY, False):
-                run_on_ui_thread(self._debug_unlock, 350)
-        self._debug_combo = progress
-        self._debug_combo_at = now
+        taps = getattr(self, "_debug_taps", 0)
+        if taps and now - getattr(self, "_debug_tap_at", 0.0) > DEBUG_TAP_GAP:
+            taps = 0
+        taps += 1
+        self._debug_tap_at = now
+        if taps < DEBUG_TAPS:
+            self._debug_taps = taps
+            return
+        self._debug_taps = 0
+        if self.get_setting(DEBUG_ENABLED_KEY, False):
+            self._toast("debug_already")
+            return
+        run_on_ui_thread(self._debug_unlock, 150)
 
     def _debug_unlock(self):
         try:
@@ -21371,9 +21353,11 @@ class PrefixfyPlugin(BasePlugin):
         return [Header(text="Prefixfy"), Text(text=version, subtext=status, icon=self._icon("msg_info"))]
 
     def _footer_items(self, with_check: bool = False) -> List[Any]:
-        """60.2.0: безымянный раздел внизу при блокировке: «О плагине», а в чёрном списке ещё и «Проверить
-        обновления» над ним (настройки обновлений там недоступны)."""
-        return [Divider()] + (self._check_items() if with_check else []) + self._page_rows([self._page_spec("about")])
+        """60.2.0: безымянный раздел внизу при блокировке: «О плагине» и «Отладка» (если открыта), а в чёрном списке
+        «Проверить обновления» и «О плагине» (настройки обновлений и отладка там недоступны)."""
+        names = ("about",) if with_check else ("about", "debug")
+        specs = [spec for spec in (self._page_spec(name) for name in names) if spec]
+        return [Divider()] + (self._check_items() if with_check else []) + self._page_rows(specs)
 
     def _page_spec(self, name: str):
         """(название, подпись, значок, построитель страницы, имя для ссылки) или None, если раздела сейчас нет."""
@@ -21432,12 +21416,15 @@ class PrefixfyPlugin(BasePlugin):
 
     def _page_items(self, builder, alias: str) -> List[Any]:
         """Страница строится заново при каждом открытии и перерисовке. Если за это время плагин заблокировался
-        или ушёл в мастер настройки, вместо раздела - пояснение (кроме «О плагине» и обновлений)."""
+        или ушёл в мастер настройки, вместо раздела - пояснение (кроме «О плагине», а при обязательном обновлении и «Отладки»)."""
         tr = self._tr
         try:
             if alias != "about":
                 remote = getattr(self, "remote", None)
-                if self._wipe_halt or self._dormant or self._setup_stage() < SETUP_DONE or (remote is not None and remote.blocked()):
+                blocked = remote is not None and remote.blocked()
+                if alias == "debug" and blocked and not remote.blacklisted():
+                    blocked = False
+                if self._wipe_halt or self._dormant or self._setup_stage() < SETUP_DONE or blocked:
                     return [Divider(text=tr("page_locked"))]
             items = list(builder() or [])
             return items or [Divider(text=tr("page_empty"))]
@@ -21501,7 +21488,11 @@ class PrefixfyPlugin(BasePlugin):
         short = {"status_ok": "about_status_passed", "status_pending": "about_status_pending"}.get(status_key, "about_status_failed")
         rows.append(("about_status", tr(short)))
         items: List[Any] = [Header(text=tr("about_title"))]
-        items += [Text(text=tr(key), subtext=value) for key, value in rows]
+        for key, value in rows:
+            if key == "about_build_label":
+                items.append(Text(text=tr(key), subtext=value, on_click=self._build_label_tap))
+            else:
+                items.append(Text(text=tr(key), subtext=value))
         if short == "about_status_failed":
             items.append(Text(text=tr("about_status_why"), icon=self._icon("msg_info"),
                               on_click=lambda *_: self._show_status_reason(status_key)))
