@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.0.0"
-__build__ = "BETA-60.0.0_20261205.7_119"
+__build__ = "BETA-60.0.0_20261205.8_119"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -236,6 +236,7 @@ BACKUP_START_DELAY = 60
 BACKUP_SECRET_AAD = b"Prefixfy-backup-password/v1"
 INTERNAL_SEAL_KEY = "Prefixfy_internal_seal"
 BACKUP_MODE_KEY = "Prefixfy_backup_mode"
+BACKUP_PARTS_OFF_KEY = "Prefixfy_backup_parts_off"
 BACKUP_MODE_CONFIGS = 0
 BACKUP_MODE_FULL = 1
 SETUP_UPDATE_WINDOW = 3600
@@ -445,6 +446,16 @@ class LocalizationManager:
             "section_configurations": "Конфигурации",
             "section_appearance": "Оформление текста",
             "section_settings": "Настройки",
+            "about_status_passed": "Пройдена",
+            "about_status_failed": "Не пройдена",
+            "about_status_pending": "Ещё не проводилась",
+            "about_status_why": "Почему не пройдена",
+            "about_status_why_title": "Почему проверка не пройдена",
+            "updated_banner": "Обновление завершено",
+            "welcome_ok": "Понятно",
+            "welcome_body": "Prefixfy добавляет к вашим сообщениям маску: текст до или после сообщения, оформление и украшения.\n\nЧто умеет плагин:\n• маска с Markdown, стилями текста и разделителями\n• милые эффекты: каомодзи, UwU, украшения\n• медиа, которое прикладывается к сообщениям\n• исключения: чаты, где плагин не работает, или наоборот, только они\n• несколько конфигураций с импортом, экспортом и расписанием\n• свои настройки для каждого аккаунта\n\nС чего начать:\n1. В разделе «Оформление текста» задайте маску.\n2. В разделе «Где работает» выберите, что оформлять.\n3. Чтобы исключить чат или вернуть его, откройте меню в самом чате.\n\nВот и всё — просто пишите сообщения.",
+            "welcome_title": "Добро пожаловать в Prefixfy",
+            "welcome_banner": "Спасибо, что установили Prefixfy!",
             "page_work": "Конфигурации и чаты",
             "header_version": "Версия",
             "header_channel_release": "Стабильная",
@@ -615,6 +626,11 @@ class LocalizationManager:
             "backup_password_unavailable": "Не удалось надёжно сохранить пароль на этом устройстве, шифрование не включено",
             "backup_now": "Сделать копию сейчас",
             "backup_manual": "Создать резервную копию",
+            "backup_parts": "Части копии",
+            "backup_parts_all": "Все части",
+            "backup_parts_hint": "Отметьте, что сохранить в резервной копии. Части конфигураций сохраняются для каждой выбранной конфигурации.",
+            "backup_parts_none": "Выберите хотя бы одну часть конфигурации",
+            "backup_manual_configs_hint": "Отметьте конфигурации, которые попадут в копию.",
             "backup_manual_subtext": "Полная копия всех конфигураций и настроек — в «Избранное», другой чат или в память устройства",
             "backup_manual_title": "Куда сохранить резервную копию?",
             "backup_manual_building": "Создаю резервную копию…",
@@ -866,7 +882,7 @@ class LocalizationManager:
             "account_import_title": "Куда применить конфигурацию?",
             "account_import_all": "Ко всем аккаунтам",
             "account_import_common": "К общим (для аккаунтов без своих настроек)",
-            "check_now": "Проверить сейчас",
+            "check_now": "Проверить обновления",
             "check_started": "Проверяю…",
             "check_confirm_title": "Проверить сборку?",
             "check_confirm_body": "Что произойдёт: плагин заново скачает данные проверки (манифест, чёрный список, профиль настроек) в обход кэша и убедится, что сборка официальная. Сохранённые данные заменяются только после успешной проверки.\n\nКогда это нужно: сборку не удалось подтвердить и функции приостановлены, вы только что обновили или переустановили плагин, или статус выглядит устаревшим.\n\nЭто безопасно: настройки и конфигурации не затрагиваются. Нужен интернет. Если GitHub не отвечает, плагин повторит запрос и попробует зеркало. Если проверка всё же не пройдёт, всё останется как было.",
@@ -1010,6 +1026,16 @@ class LocalizationManager:
             "section_configurations": "Configurations",
             "section_appearance": "Text appearance",
             "section_settings": "Settings",
+            "about_status_passed": "Passed",
+            "about_status_failed": "Failed",
+            "about_status_pending": "Not run yet",
+            "about_status_why": "Why it failed",
+            "about_status_why_title": "Why the check failed",
+            "updated_banner": "Update complete",
+            "welcome_ok": "Got it",
+            "welcome_body": "Prefixfy adds a mask to your messages: text before or after the message, styling and decorations.\n\nWhat it can do:\n• a mask with Markdown, text styles and separators\n• cute effects: kaomoji, UwU, decorations\n• media attached to your messages\n• exceptions: chats where the plugin is off, or only those chats\n• several configurations with import, export and a schedule\n• separate settings for each account\n\nGetting started:\n1. Set your mask in “Text appearance”.\n2. Choose what to style in “Where it works”.\n3. To exclude a chat or bring it back, open the menu inside that chat.\n\nThat’s it — just write messages.",
+            "welcome_title": "Welcome to Prefixfy",
+            "welcome_banner": "Thanks for installing Prefixfy!",
             "page_work": "Configurations and chats",
             "header_version": "Version",
             "header_channel_release": "Stable",
@@ -1180,6 +1206,11 @@ class LocalizationManager:
             "backup_password_unavailable": "Couldn't store the password securely on this device, encryption is off",
             "backup_now": "Back up now",
             "backup_manual": "Create a backup",
+            "backup_parts": "Backup parts",
+            "backup_parts_all": "All parts",
+            "backup_parts_hint": "Choose what to save in the backup. Configuration parts are saved for every selected configuration.",
+            "backup_parts_none": "Choose at least one configuration part",
+            "backup_manual_configs_hint": "Choose the configurations to include in the backup.",
             "backup_manual_subtext": "A full copy of all configurations and settings — to Saved Messages, another chat or the device storage",
             "backup_manual_title": "Where to save the backup?",
             "backup_manual_building": "Creating a backup…",
@@ -1431,7 +1462,7 @@ class LocalizationManager:
             "account_import_title": "Where to apply the configuration?",
             "account_import_all": "To all accounts",
             "account_import_common": "To shared (accounts without their own settings)",
-            "check_now": "Check now",
+            "check_now": "Check for updates",
             "check_started": "Checking…",
             "check_confirm_title": "Check the build?",
             "check_confirm_body": "What happens: the plugin downloads the verification data (manifest, blacklist, settings profile) again, bypassing the cache, and makes sure the build is official. Saved data is replaced only after a successful check.\n\nWhen you need it: the build couldn’t be confirmed and features are paused, you have just updated or reinstalled the plugin, or the status looks out of date.\n\nIt’s safe: settings and configurations are not touched. Internet is required. If GitHub doesn’t respond, the plugin retries and tries a mirror. If the check still fails, everything stays as it was.",
@@ -1575,6 +1606,16 @@ class LocalizationManager:
             "section_configurations": "設定セット",
             "section_appearance": "テキストの装飾",
             "section_settings": "設定",
+            "about_status_passed": "合格",
+            "about_status_failed": "不合格",
+            "about_status_pending": "まだ実行されていません",
+            "about_status_why": "不合格の理由",
+            "about_status_why_title": "チェックが不合格になった理由",
+            "updated_banner": "アップデートが完了しました",
+            "welcome_ok": "OK",
+            "welcome_body": "Prefixfy はメッセージにマスクを追加します。メッセージの前後のテキスト、装飾、デコレーションです。\n\nできること：\n• Markdown、テキストのスタイル、区切り文字を使ったマスク\n• かわいいエフェクト：顔文字、UwU、デコレーション\n• メッセージに添付するメディア\n• 除外：プラグインを使わないチャット、またはそのチャットだけで使う設定\n• インポート・エクスポート・スケジュールに対応した複数の設定セット\n• アカウントごとの設定\n\nはじめかた：\n1.「テキストの装飾」でマスクを設定します。\n2.「適用範囲」で装飾する対象を選びます。\n3. チャットを除外したり戻したりするには、そのチャットのメニューを開きます。\n\nあとはメッセージを書くだけです。",
+            "welcome_title": "Prefixfy へようこそ",
+            "welcome_banner": "Prefixfy をインストールしていただきありがとうございます！",
             "page_work": "設定セットとチャット",
             "header_version": "バージョン",
             "header_channel_release": "安定版",
@@ -1745,6 +1786,11 @@ class LocalizationManager:
             "backup_password_unavailable": "この端末にパスワードを安全に保存できないため、暗号化はオフのままです",
             "backup_now": "今すぐバックアップ",
             "backup_manual": "バックアップを作成",
+            "backup_parts": "バックアップする項目",
+            "backup_parts_all": "すべての項目",
+            "backup_parts_hint": "バックアップに保存する項目を選んでください。設定セットの項目は選んだ設定セットごとに保存されます。",
+            "backup_parts_none": "設定セットの項目を1つ以上選んでください",
+            "backup_manual_configs_hint": "バックアップに含める設定セットを選んでください。",
             "backup_manual_subtext": "すべての構成と設定の完全なコピー。「保存済みメッセージ」、他のチャット、または端末のストレージへ",
             "backup_manual_title": "バックアップの保存先は？",
             "backup_manual_building": "バックアップを作成しています…",
@@ -1996,7 +2042,7 @@ class LocalizationManager:
             "account_import_title": "設定セットをどこに適用しますか？",
             "account_import_all": "すべてのアカウント",
             "account_import_common": "共通（独自の設定がないアカウント）",
-            "check_now": "今すぐ確認",
+            "check_now": "アップデートを確認",
             "check_started": "確認しています…",
             "check_confirm_title": "ビルドを確認しますか？",
             "check_confirm_body": "内容：検証データ（マニフェスト、ブラックリスト、設定プロファイル）をキャッシュを使わずに再ダウンロードし、公式ビルドかを確認します。保存済みのデータは、確認に成功したときだけ置き換えられます。\n\n使う場面：ビルドを確認できず機能が停止しているとき、プラグインを更新・再インストールした直後、または状態が古いと感じたとき。\n\n安全性：設定と設定セットには影響しません。インターネットが必要です。GitHub が応答しない場合は再試行し、ミラーも試します。それでも失敗した場合は、何も変わりません。",
@@ -2140,6 +2186,16 @@ class LocalizationManager:
             "section_configurations": "구성",
             "section_appearance": "텍스트 꾸미기",
             "section_settings": "설정",
+            "about_status_passed": "통과",
+            "about_status_failed": "통과하지 못함",
+            "about_status_pending": "아직 실행되지 않음",
+            "about_status_why": "통과하지 못한 이유",
+            "about_status_why_title": "확인을 통과하지 못한 이유",
+            "updated_banner": "업데이트가 완료되었습니다",
+            "welcome_ok": "확인",
+            "welcome_body": "Prefixfy는 메시지에 마스크를 더합니다. 메시지 앞뒤의 텍스트, 꾸미기, 장식입니다.\n\n할 수 있는 일:\n• Markdown, 텍스트 스타일, 구분자를 쓴 마스크\n• 귀여운 효과: 카오모지, UwU, 장식\n• 메시지에 첨부되는 미디어\n• 예외: 플러그인을 쓰지 않을 채팅, 또는 그 채팅에서만 쓰기\n• 가져오기, 내보내기, 일정을 지원하는 여러 구성\n• 계정별 설정\n\n시작하기:\n1. ‘텍스트 꾸미기’에서 마스크를 정합니다.\n2. ‘적용 범위’에서 꾸밀 대상을 고릅니다.\n3. 채팅을 제외하거나 되돌리려면 그 채팅의 메뉴를 엽니다.\n\n이제 메시지를 쓰기만 하면 됩니다.",
+            "welcome_title": "Prefixfy에 오신 것을 환영합니다",
+            "welcome_banner": "Prefixfy를 설치해 주셔서 감사합니다!",
             "page_work": "구성과 채팅",
             "header_version": "버전",
             "header_channel_release": "안정 버전",
@@ -2310,6 +2366,11 @@ class LocalizationManager:
             "backup_password_unavailable": "이 기기에 비밀번호를 안전하게 저장할 수 없어 암호화를 켜지 않았습니다",
             "backup_now": "지금 백업",
             "backup_manual": "백업 만들기",
+            "backup_parts": "백업 항목",
+            "backup_parts_all": "모든 항목",
+            "backup_parts_hint": "백업에 저장할 항목을 선택하세요. 구성 항목은 선택한 구성마다 저장됩니다.",
+            "backup_parts_none": "구성 항목을 하나 이상 선택하세요",
+            "backup_manual_configs_hint": "백업에 포함할 구성을 선택하세요.",
             "backup_manual_subtext": "모든 구성과 설정의 전체 사본 — '저장된 메시지', 다른 채팅 또는 기기 저장소로",
             "backup_manual_title": "백업을 어디에 저장할까요?",
             "backup_manual_building": "백업을 만드는 중…",
@@ -2561,7 +2622,7 @@ class LocalizationManager:
             "account_import_title": "구성을 어디에 적용할까요?",
             "account_import_all": "모든 계정",
             "account_import_common": "공용 (전용 설정이 없는 계정)",
-            "check_now": "지금 확인",
+            "check_now": "업데이트 확인",
             "check_started": "확인하는 중…",
             "check_confirm_title": "빌드를 확인할까요?",
             "check_confirm_body": "하는 일: 검증 데이터(매니페스트, 블랙리스트, 설정 프로필)를 캐시를 거치지 않고 다시 내려받아 공식 빌드인지 확인합니다. 저장된 데이터는 확인에 성공했을 때만 바뀝니다.\n\n필요한 경우: 빌드를 확인하지 못해 기능이 중지되었을 때, 플러그인을 방금 업데이트하거나 다시 설치했을 때, 상태가 오래된 것처럼 보일 때.\n\n안전한가요: 설정과 구성은 건드리지 않습니다. 인터넷이 필요합니다. GitHub가 응답하지 않으면 다시 시도하고 미러도 사용해 봅니다. 그래도 실패하면 아무것도 바뀌지 않습니다.",
@@ -2705,6 +2766,16 @@ class LocalizationManager:
             "section_configurations": "Configurations",
             "section_appearance": "Apparence du texte",
             "section_settings": "Réglages",
+            "about_status_passed": "Réussie",
+            "about_status_failed": "Échouée",
+            "about_status_pending": "Pas encore effectuée",
+            "about_status_why": "Pourquoi elle a échoué",
+            "about_status_why_title": "Pourquoi la vérification a échoué",
+            "updated_banner": "Mise à jour terminée",
+            "welcome_ok": "Compris",
+            "welcome_body": "Prefixfy ajoute un masque à vos messages : du texte avant ou après le message, de la mise en forme et des décorations.\n\nCe qu’il sait faire :\n• un masque avec Markdown, styles de texte et séparateurs\n• des effets mignons : kaomoji, UwU, décorations\n• un média joint à vos messages\n• des exceptions : les chats où le plugin est désactivé, ou uniquement ceux-là\n• plusieurs configurations avec importation, exportation et planning\n• des réglages séparés pour chaque compte\n\nPour commencer :\n1. Définissez votre masque dans « Apparence du texte ».\n2. Choisissez ce qu’il faut mettre en forme dans « Où il agit ».\n3. Pour exclure un chat ou le réintégrer, ouvrez le menu dans ce chat.\n\nC’est tout : écrivez simplement vos messages.",
+            "welcome_title": "Bienvenue dans Prefixfy",
+            "welcome_banner": "Merci d’avoir installé Prefixfy !",
             "page_work": "Configurations et discussions",
             "header_version": "Version",
             "header_channel_release": "Stable",
@@ -2875,6 +2946,11 @@ class LocalizationManager:
             "backup_password_unavailable": "Impossible de stocker le mot de passe de façon sûre sur cet appareil, chiffrement désactivé",
             "backup_now": "Sauvegarder maintenant",
             "backup_manual": "Créer une sauvegarde",
+            "backup_parts": "Éléments de la sauvegarde",
+            "backup_parts_all": "Tous les éléments",
+            "backup_parts_hint": "Choisissez ce qu’il faut enregistrer dans la sauvegarde. Les éléments de configuration sont enregistrés pour chaque configuration choisie.",
+            "backup_parts_none": "Choisissez au moins un élément de configuration",
+            "backup_manual_configs_hint": "Choisissez les configurations à inclure dans la sauvegarde.",
             "backup_manual_subtext": "Une copie complète de toutes les configurations et réglages — dans les Messages enregistrés, une autre discussion ou la mémoire de l’appareil",
             "backup_manual_title": "Où enregistrer la sauvegarde ?",
             "backup_manual_building": "Création de la sauvegarde…",
@@ -3126,7 +3202,7 @@ class LocalizationManager:
             "account_import_title": "Où appliquer la configuration ?",
             "account_import_all": "À tous les comptes",
             "account_import_common": "Aux réglages partagés (comptes sans réglages propres)",
-            "check_now": "Vérifier maintenant",
+            "check_now": "Rechercher des mises à jour",
             "check_started": "Vérification…",
             "check_confirm_title": "Vérifier la version ?",
             "check_confirm_body": "Ce qui se passe : le plugin télécharge à nouveau les données de vérification (manifeste, liste noire, profil de réglages) sans passer par le cache et s’assure que le build est officiel. Les données enregistrées ne sont remplacées qu’après une vérification réussie.\n\nQuand l’utiliser : le build n’a pas pu être confirmé et les fonctions sont suspendues, vous venez de mettre à jour ou de réinstaller le plugin, ou le statut semble périmé.\n\nC’est sans risque : les réglages et configurations ne sont pas touchés. Internet est requis. Si GitHub ne répond pas, le plugin réessaie puis essaie un miroir. Si la vérification échoue malgré tout, rien ne change.",
@@ -13807,7 +13883,7 @@ _WIPE_INTERNAL_KEYS = {
     SCHEMA_KEY: SCHEMA_VERSION, CHAT_COUNTS_KEY: "", COUNTER_KEY: 0,
     SETUP_STAGE_KEY: SETUP_START, SETUP_SEEN_KEY: 1, WELCOME_UNTIL_KEY: 0, UPDATED_UNTIL_KEY: 0, UPDATED_NOTES_KEY: "",
     SETUP_UPDATE_AT_KEY: 0, DEBUG_ENABLED_KEY: False, DEBUG_RECORDING_KEY: False,
-    BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "",
+    BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "", BACKUP_PARTS_OFF_KEY: "",
     BACKUP_ENCRYPT_KEY: False, BACKUP_SECRET_KEY: "", BACKUP_LAST_KEY: 0, BACKUP_RESULT_KEY: "",
     BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "", UPDATE_CHANNEL_KEY: UPDATE_CHANNEL_AUTO,
     "Prefixfy_markdown_style_pick": 0, "Prefixfy_text_style_pick": 0,
@@ -16212,6 +16288,27 @@ class BackupManager:
     def set_config_ids(self, ids: Optional[List[str]]):
         self._set(BACKUP_CONFIGS_KEY, "" if ids is None else json.dumps(list(ids)))
 
+    def part_keys(self) -> Tuple[str, ...]:
+        """60.0.0: части резервной копии - части конфигурации (как при экспорте) и служебные части сохранения."""
+        return tuple(ConfigTransfer.visible_components()) + BACKUP_STATE_PARTS
+
+    def parts(self) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+        """(части конфигураций, служебные части). Хранятся выключенные части, поэтому новые части, которые появятся
+        в следующих версиях, попадают в копию сами."""
+        raw = as_text(self.plugin.get_setting(BACKUP_PARTS_OFF_KEY, "")).strip()
+        off = {item for item in raw.split(",") if item}
+        components = tuple(c for c in ConfigTransfer.visible_components() if c not in off)
+        states = tuple(p for p in BACKUP_STATE_PARTS if p not in off)
+        return components, states
+
+    def set_parts(self, enabled) -> bool:
+        enabled = set(enabled)
+        components = [c for c in ConfigTransfer.visible_components() if c in enabled]
+        if not components:
+            return False
+        self._set(BACKUP_PARTS_OFF_KEY, ",".join(key for key in self.part_keys() if key not in enabled))
+        return True
+
     def candidates(self) -> List[Tuple[str, str]]:
         configurations = self.plugin.configurations
         found = []
@@ -16380,11 +16477,13 @@ class BackupManager:
         if not selected:
             return "configs"
         transfer = self.plugin.transfer
-        components = transfer.visible_components()
+        components, states = self.parts()
+        if not components:
+            components = transfer.visible_components()
         directory = temp_dir("backups")
         sweep_old_files(directory, EXPORT_TEMP_TTL)
         if self.mode() == BACKUP_MODE_FULL:
-            path = self.build_full(selected, components, directory, password)
+            path = self.build_full(selected, components, directory, password, states)
             send_document(target["dialog"], path, caption="", account=target["account"])
             return "ok"
         sent = 0
@@ -16429,7 +16528,8 @@ class BackupManager:
                        "target": target, "all_configs": self.config_ids() is None, "encrypted": self.encrypted()},
         }
 
-    def build_full(self, selected, components, directory: str, password: Optional[str]) -> str:
+    def build_full(self, selected, components, directory: str, password: Optional[str],
+                   states: Optional[Tuple[str, ...]] = None) -> str:
         """56.0.0: всё состояние плагина одним файлом .pfx_backup (PFXBAK01, по желанию под PFXLOCK1)."""
         transfer, configurations = self.plugin.transfer, self.plugin.configurations
         active = self._active_ids()
@@ -16445,6 +16545,8 @@ class BackupManager:
                 parts.append(({"id": f"c{index}", "kind": "config", "name": record_name[:128],
                                "owner": configurations._owner_of(config_id), "active": config_id in active}, path))
             for part_id, value in self.state_parts().items():
+                if states is not None and part_id not in states:
+                    continue
                 path = os.path.join(directory, f"{uuid.uuid4().hex}.state")
                 with open(path, "w", encoding="utf-8") as handle:
                     json.dump(value, handle, ensure_ascii=False)
@@ -17173,6 +17275,11 @@ class PrefixfyPlugin(BasePlugin):
         result = super().set_setting(key, value, *args, **kwargs)
         if key in _internal_seal_keys():
             reseal_internal(self)
+        if kwargs.get("reload_settings") or (args and args[0] is True):
+            try:
+                run_on_ui_thread(self._refresh_visible_page)
+            except Exception:
+                pass
         return result
 
     def _auto_reset_check(self):
@@ -17543,9 +17650,54 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Settings reload failed: {exc}")
         try:
+            run_on_ui_thread(self._refresh_visible_page)
+        except Exception as exc:
+            self.log(f"Prefixfy page refresh scheduling failed: {exc}")
+        try:
             self.refresh_chat_menu_item()
         except Exception as exc:
             self.log(f"Prefixfy chat menu refresh failed: {exc}")
+
+    @staticmethod
+    def _java_member(obj, name: str):
+        """Открытое поле Java-объекта, а если оно закрытое - то же поле через отражение."""
+        try:
+            value = getattr(obj, name)
+            if value is not None:
+                return value
+        except Exception:
+            pass
+        cls = obj.getClass()
+        while cls is not None:
+            try:
+                field = cls.getDeclaredField(name)
+                field.setAccessible(True)
+                return field.get(obj)
+            except Exception:
+                cls = cls.getSuperclass()
+        return None
+
+    def _refresh_visible_page(self):
+        """60.0.0: перерисовать открытую страницу настроек плагина, в том числе подстраницу. Перезагрузка из SDK
+        обновляет не все страницы, и подписи у пунктов оставались старыми до повторного открытия. Список
+        собирается заново - строки сразу показывают новые значения. Только на экранах настроек плагинов."""
+        try:
+            fragment = get_last_fragment()
+            if fragment is None:
+                return
+            name = as_text(fragment.getClass().getName()).lower()
+            if "plugin" not in name:
+                return
+            list_view = self._java_member(fragment, "listView")
+            adapter = self._java_member(list_view, "adapter") if list_view is not None else None
+            if adapter is None:
+                return
+            try:
+                adapter.update(True)
+            except Exception:
+                adapter.update(False)
+        except Exception as exc:
+            self.log(f"Prefixfy page refresh failed: {exc}")
 
     def _dialog_activity(self, fragment=None):
         for candidate in (fragment, get_last_fragment()):
@@ -19001,6 +19153,8 @@ class PrefixfyPlugin(BasePlugin):
                      icon=self._icon("msg_recent"), on_change=self._backup_hours_changed),
             Text(text=tr("backup_configs"), subtext=self._backup_configs_subtext(),
                  icon=self._icon("msg_list", "msg_saved"), on_click=self._backup_pick_configs),
+            Text(text=tr("backup_parts"), subtext=self._backup_parts_subtext(),
+                 icon=self._icon("msg_folders", "msg_list"), on_click=self._backup_pick_parts),
             Switch(key=BACKUP_ENCRYPT_KEY, text=tr("backup_encrypt"), default=False, subtext=tr("backup_encrypt_subtext"),
                    icon=self._icon("msg_secret", "msg_permissions"), on_change=self._backup_encrypt_toggle),
         ]
@@ -19057,12 +19211,83 @@ class PrefixfyPlugin(BasePlugin):
         builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
         self._show_builder(builder)
 
+    def _backup_part_rows(self, enabled) -> Tuple[List[Tuple[str, bool, bool]], Tuple[str, ...]]:
+        keys = self.backup.part_keys()
+        transfer = self.transfer
+        rows = []
+        for key in keys:
+            label = self._tr("restore_part_" + key) if key in BACKUP_STATE_PARTS else transfer._component_label(key)
+            rows.append((label, key in enabled, True))
+        return rows, keys
+
+    def _backup_parts_subtext(self) -> str:
+        components, states = self.backup.parts()
+        total = len(self.backup.part_keys())
+        chosen = len(components) + len(states)
+        return self._tr("backup_parts_all") if chosen >= total else self._tr("ignore_segments_count", n=chosen, total=total)
+
+    def _backup_pick_parts(self, *_):
+        components, states = self.backup.parts()
+        rows, keys = self._backup_part_rows(set(components) | set(states))
+
+        def save(selected, extra):
+            if not self.backup.set_parts(keys[index] for index in selected):
+                self._toast("backup_parts_none")
+                return False
+            self.reload_settings_ui()
+            return True
+
+        self.show_checklist(self._tr("backup_parts"), rows, save, message=self._tr("backup_parts_hint"))
+
     def _backup_manual_click(self, *_):
-        """59.2.0: полная резервная копия (.pfx_backup) по кнопке, даже при выключенном автокопировании: сразу после
-        выбора места отправляется в «Избранное», другой чат или сохраняется в память устройства."""
+        """59.2.0: копия по кнопке даже при выключенном автокопировании. 60.0.0: как при экспорте - сначала какие
+        конфигурации (если их несколько), затем какие части, затем куда отправить или сохранить."""
         if not self._backup_allowed():
             self._toast("backup_err_blocked")
             return
+        candidates = self.backup.candidates()
+        if not candidates:
+            self._toast("backup_err_configs")
+            return
+        if len(candidates) == 1:
+            self._backup_manual_parts(candidates)
+            return
+        rows = [(name, True, True) for _cid, name in candidates]
+
+        def chosen(selected, extra):
+            if not selected:
+                self._toast("backup_configs_none")
+                return False
+            picked = [candidates[index] for index in selected]
+            self._later(lambda: self._backup_manual_parts(picked))
+            return True
+
+        self.show_checklist(self._tr("backup_configs"), rows, chosen, message=self._tr("backup_manual_configs_hint"),
+                            positive=self._tr("action_next"))
+
+    def _later(self, action):
+        def queued():
+            run_on_ui_thread(action)
+        run_on_queue(queued, PLUGINS_QUEUE, 250)
+
+    def _backup_manual_parts(self, selected):
+        components, states = self.backup.parts()
+        rows, keys = self._backup_part_rows(set(components) | set(states))
+
+        def chosen(picked_rows, extra):
+            picked = [keys[index] for index in picked_rows]
+            parts = tuple(key for key in picked if key not in BACKUP_STATE_PARTS)
+            if not parts:
+                self._toast("backup_parts_none")
+                return False
+            states_picked = tuple(key for key in picked if key in BACKUP_STATE_PARTS)
+            self._later(lambda: self._backup_manual_destination(selected, parts, states_picked))
+            return True
+
+        self.show_checklist(self._tr("backup_parts"), rows, chosen, message=self._tr("backup_parts_hint"),
+                            positive=self._tr("action_next"))
+
+    def _backup_manual_destination(self, selected, components, states):
         activity = self._dialog_activity(None)
         if not activity:
             return
@@ -19073,6 +19298,7 @@ class PrefixfyPlugin(BasePlugin):
         options.append(("device", tr("config_export_to_device")))
         builder = AlertDialogBuilder(activity)
         builder.set_title(tr("backup_manual_title"))
+        content = (selected, components, states)
 
         def chosen(bld, which):
             bld.dismiss()
@@ -19087,18 +19313,18 @@ class PrefixfyPlugin(BasePlugin):
                     self.log(f"Prefixfy manual backup Saved Messages target failed: {exc}")
                     self._toast("chat_pick_failed")
                     return
-                self._backup_manual_run((account, user_id))
+                self._backup_manual_run((account, user_id), *content)
             elif kind == "chat":
-                self.transfer.pick_chat(lambda account, dialog_id, title: self._backup_manual_run((account, dialog_id)))
+                self.transfer.pick_chat(lambda account, dialog_id, title: self._backup_manual_run((account, dialog_id), *content))
             else:
-                self._backup_manual_run(None)
+                self._backup_manual_run(None, *content)
 
         builder.set_items([label for _kind, label in options], chosen)
         builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
         self._show_builder(builder)
 
-    def _backup_manual_run(self, target):
-        """target: (аккаунт, чат) для отправки или None - сохранить в память устройства."""
+    def _backup_manual_run(self, target, selected=None, components=None, states=None):
+        """target: (аккаунт, чат) для отправки или None - сохранить в память устройства. Без выбора - всё."""
         backup = self.backup
         password = None
         if backup.encrypted():
@@ -19114,14 +19340,15 @@ class PrefixfyPlugin(BasePlugin):
         def work():
             path = None
             try:
-                candidates = backup.candidates()
+                candidates = list(selected) if selected else backup.candidates()
                 if not candidates:
                     self._toast("backup_err_configs")
                     return
                 directory = temp_dir("backups")
                 sweep_old_files(directory, EXPORT_TEMP_TTL)
                 try:
-                    path = backup.build_full(candidates, self.transfer.visible_components(), directory, password)
+                    path = backup.build_full(candidates, tuple(components or self.transfer.visible_components()), directory,
+                                             password, None if states is None else tuple(states))
                 except Exception as exc:
                     self.log(f"Prefixfy manual backup was not created: {exc}")
                     self._toast("backup_manual_failed")
@@ -19549,19 +19776,6 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy features UI scheduling failed: {exc}")
 
-    def _settings_export_blocked(self) -> List[Any]:
-        """46.0.0: при «Требуется обновление» / «Изменённая сборка» оставляем только экспорт конфигураций."""
-        remote = getattr(self, "remote", None)
-        if remote is None or not remote.export_open():
-            return []
-        tr = self._tr
-        return [
-            Header(text=tr("section_configurations")),
-            Text(
-                text=tr("config_export"), subtext=tr("config_actions_subtext"),
-                icon="msg_share", on_click=self.transfer.request_export,
-            ),
-        ]
 
     def _remote_actions(self) -> List[Any]:
         """60.0.0: кнопок-уведомлений нет, состояние показывает статус в шапке. Остаются только действия:
@@ -20274,6 +20488,109 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy update notice failed: {exc}")
 
 
+    def _welcome_items(self) -> List[Any]:
+        """Кнопка-благодарность в самом верху настроек: WELCOME_SECONDS (4 часа) после успешного завершения мастера или до нажатия «Понятно»."""
+        try:
+            until = float(self.get_setting(WELCOME_UNTIL_KEY, 0) or 0)
+        except Exception:
+            return []
+        if until <= 0:
+            return []
+        if time.time() >= until:
+            try:
+                self.set_setting(WELCOME_UNTIL_KEY, 0, reload_settings=False)
+            except Exception as exc:
+                self.log(f"Prefixfy welcome clear failed: {exc}")
+            return []
+        tr = self._tr
+        return [self._setup_button(
+            tr("welcome_banner"), None, self._icon("msg_info"),
+            self._show_welcome_dialog, accent=True,
+        )]
+
+    def _show_welcome_dialog(self, *_):
+        activity = self._dialog_activity()
+        if not activity:
+            return
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("welcome_title"))
+        builder.set_message(self._tr("welcome_body"))
+        def understood(bld, which):
+            bld.dismiss()
+            try:
+                self.set_setting(WELCOME_UNTIL_KEY, 0, reload_settings=False)
+                self.reload_settings_ui()
+            except Exception as exc:
+                self.log(f"Prefixfy welcome dismiss failed: {exc}")
+
+        builder.set_positive_button(self._tr("welcome_ok"), understood)
+        self._show_builder(builder)
+
+    def _updated_items(self) -> List[Any]:
+        """Плашка «Обновление завершено» вверху настроек: те же правила, что у плашки-благодарности."""
+        try:
+            until = float(self.get_setting(UPDATED_UNTIL_KEY, 0) or 0)
+        except Exception:
+            return []
+        if until <= 0:
+            return []
+        if time.time() >= until:
+            try:
+                self.set_setting(UPDATED_UNTIL_KEY, 0, reload_settings=False)
+            except Exception as exc:
+                self.log(f"Prefixfy update notice clear failed: {exc}")
+            return []
+        tr = self._tr
+        return [self._setup_button(
+            tr("updated_banner"), None, self._icon("msg_download", "msg_info"),
+            self._show_updated_dialog, accent=True,
+        )]
+
+    def _updated_text(self) -> str:
+        tr = self._tr
+        parts = parse_version(__build__)
+        lines = []
+        if len(parts) >= 3:
+            lines.append(f"{tr('about_version')}: {parts[0]}.{parts[1]}.{parts[2]}")
+        label = as_text(__build__).strip() if parts else ""
+        if label:
+            lines.append(f"{tr('about_build_label')}: {label}")
+            lines.append(self._channel_line(label))
+        notes: Dict[str, Tuple[str, ...]] = {}
+        try:
+            raw = self.get_setting(UPDATED_NOTES_KEY, "")
+            notes = parse_changelog(json.loads(raw)) if isinstance(raw, str) and raw else {}
+        except Exception:
+            notes = {}
+        if not notes:
+            remote = getattr(self, "remote", None)
+            notes = (remote.release_notes() if remote is not None else None) or {}
+        return "\n".join(lines) + ("\n\n" if lines else "") + self._changelog_block(notes)
+
+    def _show_updated_dialog(self, *_):
+        activity = self._dialog_activity()
+        if not activity:
+            return
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("updated_banner"))
+        try:
+            message = self._updated_text()
+        except Exception as exc:
+            self.log(f"Prefixfy update notice text failed: {exc}")
+            message = self._tr("ota_dl_changelog") + ":\n" + self._tr("ota_dl_changelog_none")
+        builder.set_message(message)
+
+        def understood(bld, which):
+            bld.dismiss()
+            try:
+                self.set_setting(UPDATED_UNTIL_KEY, 0, reload_settings=False)
+                self.reload_settings_ui()
+            except Exception as exc:
+                self.log(f"Prefixfy update notice dismiss failed: {exc}")
+
+        builder.set_positive_button(self._tr("welcome_ok"), understood)
+        self._show_builder(builder)
+
     def _setup_button(self, text, subtext, icon, on_click, accent=False):
         if accent:
             try:
@@ -20474,9 +20791,13 @@ class PrefixfyPlugin(BasePlugin):
             return items + self._footer_items()
         items += self._remote_actions()
         if blocked:
-            export = [item for item in self._settings_export_blocked() if getattr(item, "create_sub_fragment", None) is None]
-            items += [Header(text=self._tr("section_settings"))] + export[1:] + self._page_rows([self._page_spec("updates")])
+            rows: List[Any] = []
+            if FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed():
+                rows.append(Text(text=self._tr("backup_manual"), icon=self._icon("msg_download", "msg_saved"),
+                                 on_click=self._backup_manual_click))
+            items += [Header(text=self._tr("section_settings"))] + rows + self._page_rows([self._page_spec("updates")])
             return items + self._footer_items()
+        items += self._welcome_items() + self._updated_items()
         try:
             self.configurations.sync_target()
         except Exception as exc:
@@ -20651,9 +20972,13 @@ class PrefixfyPlugin(BasePlugin):
         latest = remote.latest_version() if remote is not None and status_key == "status_outdated" else ""
         if latest:
             rows.append(("about_latest", display_version(latest)))
-        rows.append(("about_status", tr(status_key)))
+        short = {"status_ok": "about_status_passed", "status_pending": "about_status_pending"}.get(status_key, "about_status_failed")
+        rows.append(("about_status", tr(short)))
         items: List[Any] = [Header(text=tr("about_title"))]
         items += [Text(text=tr(key), subtext=value) for key, value in rows]
+        if short == "about_status_failed":
+            items.append(Text(text=tr("about_status_why"), icon=self._icon("msg_info"),
+                              on_click=lambda *_: self._show_status_reason(status_key)))
         items.append(Divider(text=tr("about_note")))
         items.append(Header(text=tr("ota_dl_changelog")))
         lines = self._about_changelog_lines()
@@ -20676,6 +21001,37 @@ class PrefixfyPlugin(BasePlugin):
             except Exception as exc:
                 self.log(f"Prefixfy text card is not available: {exc}")
         return Divider(text=text)
+
+    def _status_reason(self, status_key: str) -> str:
+        """Причина непройденной проверки: суть из строки статуса и пояснение, что с этим делать."""
+        tr = self._tr
+        raw = tr(status_key)
+        reason = raw.split(": ", 1)[1] if ": " in raw else raw
+        reason = reason[:1].upper() + reason[1:]
+        detail = ""
+        remote = getattr(self, "remote", None)
+        try:
+            if status_key in ("status_outdated", "status_modified", "status_beta_revoked", "status_blacklisted") and remote is not None:
+                key, kwargs = remote.notice()
+                kwargs = {name: display_version(value) if isinstance(value, str) else value for name, value in kwargs.items()}
+                detail = tr(key, **kwargs)
+            elif status_key == "status_soft":
+                detail = tr("gate_soft_subtext")
+            elif status_key == "status_integrity":
+                detail = tr("gate_verify_required_subtext")
+        except Exception as exc:
+            self.log(f"Prefixfy status reason failed: {exc}")
+        return reason + "." + ("\n\n" + detail if detail else "")
+
+    def _show_status_reason(self, status_key: str):
+        activity = self._dialog_activity()
+        if not activity:
+            return
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("about_status_why_title"))
+        builder.set_message(self._status_reason(status_key))
+        builder.set_positive_button(self._tr("welcome_ok"), lambda bld, which: bld.dismiss())
+        self._show_builder(builder)
 
     def _about_changelog_lines(self) -> List[str]:
         try:
