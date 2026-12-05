@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.0.0"
-__build__ = "BETA-60.0.0_20261205.8_119"
+__build__ = "BETA-60.0.0_20261205.9_119"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -446,6 +446,7 @@ class LocalizationManager:
             "section_configurations": "Конфигурации",
             "section_appearance": "Оформление текста",
             "section_settings": "Настройки",
+            "page_general": "Основные",
             "about_status_passed": "Пройдена",
             "about_status_failed": "Не пройдена",
             "about_status_pending": "Ещё не проводилась",
@@ -474,7 +475,7 @@ class LocalizationManager:
             "page_data": "Данные",
             "section_about": "О плагине",
             "section_accounts": "Аккаунты",
-            "section_updates": "Обновления и проверка",
+            "section_updates": "Настройки обновлений",
             "section_cute": "Милые эффекты",
             "plugin_enable": "Режим чёрного списка",
             "plugin_enable_subtext": "Вкл: плагин работает везде, кроме чатов из списка. Выкл: только в чатах из списка (белый список).",
@@ -1026,6 +1027,7 @@ class LocalizationManager:
             "section_configurations": "Configurations",
             "section_appearance": "Text appearance",
             "section_settings": "Settings",
+            "page_general": "General",
             "about_status_passed": "Passed",
             "about_status_failed": "Failed",
             "about_status_pending": "Not run yet",
@@ -1054,7 +1056,7 @@ class LocalizationManager:
             "page_data": "Data",
             "section_about": "About",
             "section_accounts": "Accounts",
-            "section_updates": "Updates and verification",
+            "section_updates": "Update settings",
             "section_cute": "Cute effects",
             "plugin_enable": "Blacklist mode",
             "plugin_enable_subtext": "On: the plugin works everywhere except chats in the list. Off: only in chats from the list (whitelist).",
@@ -1606,6 +1608,7 @@ class LocalizationManager:
             "section_configurations": "設定セット",
             "section_appearance": "テキストの装飾",
             "section_settings": "設定",
+            "page_general": "一般",
             "about_status_passed": "合格",
             "about_status_failed": "不合格",
             "about_status_pending": "まだ実行されていません",
@@ -1634,7 +1637,7 @@ class LocalizationManager:
             "page_data": "データ",
             "section_about": "プラグインについて",
             "section_accounts": "アカウント",
-            "section_updates": "アップデートと検証",
+            "section_updates": "アップデートの設定",
             "section_cute": "かわいいエフェクト",
             "plugin_enable": "ブラックリストモード",
             "plugin_enable_subtext": "オン：リスト内のチャット以外のすべてで動作。オフ：リスト内のチャットだけで動作（ホワイトリスト）。",
@@ -2186,6 +2189,7 @@ class LocalizationManager:
             "section_configurations": "구성",
             "section_appearance": "텍스트 꾸미기",
             "section_settings": "설정",
+            "page_general": "일반",
             "about_status_passed": "통과",
             "about_status_failed": "통과하지 못함",
             "about_status_pending": "아직 실행되지 않음",
@@ -2214,7 +2218,7 @@ class LocalizationManager:
             "page_data": "데이터",
             "section_about": "플러그인 정보",
             "section_accounts": "계정",
-            "section_updates": "업데이트 및 검증",
+            "section_updates": "업데이트 설정",
             "section_cute": "귀여운 효과",
             "plugin_enable": "블랙리스트 모드",
             "plugin_enable_subtext": "켜짐: 목록에 있는 채팅을 제외한 모든 곳에서 작동. 꺼짐: 목록에 있는 채팅에서만 작동 (화이트리스트).",
@@ -2766,6 +2770,7 @@ class LocalizationManager:
             "section_configurations": "Configurations",
             "section_appearance": "Apparence du texte",
             "section_settings": "Réglages",
+            "page_general": "Général",
             "about_status_passed": "Réussie",
             "about_status_failed": "Échouée",
             "about_status_pending": "Pas encore effectuée",
@@ -2794,7 +2799,7 @@ class LocalizationManager:
             "page_data": "Données",
             "section_about": "À propos",
             "section_accounts": "Comptes",
-            "section_updates": "Mises à jour et vérification",
+            "section_updates": "Réglages des mises à jour",
             "section_cute": "Effets mignons",
             "plugin_enable": "Mode liste noire",
             "plugin_enable_subtext": "Activé : le plugin agit partout sauf dans les chats de la liste. Désactivé : uniquement dans les chats de la liste (liste blanche).",
@@ -20795,7 +20800,9 @@ class PrefixfyPlugin(BasePlugin):
             if FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed():
                 rows.append(Text(text=self._tr("backup_manual"), icon=self._icon("msg_download", "msg_saved"),
                                  on_click=self._backup_manual_click))
-            items += [Header(text=self._tr("section_settings"))] + rows + self._page_rows([self._page_spec("updates")])
+            if rows:
+                items += [Header(text=self._tr("section_backup"))] + rows
+            items += self._page_updates()
             return items + self._footer_items()
         items += self._welcome_items() + self._updated_items()
         try:
@@ -20803,7 +20810,7 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy account target sync failed: {exc}")
         specs = [self._page_spec(name) for name in
-                 ("appearance", "work", "backup", "updates", "language", "debug")]
+                 ("general", "appearance", "work", "debug")]
         items += [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
         return items + self._footer_items()
 
@@ -20862,16 +20869,8 @@ class PrefixfyPlugin(BasePlugin):
             if name == "work":
                 return (tr("page_work"), None, self._icon("msg_folders", "msg_list"),
                         self._page_work, "work")
-            if name == "backup":
-                if not FEATURES.enabled("backup"):
-                    return None
-                return (tr("section_backup"), None, self._icon("msg_archive", "msg_saved"), self._settings_backup, "backup")
-            if name == "updates":
-                return (tr("section_updates"), None, self._icon("msg_download", "msg_retry"), self._page_updates, "updates")
-            if name == "language":
-                if not has_language_choice():
-                    return None
-                return (tr("section_language"), None, self._icon("msg_language"), self._settings_language, "language")
+            if name == "general":
+                return (tr("page_general"), None, self._icon("msg_settings"), self._page_general, "general")
             if name == "debug":
                 if not self._settings_debug():
                     return None
@@ -20920,7 +20919,7 @@ class PrefixfyPlugin(BasePlugin):
         или ушёл в мастер настройки, вместо раздела - пояснение (кроме «О плагине» и обновлений)."""
         tr = self._tr
         try:
-            if alias not in ("about", "updates"):
+            if alias != "about":
                 remote = getattr(self, "remote", None)
                 if self._wipe_halt or self._dormant or self._setup_stage() < SETUP_DONE or (remote is not None and remote.blocked()):
                     return [Divider(text=tr("page_locked"))]
@@ -20946,6 +20945,15 @@ class PrefixfyPlugin(BasePlugin):
 
     def _page_updates(self) -> List[Any]:
         return [Header(text=self._tr("section_updates"))] + self._ota_auto_items() + self._channel_items()
+
+    def _page_general(self) -> List[Any]:
+        """«Основные»: резервное копирование, язык и настройки обновлений."""
+        items: List[Any] = []
+        if FEATURES.enabled("backup"):
+            items += self._settings_backup()
+        if has_language_choice():
+            items += self._settings_language()
+        return items + self._page_updates()
 
     def _page_about(self) -> List[Any]:
         """Сведения о сборке, «Что нового» для неё и «Удалить данные» в самом низу."""
