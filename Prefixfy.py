@@ -102,7 +102,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-59.2.0"
-__build__ = "BETA-59.2.0_20261205.4_118"
+__build__ = "BETA-59.2.0_20261205.5_118"
 __icon__ = "http_Prefixfy_by_fStikBot/3"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -17448,7 +17448,15 @@ class PrefixfyPlugin(BasePlugin):
             ("_skip_message_menu_id", "skip_once_menu", self._skip_one_message, allowed),
         )
 
+    _menu_lock = threading.RLock()
+
     def refresh_chat_menu_item(self):
+        """Пункты меню чата пересоздаются под замком: обновление идёт и из UI-потока, и из фоновых проверок,
+        а два одновременных вызова добавили бы пункты дважды."""
+        with self._menu_lock:
+            self._refresh_chat_menu_locked()
+
+    def _refresh_chat_menu_locked(self):
         entries = self._chat_menu_entries()
         signature = (self.localization.language(), tuple(enabled for *_, enabled in entries))
         if getattr(self, "_menu_language", None) == signature and all(getattr(self, attr, None) for attr, _k, _h, enabled in entries if enabled):
@@ -17463,6 +17471,10 @@ class PrefixfyPlugin(BasePlugin):
         self._menu_language = signature
 
     def _remove_chat_menu_item(self):
+        with self._menu_lock:
+            self._remove_chat_menu_locked()
+
+    def _remove_chat_menu_locked(self):
         self._menu_language = None
         for attr in self._CHAT_MENU_ATTRS:
             menu_id = getattr(self, attr, None)
@@ -19590,7 +19602,7 @@ class PrefixfyPlugin(BasePlugin):
         tr = self._tr
         if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
             return tr("about_unknown")
-        value = f"{size / 1048576:.1f} {tr('ota_unit_mb')}" if size >= 1048576 else f"{max(1, round(size / 1024))} {tr('ota_unit_kb')}"
+        value = f"{size / 1048576:.2f} {tr('ota_unit_mb')}" if size >= 1048576 else f"{max(1, round(size / 1024))} {tr('ota_unit_kb')}"
         return value.replace(".", ",") if self.localization.language() in ("ru", "fr") else value
 
     def _ota_changelog_text(self, state) -> str:
@@ -20766,7 +20778,7 @@ class PrefixfyPlugin(BasePlugin):
             if dialog_id > 0:
                 user = controller.getUser(long_class.valueOf(int(dialog_id)))
                 if user is None:
-                    return None
+                    return "private"
                 kind = "bot" if bool(getattr(user, "bot", False)) else "private"
             else:
                 chat = controller.getChat(long_class.valueOf(-int(dialog_id)))
