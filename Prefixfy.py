@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.5.0"
-__build__ = "BETA-60.5.0_20261206.18_131"
+__build__ = "BETA-60.5.0_20261206.19_131"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6344,8 +6344,18 @@ def _fill_header(root, context, list_view, current_account, resources_provider):
         header.addView(icon, icon_params)
     title = _header_label(context, _HEADER_TEXT["title"], 26.0, _header_color("primary", mode, resources_provider), bold=True)
     version = _header_label(context, _HEADER_TEXT["version"], 15.0, _header_color("secondary", mode, resources_provider))
-    status = _header_label(context, _HEADER_TEXT["status"], 15.0,
-                           _header_color(_HEADER_TEXT["tone"], mode, resources_provider))
+    status_color = _header_color(_HEADER_TEXT["tone"], mode, resources_provider)
+    shown = _HEADER_SHOWN.get("text")
+    on_screen = _header_on_screen()
+    age = time.monotonic() - _HEADER_SHOWN.get("at", 0.0)
+    if not on_screen and age > HEADER_STATUS_FRESH_SEC:
+        shown = None  # настройки открыли заново - старый статус не показывается даже на миг
+    trace_action("header_status", step="create", shown=shown or "-", target=_HEADER_TEXT["status"],
+                 on_screen=on_screen, age=round(age, 2))
+    # 60.5.0: обновление страницы создаёт шапку заново. Новый вид начинает с того статуса, что был на экране,
+    # и переходит к новому с анимацией, когда появится в окне.
+    status = _header_label(context, shown or _HEADER_TEXT["status"], 15.0,
+                           _HEADER_SHOWN.get("color") if shown else status_color)
     for label in (title, version, status):
         _header_shadow(label, mode)
     header.addView(title, lparams(-1, -2))
@@ -6355,6 +6365,10 @@ def _fill_header(root, context, list_view, current_account, resources_provider):
     tight = lparams(-1, -2)
     tight.topMargin = dp(2)
     header.addView(status, tight)
+    if shown and shown != _HEADER_TEXT["status"]:
+        _header_status_set(status, _HEADER_TEXT["status"], status_color)
+    else:
+        _HEADER_SHOWN.update(text=_HEADER_TEXT["status"], color=status_color, at=time.monotonic())
     animators = list(_ANIM_COLLECT)
     del _ANIM_COLLECT[:]
     watch = _header_pause_on_detach(root, animators)
@@ -6411,6 +6425,10 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
 
 
 HEADER_STATUS_MS = 260
+HEADER_STATUS_WAIT_TRIES = 20
+HEADER_STATUS_WAIT_MS = 50
+HEADER_STATUS_FRESH_SEC = 15.0
+_HEADER_SHOWN: Dict[str, Any] = {"text": None, "color": None, "at": 0.0}
 
 
 def _header_status_ghost(status):
@@ -6445,6 +6463,23 @@ def _header_status_set(status, text: str, color):
     """60.5.0: смена статуса в шапке как у статуса в профиле Telegram («был(а) недавно» → «в сети»): старый текст
     поднимается и гаснет, а новый одновременно поднимается снизу на его место и проявляется. Без окна
     (вид не на экране) или при любой ошибке - мгновенно."""
+    _header_status_go(status, text, color, HEADER_STATUS_WAIT_TRIES)
+
+
+def _header_on_screen() -> bool:
+    """Какая-то из уже созданных шапок сейчас в окне: страница открыта и просто обновляется."""
+    for found in list(_HEADER_VIEWS.values()):
+        try:
+            status = found[1]
+            if status is not None and status.isAttachedToWindow():
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def _header_status_go(status, text: str, color, tries: int):
+    _HEADER_SHOWN.update(text=text, color=color, at=time.monotonic())
     try:
         current = as_text(status.getText())
     except Exception:
@@ -6453,10 +6488,19 @@ def _header_status_set(status, text: str, color):
         status.setTextColor(color)
         return
     try:
-        animate = bool(current) and bool(status.isAttachedToWindow() and status.isShown()) and status.getWidth() > 0
+        ready = bool(status.isAttachedToWindow() and status.isShown()) and status.getWidth() > 0
     except Exception:
-        animate = False
-    if not animate:
+        ready = False
+    if tries in (HEADER_STATUS_WAIT_TRIES, 0) or ready:
+        trace_action("header_status", step="go", current=current or "-", target=text, ready=ready, tries=tries)
+    if not ready and current and tries > 0:
+        # Вид только что создан и ещё не в окне - подождать, пока его выложат, и анимировать уже на экране.
+        def retry():
+            if _HEADER_SHOWN.get("text") == text:
+                _header_status_go(status, text, color, tries - 1)
+        run_on_ui_thread(retry, HEADER_STATUS_WAIT_MS)
+        return
+    if not ready or not current:
         status.setText(text)
         status.setTextColor(color)
         return
@@ -6483,8 +6527,8 @@ def _header_status_set(status, text: str, color):
                 pass
 
         run_on_ui_thread(drop, HEADER_STATUS_MS + 40)
-    except Exception:
-        pass
+    except Exception as exc:
+        trace_action("header_status", step="ghost_failed", error=as_text(exc)[:120])
     try:
         incoming = status.animate()
         incoming.cancel()
@@ -6498,7 +6542,9 @@ def _header_status_set(status, text: str, color):
         except Exception:
             pass
         incoming.start()
-    except Exception:
+        trace_action("header_status", step="animated", target=text)
+    except Exception as exc:
+        trace_action("header_status", step="animate_failed", error=as_text(exc)[:120])
         status.setText(text)
         status.setTextColor(color)
         status.setAlpha(1.0)
@@ -18450,6 +18496,48 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy page refresh failed: {exc}")
 
+    @staticmethod
+    def _is_plugin_settings_page(fragment) -> bool:
+        try:
+            name = as_text(fragment.getClass().getName()).lower()
+        except Exception:
+            return False
+        return "plugin" in name and "setting" in name
+
+    def _close_plugin_pages(self, keep_main: bool):
+        """60.5.0: закрыть открытые страницы настроек плагина. keep_main=True - вернуться на главную страницу
+        настроек Prefixfy (после «Скрыть отладку»); False - закрыть и её, к списку плагинов (после удаления данных).
+        Закрываются только страницы настроек плагинов, лежащие подряд на вершине стека."""
+        def work():
+            try:
+                top = get_last_fragment()
+                if top is None:
+                    return
+                layout = top.getParentLayout()
+                stack = list(layout.getFragmentStack()) if layout is not None else [top]
+                names = [as_text(item.getClass().getSimpleName()) for item in stack[-6:]]
+                pages = []
+                for item in reversed(stack):
+                    if not self._is_plugin_settings_page(item):
+                        break
+                    pages.append(item)
+                if keep_main and pages:
+                    pages = pages[:-1]
+                trace_action("close_pages", keep_main=keep_main, stack="/".join(names), closing=len(pages))
+                if not pages:
+                    return
+                top_page, lower = pages[0], pages[1:]
+                for item in lower:
+                    try:
+                        layout.removeFragmentFromStack(item)
+                    except Exception as exc:
+                        self.log(f"Prefixfy page close failed: {exc}")
+                top_page.finishFragment()
+            except Exception as exc:
+                self.log(f"Prefixfy settings pages close failed: {exc}")
+
+        run_on_ui_thread(work)
+
     def _dialog_activity(self, fragment=None):
         for candidate in (fragment, get_last_fragment()):
             try:
@@ -20324,6 +20412,8 @@ class PrefixfyPlugin(BasePlugin):
         self.set_setting(DEBUG_ENABLED_KEY, False, reload_settings=False)
         self._toast("debug_hidden")
         self.reload_settings_ui()
+        # 60.5.0: страницы отладки больше нет - сразу на главную страницу настроек.
+        self._close_plugin_pages(keep_main=True)
 
     def _settings_cute(self) -> List[Any]:
         if not FEATURES.on("cute_effects"):
@@ -20731,6 +20821,7 @@ class PrefixfyPlugin(BasePlugin):
                         self._toast("wipe_failed")
                         return
                     self.log("Prefixfy wipe: an account is blacklisted, the reset keeps the blacklist state")
+                    self._close_plugin_pages(keep_main=False)
                     if not _host_restart_plugin(self.log):
                         self._toast("wipe_restart_manual")
                     return
@@ -20773,7 +20864,11 @@ class PrefixfyPlugin(BasePlugin):
                     if kind != "ota_installed":
                         clear_wipe_marker()
                         self._toast("wipe_update_failed", reason=as_text(info.get("reason") or kind)[:80])
+                    else:
+                        # 60.5.0: после удаления данных - сразу в список плагинов, а не на пустую главную страницу.
+                        self._close_plugin_pages(keep_main=False)
                     return
+                self._close_plugin_pages(keep_main=False)
                 if not _host_restart_plugin(self.log):
                     self._toast("wipe_restart_manual")
             except Exception as exc:
