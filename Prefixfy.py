@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-60.3.0"
-__build__ = "BETA-60.3.0_20261206.10_129"
+__version__ = "BETA-60.4.0"
+__build__ = "BETA-60.4.0_20261206.11_130"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -263,6 +263,7 @@ MAX_MESSAGE_ENTITIES = 100
 EXPORT_TEMP_TTL = 3600
 WIPE_BACKUP_DIR = "Prefixfy_wipe_backup"
 WIPE_BACKUP_SETTLE_SEC = 3.0
+WIPE_BACKUP_KEEP_SEC = 600
 MAX_CAPTURED_EMOJI = 20
 DEFAULT_EMOJI_FALLBACK = "⭐"
 MAX_MASKS_IN_LIST = 20
@@ -6222,79 +6223,120 @@ def _header_background(context, root, list_view, provider):
     return mode
 
 
+def _header_bg_key():
+    """60.4.0: какой фон сейчас должен быть в шапке: метка файла готового фона или None (фона нет)."""
+    if _HEADER_TEXT.get("image_mode") not in _HEADER_ON_IMAGE:
+        return None
+    if header_background_bitmap() is None:
+        return None
+    return _HEADER_BG_CACHE.get("stamp")
+
+
 def _create_header_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
     """Шапка главной страницы: фоновая картинка (если есть), снег, гирлянда, иконка, «Prefixfy», «Версия X.Y.Z •
     канал» и статус проверки. Гирлянда и снег включаются флагами функций header_garland и header_snow."""
-    del _ANIM_COLLECT[:]
     try:
-        dp = find_class("org.telegram.messenger.AndroidUtilities").dp
-        linear_class = find_class("android.widget.LinearLayout")
-        lparams = find_class("android.widget.LinearLayout$LayoutParams")
-        frame_class = find_class("android.widget.FrameLayout")
-        fparams = find_class("android.widget.FrameLayout$LayoutParams")
-        root = frame_class(context)
+        root = find_class("android.widget.FrameLayout")(context)
         root.setClipChildren(True)
-        full_width = int(context.getResources().getDisplayMetrics().widthPixels)
-        mode = None
-        try:
-            mode = _header_background(context, root, list_view, resources_provider)
-        except Exception:
-            mode = None
-        if FEATURES.on("header_snow"):
-            try:
-                snow_light = None if mode is None else mode == "light"
-                root.addView(_build_snow(context, full_width, dp(200 if mode else 172), resources_provider, snow_light),
-                             fparams(-1, -1))
-            except Exception:
-                pass
-        header = linear_class(context)
-        header.setOrientation(linear_class.VERTICAL)
-        header.setPadding(dp(16), dp(6), dp(16), dp(18))
-        header.setClipChildren(False)
-        root.addView(header, fparams(-1, -2))
-        if FEATURES.on("header_garland"):
-            try:
-                header.addView(_build_garland(context, full_width - dp(32), resources_provider), lparams(-1, dp(56)))
-            except Exception:
-                pass
-        else:
-            header.setPadding(dp(16), dp(16), dp(16), dp(18))
-        icon = _header_icon(context, current_account, 84)
-        if icon is not None:
-            icon_params = lparams(dp(84), dp(84))
-            icon_params.gravity = find_class("android.view.Gravity").CENTER_HORIZONTAL
-            icon_params.topMargin = dp(4)
-            icon_params.bottomMargin = dp(8)
-            header.addView(icon, icon_params)
-        title = _header_label(context, _HEADER_TEXT["title"], 26.0, _header_color("primary", mode, resources_provider), bold=True)
-        version = _header_label(context, _HEADER_TEXT["version"], 15.0, _header_color("secondary", mode, resources_provider))
-        status = _header_label(context, _HEADER_TEXT["status"], 15.0,
-                               _header_color(_HEADER_TEXT["tone"], mode, resources_provider))
-        for label in (title, version, status):
-            _header_shadow(label, mode)
-        header.addView(title, lparams(-1, -2))
-        spaced = lparams(-1, -2)
-        spaced.topMargin = dp(6)
-        header.addView(version, spaced)
-        tight = lparams(-1, -2)
-        tight.topMargin = dp(2)
-        header.addView(status, tight)
-        animators = list(_ANIM_COLLECT)
-        del _ANIM_COLLECT[:]
-        watch = _header_pause_on_detach(root, animators)
-        key = int(root.hashCode())
-        previous = _HEADER_VIEWS.pop(key, None)
-        if previous is not None:
-            _header_forget(previous)
-        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode, title)
-        while len(_HEADER_VIEWS) > _HEADER_KEEP:
-            _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
+        _fill_header(root, context, list_view, current_account, resources_provider)
         return root
     except Exception:
         fallback = find_class("android.widget.TextView")(context)
         fallback.setText(f"{_HEADER_TEXT['title']}\n{_HEADER_TEXT['version']}\n{_HEADER_TEXT['status']}")
         fallback.setGravity(find_class("android.view.Gravity").CENTER)
         return fallback
+
+
+def _refill_header(root, found, list_view=None) -> bool:
+    """60.4.0: фон скачался, сменился или удалён, а шапка уже на экране (вид переиспользуется) - её содержимое
+    собирается заново на месте, чтобы новый фон появился сразу, без повторного открытия настроек."""
+    key = int(root.hashCode())
+    try:
+        _header_forget(found)
+        watch = found[4]
+        if watch is not None:
+            try:
+                root.removeOnAttachStateChangeListener(watch)
+            except Exception:
+                pass
+        for entry in [entry for entry in _HEADER_FITS if entry[0] is root or entry[0].equals(root)]:
+            _HEADER_FITS.remove(entry)
+            _header_unfit(*entry)
+        _HEADER_VIEWS.pop(key, None)
+        root.removeAllViews()
+        account = found[8] if len(found) > 8 else None
+        if list_view is None and len(found) > 9:
+            list_view = found[9]
+        _fill_header(root, root.getContext(), list_view, account, found[2])
+        root.requestLayout()
+        return True
+    except Exception:
+        return False
+
+
+def _fill_header(root, context, list_view, current_account, resources_provider):
+    """Содержимое шапки внутри root (при создании вида и при пересборке после смены фона)."""
+    del _ANIM_COLLECT[:]
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    linear_class = find_class("android.widget.LinearLayout")
+    lparams = find_class("android.widget.LinearLayout$LayoutParams")
+    fparams = find_class("android.widget.FrameLayout$LayoutParams")
+    full_width = int(context.getResources().getDisplayMetrics().widthPixels)
+    mode = None
+    try:
+        mode = _header_background(context, root, list_view, resources_provider)
+    except Exception:
+        mode = None
+    if FEATURES.on("header_snow"):
+        try:
+            snow_light = None if mode is None else mode == "light"
+            root.addView(_build_snow(context, full_width, dp(200 if mode else 172), resources_provider, snow_light),
+                         fparams(-1, -1))
+        except Exception:
+            pass
+    header = linear_class(context)
+    header.setOrientation(linear_class.VERTICAL)
+    header.setPadding(dp(16), dp(6), dp(16), dp(18))
+    header.setClipChildren(False)
+    root.addView(header, fparams(-1, -2))
+    if FEATURES.on("header_garland"):
+        try:
+            header.addView(_build_garland(context, full_width - dp(32), resources_provider), lparams(-1, dp(56)))
+        except Exception:
+            pass
+    else:
+        header.setPadding(dp(16), dp(16), dp(16), dp(18))
+    icon = _header_icon(context, current_account, 84)
+    if icon is not None:
+        icon_params = lparams(dp(84), dp(84))
+        icon_params.gravity = find_class("android.view.Gravity").CENTER_HORIZONTAL
+        icon_params.topMargin = dp(4)
+        icon_params.bottomMargin = dp(8)
+        header.addView(icon, icon_params)
+    title = _header_label(context, _HEADER_TEXT["title"], 26.0, _header_color("primary", mode, resources_provider), bold=True)
+    version = _header_label(context, _HEADER_TEXT["version"], 15.0, _header_color("secondary", mode, resources_provider))
+    status = _header_label(context, _HEADER_TEXT["status"], 15.0,
+                           _header_color(_HEADER_TEXT["tone"], mode, resources_provider))
+    for label in (title, version, status):
+        _header_shadow(label, mode)
+    header.addView(title, lparams(-1, -2))
+    spaced = lparams(-1, -2)
+    spaced.topMargin = dp(6)
+    header.addView(version, spaced)
+    tight = lparams(-1, -2)
+    tight.topMargin = dp(2)
+    header.addView(status, tight)
+    animators = list(_ANIM_COLLECT)
+    del _ANIM_COLLECT[:]
+    watch = _header_pause_on_detach(root, animators)
+    key = int(root.hashCode())
+    previous = _HEADER_VIEWS.pop(key, None)
+    if previous is not None:
+        _header_forget(previous)
+    _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode, title,
+                          _header_bg_key(), current_account, list_view)
+    while len(_HEADER_VIEWS) > _HEADER_KEEP:
+        _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
 
 
 def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=None):
@@ -6307,6 +6349,8 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
     try:
         found = _HEADER_VIEWS.get(int(view.hashCode()))
         if found is None:
+            return
+        if len(found) > 7 and found[7] != _header_bg_key() and _refill_header(view, found, list_view):
             return
         version, status, provider = found[:3]
         mode = found[5] if len(found) > 5 else None
@@ -6324,6 +6368,7 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
                 if current in _HEADER_ON_IMAGE and current != mode:
                     mode = current
                     _HEADER_VIEWS[int(view.hashCode())] = found[:5] + (mode,) + found[6:]
+                    found = _HEADER_VIEWS[int(view.hashCode())]
                     if title is not None:
                         title.setTextColor(_header_color("primary", mode, provider))
                     version.setTextColor(_header_color("secondary", mode, provider))
@@ -14463,6 +14508,11 @@ def _wipe_files(opt_out: bool, log):
             discard_file(os.path.join(base, name))
     for name in _WIPE_DIRS:
         shutil.rmtree(os.path.join(base, name), ignore_errors=True)
+    # 60.4.0: фон шапки удаляется при любом сбросе - и файлы, и уже декодированная картинка в памяти.
+    try:
+        header_image_clear(log)
+    except Exception as exc:
+        log(f"Prefixfy wipe: header image was not removed: {exc}")
     _slot_clear(log)
     cache_dir = get_cache_dir()
     for name in _WIPE_CACHE_DIRS:
@@ -15167,6 +15217,11 @@ class RemoteControl:
             self.plugin.log(f"Prefixfy remote check failed: {exc}")
             self._note_failure()
             self._announce()
+            # 60.4.0: фон шапки проверяется при каждой проверке обновлений, даже если манифест сейчас недоступен.
+            try:
+                self._refresh_header(bust)
+            except Exception as header_exc:
+                self.plugin.log(f"Prefixfy header image check failed: {header_exc}")
             return False
         before = self._snapshot()
         self._store_manifest(state, raw, meta)
@@ -17699,6 +17754,12 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy OTA confirm failed: {exc}")
         self._updated_arm()
+        try:
+            # 60.3.0: копия, отправленная перед сбросом, не остаётся в кэше: удаляется при следующем запуске,
+            # когда Telegram уже давно её отправил.
+            sweep_old_files(os.path.join(get_cache_dir(), WIPE_BACKUP_DIR), WIPE_BACKUP_KEEP_SEC)
+        except Exception as exc:
+            self.log(f"Prefixfy wipe backup cleanup failed: {exc}")
         if self._wiped_clean or self._auto_reset_done or self._auto_reset_loop:
             notice = ("wipe_auto_reset_loop" if self._auto_reset_loop else
                       "wipe_auto_reset_done" if self._auto_reset_done else "wipe_done")
@@ -21612,7 +21673,7 @@ class PrefixfyPlugin(BasePlugin):
             wipe = Text(text=tr("wipe_row"), icon=self._icon("msg_delete", "msg_clear"), red=True, on_click=self._show_wipe_dialog)
         except TypeError:
             wipe = Text(text=tr("wipe_row"), icon=self._icon("msg_delete", "msg_clear"), on_click=self._show_wipe_dialog)
-        items += [Header(text=tr("page_data")), wipe]
+        items += [Divider(), wipe]
         return items
 
     def _text_card(self, slot: str, text: str):
