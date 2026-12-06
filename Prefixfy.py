@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.5.0"
-__build__ = "BETA-60.5.0_20261206.17_131"
+__build__ = "BETA-60.5.0_20261206.18_131"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6385,7 +6385,6 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
         mode = found[5] if len(found) > 5 else None
         title = found[6] if len(found) > 6 else None
         version.setText(_HEADER_TEXT["version"])
-        status.setText(_HEADER_TEXT["status"])
         try:
             first = view.getChildAt(0)
             if first is not None and isinstance(first, find_class("android.widget.ImageView")):
@@ -6406,9 +6405,104 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
                             _header_shadow(label, mode)
         except Exception:
             pass
-        status.setTextColor(_header_color(_HEADER_TEXT["tone"], mode, provider))
+        _header_status_set(status, _HEADER_TEXT["status"], _header_color(_HEADER_TEXT["tone"], mode, provider))
     except Exception:
         pass
+
+
+HEADER_STATUS_MS = 260
+
+
+def _header_status_ghost(status):
+    """Копия статуса со старым текстом поверх шапки (в оверлее родителя): она уходит, пока новый текст приходит."""
+    text_view = find_class("android.widget.TextView")
+    ghost = text_view(status.getContext())
+    ghost.setText(status.getText())
+    ghost.setTextSize(find_class("android.util.TypedValue").COMPLEX_UNIT_PX, status.getTextSize())
+    ghost.setTypeface(status.getTypeface())
+    ghost.setGravity(status.getGravity())
+    ghost.setTextColor(status.getCurrentTextColor())
+    ghost.setIncludeFontPadding(status.getIncludeFontPadding())
+    ghost.setPadding(status.getPaddingLeft(), status.getPaddingTop(), status.getPaddingRight(), status.getPaddingBottom())
+    try:
+        ghost.setLetterSpacing(status.getLetterSpacing())
+        ghost.setMaxLines(status.getMaxLines())
+        ghost.setEllipsize(status.getEllipsize())
+        ghost.setShadowLayer(status.getShadowRadius(), status.getShadowDx(), status.getShadowDy(), status.getShadowColor())
+    except Exception:
+        pass
+    spec = find_class("android.view.View$MeasureSpec")
+    width, height = status.getWidth(), status.getHeight()
+    ghost.measure(spec.makeMeasureSpec(width, spec.EXACTLY), spec.makeMeasureSpec(height, spec.EXACTLY))
+    left, top = status.getLeft(), status.getTop()
+    ghost.layout(left, top, left + width, top + height)
+    ghost.setAlpha(status.getAlpha())
+    ghost.setTranslationY(status.getTranslationY())
+    return ghost
+
+
+def _header_status_set(status, text: str, color):
+    """60.5.0: смена статуса в шапке как у статуса в профиле Telegram («был(а) недавно» → «в сети»): старый текст
+    поднимается и гаснет, а новый одновременно поднимается снизу на его место и проявляется. Без окна
+    (вид не на экране) или при любой ошибке - мгновенно."""
+    try:
+        current = as_text(status.getText())
+    except Exception:
+        current = None
+    if current == text:
+        status.setTextColor(color)
+        return
+    try:
+        animate = bool(current) and bool(status.isAttachedToWindow() and status.isShown()) and status.getWidth() > 0
+    except Exception:
+        animate = False
+    if not animate:
+        status.setText(text)
+        status.setTextColor(color)
+        return
+    try:
+        shift = float(find_class("org.telegram.messenger.AndroidUtilities").dp(8))
+        try:
+            ease = find_class("org.telegram.ui.Components.CubicBezierInterpolator").EASE_OUT_QUINT
+        except Exception:
+            ease = None
+        parent = status.getParent()
+        ghost = _header_status_ghost(status)
+        overlay = parent.getOverlay()
+        overlay.add(ghost)
+        outgoing = ghost.animate()
+        outgoing.alpha(0.0).translationY(-shift).setDuration(HEADER_STATUS_MS)
+        if ease is not None:
+            outgoing.setInterpolator(ease)
+        outgoing.start()
+
+        def drop():
+            try:
+                overlay.remove(ghost)
+            except Exception:
+                pass
+
+        run_on_ui_thread(drop, HEADER_STATUS_MS + 40)
+    except Exception:
+        pass
+    try:
+        incoming = status.animate()
+        incoming.cancel()
+        status.setText(text)
+        status.setTextColor(color)
+        status.setAlpha(0.0)
+        status.setTranslationY(float(find_class("org.telegram.messenger.AndroidUtilities").dp(8)))
+        incoming.alpha(1.0).translationY(0.0).setDuration(HEADER_STATUS_MS)
+        try:
+            incoming.setInterpolator(find_class("org.telegram.ui.Components.CubicBezierInterpolator").EASE_OUT_QUINT)
+        except Exception:
+            pass
+        incoming.start()
+    except Exception:
+        status.setText(text)
+        status.setTextColor(color)
+        status.setAlpha(1.0)
+        status.setTranslationY(0.0)
 
 
 _HEADER_FACTORY = None
@@ -16132,16 +16226,24 @@ class RemoteControl:
         (автообновление, самолечение, удаление данных); apply=False - остановиться на «почти готово»."""
         version = self.latest_version_of(state)
         force = self._force_needed() or reinstall
-        staged = self.staged_ready()
-        reuse = staged is not None and staged.get("sha256") == state["sha256"]
-        if staged is not None and not reuse and not apply and not reinstall:
-            # 60.4.0: обновление уже скачано и ждёт «Перезапустить» - новое скачивание до перезапуска не начинается.
-            return "ota_staged", {"version": as_text(staged.get("version"))}
-        if not reuse and not force and time.monotonic() - self._flags_ok > OTA_FLAGS_MAX_AGE:
-            return "ota_failed", {"reason": "flags not verified"}
+        # 60.5.0: состояние скачанного обновления читается уже под _ota_lock - между проверкой и скачиванием
+        # фоновый поток не успеет ничего положить в раздел. Ошибка чтения раздела - отказ, а не скачивание.
         if not self._ota_lock.acquire(blocking=False):
             return "ota_busy", {}
         try:
+            try:
+                staged = self.staged_ready()
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy staged update state failed: {exc}")
+                return "ota_failed", {"reason": "staged state unavailable"}
+            reuse = staged is not None and staged.get("sha256") == state["sha256"]
+            if staged is not None and not reuse and not force:
+                # 60.4.0/60.5.0: обновление уже скачано и ждёт «Перезапустить» - другое скачивание до перезапуска
+                # не начинается ни вручную, ни автоматически. Исключения - самолечение, удаление данных и
+                # обязательное обновление безопасности (force).
+                return "ota_staged", {"version": as_text(staged.get("version"))}
+            if not reuse and not force and time.monotonic() - self._flags_ok > OTA_FLAGS_MAX_AGE:
+                return "ota_failed", {"reason": "flags not verified"}
             if not reuse:
                 self._ota_downloading = True
                 self._ota_status_changed()
@@ -16363,7 +16465,10 @@ class RemoteControl:
             if state is None:
                 return
             apply = mode == 1 or self._ota_apply_wanted()
-            if not apply and self.staged_ready() is not None:
+            staged = self.staged_ready()
+            if staged is not None and (not apply or staged.get("sha256") != state["sha256"]):
+                # 60.5.0: скачанное обновление ждёт «Перезапустить» - фон не скачивает другую сборку поверх него.
+                # С автоустановкой ставится только то же самое скачанное обновление.
                 return
             result = self.ota_install(state, apply)
             self._ota_backoff(result)
@@ -17477,11 +17582,19 @@ class BackupRestore:
             return
         plugin = self.plugin
         done = failed = 0
+        # 60.5.0: проверка флага финальной проверки и пометка «идёт восстановление» - под одним замком с
+        # «Завершить настройку»: между ними не может начаться проверка.
+        with plugin._setup_finish_lock:
+            if setup_busy(plugin):
+                self._discard(configs)
+                return
+            plugin._setup_restoring = True
         self.restoring = in_setup
         try:
             done, failed = self._apply_parts(configs, states)
         finally:
             self.restoring = False
+            plugin._setup_restoring = False
         trace_action("restore", done=done, failed=failed, setup=in_setup)
         skip_wizard = False
         if in_setup and done and self.setup_window():
@@ -21105,6 +21218,7 @@ class PrefixfyPlugin(BasePlugin):
 
     _setup_busy = False
     _setup_restored = False
+    _setup_restoring = False
     _setup_finish_lock = threading.Lock()
     _setup_gate_state = ""
 
@@ -21406,7 +21520,9 @@ class PrefixfyPlugin(BasePlugin):
         плашки «Спасибо за установку» нет (60.4.0). Флаг проверки ставится под замком: два быстрых нажатия
         или нажатие одновременно с восстановлением не запустят две проверки."""
         with self._setup_finish_lock:
-            if self._setup_busy:
+            if self._setup_busy or (self._setup_restoring and not restored):
+                # 60.5.0: пока восстанавливается резервная копия, ручное «Завершить настройку» не запускается:
+                # проверку запустит само восстановление, когда допишет настройки.
                 return
             if self._setup_stage() != SETUP_STAGE_COUNT:
                 return
@@ -21535,12 +21651,27 @@ class PrefixfyPlugin(BasePlugin):
         ))
         return items
 
+    def _guard_setup_items(self, items: List[Any]) -> List[Any]:
+        """60.5.0: каждое нажатие в мастере, уже стоящее в очереди к моменту начала финальной проверки, молча
+        игнорируется - не только у кнопок мастера и переключателей обновлений."""
+        for item in items:
+            # on_change не оборачивается: переключатели обновлений сами откатывают значение (_setup_busy_revert).
+            for name in ("on_click", "on_long_click"):
+                try:
+                    handler = getattr(item, name, None)
+                    if callable(handler) and not getattr(handler, "_prefixfy_guarded", False):
+                        setattr(item, name, self._unless_setup_busy(handler))
+                except Exception:
+                    pass
+        return items
+
     def _unless_setup_busy(self, handler):
         """60.4.0: во время финальной проверки начальной настройки нажатие молча игнорируется."""
         def guarded(*args, **kwargs):
-            if self._setup_busy:
+            if setup_busy(self) or self._setup_restoring:
                 return None
             return handler(*args, **kwargs)
+        guarded._prefixfy_guarded = True
         return guarded
 
     def _setup_busy_revert(self, key: str) -> bool:
@@ -21584,7 +21715,12 @@ class PrefixfyPlugin(BasePlugin):
             return self._settings_dormant()
         if self._setup_busy:
             # 60.4.0: во время финальной проверки после начальной настройки меню нет совсем.
-            return []
+            # 60.5.0: остаётся только шапка без кнопок - её статус показывает, что проверка идёт.
+            try:
+                return self._header_items()
+            except Exception as exc:
+                self.log(f"Prefixfy setup check header failed: {exc}")
+                return []
         self.localization.refresh()
         self.remote.ensure_fresh()
         in_setup = self._setup_stage() < SETUP_DONE
@@ -21593,7 +21729,7 @@ class PrefixfyPlugin(BasePlugin):
         if in_setup and not (blocked and not setup_defers_update):
             wizard = self._settings_setup(self._setup_stage())
             if wizard:
-                return wizard
+                return self._guard_setup_items(wizard)
         try:
             self.configurations.sync_target()
         except Exception as exc:
@@ -21644,7 +21780,7 @@ class PrefixfyPlugin(BasePlugin):
         # 60.5.0: идущие сейчас действия важнее итогового статуса: серым, пока они не закончатся.
         if getattr(remote, "_ota_downloading", False):
             return version, tr("header_status_downloading"), "muted"
-        if getattr(self, "_check_running", False):
+        if getattr(self, "_check_running", False) or self._setup_busy:
             return version, tr("header_status_checking"), "muted"
         if ready and status in ("status_outdated", "status_ok", "status_soft"):
             return version, tr("header_status_ready"), "accent"
