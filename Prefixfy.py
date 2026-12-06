@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.4.0"
-__build__ = "BETA-60.4.0_20261206.13_130"
+__build__ = "BETA-60.4.0_20261206.14_130"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -946,8 +946,8 @@ class LocalizationManager:
             "about_plugin": "О плагине",
             "about_title": "О Prefixfy",
             "about_version": "Версия",
-            "about_build_date": "Дата сборки",
-            "about_build_number": "Номер сборки за день",
+            "about_build_date": "Дата выпуска",
+            "about_build_number": "Номер обновления за день",
             "about_serial": "Серийный номер",
             "about_build_label": "Номер сборки",
             "about_channel": "Канал выпуска",
@@ -1530,8 +1530,8 @@ class LocalizationManager:
             "about_plugin": "About the plugin",
             "about_title": "About Prefixfy",
             "about_version": "Version",
-            "about_build_date": "Build date",
-            "about_build_number": "Build number of the day",
+            "about_build_date": "Release date",
+            "about_build_number": "Update number of the day",
             "about_serial": "Serial number",
             "about_build_label": "Build number",
             "about_channel": "Release channel",
@@ -2114,8 +2114,8 @@ class LocalizationManager:
             "about_plugin": "プラグインについて",
             "about_title": "Prefixfy について",
             "about_version": "バージョン",
-            "about_build_date": "ビルド日",
-            "about_build_number": "その日のビルド番号",
+            "about_build_date": "リリース日",
+            "about_build_number": "その日のアップデート番号",
             "about_serial": "シリアル番号",
             "about_build_label": "ビルド番号",
             "about_channel": "リリースチャンネル",
@@ -2698,8 +2698,8 @@ class LocalizationManager:
             "about_plugin": "플러그인 정보",
             "about_title": "Prefixfy 정보",
             "about_version": "버전",
-            "about_build_date": "빌드 날짜",
-            "about_build_number": "당일 빌드 번호",
+            "about_build_date": "출시일",
+            "about_build_number": "당일 업데이트 번호",
             "about_serial": "일련번호",
             "about_build_label": "빌드 번호",
             "about_channel": "릴리스 채널",
@@ -3282,8 +3282,8 @@ class LocalizationManager:
             "about_plugin": "À propos du plugin",
             "about_title": "À propos de Prefixfy",
             "about_version": "Version",
-            "about_build_date": "Date du build",
-            "about_build_number": "Numéro du build du jour",
+            "about_build_date": "Date de sortie",
+            "about_build_number": "Numéro de mise à jour du jour",
             "about_serial": "Numéro de série",
             "about_build_label": "Numéro de build",
             "about_channel": "Canal de publication",
@@ -17449,8 +17449,9 @@ class BackupRestore:
             run_on_ui_thread(lambda: self._confirm_target(pending, fragment))
         if skip_wizard:
             self._toast("setup_restored", fragment)
+            plugin._setup_restored = True
             try:
-                plugin._setup_finish()
+                plugin._setup_finish(restored=True)
             except Exception as exc:
                 plugin.log(f"Prefixfy setup finish after restore failed: {exc}")
         elif failed and done:
@@ -18539,6 +18540,8 @@ class PrefixfyPlugin(BasePlugin):
     def _chat_menu_allowed(self) -> bool:
         """Пункты меню чата показываются, только когда ими можно пользоваться: обновление не требуется, аккаунт не в ЧС,
         сборка официальная и мастер настройки пройден. Иначе пункты скрыты (а не заблокированы)."""
+        if self._setup_busy:
+            return False
         remote = getattr(self, "remote", None)
         if remote is not None and not remote.allows():
             return False
@@ -21010,6 +21013,7 @@ class PrefixfyPlugin(BasePlugin):
 
 
     _setup_busy = False
+    _setup_restored = False
     _setup_gate_state = ""
 
     @staticmethod
@@ -21305,7 +21309,9 @@ class PrefixfyPlugin(BasePlugin):
             state = None
         return RemoteControl.latest_version_of(state) if state else None
 
-    def _setup_finish(self, *_):
+    def _setup_finish(self, *_, restored: bool = False):
+        """restored=True - настройка завершается восстановлением резервной копии: это не новый пользователь,
+        плашки «Спасибо за установку» нет (60.4.0)."""
         if self._setup_busy:
             return
         if self._setup_stage() != SETUP_STAGE_COUNT:
@@ -21340,7 +21346,7 @@ class PrefixfyPlugin(BasePlugin):
                     self.reload_settings_ui()
                     return
                 self._setup_complete()
-                if (not remote.blocked() or self._setup_update_deferred()) and not remote.soft():
+                if not (restored or self._setup_restored) and (not remote.blocked() or self._setup_update_deferred()) and not remote.soft():
                     self._welcome_start()
                 if getattr(self, "_check_running", False):
                     self._toast("setup_done")
@@ -21478,8 +21484,8 @@ class PrefixfyPlugin(BasePlugin):
         if self._dormant:
             return self._settings_dormant()
         if self._setup_busy:
-            # 60.4.0: во время финальной проверки остаётся последний шаг мастера, а нажатия на нём игнорируются.
-            return self._settings_setup(SETUP_STAGE_COUNT)
+            # 60.4.0: во время финальной проверки после начальной настройки меню нет совсем.
+            return []
         self.localization.refresh()
         self.remote.ensure_fresh()
         in_setup = self._setup_stage() < SETUP_DONE
