@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.4.0"
-__build__ = "BETA-60.4.0_20261206.14_130"
+__build__ = "BETA-60.4.0_20261206.15_130"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6228,6 +6228,15 @@ def _header_background(context, root, list_view, provider):
     return mode
 
 
+def setup_busy(plugin) -> bool:
+    """60.4.0: идёт финальная проверка после начальной настройки - любые нажатия и импорты молча игнорируются.
+    При любой ошибке чтения флага считается, что проверка идёт (закрыто)."""
+    try:
+        return bool(getattr(plugin, "_setup_busy", False))
+    except Exception:
+        return True
+
+
 def _header_bg_key():
     """60.4.0: какой фон сейчас должен быть в шапке: метка файла готового фона или None (фона нет)."""
     if _HEADER_TEXT.get("image_mode") not in _HEADER_ON_IMAGE:
@@ -10280,7 +10289,8 @@ class ConfigTransfer:
 
     def _request_backup_import(self):
         if self._import_locked(setup_restore=True):
-            self._toast("config_import_locked")
+            if not setup_busy(self.plugin):
+                self._toast("config_import_locked")
             return
         _, activity = self._activity()
         if not activity:
@@ -10360,7 +10370,8 @@ class ConfigTransfer:
         if (not waived and self._blocked(fragment)) or not FEATURES.enabled("backup_restore"):
             return
         if self._import_locked(fragment, setup_restore=True):
-            self._toast("config_import_locked", fragment)
+            if not setup_busy(self.plugin):
+                self._toast("config_import_locked", fragment)
             return
         uri = data.getData() if (result_code == Activity.RESULT_OK and data is not None) else None
         if uri is None:
@@ -17194,6 +17205,8 @@ class BackupRestore:
         if not (setup_restore and self.update_waiver()) and transfer._blocked(fragment):
             return False
         if transfer._import_locked(fragment, setup_restore=setup_restore):
+            if setup_busy(self.plugin):
+                return False
             if setup_restore and self.plugin._setup_stage() < SETUP_DONE:
                 self._toast("setup_restore_hint", fragment)
             return False
@@ -17239,6 +17252,11 @@ class BackupRestore:
                         return
                     drop_source()
                 info, layout = read_backup_manifest(plain)
+                if setup_busy(self.plugin):
+                    if own:
+                        discard_file(plain)
+                    drop_source()
+                    return
                 if self.plugin._setup_stage() < SETUP_DONE and info.get("purpose") != "backup":
                     if own:
                         discard_file(plain)
@@ -17421,7 +17439,8 @@ class BackupRestore:
     def _apply(self, configs, states, fragment):
         in_setup = self.setup_window()
         if self.transfer._import_locked(fragment, setup_restore=True):
-            self._toast("config_import_locked", fragment)
+            if not setup_busy(self.plugin):
+                self._toast("config_import_locked", fragment)
             self._discard(configs)
             return
         plugin = self.plugin
@@ -21014,6 +21033,7 @@ class PrefixfyPlugin(BasePlugin):
 
     _setup_busy = False
     _setup_restored = False
+    _setup_finish_lock = threading.Lock()
     _setup_gate_state = ""
 
     @staticmethod
@@ -21311,16 +21331,18 @@ class PrefixfyPlugin(BasePlugin):
 
     def _setup_finish(self, *_, restored: bool = False):
         """restored=True - настройка завершается восстановлением резервной копии: это не новый пользователь,
-        плашки «Спасибо за установку» нет (60.4.0)."""
-        if self._setup_busy:
-            return
-        if self._setup_stage() != SETUP_STAGE_COUNT:
-            return
-        remote = getattr(self, "remote", None)
-        if remote is None:
-            self._toast("check_failed")
-            return
-        self._setup_busy = True
+        плашки «Спасибо за установку» нет (60.4.0). Флаг проверки ставится под замком: два быстрых нажатия
+        или нажатие одновременно с восстановлением не запустят две проверки."""
+        with self._setup_finish_lock:
+            if self._setup_busy:
+                return
+            if self._setup_stage() != SETUP_STAGE_COUNT:
+                return
+            remote = getattr(self, "remote", None)
+            if remote is None:
+                self._toast("check_failed")
+                return
+            self._setup_busy = True
         self._toast("check_started")
         started = time.monotonic()
         try:
@@ -21382,7 +21404,12 @@ class PrefixfyPlugin(BasePlugin):
                 except Exception as exc:
                     self.log(f"Prefixfy settings refresh failed: {exc}")
 
-        threading.Thread(target=work, name="PrefixfySetupFinish", daemon=True).start()
+        try:
+            threading.Thread(target=work, name="PrefixfySetupFinish", daemon=True).start()
+        except Exception as exc:
+            self.log(f"Prefixfy setup finish could not start: {exc}")
+            self._setup_busy = False
+            self.reload_settings_ui()
 
     def _settings_setup(self, stage: int) -> List[Any]:
         tr = self._tr
