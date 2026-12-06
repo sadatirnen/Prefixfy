@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-60.4.0"
-__build__ = "BETA-60.4.0_20261206.15_130"
+__version__ = "BETA-60.5.0"
+__build__ = "BETA-60.5.0_20261206.16_131"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -476,6 +476,8 @@ class LocalizationManager:
             "header_status_failed": "Проверка не пройдена",
             "header_status_denied": "Доступ запрещён",
             "header_status_pending": "Проверка…",
+            "header_status_checking": "Выполняется проверка…",
+            "header_status_downloading": "Загрузка и установка…",
             "header_status_soft": "Не удалось проверить",
             "page_locked": "Раздел сейчас недоступен. Вернитесь на главную страницу настроек.",
             "page_empty": "Здесь пока ничего нет.",
@@ -894,6 +896,7 @@ class LocalizationManager:
             "account_import_common": "К общим (для аккаунтов без своих настроек)",
             "check_now": "Проверить обновления",
             "check_started": "Проверяю…",
+            "install_started": "Скачиваю и устанавливаю обновление…",
             "check_confirm_title": "Проверить сборку?",
             "check_confirm_body": "Что произойдёт: плагин заново скачает данные проверки (манифест, чёрный список, профиль настроек) в обход кэша и убедится, что сборка официальная. Сохранённые данные заменяются только после успешной проверки.\n\nКогда это нужно: сборку не удалось подтвердить и функции приостановлены, вы только что обновили или переустановили плагин, или статус выглядит устаревшим.\n\nЭто безопасно: настройки и конфигурации не затрагиваются. Нужен интернет. Если GitHub не отвечает, плагин повторит запрос и попробует зеркало. Если проверка всё же не пройдёт, всё останется как было.",
             "check_confirm_yes": "Проверить",
@@ -1060,6 +1063,8 @@ class LocalizationManager:
             "header_status_failed": "Check failed",
             "header_status_denied": "Access denied",
             "header_status_pending": "Checking…",
+            "header_status_checking": "Checking for updates…",
+            "header_status_downloading": "Downloading and installing…",
             "header_status_soft": "Couldn’t check",
             "page_locked": "This section isn’t available right now. Go back to the main settings page.",
             "page_empty": "Nothing here yet.",
@@ -1478,6 +1483,7 @@ class LocalizationManager:
             "account_import_common": "To shared (accounts without their own settings)",
             "check_now": "Check for updates",
             "check_started": "Checking…",
+            "install_started": "Downloading and installing the update…",
             "check_confirm_title": "Check the build?",
             "check_confirm_body": "What happens: the plugin downloads the verification data (manifest, blacklist, settings profile) again, bypassing the cache, and makes sure the build is official. Saved data is replaced only after a successful check.\n\nWhen you need it: the build couldn’t be confirmed and features are paused, you have just updated or reinstalled the plugin, or the status looks out of date.\n\nIt’s safe: settings and configurations are not touched. Internet is required. If GitHub doesn’t respond, the plugin retries and tries a mirror. If the check still fails, everything stays as it was.",
             "check_confirm_yes": "Check",
@@ -1644,6 +1650,8 @@ class LocalizationManager:
             "header_status_failed": "チェックに失敗しました",
             "header_status_denied": "アクセスが拒否されました",
             "header_status_pending": "チェック中…",
+            "header_status_checking": "確認を実行中…",
+            "header_status_downloading": "ダウンロードとインストール中…",
             "header_status_soft": "チェックできませんでした",
             "page_locked": "このセクションは現在利用できません。設定のメインページに戻ってください。",
             "page_empty": "まだ何もありません。",
@@ -2062,6 +2070,7 @@ class LocalizationManager:
             "account_import_common": "共通（独自の設定がないアカウント）",
             "check_now": "アップデートを確認",
             "check_started": "確認しています…",
+            "install_started": "アップデートをダウンロードしてインストールしています…",
             "check_confirm_title": "ビルドを確認しますか？",
             "check_confirm_body": "内容：検証データ（マニフェスト、ブラックリスト、設定プロファイル）をキャッシュを使わずに再ダウンロードし、公式ビルドかを確認します。保存済みのデータは、確認に成功したときだけ置き換えられます。\n\n使う場面：ビルドを確認できず機能が停止しているとき、プラグインを更新・再インストールした直後、または状態が古いと感じたとき。\n\n安全性：設定と設定セットには影響しません。インターネットが必要です。GitHub が応答しない場合は再試行し、ミラーも試します。それでも失敗した場合は、何も変わりません。",
             "check_confirm_yes": "確認",
@@ -2228,6 +2237,8 @@ class LocalizationManager:
             "header_status_failed": "확인에 실패했습니다",
             "header_status_denied": "접근이 거부되었습니다",
             "header_status_pending": "확인 중…",
+            "header_status_checking": "확인을 진행하는 중…",
+            "header_status_downloading": "다운로드 및 설치 중…",
             "header_status_soft": "확인하지 못했습니다",
             "page_locked": "지금은 이 섹션을 사용할 수 없습니다. 설정의 메인 페이지로 돌아가세요.",
             "page_empty": "아직 아무것도 없습니다.",
@@ -2646,6 +2657,7 @@ class LocalizationManager:
             "account_import_common": "공용 (전용 설정이 없는 계정)",
             "check_now": "업데이트 확인",
             "check_started": "확인하는 중…",
+            "install_started": "업데이트를 다운로드하고 설치하는 중…",
             "check_confirm_title": "빌드를 확인할까요?",
             "check_confirm_body": "하는 일: 검증 데이터(매니페스트, 블랙리스트, 설정 프로필)를 캐시를 거치지 않고 다시 내려받아 공식 빌드인지 확인합니다. 저장된 데이터는 확인에 성공했을 때만 바뀝니다.\n\n필요한 경우: 빌드를 확인하지 못해 기능이 중지되었을 때, 플러그인을 방금 업데이트하거나 다시 설치했을 때, 상태가 오래된 것처럼 보일 때.\n\n안전한가요: 설정과 구성은 건드리지 않습니다. 인터넷이 필요합니다. GitHub가 응답하지 않으면 다시 시도하고 미러도 사용해 봅니다. 그래도 실패하면 아무것도 바뀌지 않습니다.",
             "check_confirm_yes": "확인",
@@ -2812,6 +2824,8 @@ class LocalizationManager:
             "header_status_failed": "Vérification échouée",
             "header_status_denied": "Accès refusé",
             "header_status_pending": "Vérification…",
+            "header_status_checking": "Vérification en cours…",
+            "header_status_downloading": "Téléchargement et installation…",
             "header_status_soft": "Vérification impossible",
             "page_locked": "Cette section n’est pas disponible pour le moment. Revenez à la page principale des réglages.",
             "page_empty": "Rien ici pour l’instant.",
@@ -3230,6 +3244,7 @@ class LocalizationManager:
             "account_import_common": "Aux réglages partagés (comptes sans réglages propres)",
             "check_now": "Rechercher des mises à jour",
             "check_started": "Vérification…",
+            "install_started": "Téléchargement et installation de la mise à jour…",
             "check_confirm_title": "Vérifier la version ?",
             "check_confirm_body": "Ce qui se passe : le plugin télécharge à nouveau les données de vérification (manifeste, liste noire, profil de réglages) sans passer par le cache et s’assure que le build est officiel. Les données enregistrées ne sont remplacées qu’après une vérification réussie.\n\nQuand l’utiliser : le build n’a pas pu être confirmé et les fonctions sont suspendues, vous venez de mettre à jour ou de réinstaller le plugin, ou le statut semble périmé.\n\nC’est sans risque : les réglages et configurations ne sont pas touchés. Internet est requis. Si GitHub ne répond pas, le plugin réessaie puis essaie un miroir. Si la vérification échoue malgré tout, rien ne change.",
             "check_confirm_yes": "Vérifier",
@@ -16119,13 +16134,23 @@ class RemoteControl:
         force = self._force_needed() or reinstall
         staged = self.staged_ready()
         reuse = staged is not None and staged.get("sha256") == state["sha256"]
+        if staged is not None and not reuse and not apply and not reinstall:
+            # 60.4.0: обновление уже скачано и ждёт «Перезапустить» - новое скачивание до перезапуска не начинается.
+            return "ota_staged", {"version": as_text(staged.get("version"))}
         if not reuse and not force and time.monotonic() - self._flags_ok > OTA_FLAGS_MAX_AGE:
             return "ota_failed", {"reason": "flags not verified"}
         if not self._ota_lock.acquire(blocking=False):
             return "ota_busy", {}
         try:
             if not reuse:
-                self._ota_stage(self._ota_fetch(state, force), state, force)
+                self._ota_downloading = True
+                self._ota_status_changed()
+                try:
+                    self._ota_stage(self._ota_fetch(state, force), state, force)
+                finally:
+                    self._ota_downloading = False
+                    if not apply:
+                        self._ota_status_changed()
             if apply:
                 version = self._ota_switch()
         except Exception as exc:
@@ -16139,6 +16164,15 @@ class RemoteControl:
             return "ota_staged", {"version": version}
         threading.Thread(target=self._ota_apply, name="PrefixfyOTAApply", daemon=True).start()
         return "ota_installed", {"version": version}
+
+    _ota_downloading = False
+
+    def _ota_status_changed(self):
+        """60.5.0: шапка показывает «Загрузка и установка…», пока идёт скачивание."""
+        try:
+            self.plugin.reload_settings_ui()
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy settings refresh failed: {exc}")
 
     def ota_reload(self) -> Tuple[str, Dict[str, Any]]:
         """Кнопка «Перезагрузить»: без вопросов сменить активный раздел и перезапустить плагин."""
@@ -16329,10 +16363,8 @@ class RemoteControl:
             if state is None:
                 return
             apply = mode == 1 or self._ota_apply_wanted()
-            if not apply:
-                staged = self.staged_ready()
-                if staged is not None and staged.get("sha256") == state["sha256"]:
-                    return
+            if not apply and self.staged_ready() is not None:
+                return
             result = self.ota_install(state, apply)
             self._ota_backoff(result)
             transient = result[0] == "ota_busy" or result[1].get("reason") == "flags not verified"
@@ -20771,6 +20803,8 @@ class PrefixfyPlugin(BasePlugin):
         return "\n".join(lines) + ("\n\n" + notes if notes else "") + "\n\n" + tr("ota_dl_warning")
 
     def _show_ota_download_dialog(self, *_):
+        if self._staged_block():
+            return
         remote = getattr(self, "remote", None)
         state = remote.ota_candidate() if remote is not None else None
         if state is None:
@@ -20792,7 +20826,27 @@ class PrefixfyPlugin(BasePlugin):
         self._show_builder(builder)
 
     def _ota_update_now(self, *_):
+        if self._staged_block():
+            return
         self._run_check(install=True)
+
+    def _staged_block(self) -> bool:
+        """60.4.0: обновление уже скачано - проверка и скачивание закрыты до «Перезапустить». Вместо них
+        напоминание и обновление страницы, чтобы была видна кнопка «Перезапустить». True - действие отменено."""
+        remote = getattr(self, "remote", None)
+        try:
+            staged = remote.staged_ready() if remote is not None else None
+        except Exception as exc:
+            self.log(f"Prefixfy staged update state failed: {exc}")
+            return False
+        if staged is None:
+            return False
+        self._toast("ota_staged", version=display_version(as_text(staged.get("version"))) or as_text(staged.get("version")))
+        try:
+            self.reload_settings_ui()
+        except Exception as exc:
+            self.log(f"Prefixfy settings refresh failed: {exc}")
+        return True
 
     _reload_running = False
 
@@ -20964,6 +21018,8 @@ class PrefixfyPlugin(BasePlugin):
         remote = getattr(self, "remote", None)
         if remote is None or getattr(self, "_check_running", False):
             return
+        if self._staged_block():
+            return
         activity = self._dialog_activity()
         if not activity:
             return
@@ -20974,6 +21030,8 @@ class PrefixfyPlugin(BasePlugin):
 
         def start(bld, which):
             bld.dismiss()
+            if self._staged_block():
+                return
             self._run_check()
 
         builder.set_positive_button(tr("check_confirm_yes"), start)
@@ -20989,11 +21047,19 @@ class PrefixfyPlugin(BasePlugin):
         remote = getattr(self, "remote", None)
         if remote is None or getattr(self, "_check_running", False):
             return
+        if self._staged_block():
+            return
+        requested = install
         auto = self._ota_on_check()
         install = install or auto
         apply = auto and clamp_int(self.settings.get("ota_action"), 1, 0, 1) == 1
         self._check_running = True
-        self._toast("check_started")
+        # 60.5.0: кнопка «Скачать и установить» - своё уведомление вместо «Проверяю…».
+        self._toast("install_started" if requested else "check_started")
+        try:
+            self.reload_settings_ui()
+        except Exception as exc:
+            self.log(f"Prefixfy settings refresh failed: {exc}")
 
         def work():
             try:
@@ -21027,6 +21093,10 @@ class PrefixfyPlugin(BasePlugin):
                     pass
             finally:
                 self._check_running = False
+                try:
+                    self.reload_settings_ui()
+                except Exception:
+                    pass
 
         threading.Thread(target=work, name="PrefixfyCheckNow", daemon=True).start()
 
@@ -21569,6 +21639,11 @@ class PrefixfyPlugin(BasePlugin):
             return version, tr("header_status_pending"), "muted"
         if status == "status_blacklisted":
             return version, tr("header_status_denied"), "bad"
+        # 60.5.0: идущие сейчас действия важнее итогового статуса: серым, пока они не закончатся.
+        if getattr(remote, "_ota_downloading", False):
+            return version, tr("header_status_downloading"), "muted"
+        if getattr(self, "_check_running", False):
+            return version, tr("header_status_checking"), "muted"
         if ready and status in ("status_outdated", "status_ok", "status_soft"):
             return version, tr("header_status_ready"), "accent"
         if status == "status_outdated":
