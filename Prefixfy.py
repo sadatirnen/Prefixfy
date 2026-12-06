@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.5.0"
-__build__ = "BETA-60.5.0_20261206.21_131"
+__build__ = "BETA-60.5.0_20261206.22_131"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -264,6 +264,9 @@ EXPORT_TEMP_TTL = 3600
 WIPE_BACKUP_DIR = "Prefixfy_wipe_backup"
 WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
+PAGES_CLOSE_MAX = 6
+PAGES_CLOSE_STEP_MS = 120
+PAGES_CLOSE_TRIES = 10
 MAX_CAPTURED_EMOJI = 20
 DEFAULT_EMOJI_FALLBACK = "⭐"
 MAX_MASKS_IN_LIST = 20
@@ -14717,6 +14720,7 @@ def wipe_blacklist_data(plugin):
     Они лежат запечатанными ключом Keystore, а ключ при отказе уничтожается, поэтому перед удалением их расшифровывают
     и кладут обратно открытым текстом (время изменения сохраняется: возраст кэша не «молодеет»). При следующем запуске
     плагин запечатает их уже новым ключом. Плагин остаётся включённым и заблокированным, доступна «Проверить сейчас»."""
+    _wipe_debug_recording(plugin)
     VAULT.attach(plugin.log)
     kept: List[Tuple[str, bytes, Tuple[float, float]]] = []
     for name, limit in (("Prefixfy_remote.json", REMOTE_MAX_BYTES), (BLACKLIST_CACHE_FILE, BLACKLIST_MAX_BYTES)):
@@ -14746,10 +14750,22 @@ def blacklist_guard_exists() -> bool:
     return os.path.exists(_plugins_path(BLACKLIST_GUARD_FILE))
 
 
+def _wipe_debug_recording(plugin):
+    """60.5.0: запись отладки, продолженная при запуске, останавливается и удаляется до очистки папок, иначе
+    открытый журнал продолжал бы писаться после удаления."""
+    try:
+        recorder = plugin.__dict__.get("_debug")
+        if recorder is not None:
+            recorder.delete()
+    except Exception as exc:
+        plugin.log(f"Prefixfy wipe: debug recording was not removed: {exc}")
+
+
 def wipe_plugin_data(plugin, opt_out: bool):
     """Всегда глубокий сброс: все файлы (включая служебные), ключи хранилища и все настройки.
     opt_out влияет только на то, что делает вызывающий код дальше: усыпляет плагин или оставляет его работать
     (тогда он запускается как после первой установки). Обновление до последней сборки происходит ДО сброса (_start_wipe)."""
+    _wipe_debug_recording(plugin)
     _wipe_files(True, plugin.log)
     discard_file(_plugins_path(AUTO_RESET_MARKER_FILE))
     VAULT.attach(plugin.log)
@@ -18496,93 +18512,57 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy page refresh failed: {exc}")
 
-    def _fragment_stack(self, top) -> List[Any]:
-        layout = None
-        try:
-            layout = top.getParentLayout()
-        except Exception:
-            pass
-        if layout is not None:
-            for getter in ("getFragmentStack",):
-                try:
-                    return list(getattr(layout, getter)())
-                except Exception:
-                    pass
-            stack = self._java_member(layout, "fragmentsStack")
-            if stack is not None:
-                try:
-                    return list(stack)
-                except Exception:
-                    pass
-        return [top]
-
     def _close_plugin_pages(self, keep_main: bool, wait: bool = False):
-        """60.5.0: закрыть открытые страницы настроек Prefixfy. keep_main=True - вернуться на главную страницу
-        настроек (после «Скрыть отладку»); False - закрыть и её, к списку плагинов (после удаления данных).
-        Страницы настроек плагина - один и тот же класс экрана: закрываются только идущие подряд на вершине стека
-        экраны того же класса, что и верхний, и только если в названии класса есть «plugin». Список плагинов -
-        другой класс, он не трогается. wait=True - дождаться (до секунды), пока экраны закроются."""
+        """60.5.0: закрыть открытые страницы настроек Prefixfy. keep_main=True - со страницы отладки вернуться на
+        главную страницу настроек (после «Скрыть отладку»); False - закрыть и главную, к списку плагинов (после
+        удаления данных). Стек экранов клиента плагину недоступен (журнал беты 6: виден только верхний экран),
+        поэтому экраны закрываются по одному сверху: верхний - если это экран настроек плагина, затем, когда
+        он закроется, следующий того же класса. Список плагинов - другой класс, на нём закрытие останавливается.
+        wait=True - дождаться (до 3 секунд), пока экраны закроются."""
         done = threading.Event()
+        state = {"kind": None, "closed": 0, "seen": set()}
+        limit = 1 if keep_main else PAGES_CLOSE_MAX
 
-        def work():
+        def finish():
+            self.log(f"Prefixfy close pages: keep_main={keep_main}, top={state['kind'] or '-'}, closed={state['closed']}")
+            trace_action("close_pages", keep_main=keep_main, top=(state["kind"] or "-").rsplit(".", 1)[-1],
+                         closed=state["closed"])
+            done.set()
+
+        def step(tries: int):
             try:
                 top = get_last_fragment()
-                if top is None:
+                kind = as_text(top.getClass().getName()) if top is not None else ""
+                if state["kind"] is None:
+                    if "plugin" not in kind.lower():
+                        finish()
+                        return
+                    state["kind"] = kind
+                key = int(top.hashCode()) if top is not None else 0
+                if kind != state["kind"] or state["closed"] >= limit:
+                    finish()
                     return
-                kind = as_text(top.getClass().getName())
-                stack = self._fragment_stack(top)
-                names = [as_text(item.getClass().getSimpleName()) for item in stack[-6:]]
-                pages = []
-                if "plugin" in kind.lower():
-                    for item in reversed(stack):
-                        try:
-                            same = as_text(item.getClass().getName()) == kind
-                        except Exception:
-                            same = False
-                        if not same:
-                            break
-                        pages.append(item)
-                    if not pages:
-                        pages = [top]
-                if keep_main and pages:
-                    below = stack[-len(pages) - 1] if len(stack) > len(pages) else None
-                    try:
-                        below_plugin = below is not None and "plugin" in as_text(below.getClass().getName()).lower()
-                    except Exception:
-                        below_plugin = False
-                    if len(pages) == 1 and below_plugin:
-                        pass  # подстраница - свой класс экрана, главная под ней: закрыть только подстраницу
-                    else:
-                        pages = pages[:-1]
-                self.log(f"Prefixfy close pages: keep_main={keep_main}, stack={'/'.join(names)}, closing={len(pages)}")
-                trace_action("close_pages", keep_main=keep_main, top=kind.rsplit(".", 1)[-1],
-                             stack="/".join(names), closing=len(pages))
-                if not pages:
+                if key in state["seen"]:
+                    # Прошлый экран ещё закрывается (анимация) - подождать.
+                    if tries <= 0:
+                        finish()
+                        return
+                    run_on_ui_thread(lambda: step(tries - 1), PAGES_CLOSE_STEP_MS)
                     return
-                top_page, lower = pages[0], pages[1:]
-                layout = None
-                try:
-                    layout = top_page.getParentLayout()
-                except Exception:
-                    pass
-                for item in lower:
-                    try:
-                        if layout is not None:
-                            layout.removeFragmentFromStack(item)
-                        else:
-                            item.removeSelfFromStack()
-                    except Exception as exc:
-                        self.log(f"Prefixfy page close failed: {exc}")
-                top_page.finishFragment()
+                state["seen"].add(key)
+                top.finishFragment()
+                state["closed"] += 1
+                if state["closed"] >= limit:
+                    finish()
+                    return
+                run_on_ui_thread(lambda: step(PAGES_CLOSE_TRIES), PAGES_CLOSE_STEP_MS)
             except Exception as exc:
                 self.log(f"Prefixfy settings pages close failed: {exc}")
-                trace_action("close_pages", error=as_text(exc)[:120])
-            finally:
-                done.set()
+                finish()
 
-        run_on_ui_thread(work)
+        run_on_ui_thread(lambda: step(PAGES_CLOSE_TRIES))
         if wait:
-            done.wait(1.0)
+            done.wait(3.0)
             time.sleep(0.35)
 
     def _dialog_activity(self, fragment=None):
@@ -20451,9 +20431,8 @@ class PrefixfyPlugin(BasePlugin):
     def _debug_continue(self):
         self._debug_start_click(resume=True)
 
-    # ВРЕМЕННО (60.5.0 бета): «Скрыть отладку» не останавливает запись и не удаляет журнал, чтобы в журнал
-    # попало закрытие страниц. Чтобы вернуть как было, поставить DEBUG_HIDE_KEEPS_LOG = False.
-    DEBUG_HIDE_KEEPS_LOG = True
+    # Отладочный режим беты 60.5.0: True - «Скрыть отладку» не останавливает запись и не удаляет журнал.
+    DEBUG_HIDE_KEEPS_LOG = False
 
     def _debug_hide_click(self, *_):
         trace_action("debug_hide", keep_log=self.DEBUG_HIDE_KEEPS_LOG)
