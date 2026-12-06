@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-60.3.0"
-__build__ = "RELEASE-60.3.0_20261206.4_130"
+__version__ = "RELEASE-60.4.0"
+__build__ = "RELEASE-60.4.0_20261206.5_131"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -935,6 +935,7 @@ class LocalizationManager:
             "ota_dl_size": "Размер",
             "ota_dl_changelog": "Что нового",
             "ota_dl_changelog_none": "Разработчик не предоставил информацию",
+            "changelog_footer": "Среди прочего, обновление плагина также может включать:\n• новые и/или усовершенствованные функции\n• дополнительные оптимизации\n• повышенную безопасность и стабильность работы",
             "ota_dl_confirm": "Скачать и установить",
             "ota_dl_warning": "В мобильной сети оператор может взять плату за трафик. Лучше подключиться к Wi-Fi.",
             "ota_unit_kb": "КБ",
@@ -945,8 +946,8 @@ class LocalizationManager:
             "about_plugin": "О плагине",
             "about_title": "О Prefixfy",
             "about_version": "Версия",
-            "about_build_date": "Дата сборки",
-            "about_build_number": "Номер сборки за день",
+            "about_build_date": "Дата выпуска",
+            "about_build_number": "Номер обновления за день",
             "about_serial": "Серийный номер",
             "about_build_label": "Номер сборки",
             "about_channel": "Канал выпуска",
@@ -1518,6 +1519,7 @@ class LocalizationManager:
             "ota_dl_size": "Size",
             "ota_dl_changelog": "What’s new",
             "ota_dl_changelog_none": "The developer hasn’t provided any information",
+            "changelog_footer": "Among other things, a plugin update may also include:\n• new and/or improved features\n• additional optimizations\n• improved security and stability",
             "ota_dl_confirm": "Download and install",
             "ota_dl_warning": "On mobile data your carrier may charge for traffic. Wi-Fi is better.",
             "ota_unit_kb": "KB",
@@ -1528,8 +1530,8 @@ class LocalizationManager:
             "about_plugin": "About the plugin",
             "about_title": "About Prefixfy",
             "about_version": "Version",
-            "about_build_date": "Build date",
-            "about_build_number": "Build number of the day",
+            "about_build_date": "Release date",
+            "about_build_number": "Update number of the day",
             "about_serial": "Serial number",
             "about_build_label": "Build number",
             "about_channel": "Release channel",
@@ -2101,6 +2103,7 @@ class LocalizationManager:
             "ota_dl_size": "サイズ",
             "ota_dl_changelog": "新機能",
             "ota_dl_changelog_none": "開発者から情報は提供されていません",
+            "changelog_footer": "このほか、プラグインのアップデートには次の内容が含まれる場合があります:\n• 新機能や機能の改善\n• さらなる最適化\n• セキュリティと安定性の向上",
             "ota_dl_confirm": "ダウンロードしてインストール",
             "ota_dl_warning": "モバイル通信では通信料がかかる場合があります。Wi-Fi をおすすめします。",
             "ota_unit_kb": "KB",
@@ -2111,8 +2114,8 @@ class LocalizationManager:
             "about_plugin": "プラグインについて",
             "about_title": "Prefixfy について",
             "about_version": "バージョン",
-            "about_build_date": "ビルド日",
-            "about_build_number": "その日のビルド番号",
+            "about_build_date": "リリース日",
+            "about_build_number": "その日のアップデート番号",
             "about_serial": "シリアル番号",
             "about_build_label": "ビルド番号",
             "about_channel": "リリースチャンネル",
@@ -2684,6 +2687,7 @@ class LocalizationManager:
             "ota_dl_size": "크기",
             "ota_dl_changelog": "새로운 기능",
             "ota_dl_changelog_none": "개발자가 정보를 제공하지 않았습니다",
+            "changelog_footer": "이 밖에도 플러그인 업데이트에는 다음이 포함될 수 있습니다:\n• 새로운 기능 및/또는 개선된 기능\n• 추가 최적화\n• 보안 및 안정성 향상",
             "ota_dl_confirm": "내려받고 설치",
             "ota_dl_warning": "모바일 데이터에서는 통신사 요금이 부과될 수 있습니다. Wi-Fi 사용을 권장합니다.",
             "ota_unit_kb": "KB",
@@ -2694,8 +2698,8 @@ class LocalizationManager:
             "about_plugin": "플러그인 정보",
             "about_title": "Prefixfy 정보",
             "about_version": "버전",
-            "about_build_date": "빌드 날짜",
-            "about_build_number": "당일 빌드 번호",
+            "about_build_date": "출시일",
+            "about_build_number": "당일 업데이트 번호",
             "about_serial": "일련번호",
             "about_build_label": "빌드 번호",
             "about_channel": "릴리스 채널",
@@ -3267,6 +3271,7 @@ class LocalizationManager:
             "ota_dl_size": "Taille",
             "ota_dl_changelog": "Nouveautés",
             "ota_dl_changelog_none": "Le développeur n’a fourni aucune information",
+            "changelog_footer": "Entre autres, une mise à jour du plugin peut aussi inclure :\n• des fonctions nouvelles et/ou améliorées\n• des optimisations supplémentaires\n• une sécurité et une stabilité renforcées",
             "ota_dl_confirm": "Télécharger et installer",
             "ota_dl_warning": "En données mobiles, votre opérateur peut facturer le trafic. Le Wi-Fi est préférable.",
             "ota_unit_kb": "Ko",
@@ -3277,8 +3282,8 @@ class LocalizationManager:
             "about_plugin": "À propos du plugin",
             "about_title": "À propos de Prefixfy",
             "about_version": "Version",
-            "about_build_date": "Date du build",
-            "about_build_number": "Numéro du build du jour",
+            "about_build_date": "Date de sortie",
+            "about_build_number": "Numéro de mise à jour du jour",
             "about_serial": "Numéro de série",
             "about_build_label": "Numéro de build",
             "about_channel": "Canal de publication",
@@ -6223,79 +6228,129 @@ def _header_background(context, root, list_view, provider):
     return mode
 
 
+def setup_busy(plugin) -> bool:
+    """60.4.0: идёт финальная проверка после начальной настройки - любые нажатия и импорты молча игнорируются.
+    При любой ошибке чтения флага считается, что проверка идёт (закрыто)."""
+    try:
+        return bool(getattr(plugin, "_setup_busy", False))
+    except Exception:
+        return True
+
+
+def _header_bg_key():
+    """60.4.0: какой фон сейчас должен быть в шапке: метка файла готового фона или None (фона нет)."""
+    if _HEADER_TEXT.get("image_mode") not in _HEADER_ON_IMAGE:
+        return None
+    if header_background_bitmap() is None:
+        return None
+    return _HEADER_BG_CACHE.get("stamp")
+
+
 def _create_header_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
     """Шапка главной страницы: фоновая картинка (если есть), снег, гирлянда, иконка, «Prefixfy», «Версия X.Y.Z •
     канал» и статус проверки. Гирлянда и снег включаются флагами функций header_garland и header_snow."""
-    del _ANIM_COLLECT[:]
     try:
-        dp = find_class("org.telegram.messenger.AndroidUtilities").dp
-        linear_class = find_class("android.widget.LinearLayout")
-        lparams = find_class("android.widget.LinearLayout$LayoutParams")
-        frame_class = find_class("android.widget.FrameLayout")
-        fparams = find_class("android.widget.FrameLayout$LayoutParams")
-        root = frame_class(context)
+        root = find_class("android.widget.FrameLayout")(context)
         root.setClipChildren(True)
-        full_width = int(context.getResources().getDisplayMetrics().widthPixels)
-        mode = None
-        try:
-            mode = _header_background(context, root, list_view, resources_provider)
-        except Exception:
-            mode = None
-        if FEATURES.on("header_snow"):
-            try:
-                snow_light = None if mode is None else mode == "light"
-                root.addView(_build_snow(context, full_width, dp(200 if mode else 172), resources_provider, snow_light),
-                             fparams(-1, -1))
-            except Exception:
-                pass
-        header = linear_class(context)
-        header.setOrientation(linear_class.VERTICAL)
-        header.setPadding(dp(16), dp(6), dp(16), dp(18))
-        header.setClipChildren(False)
-        root.addView(header, fparams(-1, -2))
-        if FEATURES.on("header_garland"):
-            try:
-                header.addView(_build_garland(context, full_width - dp(32), resources_provider), lparams(-1, dp(56)))
-            except Exception:
-                pass
-        else:
-            header.setPadding(dp(16), dp(16), dp(16), dp(18))
-        icon = _header_icon(context, current_account, 84)
-        if icon is not None:
-            icon_params = lparams(dp(84), dp(84))
-            icon_params.gravity = find_class("android.view.Gravity").CENTER_HORIZONTAL
-            icon_params.topMargin = dp(4)
-            icon_params.bottomMargin = dp(8)
-            header.addView(icon, icon_params)
-        title = _header_label(context, _HEADER_TEXT["title"], 26.0, _header_color("primary", mode, resources_provider), bold=True)
-        version = _header_label(context, _HEADER_TEXT["version"], 15.0, _header_color("secondary", mode, resources_provider))
-        status = _header_label(context, _HEADER_TEXT["status"], 15.0,
-                               _header_color(_HEADER_TEXT["tone"], mode, resources_provider))
-        for label in (title, version, status):
-            _header_shadow(label, mode)
-        header.addView(title, lparams(-1, -2))
-        spaced = lparams(-1, -2)
-        spaced.topMargin = dp(6)
-        header.addView(version, spaced)
-        tight = lparams(-1, -2)
-        tight.topMargin = dp(2)
-        header.addView(status, tight)
-        animators = list(_ANIM_COLLECT)
-        del _ANIM_COLLECT[:]
-        watch = _header_pause_on_detach(root, animators)
-        key = int(root.hashCode())
-        previous = _HEADER_VIEWS.pop(key, None)
-        if previous is not None:
-            _header_forget(previous)
-        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode, title)
-        while len(_HEADER_VIEWS) > _HEADER_KEEP:
-            _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
+        _fill_header(root, context, list_view, current_account, resources_provider)
         return root
     except Exception:
         fallback = find_class("android.widget.TextView")(context)
         fallback.setText(f"{_HEADER_TEXT['title']}\n{_HEADER_TEXT['version']}\n{_HEADER_TEXT['status']}")
         fallback.setGravity(find_class("android.view.Gravity").CENTER)
         return fallback
+
+
+def _refill_header(root, found, list_view=None) -> bool:
+    """60.4.0: фон скачался, сменился или удалён, а шапка уже на экране (вид переиспользуется) - её содержимое
+    собирается заново на месте, чтобы новый фон появился сразу, без повторного открытия настроек."""
+    key = int(root.hashCode())
+    try:
+        _header_forget(found)
+        watch = found[4]
+        if watch is not None:
+            try:
+                root.removeOnAttachStateChangeListener(watch)
+            except Exception:
+                pass
+        for entry in [entry for entry in _HEADER_FITS if entry[0] is root or entry[0].equals(root)]:
+            _HEADER_FITS.remove(entry)
+            _header_unfit(*entry)
+        _HEADER_VIEWS.pop(key, None)
+        root.removeAllViews()
+        account = found[8] if len(found) > 8 else None
+        if list_view is None and len(found) > 9:
+            list_view = found[9]
+        _fill_header(root, root.getContext(), list_view, account, found[2])
+        root.requestLayout()
+        return True
+    except Exception:
+        return False
+
+
+def _fill_header(root, context, list_view, current_account, resources_provider):
+    """Содержимое шапки внутри root (при создании вида и при пересборке после смены фона)."""
+    del _ANIM_COLLECT[:]
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    linear_class = find_class("android.widget.LinearLayout")
+    lparams = find_class("android.widget.LinearLayout$LayoutParams")
+    fparams = find_class("android.widget.FrameLayout$LayoutParams")
+    full_width = int(context.getResources().getDisplayMetrics().widthPixels)
+    mode = None
+    try:
+        mode = _header_background(context, root, list_view, resources_provider)
+    except Exception:
+        mode = None
+    if FEATURES.on("header_snow"):
+        try:
+            snow_light = None if mode is None else mode == "light"
+            root.addView(_build_snow(context, full_width, dp(200 if mode else 172), resources_provider, snow_light),
+                         fparams(-1, -1))
+        except Exception:
+            pass
+    header = linear_class(context)
+    header.setOrientation(linear_class.VERTICAL)
+    header.setPadding(dp(16), dp(6), dp(16), dp(18))
+    header.setClipChildren(False)
+    root.addView(header, fparams(-1, -2))
+    if FEATURES.on("header_garland"):
+        try:
+            header.addView(_build_garland(context, full_width - dp(32), resources_provider), lparams(-1, dp(56)))
+        except Exception:
+            pass
+    else:
+        header.setPadding(dp(16), dp(16), dp(16), dp(18))
+    icon = _header_icon(context, current_account, 84)
+    if icon is not None:
+        icon_params = lparams(dp(84), dp(84))
+        icon_params.gravity = find_class("android.view.Gravity").CENTER_HORIZONTAL
+        icon_params.topMargin = dp(4)
+        icon_params.bottomMargin = dp(8)
+        header.addView(icon, icon_params)
+    title = _header_label(context, _HEADER_TEXT["title"], 26.0, _header_color("primary", mode, resources_provider), bold=True)
+    version = _header_label(context, _HEADER_TEXT["version"], 15.0, _header_color("secondary", mode, resources_provider))
+    status = _header_label(context, _HEADER_TEXT["status"], 15.0,
+                           _header_color(_HEADER_TEXT["tone"], mode, resources_provider))
+    for label in (title, version, status):
+        _header_shadow(label, mode)
+    header.addView(title, lparams(-1, -2))
+    spaced = lparams(-1, -2)
+    spaced.topMargin = dp(6)
+    header.addView(version, spaced)
+    tight = lparams(-1, -2)
+    tight.topMargin = dp(2)
+    header.addView(status, tight)
+    animators = list(_ANIM_COLLECT)
+    del _ANIM_COLLECT[:]
+    watch = _header_pause_on_detach(root, animators)
+    key = int(root.hashCode())
+    previous = _HEADER_VIEWS.pop(key, None)
+    if previous is not None:
+        _header_forget(previous)
+    _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode, title,
+                          _header_bg_key(), current_account, list_view)
+    while len(_HEADER_VIEWS) > _HEADER_KEEP:
+        _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
 
 
 def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=None):
@@ -6308,6 +6363,8 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
     try:
         found = _HEADER_VIEWS.get(int(view.hashCode()))
         if found is None:
+            return
+        if len(found) > 7 and found[7] != _header_bg_key() and _refill_header(view, found, list_view):
             return
         version, status, provider = found[:3]
         mode = found[5] if len(found) > 5 else None
@@ -6325,6 +6382,7 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
                 if current in _HEADER_ON_IMAGE and current != mode:
                     mode = current
                     _HEADER_VIEWS[int(view.hashCode())] = found[:5] + (mode,) + found[6:]
+                    found = _HEADER_VIEWS[int(view.hashCode())]
                     if title is not None:
                         title.setTextColor(_header_color("primary", mode, provider))
                     version.setTextColor(_header_color("secondary", mode, provider))
@@ -10130,7 +10188,10 @@ class ConfigTransfer:
 
     def _import_locked(self, fragment=None, setup_restore: bool = False, quiet: bool = False) -> bool:
         """Импорт конфигураций закрыт, пока не завершена начальная настройка. При любой ошибке проверки: закрыто.
-        57.0.0: на шаге «Начало» открыто восстановление резервной копии (setup_restore)."""
+        57.0.0: на шаге «Начало» открыто восстановление резервной копии (setup_restore).
+        60.4.0: во время финальной проверки после «Завершить настройку» закрыто всё, включая восстановление."""
+        if getattr(self.plugin, "_setup_busy", False):
+            return True
         try:
             stage = self.plugin._setup_stage()
             done = stage >= SETUP_DONE or (setup_restore and stage == SETUP_START)
@@ -10228,7 +10289,8 @@ class ConfigTransfer:
 
     def _request_backup_import(self):
         if self._import_locked(setup_restore=True):
-            self._toast("config_import_locked")
+            if not setup_busy(self.plugin):
+                self._toast("config_import_locked")
             return
         _, activity = self._activity()
         if not activity:
@@ -10308,7 +10370,8 @@ class ConfigTransfer:
         if (not waived and self._blocked(fragment)) or not FEATURES.enabled("backup_restore"):
             return
         if self._import_locked(fragment, setup_restore=True):
-            self._toast("config_import_locked", fragment)
+            if not setup_busy(self.plugin):
+                self._toast("config_import_locked", fragment)
             return
         uri = data.getData() if (result_code == Activity.RESULT_OK and data is not None) else None
         if uri is None:
@@ -14464,6 +14527,11 @@ def _wipe_files(opt_out: bool, log):
             discard_file(os.path.join(base, name))
     for name in _WIPE_DIRS:
         shutil.rmtree(os.path.join(base, name), ignore_errors=True)
+    # 60.4.0: фон шапки удаляется при любом сбросе - и файлы, и уже декодированная картинка в памяти.
+    try:
+        header_image_clear(log)
+    except Exception as exc:
+        log(f"Prefixfy wipe: header image was not removed: {exc}")
     _slot_clear(log)
     cache_dir = get_cache_dir()
     for name in _WIPE_CACHE_DIRS:
@@ -15168,6 +15236,11 @@ class RemoteControl:
             self.plugin.log(f"Prefixfy remote check failed: {exc}")
             self._note_failure()
             self._announce()
+            # 60.4.0: фон шапки проверяется при каждой проверке обновлений, даже если манифест сейчас недоступен.
+            try:
+                self._refresh_header(bust)
+            except Exception as header_exc:
+                self.plugin.log(f"Prefixfy header image check failed: {header_exc}")
             return False
         before = self._snapshot()
         self._store_manifest(state, raw, meta)
@@ -16046,6 +16119,9 @@ class RemoteControl:
         force = self._force_needed() or reinstall
         staged = self.staged_ready()
         reuse = staged is not None and staged.get("sha256") == state["sha256"]
+        if staged is not None and not reuse and not apply and not reinstall:
+            # 60.4.0: обновление уже скачано и ждёт «Перезапустить» - новое скачивание до перезапуска не начинается.
+            return "ota_staged", {"version": as_text(staged.get("version"))}
         if not reuse and not force and time.monotonic() - self._flags_ok > OTA_FLAGS_MAX_AGE:
             return "ota_failed", {"reason": "flags not verified"}
         if not self._ota_lock.acquire(blocking=False):
@@ -16256,10 +16332,8 @@ class RemoteControl:
             if state is None:
                 return
             apply = mode == 1 or self._ota_apply_wanted()
-            if not apply:
-                staged = self.staged_ready()
-                if staged is not None and staged.get("sha256") == state["sha256"]:
-                    return
+            if not apply and self.staged_ready() is not None:
+                return
             result = self.ota_install(state, apply)
             self._ota_backoff(result)
             transient = result[0] == "ota_busy" or result[1].get("reason") == "flags not verified"
@@ -17132,6 +17206,8 @@ class BackupRestore:
         if not (setup_restore and self.update_waiver()) and transfer._blocked(fragment):
             return False
         if transfer._import_locked(fragment, setup_restore=setup_restore):
+            if setup_busy(self.plugin):
+                return False
             if setup_restore and self.plugin._setup_stage() < SETUP_DONE:
                 self._toast("setup_restore_hint", fragment)
             return False
@@ -17177,6 +17253,11 @@ class BackupRestore:
                         return
                     drop_source()
                 info, layout = read_backup_manifest(plain)
+                if setup_busy(self.plugin):
+                    if own:
+                        discard_file(plain)
+                    drop_source()
+                    return
                 if self.plugin._setup_stage() < SETUP_DONE and info.get("purpose") != "backup":
                     if own:
                         discard_file(plain)
@@ -17359,7 +17440,8 @@ class BackupRestore:
     def _apply(self, configs, states, fragment):
         in_setup = self.setup_window()
         if self.transfer._import_locked(fragment, setup_restore=True):
-            self._toast("config_import_locked", fragment)
+            if not setup_busy(self.plugin):
+                self._toast("config_import_locked", fragment)
             self._discard(configs)
             return
         plugin = self.plugin
@@ -17387,8 +17469,9 @@ class BackupRestore:
             run_on_ui_thread(lambda: self._confirm_target(pending, fragment))
         if skip_wizard:
             self._toast("setup_restored", fragment)
+            plugin._setup_restored = True
             try:
-                plugin._setup_finish()
+                plugin._setup_finish(restored=True)
             except Exception as exc:
                 plugin.log(f"Prefixfy setup finish after restore failed: {exc}")
         elif failed and done:
@@ -18477,6 +18560,8 @@ class PrefixfyPlugin(BasePlugin):
     def _chat_menu_allowed(self) -> bool:
         """Пункты меню чата показываются, только когда ими можно пользоваться: обновление не требуется, аккаунт не в ЧС,
         сборка официальная и мастер настройки пройден. Иначе пункты скрыты (а не заблокированы)."""
+        if self._setup_busy:
+            return False
         remote = getattr(self, "remote", None)
         if remote is not None and not remote.allows():
             return False
@@ -18512,7 +18597,7 @@ class PrefixfyPlugin(BasePlugin):
             if not enabled:
                 continue
             setattr(self, attr, self.add_menu_item(MenuItemData(
-                menu_type=MenuItemType.CHAT_ACTION_MENU, text=self._tr(key), on_click=_traced("menu", key, handler), priority=priority,
+                menu_type=MenuItemType.CHAT_ACTION_MENU, text=self._tr(key), on_click=_traced("menu", key, self._unless_setup_busy(handler)), priority=priority,
             )))
         self._menu_language = signature
 
@@ -20601,6 +20686,8 @@ class PrefixfyPlugin(BasePlugin):
         ]
 
     def _on_ota_auto_change(self, enabled):
+        if self._setup_busy_revert("ota_auto"):
+            return
         enabled = bool(enabled)
         self.settings.set("ota_auto", enabled, reload_settings=True)
         self.remote.ota_reschedule()
@@ -20608,13 +20695,19 @@ class PrefixfyPlugin(BasePlugin):
             self.remote.ota_kick()
 
     def _on_ota_action_change(self, index):
+        if self._setup_busy_revert("ota_action"):
+            return
         self.settings.set("ota_action", clamp_int(index, 1, 0, 1), reload_settings=True)
 
     def _on_ota_mode_change(self, index):
+        if self._setup_busy_revert("ota_mode"):
+            return
         self.settings.set("ota_mode", clamp_int(index, 0, 0, 1), reload_settings=True)
         self.remote.ota_reschedule()
 
     def _on_ota_time_change(self, value):
+        if self._setup_busy_revert("ota_time"):
+            return
         parsed = parse_ota_time(value)
         if parsed is None:
             self._toast("ota_time_invalid")
@@ -20643,8 +20736,14 @@ class PrefixfyPlugin(BasePlugin):
     def _changelog_block(self, changelog) -> str:
         """Блок «Что нового» с пунктами на языке плагина, либо с пометкой, что разработчик ничего не указал."""
         lines = changelog_for_language(changelog, self.localization.language())
-        body = "\n".join(lines) if lines else self._tr("ota_dl_changelog_none")
-        return self._tr("ota_dl_changelog") + ":\n" + body
+        return self._tr("ota_dl_changelog") + ":\n" + self._changelog_with_footer(lines)
+
+    def _changelog_with_footer(self, lines) -> str:
+        """60.4.0: после пунктов списка изменений - одна пустая строка и общий абзац «Среди прочего…».
+        Без пунктов остаётся только этот абзац."""
+        footer = self._tr("changelog_footer")
+        lines = [as_text(line) for line in (lines or ()) if as_text(line).strip()]
+        return "\n".join(lines) + "\n\n" + footer if lines else footer
 
     def _ota_info_text(self, state) -> str:
         tr = self._tr
@@ -20673,6 +20772,8 @@ class PrefixfyPlugin(BasePlugin):
         return "\n".join(lines) + ("\n\n" + notes if notes else "") + "\n\n" + tr("ota_dl_warning")
 
     def _show_ota_download_dialog(self, *_):
+        if self._staged_block():
+            return
         remote = getattr(self, "remote", None)
         state = remote.ota_candidate() if remote is not None else None
         if state is None:
@@ -20694,7 +20795,27 @@ class PrefixfyPlugin(BasePlugin):
         self._show_builder(builder)
 
     def _ota_update_now(self, *_):
+        if self._staged_block():
+            return
         self._run_check(install=True)
+
+    def _staged_block(self) -> bool:
+        """60.4.0: обновление уже скачано - проверка и скачивание закрыты до «Перезапустить». Вместо них
+        напоминание и обновление страницы, чтобы была видна кнопка «Перезапустить». True - действие отменено."""
+        remote = getattr(self, "remote", None)
+        try:
+            staged = remote.staged_ready() if remote is not None else None
+        except Exception as exc:
+            self.log(f"Prefixfy staged update state failed: {exc}")
+            return False
+        if staged is None:
+            return False
+        self._toast("ota_staged", version=display_version(as_text(staged.get("version"))) or as_text(staged.get("version")))
+        try:
+            self.reload_settings_ui()
+        except Exception as exc:
+            self.log(f"Prefixfy settings refresh failed: {exc}")
+        return True
 
     _reload_running = False
 
@@ -20866,6 +20987,8 @@ class PrefixfyPlugin(BasePlugin):
         remote = getattr(self, "remote", None)
         if remote is None or getattr(self, "_check_running", False):
             return
+        if self._staged_block():
+            return
         activity = self._dialog_activity()
         if not activity:
             return
@@ -20876,6 +20999,8 @@ class PrefixfyPlugin(BasePlugin):
 
         def start(bld, which):
             bld.dismiss()
+            if self._staged_block():
+                return
             self._run_check()
 
         builder.set_positive_button(tr("check_confirm_yes"), start)
@@ -20890,6 +21015,8 @@ class PrefixfyPlugin(BasePlugin):
     def _run_check(self, install: bool = False):
         remote = getattr(self, "remote", None)
         if remote is None or getattr(self, "_check_running", False):
+            return
+        if self._staged_block():
             return
         auto = self._ota_on_check()
         install = install or auto
@@ -20934,6 +21061,8 @@ class PrefixfyPlugin(BasePlugin):
 
 
     _setup_busy = False
+    _setup_restored = False
+    _setup_finish_lock = threading.Lock()
     _setup_gate_state = ""
 
     @staticmethod
@@ -21172,7 +21301,7 @@ class PrefixfyPlugin(BasePlugin):
             message = self._updated_text()
         except Exception as exc:
             self.log(f"Prefixfy update notice text failed: {exc}")
-            message = self._tr("ota_dl_changelog") + ":\n" + self._tr("ota_dl_changelog_none")
+            message = self._tr("ota_dl_changelog") + ":\n" + self._changelog_with_footer(())
         builder.set_message(message)
 
         def understood(bld, which):
@@ -21229,18 +21358,26 @@ class PrefixfyPlugin(BasePlugin):
             state = None
         return RemoteControl.latest_version_of(state) if state else None
 
-    def _setup_finish(self, *_):
-        if self._setup_busy:
-            return
-        if self._setup_stage() != SETUP_STAGE_COUNT:
-            return
-        remote = getattr(self, "remote", None)
-        if remote is None:
-            self._toast("check_failed")
-            return
-        self._setup_busy = True
+    def _setup_finish(self, *_, restored: bool = False):
+        """restored=True - настройка завершается восстановлением резервной копии: это не новый пользователь,
+        плашки «Спасибо за установку» нет (60.4.0). Флаг проверки ставится под замком: два быстрых нажатия
+        или нажатие одновременно с восстановлением не запустят две проверки."""
+        with self._setup_finish_lock:
+            if self._setup_busy:
+                return
+            if self._setup_stage() != SETUP_STAGE_COUNT:
+                return
+            remote = getattr(self, "remote", None)
+            if remote is None:
+                self._toast("check_failed")
+                return
+            self._setup_busy = True
         self._toast("check_started")
         started = time.monotonic()
+        try:
+            self.reload_settings_ui()
+        except Exception as exc:
+            self.log(f"Prefixfy settings refresh failed: {exc}")
 
         def work():
             try:
@@ -21260,7 +21397,7 @@ class PrefixfyPlugin(BasePlugin):
                     self.reload_settings_ui()
                     return
                 self._setup_complete()
-                if (not remote.blocked() or self._setup_update_deferred()) and not remote.soft():
+                if not (restored or self._setup_restored) and (not remote.blocked() or self._setup_update_deferred()) and not remote.soft():
                     self._welcome_start()
                 if getattr(self, "_check_running", False):
                     self._toast("setup_done")
@@ -21291,8 +21428,17 @@ class PrefixfyPlugin(BasePlugin):
                     pass
             finally:
                 self._setup_busy = False
+                try:
+                    self.reload_settings_ui()
+                except Exception as exc:
+                    self.log(f"Prefixfy settings refresh failed: {exc}")
 
-        threading.Thread(target=work, name="PrefixfySetupFinish", daemon=True).start()
+        try:
+            threading.Thread(target=work, name="PrefixfySetupFinish", daemon=True).start()
+        except Exception as exc:
+            self.log(f"Prefixfy setup finish could not start: {exc}")
+            self._setup_busy = False
+            self.reload_settings_ui()
 
     def _settings_setup(self, stage: int) -> List[Any]:
         tr = self._tr
@@ -21346,6 +21492,26 @@ class PrefixfyPlugin(BasePlugin):
         ))
         return items
 
+    def _unless_setup_busy(self, handler):
+        """60.4.0: во время финальной проверки начальной настройки нажатие молча игнорируется."""
+        def guarded(*args, **kwargs):
+            if self._setup_busy:
+                return None
+            return handler(*args, **kwargs)
+        return guarded
+
+    def _setup_busy_revert(self, key: str) -> bool:
+        """60.4.0: переключатель или поле во время финальной проверки: значение возвращается к сохранённому,
+        как будто нажатия не было. True - изменение отброшено."""
+        if not self._setup_busy:
+            return False
+        try:
+            self.set_setting(key, self.settings.get(key), reload_settings=False)
+            self.reload_settings_ui()
+        except Exception as exc:
+            self.log(f"Prefixfy setup busy revert failed: {exc}")
+        return True
+
     def _settings_setup_start(self, language_choice: bool) -> List[Any]:
         """57.0.0: шаг 1 из 4 — начать с нуля или восстановить резервную копию .pfx_backup."""
         tr = self._tr
@@ -21373,6 +21539,9 @@ class PrefixfyPlugin(BasePlugin):
             return self._settings_wipe_halt()
         if self._dormant:
             return self._settings_dormant()
+        if self._setup_busy:
+            # 60.4.0: во время финальной проверки после начальной настройки меню нет совсем.
+            return []
         self.localization.refresh()
         self.remote.ensure_fresh()
         in_setup = self._setup_stage() < SETUP_DONE
@@ -21613,13 +21782,13 @@ class PrefixfyPlugin(BasePlugin):
         items.append(Divider(text=tr("about_note")))
         items.append(Header(text=tr("ota_dl_changelog")))
         lines = self._about_changelog_lines()
-        items.append(self._text_card("about_changelog", "\n".join(lines) if lines else tr("page_changelog_none")))
+        items.append(self._text_card("about_changelog", self._changelog_with_footer(lines)))
         wipe = None
         try:
             wipe = Text(text=tr("wipe_row"), icon=self._icon("msg_delete", "msg_clear"), red=True, on_click=self._show_wipe_dialog)
         except TypeError:
             wipe = Text(text=tr("wipe_row"), icon=self._icon("msg_delete", "msg_clear"), on_click=self._show_wipe_dialog)
-        items += [Header(text=tr("page_data")), wipe]
+        items += [Divider(), wipe]
         return items
 
     def _text_card(self, slot: str, text: str):
