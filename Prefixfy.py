@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-60.2.2"
-__build__ = "RELEASE-60.2.2_20261206.3_129"
+__version__ = "RELEASE-60.3.0"
+__build__ = "RELEASE-60.3.0_20261206.4_130"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -261,6 +261,9 @@ MAX_CONFIG_NAME_LENGTH = 40
 INTERNAL_SEND_TTL = 60
 MAX_MESSAGE_ENTITIES = 100
 EXPORT_TEMP_TTL = 3600
+WIPE_BACKUP_DIR = "Prefixfy_wipe_backup"
+WIPE_BACKUP_SETTLE_SEC = 3.0
+WIPE_BACKUP_KEEP_SEC = 600
 MAX_CAPTURED_EMOJI = 20
 DEFAULT_EMOJI_FALLBACK = "⭐"
 MAX_MASKS_IN_LIST = 20
@@ -972,6 +975,8 @@ class LocalizationManager:
             "wipe_confirm_title": "Подтвердите удаление",
             "wipe_confirm_out": "Все файлы и настройки плагина будут удалены, после чего плагин отключится. Отменить это нельзя.",
             "wipe_confirm_btn": "Удалить",
+            "wipe_backup_saved": "Создать резервную копию в «Избранное»",
+            "wipe_backup_failed": "Не удалось создать резервную копию. Ничего не удалено.",
             "wipe_started": "Готовлю удаление…",
             "wipe_started_multi": "Готовлю удаление… Плагин перезапустится несколько раз.",
             "wipe_halt": "Идёт очистка",
@@ -1553,6 +1558,8 @@ class LocalizationManager:
             "wipe_confirm_title": "Confirm deletion",
             "wipe_confirm_out": "All plugin files and settings will be deleted, and then the plugin turns off. This can’t be undone.",
             "wipe_confirm_btn": "Delete",
+            "wipe_backup_saved": "Create a backup in Saved Messages",
+            "wipe_backup_failed": "Couldn’t create the backup. Nothing was deleted.",
             "wipe_started": "Preparing deletion…",
             "wipe_started_multi": "Preparing deletion… The plugin will restart a few times.",
             "wipe_halt": "Cleaning up",
@@ -2134,6 +2141,8 @@ class LocalizationManager:
             "wipe_confirm_title": "削除の確認",
             "wipe_confirm_out": "プラグインのすべてのファイルと設定を削除し、その後プラグインを無効にします。元に戻せません。",
             "wipe_confirm_btn": "削除",
+            "wipe_backup_saved": "「保存済みメッセージ」にバックアップを作成",
+            "wipe_backup_failed": "バックアップを作成できませんでした。何も削除されていません。",
             "wipe_started": "削除の準備をしています…",
             "wipe_started_multi": "削除の準備をしています… プラグインは何度か再起動します。",
             "wipe_halt": "クリーンアップ中",
@@ -2715,6 +2724,8 @@ class LocalizationManager:
             "wipe_confirm_title": "삭제 확인",
             "wipe_confirm_out": "플러그인의 모든 파일과 설정을 삭제한 뒤 플러그인을 끕니다. 되돌릴 수 없습니다.",
             "wipe_confirm_btn": "삭제",
+            "wipe_backup_saved": "‘저장된 메시지’에 백업 만들기",
+            "wipe_backup_failed": "백업을 만들지 못했습니다. 아무것도 삭제되지 않았습니다.",
             "wipe_started": "삭제를 준비하는 중…",
             "wipe_started_multi": "삭제를 준비하는 중… 플러그인이 몇 번 다시 시작됩니다.",
             "wipe_halt": "정리하는 중",
@@ -3296,6 +3307,8 @@ class LocalizationManager:
             "wipe_confirm_title": "Confirmer la suppression",
             "wipe_confirm_out": "Tous les fichiers et réglages du plugin seront supprimés, puis le plugin se désactivera. C’est irréversible.",
             "wipe_confirm_btn": "Supprimer",
+            "wipe_backup_saved": "Créer une sauvegarde dans les Messages enregistrés",
+            "wipe_backup_failed": "Impossible de créer la sauvegarde. Rien n’a été supprimé.",
             "wipe_started": "Préparation de la suppression…",
             "wipe_started_multi": "Préparation de la suppression… Le plugin va redémarrer plusieurs fois.",
             "wipe_halt": "Nettoyage en cours",
@@ -17687,6 +17700,12 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy OTA confirm failed: {exc}")
         self._updated_arm()
+        try:
+            # 60.3.0: копия, отправленная перед сбросом, не остаётся в кэше: удаляется при следующем запуске,
+            # когда Telegram уже давно её отправил.
+            sweep_old_files(os.path.join(get_cache_dir(), WIPE_BACKUP_DIR), WIPE_BACKUP_KEEP_SEC)
+        except Exception as exc:
+            self.log(f"Prefixfy wipe backup cleanup failed: {exc}")
         if self._wiped_clean or self._auto_reset_done or self._auto_reset_loop:
             notice = ("wipe_auto_reset_loop" if self._auto_reset_loop else
                       "wipe_auto_reset_done" if self._auto_reset_done else "wipe_done")
@@ -20335,11 +20354,25 @@ class PrefixfyPlugin(BasePlugin):
         )
 
     def _show_wipe_confirm(self, opt_out: bool):
-        """Диалог 2: подтверждение. Кнопка «Очистить» красная и WIPE_COOLDOWN_SEC секунд неактивна; кулдаун проверяется и в обработчике."""
+        """Диалог 2: подтверждение. Кнопка «Очистить» красная и WIPE_COOLDOWN_SEC секунд неактивна; кулдаун проверяется и в обработчике.
+        60.3.0: при сбросе без отказа от использования - чекбокс «Создать резервную копию в «Избранное»» (по умолчанию
+        отмечен), если резервные копии сейчас доступны."""
         activity = self._dialog_activity()
         if not activity:
             return
         tr = self._tr
+        if not opt_out and self._wipe_backup_available():
+            def confirmed(_selected, backup):
+                self._start_wipe(False, backup=bool(backup))
+                return True
+
+            self.show_checklist(
+                tr("wipe_confirm_title"), [], confirmed,
+                message=tr("wipe_confirm_clean") + self._bypass_note(),
+                extra=(tr("wipe_backup_saved"), True, True), positive=tr("wipe_confirm_btn"),
+                cooldown=WIPE_COOLDOWN_SEC, red=True,
+            )
+            return
         label = tr("wipe_confirm_btn")
         shown_at = time.monotonic()
         builder = AlertDialogBuilder(activity)
@@ -20403,14 +20436,64 @@ class PrefixfyPlugin(BasePlugin):
         except Exception:
             return False
 
-    def _start_wipe(self, opt_out: bool):
+    def _wipe_backup_available(self) -> bool:
+        """Резервную копию перед сбросом можно сделать так же, как по кнопке «Создать резервную копию»."""
+        try:
+            return bool(FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed()
+                        and self.backup.candidates())
+        except Exception as exc:
+            self.log(f"Prefixfy wipe backup availability check failed: {exc}")
+            return False
+
+    def _wipe_backup_to_saved(self) -> bool:
+        """60.3.0: полная копия (все конфигурации, все части) в «Избранное» текущего аккаунта перед сбросом.
+        Файл лежит вне папок, которые стирает сброс, чтобы Telegram успел его отправить. False - копия не создана."""
+        backup = self.backup
+        password = None
+        if backup.encrypted():
+            password = backup.password()
+            if not password:
+                self.log("Prefixfy wipe backup: the backup password is not available")
+                return False
+        if not backup._busy.acquire(timeout=60):
+            self.log("Prefixfy wipe backup: another backup is still running")
+            return False
+        path = None
+        try:
+            candidates = backup.candidates()
+            if not candidates:
+                return False
+            account, user_id = self.transfer._saved_messages_target()
+            directory = os.path.join(get_cache_dir(), WIPE_BACKUP_DIR)
+            ensure_dir_exists(directory)
+            sweep_old_files(directory, EXPORT_TEMP_TTL)
+            path = backup.build_full(candidates, tuple(self.transfer.visible_components()), directory, password, None)
+            send_document(user_id, path, caption="", account=account)
+            path = None
+            trace_action("backup_manual", target="wipe", result="ok")
+            time.sleep(WIPE_BACKUP_SETTLE_SEC)
+            return True
+        except Exception as exc:
+            self.log(f"Prefixfy wipe backup failed: {exc}")
+            return False
+        finally:
+            backup._busy.release()
+            if path:
+                discard_file(path)
+
+    def _start_wipe(self, opt_out: bool, backup: bool = False):
         if self._wipe_running:
             return
         self._wipe_running = True
-        self._toast("wipe_started" if opt_out else "wipe_started_multi")
+        self._toast("backup_manual_building" if backup else ("wipe_started" if opt_out else "wipe_started_multi"))
 
         def work():
             try:
+                if backup:
+                    if not self._wipe_backup_to_saved():
+                        self._toast("wipe_backup_failed")
+                        return
+                    self._toast("wipe_started_multi")
                 remote = getattr(self, "remote", None)
                 if self._wipe_is_blacklisted(remote):
                     if not write_wipe_marker(opt_out, "", bl=True):
@@ -20637,7 +20720,7 @@ class PrefixfyPlugin(BasePlugin):
         threading.Thread(target=work, name="PrefixfyOTAReload", daemon=True).start()
 
 
-    def _channel_items(self) -> List[Any]:
+    def _channel_items(self, compact: bool = False) -> List[Any]:
         """59.0.0: канал обновлений виден только с флагом beta_channel; кнопка возврата - когда выбран стабильный
         канал, а стоит бета, которую стабильная сборка ещё не обогнала."""
         remote = getattr(self, "remote", None)
@@ -20654,7 +20737,7 @@ class PrefixfyPlugin(BasePlugin):
         if visible:
             items.append(Switch(
                 key=UPDATE_CHANNEL_KEY, text=tr("update_channel"), default=remote.channel_wanted() == BUILD_CHANNEL_BETA,
-                subtext=tr("update_channel_subtext"), icon=self._icon("msg_download", "msg_retry"),
+                subtext=None if compact else tr("update_channel_subtext"), icon=self._icon("msg_download", "msg_retry"),
                 on_change=self._on_channel_change,
             ))
         if back is not None:
@@ -20747,13 +20830,13 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy channel backup was not sent to Saved Messages: {exc}")
         return path
 
-    def _ota_auto_items(self) -> List[Any]:
+    def _ota_auto_items(self, compact: bool = False) -> List[Any]:
         tr = self._tr
         icon = self._icon("msg_download", "msg_retry")
         items: List[Any] = []
         items.append(Switch(
             key="ota_auto", text=tr("ota_auto"), default=PrefixfySettings.DEFAULTS["ota_auto"],
-            subtext=tr("ota_auto_subtext"), icon=icon, on_change=self._on_ota_auto_change,
+            subtext=None if compact else tr("ota_auto_subtext"), icon=icon, on_change=self._on_ota_auto_change,
         ))
         if not self.settings.get("ota_auto"):
             return items
@@ -21041,6 +21124,10 @@ class PrefixfyPlugin(BasePlugin):
             except Exception as exc:
                 self.log(f"Prefixfy update notice clear failed: {exc}")
             return []
+        # 60.3.0: без списка изменений для этой сборки плашка не показывается (срок не сбрасывается: список может
+        # прийти позже вместе с манифестом).
+        if not changelog_for_language(self._updated_notes(), self.localization.language()):
+            return []
         tr = self._tr
         return [self._setup_button(
             tr("updated_banner"), None, self._icon("msg_download", "msg_info"),
@@ -21057,6 +21144,10 @@ class PrefixfyPlugin(BasePlugin):
         if label:
             lines.append(f"{tr('about_build_label')}: {label}")
             lines.append(self._channel_line(label))
+        return "\n".join(lines) + ("\n\n" if lines else "") + self._changelog_block(self._updated_notes())
+
+    def _updated_notes(self) -> Dict[str, Tuple[str, ...]]:
+        """Список изменений установленной сборки: сохранённый при обновлении, иначе из манифеста."""
         notes: Dict[str, Tuple[str, ...]] = {}
         try:
             raw = self.get_setting(UPDATED_NOTES_KEY, "")
@@ -21064,9 +21155,12 @@ class PrefixfyPlugin(BasePlugin):
         except Exception:
             notes = {}
         if not notes:
-            remote = getattr(self, "remote", None)
-            notes = (remote.release_notes() if remote is not None else None) or {}
-        return "\n".join(lines) + ("\n\n" if lines else "") + self._changelog_block(notes)
+            try:
+                remote = getattr(self, "remote", None)
+                notes = (remote.release_notes() if remote is not None else None) or {}
+            except Exception:
+                notes = {}
+        return notes
 
     def _show_updated_dialog(self, *_):
         activity = self._dialog_activity()
@@ -21304,15 +21398,18 @@ class PrefixfyPlugin(BasePlugin):
                 rows.append(Text(text=self._tr("backup_manual"), icon=self._icon("msg_download", "msg_saved"),
                                  on_click=self._backup_manual_click))
             if rows:
-                items += [Header(text=self._tr("section_backup"))] + rows
-            items += self._page_updates()
+                items += [Divider()] + rows
+            items += self._page_updates(compact=True)
             return items + self._footer_items()
         notices = self._welcome_items() + self._updated_items()
         if notices:
             items += [Divider()] + notices
         specs = [self._page_spec(name) for name in
                  ("general", "appearance", "work", "debug", "about")]
-        return items + [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
+        rows = self._page_rows([spec for spec in specs if spec])
+        # 60.3.0: разделы - отдельный безымянный блок. Разделитель всегда: он отделяет их от уведомлений и действий
+        # сверху, а без них даёт отступ от шапки, чтобы карточка не наезжала на её нижний край.
+        return items + [Divider()] + rows
 
     def _header_state(self) -> Tuple[str, str, str]:
         """(строка версии, статус, тон статуса) для шапки."""
@@ -21461,8 +21558,12 @@ class PrefixfyPlugin(BasePlugin):
             scope = scope[1:]
         return items + scope
 
-    def _page_updates(self) -> List[Any]:
-        return [Header(text=self._tr("section_updates"))] + self._ota_auto_items() + self._channel_items()
+    def _page_updates(self, compact: bool = False) -> List[Any]:
+        """60.3.0: compact=True - на главном экране, пока доступно обновление: безымянный разделитель вместо заголовка
+        и тумблеры без подписей. В «Основных» заголовок и подписи есть."""
+        head = Divider() if compact else Header(text=self._tr("section_updates"))
+        return ([head] + self._ota_auto_items(compact=compact)
+                + self._channel_items(compact=compact))
 
     def _page_general(self) -> List[Any]:
         """«Основные»: сначала настройки обновлений (автообновление, бета-канал), затем резервное копирование и язык."""
