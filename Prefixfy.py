@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-60.2.0"
-__build__ = "BETA-60.2.0_20261206.5_126"
+__version__ = "BETA-60.3.0"
+__build__ = "BETA-60.3.0_20261206.6_129"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6274,7 +6274,7 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
         previous = _HEADER_VIEWS.pop(key, None)
         if previous is not None:
             _header_forget(previous)
-        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode)
+        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode, title)
         while len(_HEADER_VIEWS) > _HEADER_KEEP:
             _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
         return root
@@ -6286,7 +6286,8 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
 
 
 def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=None):
-    """Вид шапки может переиспользоваться: тексты и цвет статуса берутся заново при каждой привязке."""
+    """Вид шапки может переиспользоваться: тексты, цвета текста на фоне, затемнение и переход в цвет темы берутся
+    заново при каждой привязке (смена дня и ночи при открытых настройках)."""
     try:
         view.setBackground(None)
     except Exception:
@@ -6297,6 +6298,7 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
             return
         version, status, provider = found[:3]
         mode = found[5] if len(found) > 5 else None
+        title = found[6] if len(found) > 6 else None
         version.setText(_HEADER_TEXT["version"])
         status.setText(_HEADER_TEXT["status"])
         try:
@@ -6306,6 +6308,16 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
                 fade = view.getChildAt(1)
                 if fade is not None:
                     fade.setBackground(_header_fade_drawable(provider))
+                current = _HEADER_TEXT.get("image_mode")
+                if current in _HEADER_ON_IMAGE and current != mode:
+                    mode = current
+                    _HEADER_VIEWS[int(view.hashCode())] = found[:5] + (mode,) + found[6:]
+                    if title is not None:
+                        title.setTextColor(_header_color("primary", mode, provider))
+                    version.setTextColor(_header_color("secondary", mode, provider))
+                    for label in (title, version, status):
+                        if label is not None:
+                            _header_shadow(label, mode)
         except Exception:
             pass
         status.setTextColor(_header_color(_HEADER_TEXT["tone"], mode, provider))
@@ -21300,7 +21312,10 @@ class PrefixfyPlugin(BasePlugin):
             items += [Divider()] + notices
         specs = [self._page_spec(name) for name in
                  ("general", "appearance", "work", "debug", "about")]
-        return items + [Header(text=self._tr("section_settings"))] + self._page_rows([spec for spec in specs if spec])
+        rows = self._page_rows([spec for spec in specs if spec])
+        # 60.3.0: разделы - отдельный безымянный блок. Разделитель всегда: он отделяет их от уведомлений и действий
+        # сверху, а без них даёт отступ от шапки, чтобы карточка не наезжала на её нижний край.
+        return items + [Divider()] + rows
 
     def _header_state(self) -> Tuple[str, str, str]:
         """(строка версии, статус, тон статуса) для шапки."""
