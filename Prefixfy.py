@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.5.0"
-__build__ = "BETA-60.5.0_20261206.20_131"
+__build__ = "BETA-60.5.0_20261206.21_131"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -20451,11 +20451,17 @@ class PrefixfyPlugin(BasePlugin):
     def _debug_continue(self):
         self._debug_start_click(resume=True)
 
+    # ВРЕМЕННО (60.5.0 бета): «Скрыть отладку» не останавливает запись и не удаляет журнал, чтобы в журнал
+    # попало закрытие страниц. Чтобы вернуть как было, поставить DEBUG_HIDE_KEEPS_LOG = False.
+    DEBUG_HIDE_KEEPS_LOG = True
+
     def _debug_hide_click(self, *_):
-        recorder = self.__dict__.get("_debug")
-        if recorder is not None:
-            recorder.delete()
-        self.set_setting(DEBUG_RECORDING_KEY, False, reload_settings=False)
+        trace_action("debug_hide", keep_log=self.DEBUG_HIDE_KEEPS_LOG)
+        if not self.DEBUG_HIDE_KEEPS_LOG:
+            recorder = self.__dict__.get("_debug")
+            if recorder is not None:
+                recorder.delete()
+            self.set_setting(DEBUG_RECORDING_KEY, False, reload_settings=False)
         self.set_setting(DEBUG_ENABLED_KEY, False, reload_settings=False)
         self._toast("debug_hidden")
         self.reload_settings_ui()
