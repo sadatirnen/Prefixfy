@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.3.0"
-__build__ = "BETA-60.3.0_20261206.7_129"
+__build__ = "BETA-60.3.0_20261206.8_129"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -20713,7 +20713,7 @@ class PrefixfyPlugin(BasePlugin):
         threading.Thread(target=work, name="PrefixfyOTAReload", daemon=True).start()
 
 
-    def _channel_items(self) -> List[Any]:
+    def _channel_items(self, compact: bool = False) -> List[Any]:
         """59.0.0: канал обновлений виден только с флагом beta_channel; кнопка возврата - когда выбран стабильный
         канал, а стоит бета, которую стабильная сборка ещё не обогнала."""
         remote = getattr(self, "remote", None)
@@ -20730,7 +20730,7 @@ class PrefixfyPlugin(BasePlugin):
         if visible:
             items.append(Switch(
                 key=UPDATE_CHANNEL_KEY, text=tr("update_channel"), default=remote.channel_wanted() == BUILD_CHANNEL_BETA,
-                subtext=tr("update_channel_subtext"), icon=self._icon("msg_download", "msg_retry"),
+                subtext=None if compact else tr("update_channel_subtext"), icon=self._icon("msg_download", "msg_retry"),
                 on_change=self._on_channel_change,
             ))
         if back is not None:
@@ -20823,13 +20823,13 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy channel backup was not sent to Saved Messages: {exc}")
         return path
 
-    def _ota_auto_items(self) -> List[Any]:
+    def _ota_auto_items(self, compact: bool = False) -> List[Any]:
         tr = self._tr
         icon = self._icon("msg_download", "msg_retry")
         items: List[Any] = []
         items.append(Switch(
             key="ota_auto", text=tr("ota_auto"), default=PrefixfySettings.DEFAULTS["ota_auto"],
-            subtext=tr("ota_auto_subtext"), icon=icon, on_change=self._on_ota_auto_change,
+            subtext=None if compact else tr("ota_auto_subtext"), icon=icon, on_change=self._on_ota_auto_change,
         ))
         if not self.settings.get("ota_auto"):
             return items
@@ -21381,7 +21381,7 @@ class PrefixfyPlugin(BasePlugin):
                                  on_click=self._backup_manual_click))
             if rows:
                 items += [Header(text=self._tr("section_backup"))] + rows
-            items += self._page_updates()
+            items += self._page_updates(compact=True)
             return items + self._footer_items()
         notices = self._welcome_items() + self._updated_items()
         if notices:
@@ -21540,8 +21540,10 @@ class PrefixfyPlugin(BasePlugin):
             scope = scope[1:]
         return items + scope
 
-    def _page_updates(self) -> List[Any]:
-        return [Header(text=self._tr("section_updates"))] + self._ota_auto_items() + self._channel_items()
+    def _page_updates(self, compact: bool = False) -> List[Any]:
+        """60.3.0: compact=True - на главном экране, пока доступно обновление: тумблеры без подписей. В «Основных» подписи есть."""
+        return ([Header(text=self._tr("section_updates"))] + self._ota_auto_items(compact=compact)
+                + self._channel_items(compact=compact))
 
     def _page_general(self) -> List[Any]:
         """«Основные»: сначала настройки обновлений (автообновление, бета-канал), затем резервное копирование и язык."""
