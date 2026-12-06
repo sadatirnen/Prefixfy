@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.4.0"
-__build__ = "BETA-60.4.0_20261206.11_130"
+__build__ = "BETA-60.4.0_20261206.12_130"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -935,6 +935,7 @@ class LocalizationManager:
             "ota_dl_size": "Размер",
             "ota_dl_changelog": "Что нового",
             "ota_dl_changelog_none": "Разработчик не предоставил информацию",
+            "changelog_footer": "Среди прочего, обновление плагина также может включать:\n• новые и/или усовершенствованные функции\n• дополнительные оптимизации\n• повышенную безопасность и стабильность работы",
             "ota_dl_confirm": "Скачать и установить",
             "ota_dl_warning": "В мобильной сети оператор может взять плату за трафик. Лучше подключиться к Wi-Fi.",
             "ota_unit_kb": "КБ",
@@ -1518,6 +1519,7 @@ class LocalizationManager:
             "ota_dl_size": "Size",
             "ota_dl_changelog": "What’s new",
             "ota_dl_changelog_none": "The developer hasn’t provided any information",
+            "changelog_footer": "Among other things, a plugin update may also include:\n• new and/or improved features\n• additional optimizations\n• improved security and stability",
             "ota_dl_confirm": "Download and install",
             "ota_dl_warning": "On mobile data your carrier may charge for traffic. Wi-Fi is better.",
             "ota_unit_kb": "KB",
@@ -2101,6 +2103,7 @@ class LocalizationManager:
             "ota_dl_size": "サイズ",
             "ota_dl_changelog": "新機能",
             "ota_dl_changelog_none": "開発者から情報は提供されていません",
+            "changelog_footer": "このほか、プラグインのアップデートには次の内容が含まれる場合があります:\n• 新機能や機能の改善\n• さらなる最適化\n• セキュリティと安定性の向上",
             "ota_dl_confirm": "ダウンロードしてインストール",
             "ota_dl_warning": "モバイル通信では通信料がかかる場合があります。Wi-Fi をおすすめします。",
             "ota_unit_kb": "KB",
@@ -2684,6 +2687,7 @@ class LocalizationManager:
             "ota_dl_size": "크기",
             "ota_dl_changelog": "새로운 기능",
             "ota_dl_changelog_none": "개발자가 정보를 제공하지 않았습니다",
+            "changelog_footer": "이 밖에도 플러그인 업데이트에는 다음이 포함될 수 있습니다:\n• 새로운 기능 및/또는 개선된 기능\n• 추가 최적화\n• 보안 및 안정성 향상",
             "ota_dl_confirm": "내려받고 설치",
             "ota_dl_warning": "모바일 데이터에서는 통신사 요금이 부과될 수 있습니다. Wi-Fi 사용을 권장합니다.",
             "ota_unit_kb": "KB",
@@ -3267,6 +3271,7 @@ class LocalizationManager:
             "ota_dl_size": "Taille",
             "ota_dl_changelog": "Nouveautés",
             "ota_dl_changelog_none": "Le développeur n’a fourni aucune information",
+            "changelog_footer": "Entre autres, une mise à jour du plugin peut aussi inclure :\n• des fonctions nouvelles et/ou améliorées\n• des optimisations supplémentaires\n• une sécurité et une stabilité renforcées",
             "ota_dl_confirm": "Télécharger et installer",
             "ota_dl_warning": "En données mobiles, votre opérateur peut facturer le trafic. Le Wi-Fi est préférable.",
             "ota_unit_kb": "Ko",
@@ -20697,8 +20702,14 @@ class PrefixfyPlugin(BasePlugin):
     def _changelog_block(self, changelog) -> str:
         """Блок «Что нового» с пунктами на языке плагина, либо с пометкой, что разработчик ничего не указал."""
         lines = changelog_for_language(changelog, self.localization.language())
-        body = "\n".join(lines) if lines else self._tr("ota_dl_changelog_none")
-        return self._tr("ota_dl_changelog") + ":\n" + body
+        return self._tr("ota_dl_changelog") + ":\n" + self._changelog_with_footer(lines)
+
+    def _changelog_with_footer(self, lines) -> str:
+        """60.4.0: после пунктов списка изменений - одна пустая строка и общий абзац «Среди прочего…».
+        Без пунктов остаётся только этот абзац."""
+        footer = self._tr("changelog_footer")
+        lines = [as_text(line) for line in (lines or ()) if as_text(line).strip()]
+        return "\n".join(lines) + "\n\n" + footer if lines else footer
 
     def _ota_info_text(self, state) -> str:
         tr = self._tr
@@ -21226,7 +21237,7 @@ class PrefixfyPlugin(BasePlugin):
             message = self._updated_text()
         except Exception as exc:
             self.log(f"Prefixfy update notice text failed: {exc}")
-            message = self._tr("ota_dl_changelog") + ":\n" + self._tr("ota_dl_changelog_none")
+            message = self._tr("ota_dl_changelog") + ":\n" + self._changelog_with_footer(())
         builder.set_message(message)
 
         def understood(bld, which):
@@ -21667,7 +21678,7 @@ class PrefixfyPlugin(BasePlugin):
         items.append(Divider(text=tr("about_note")))
         items.append(Header(text=tr("ota_dl_changelog")))
         lines = self._about_changelog_lines()
-        items.append(self._text_card("about_changelog", "\n".join(lines) if lines else tr("page_changelog_none")))
+        items.append(self._text_card("about_changelog", self._changelog_with_footer(lines)))
         wipe = None
         try:
             wipe = Text(text=tr("wipe_row"), icon=self._icon("msg_delete", "msg_clear"), red=True, on_click=self._show_wipe_dialog)
