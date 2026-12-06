@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.4.0"
-__build__ = "BETA-60.4.0_20261206.12_130"
+__build__ = "BETA-60.4.0_20261206.13_130"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -10179,7 +10179,10 @@ class ConfigTransfer:
 
     def _import_locked(self, fragment=None, setup_restore: bool = False, quiet: bool = False) -> bool:
         """Импорт конфигураций закрыт, пока не завершена начальная настройка. При любой ошибке проверки: закрыто.
-        57.0.0: на шаге «Начало» открыто восстановление резервной копии (setup_restore)."""
+        57.0.0: на шаге «Начало» открыто восстановление резервной копии (setup_restore).
+        60.4.0: во время финальной проверки после «Завершить настройку» закрыто всё, включая восстановление."""
+        if getattr(self.plugin, "_setup_busy", False):
+            return True
         try:
             stage = self.plugin._setup_stage()
             done = stage >= SETUP_DONE or (setup_restore and stage == SETUP_START)
@@ -18571,7 +18574,7 @@ class PrefixfyPlugin(BasePlugin):
             if not enabled:
                 continue
             setattr(self, attr, self.add_menu_item(MenuItemData(
-                menu_type=MenuItemType.CHAT_ACTION_MENU, text=self._tr(key), on_click=_traced("menu", key, handler), priority=priority,
+                menu_type=MenuItemType.CHAT_ACTION_MENU, text=self._tr(key), on_click=_traced("menu", key, self._unless_setup_busy(handler)), priority=priority,
             )))
         self._menu_language = signature
 
@@ -20660,6 +20663,8 @@ class PrefixfyPlugin(BasePlugin):
         ]
 
     def _on_ota_auto_change(self, enabled):
+        if self._setup_busy_revert("ota_auto"):
+            return
         enabled = bool(enabled)
         self.settings.set("ota_auto", enabled, reload_settings=True)
         self.remote.ota_reschedule()
@@ -20667,13 +20672,19 @@ class PrefixfyPlugin(BasePlugin):
             self.remote.ota_kick()
 
     def _on_ota_action_change(self, index):
+        if self._setup_busy_revert("ota_action"):
+            return
         self.settings.set("ota_action", clamp_int(index, 1, 0, 1), reload_settings=True)
 
     def _on_ota_mode_change(self, index):
+        if self._setup_busy_revert("ota_mode"):
+            return
         self.settings.set("ota_mode", clamp_int(index, 0, 0, 1), reload_settings=True)
         self.remote.ota_reschedule()
 
     def _on_ota_time_change(self, value):
+        if self._setup_busy_revert("ota_time"):
+            return
         parsed = parse_ota_time(value)
         if parsed is None:
             self._toast("ota_time_invalid")
@@ -21306,6 +21317,10 @@ class PrefixfyPlugin(BasePlugin):
         self._setup_busy = True
         self._toast("check_started")
         started = time.monotonic()
+        try:
+            self.reload_settings_ui()
+        except Exception as exc:
+            self.log(f"Prefixfy settings refresh failed: {exc}")
 
         def work():
             try:
@@ -21356,6 +21371,10 @@ class PrefixfyPlugin(BasePlugin):
                     pass
             finally:
                 self._setup_busy = False
+                try:
+                    self.reload_settings_ui()
+                except Exception as exc:
+                    self.log(f"Prefixfy settings refresh failed: {exc}")
 
         threading.Thread(target=work, name="PrefixfySetupFinish", daemon=True).start()
 
@@ -21411,6 +21430,26 @@ class PrefixfyPlugin(BasePlugin):
         ))
         return items
 
+    def _unless_setup_busy(self, handler):
+        """60.4.0: во время финальной проверки начальной настройки нажатие молча игнорируется."""
+        def guarded(*args, **kwargs):
+            if self._setup_busy:
+                return None
+            return handler(*args, **kwargs)
+        return guarded
+
+    def _setup_busy_revert(self, key: str) -> bool:
+        """60.4.0: переключатель или поле во время финальной проверки: значение возвращается к сохранённому,
+        как будто нажатия не было. True - изменение отброшено."""
+        if not self._setup_busy:
+            return False
+        try:
+            self.set_setting(key, self.settings.get(key), reload_settings=False)
+            self.reload_settings_ui()
+        except Exception as exc:
+            self.log(f"Prefixfy setup busy revert failed: {exc}")
+        return True
+
     def _settings_setup_start(self, language_choice: bool) -> List[Any]:
         """57.0.0: шаг 1 из 4 — начать с нуля или восстановить резервную копию .pfx_backup."""
         tr = self._tr
@@ -21438,6 +21477,9 @@ class PrefixfyPlugin(BasePlugin):
             return self._settings_wipe_halt()
         if self._dormant:
             return self._settings_dormant()
+        if self._setup_busy:
+            # 60.4.0: во время финальной проверки остаётся последний шаг мастера, а нажатия на нём игнорируются.
+            return self._settings_setup(SETUP_STAGE_COUNT)
         self.localization.refresh()
         self.remote.ensure_fresh()
         in_setup = self._setup_stage() < SETUP_DONE
