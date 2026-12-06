@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.3.0"
-__build__ = "BETA-60.3.0_20261206.9_129"
+__build__ = "BETA-60.3.0_20261206.10_129"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -21117,6 +21117,10 @@ class PrefixfyPlugin(BasePlugin):
             except Exception as exc:
                 self.log(f"Prefixfy update notice clear failed: {exc}")
             return []
+        # 60.3.0: без списка изменений для этой сборки плашка не показывается (срок не сбрасывается: список может
+        # прийти позже вместе с манифестом).
+        if not changelog_for_language(self._updated_notes(), self.localization.language()):
+            return []
         tr = self._tr
         return [self._setup_button(
             tr("updated_banner"), None, self._icon("msg_download", "msg_info"),
@@ -21133,6 +21137,10 @@ class PrefixfyPlugin(BasePlugin):
         if label:
             lines.append(f"{tr('about_build_label')}: {label}")
             lines.append(self._channel_line(label))
+        return "\n".join(lines) + ("\n\n" if lines else "") + self._changelog_block(self._updated_notes())
+
+    def _updated_notes(self) -> Dict[str, Tuple[str, ...]]:
+        """Список изменений установленной сборки: сохранённый при обновлении, иначе из манифеста."""
         notes: Dict[str, Tuple[str, ...]] = {}
         try:
             raw = self.get_setting(UPDATED_NOTES_KEY, "")
@@ -21140,9 +21148,12 @@ class PrefixfyPlugin(BasePlugin):
         except Exception:
             notes = {}
         if not notes:
-            remote = getattr(self, "remote", None)
-            notes = (remote.release_notes() if remote is not None else None) or {}
-        return "\n".join(lines) + ("\n\n" if lines else "") + self._changelog_block(notes)
+            try:
+                remote = getattr(self, "remote", None)
+                notes = (remote.release_notes() if remote is not None else None) or {}
+            except Exception:
+                notes = {}
+        return notes
 
     def _show_updated_dialog(self, *_):
         activity = self._dialog_activity()
