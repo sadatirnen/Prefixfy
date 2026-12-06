@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.3.0"
-__build__ = "BETA-60.3.0_20261206.8_129"
+__build__ = "BETA-60.3.0_20261206.9_129"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -21380,7 +21380,7 @@ class PrefixfyPlugin(BasePlugin):
                 rows.append(Text(text=self._tr("backup_manual"), icon=self._icon("msg_download", "msg_saved"),
                                  on_click=self._backup_manual_click))
             if rows:
-                items += [Header(text=self._tr("section_backup"))] + rows
+                items += [Divider()] + rows
             items += self._page_updates(compact=True)
             return items + self._footer_items()
         notices = self._welcome_items() + self._updated_items()
@@ -21541,8 +21541,10 @@ class PrefixfyPlugin(BasePlugin):
         return items + scope
 
     def _page_updates(self, compact: bool = False) -> List[Any]:
-        """60.3.0: compact=True - на главном экране, пока доступно обновление: тумблеры без подписей. В «Основных» подписи есть."""
-        return ([Header(text=self._tr("section_updates"))] + self._ota_auto_items(compact=compact)
+        """60.3.0: compact=True - на главном экране, пока доступно обновление: безымянный разделитель вместо заголовка
+        и тумблеры без подписей. В «Основных» заголовок и подписи есть."""
+        head = Divider() if compact else Header(text=self._tr("section_updates"))
+        return ([head] + self._ota_auto_items(compact=compact)
                 + self._channel_items(compact=compact))
 
     def _page_general(self) -> List[Any]:
