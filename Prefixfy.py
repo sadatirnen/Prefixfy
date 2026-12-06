@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-60.5.0"
-__build__ = "BETA-60.5.0_20261206.22_131"
+__version__ = "RELEASE-60.5.0"
+__build__ = "RELEASE-60.5.0_20261206.6_132"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -265,6 +265,7 @@ WIPE_BACKUP_DIR = "Prefixfy_wipe_backup"
 WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
+CHANNEL_BETA_WAIT_SEC = 15.0
 PAGES_CLOSE_STEP_MS = 120
 PAGES_CLOSE_TRIES = 10
 MAX_CAPTURED_EMOJI = 20
@@ -14324,6 +14325,37 @@ def _slot_store(data: bytes, meta: Dict[str, Any]):
     _write_file_atomic(_slot_meta_path(), json.dumps(meta).encode("utf-8"))
 
 
+_SLOT_VERIFY_CACHE: Dict[str, Any] = {"key": None, "ok": False}
+_SLOT_VERIFY_LOCK = threading.Lock()
+
+
+def _slot_stamp(meta: Dict[str, Any]):
+    """Отпечаток раздела для кэша проверки: размер и время изменения файла раздела и описания, хеш из описания."""
+    try:
+        slot, info = os.stat(_slot_file()), os.stat(_slot_meta_path())
+    except OSError:
+        return None
+    return (slot.st_size, slot.st_mtime_ns, info.st_size, info.st_mtime_ns, as_text(meta.get("sha256")),
+            as_text(meta.get("version")))
+
+
+def _slot_staged_verified(meta: Dict[str, Any], fresh: bool = False) -> bool:
+    stamp = _slot_stamp(meta)
+    if stamp is None:
+        return False
+    with _SLOT_VERIFY_LOCK:
+        if not fresh and _SLOT_VERIFY_CACHE["key"] == stamp:
+            return bool(_SLOT_VERIFY_CACHE["ok"])
+    try:
+        _slot_verified_bytes(meta, SLOT_STAGED)
+        ok = True
+    except Exception:
+        ok = False
+    with _SLOT_VERIFY_LOCK:
+        _SLOT_VERIFY_CACHE.update(key=stamp, ok=ok)
+    return ok
+
+
 def _slot_verified_bytes(meta: Dict[str, Any], role: str) -> bytes:
     """Содержимое неактивного раздела, если оно цело и является плагином с нужным id."""
     if meta.get("role") != role:
@@ -15659,7 +15691,9 @@ class RemoteControl:
         if state is None:
             return "ota_failed", {"reason": "no stable build"}
         self.plugin._channel_backup()
-        return self.ota_install(state, True, reinstall=True)
+        # 60.5.0: после возврата на стабильную - сразу в список плагинов, как после удаления данных.
+        return self.ota_install(state, True, reinstall=True,
+                                before_apply=lambda: self.plugin._close_plugin_pages(keep_main=False, wait=True))
 
     def _refresh_flags(self, fresh: bool = False, bust: bool = False):
         meta: Dict[str, str] = {}
@@ -16252,17 +16286,19 @@ class RemoteControl:
             "manifest": state["signed"],
         })
 
-    def staged_ready(self) -> Optional[Dict[str, Any]]:
-        """Описание версии, которая уже скачана в неактивный раздел и ждёт только смены разделов. Иначе None."""
+    def staged_ready(self, fresh: bool = False) -> Optional[Dict[str, Any]]:
+        """Описание версии, которая уже скачана в неактивный раздел и ждёт только смены разделов. Иначе None.
+        60.5.0: полная проверка раздела (две хеш-суммы и подпись манифеста по всему файлу) занимает заметное время,
+        а страница настроек спрашивает об этом несколько раз за каждую перерисовку - экран лагал. Итог проверки
+        запоминается, пока не изменились файл раздела и его описание. fresh=True (смена разделов) - всегда
+        полная проверка."""
         meta = _slot_meta_read()
         if meta.get("role") != SLOT_STAGED:
             return None
         version = label_key(meta.get("version"))
         if not version or (version <= own_build_key() and not meta.get("heal")):
             return None
-        try:
-            _slot_verified_bytes(meta, SLOT_STAGED)
-        except Exception:
+        if not _slot_staged_verified(meta, fresh):
             return None
         if build_channel(meta.get("version")) == BUILD_CHANNEL_BETA and self.channel() != BUILD_CHANNEL_BETA:
             return None
@@ -16275,7 +16311,7 @@ class RemoteControl:
 
     def _ota_switch(self) -> str:
         """Смена активного раздела. Вызывается только под _ota_lock и только по команде, но не при включении плагина."""
-        meta = self.staged_ready()
+        meta = self.staged_ready(fresh=True)
         if meta is None:
             raise ValueError("no downloaded update")
         _slot_swap(self.plugin.log, bool(meta.get("heal")))
@@ -16283,7 +16319,8 @@ class RemoteControl:
         self._ota_done = version
         return version
 
-    def ota_install(self, state: Dict[str, Any], apply: bool = True, reinstall: bool = False) -> Tuple[str, Dict[str, Any]]:
+    def ota_install(self, state: Dict[str, Any], apply: bool = True, reinstall: bool = False,
+                    before_apply=None) -> Tuple[str, Dict[str, Any]]:
         """Скачать и проверить версию в неактивный раздел. apply=True - сразу сменить раздел и перезапустить плагин
         (автообновление, самолечение, удаление данных); apply=False - остановиться на «почти готово»."""
         version = self.latest_version_of(state)
@@ -16326,6 +16363,12 @@ class RemoteControl:
             self._ota_lock.release()
         if not apply:
             return "ota_staged", {"version": version}
+        if before_apply is not None:
+            # 60.5.0: например, закрыть страницы настроек до перезапуска (удаление данных, возврат на стабильную).
+            try:
+                before_apply()
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy OTA pre-restart step failed: {exc}")
         threading.Thread(target=self._ota_apply, name="PrefixfyOTAApply", daemon=True).start()
         return "ota_installed", {"version": version}
 
@@ -20879,7 +20922,9 @@ class PrefixfyPlugin(BasePlugin):
                     self._toast("wipe_reinstalling" if reinstall else "wipe_updating", version=need)
                     kind, info = "ota_failed", {}
                     for attempt in range(4):
-                        kind, info = remote.ota_install(state, True, reinstall=True)
+                        kind, info = remote.ota_install(
+                            state, True, reinstall=True,
+                            before_apply=lambda: self._close_plugin_pages(keep_main=False, wait=True))
                         if kind == "ota_installed":
                             break
                         if kind == "ota_busy":
@@ -20896,9 +20941,6 @@ class PrefixfyPlugin(BasePlugin):
                     if kind != "ota_installed":
                         clear_wipe_marker()
                         self._toast("wipe_update_failed", reason=as_text(info.get("reason") or kind)[:80])
-                    else:
-                        # 60.5.0: после удаления данных - сразу в список плагинов, а не на пустую главную страницу.
-                        self._close_plugin_pages(keep_main=False, wait=True)
                     return
                 self._close_plugin_pages(keep_main=False, wait=True)
                 if not _host_restart_plugin(self.log):
@@ -21132,7 +21174,7 @@ class PrefixfyPlugin(BasePlugin):
             items.append(Switch(
                 key=UPDATE_CHANNEL_KEY, text=tr("update_channel"), default=remote.channel_wanted() == BUILD_CHANNEL_BETA,
                 subtext=None if compact else tr("update_channel_subtext"), icon=self._icon("msg_download", "msg_retry"),
-                on_change=self._on_channel_change,
+                on_change=self._on_channel_change_main if compact else self._on_channel_change,
             ))
         if back is not None:
             items.append(Text(
@@ -21142,14 +21184,61 @@ class PrefixfyPlugin(BasePlugin):
             ))
         return items
 
-    def _on_channel_change(self, enabled):
+    def _on_channel_change_main(self, enabled):
+        """Тот же переключатель на главной странице (при доступном обновлении): закрывать там нечего."""
+        self._on_channel_change(enabled, close_page=False)
+
+    def _on_channel_change(self, enabled, close_page: bool = True):
         value = bool(enabled)
         self.set_setting(UPDATE_CHANNEL_KEY, value, reload_settings=False)
         trace_action("update_channel", value=value)
         remote = getattr(self, "remote", None)
         if remote is not None:
-            threading.Thread(target=remote.channel_changed, name="PrefixfyChannel", daemon=True).start()
+            try:
+                page = get_last_fragment() if value and close_page else None
+            except Exception:
+                page = None
+
+            def work():
+                remote.channel_changed()
+                if page is not None:
+                    self._close_page_when_beta(remote, page)
+
+            threading.Thread(target=work, name="PrefixfyChannel", daemon=True).start()
         self.reload_settings_ui(250)
+
+    def _close_page_when_beta(self, remote, page):
+        """60.5.0: бета-обновления включили, и бета доступна - страница «Основные» закрывается, как страница отладки
+        после «Скрыть отладку»: на главной сразу видно обновление. Ждёт проверку до CHANNEL_BETA_WAIT_SEC;
+        закрывается только та же страница, на которой переключали, и только если она всё ещё сверху."""
+        deadline = time.monotonic() + CHANNEL_BETA_WAIT_SEC
+        while time.monotonic() < deadline:
+            try:
+                if not self.get_setting(UPDATE_CHANNEL_KEY, False):
+                    return
+                state = remote.ota_candidate()
+                if state is not None and build_channel(remote.latest_version_of(state)) == BUILD_CHANNEL_BETA:
+                    break
+            except Exception as exc:
+                self.log(f"Prefixfy beta availability check failed: {exc}")
+                return
+            time.sleep(0.5)
+        else:
+            return
+
+        def close():
+            try:
+                top = get_last_fragment()
+                if top is None or not top.equals(page):
+                    return
+                if "plugin" not in as_text(top.getClass().getName()).lower():
+                    return
+                trace_action("close_pages", reason="beta_available", closed=1)
+                top.finishFragment()
+            except Exception as exc:
+                self.log(f"Prefixfy general page close failed: {exc}")
+
+        run_on_ui_thread(close)
 
     _channel_return_running = False
 
