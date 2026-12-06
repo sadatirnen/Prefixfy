@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-60.4.0"
-__build__ = "RELEASE-60.4.0_20261206.5_131"
+__version__ = "BETA-60.5.0"
+__build__ = "BETA-60.5.0_20261206.22_131"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -264,6 +264,9 @@ EXPORT_TEMP_TTL = 3600
 WIPE_BACKUP_DIR = "Prefixfy_wipe_backup"
 WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
+PAGES_CLOSE_MAX = 6
+PAGES_CLOSE_STEP_MS = 120
+PAGES_CLOSE_TRIES = 10
 MAX_CAPTURED_EMOJI = 20
 DEFAULT_EMOJI_FALLBACK = "⭐"
 MAX_MASKS_IN_LIST = 20
@@ -476,6 +479,8 @@ class LocalizationManager:
             "header_status_failed": "Проверка не пройдена",
             "header_status_denied": "Доступ запрещён",
             "header_status_pending": "Проверка…",
+            "header_status_checking": "Выполняется проверка…",
+            "header_status_downloading": "Загрузка и установка…",
             "header_status_soft": "Не удалось проверить",
             "page_locked": "Раздел сейчас недоступен. Вернитесь на главную страницу настроек.",
             "page_empty": "Здесь пока ничего нет.",
@@ -590,7 +595,7 @@ class LocalizationManager:
             "cute_preview": "Предпросмотр",
             "section_debug": "Отладка",
             "debug_enabled": "Отладка включена",
-            "debug_already": "Отладка уже включена",
+            "debug_already": "Не нужно, отладка уже включена",
             "debug_start": "Начать запись",
             "debug_start_subtext": "Записывает все действия плагина: нажатия, изменения настроек, окна, уведомления, обработку сообщений (только длины, без текста) и служебный журнал. Изменённые значения настроек и id чатов попадают в журнал — проверьте его, прежде чем кому-то отправлять.",
             "debug_stop": "Остановить запись",
@@ -894,6 +899,7 @@ class LocalizationManager:
             "account_import_common": "К общим (для аккаунтов без своих настроек)",
             "check_now": "Проверить обновления",
             "check_started": "Проверяю…",
+            "install_started": "Скачиваю и устанавливаю обновление…",
             "check_confirm_title": "Проверить сборку?",
             "check_confirm_body": "Что произойдёт: плагин заново скачает данные проверки (манифест, чёрный список, профиль настроек) в обход кэша и убедится, что сборка официальная. Сохранённые данные заменяются только после успешной проверки.\n\nКогда это нужно: сборку не удалось подтвердить и функции приостановлены, вы только что обновили или переустановили плагин, или статус выглядит устаревшим.\n\nЭто безопасно: настройки и конфигурации не затрагиваются. Нужен интернет. Если GitHub не отвечает, плагин повторит запрос и попробует зеркало. Если проверка всё же не пройдёт, всё останется как было.",
             "check_confirm_yes": "Проверить",
@@ -1060,6 +1066,8 @@ class LocalizationManager:
             "header_status_failed": "Check failed",
             "header_status_denied": "Access denied",
             "header_status_pending": "Checking…",
+            "header_status_checking": "Checking for updates…",
+            "header_status_downloading": "Downloading and installing…",
             "header_status_soft": "Couldn’t check",
             "page_locked": "This section isn’t available right now. Go back to the main settings page.",
             "page_empty": "Nothing here yet.",
@@ -1174,7 +1182,7 @@ class LocalizationManager:
             "cute_preview": "Preview",
             "section_debug": "Debugging",
             "debug_enabled": "Debugging enabled",
-            "debug_already": "Debugging is already enabled",
+            "debug_already": "No need, debugging is already enabled",
             "debug_start": "Start recording",
             "debug_start_subtext": "Records every plugin action: taps, setting changes, dialogs, notices, message processing (lengths only, no text) and the service log. Changed setting values and chat IDs end up in the log, so check it before sending it to anyone.",
             "debug_stop": "Stop recording",
@@ -1478,6 +1486,7 @@ class LocalizationManager:
             "account_import_common": "To shared (accounts without their own settings)",
             "check_now": "Check for updates",
             "check_started": "Checking…",
+            "install_started": "Downloading and installing the update…",
             "check_confirm_title": "Check the build?",
             "check_confirm_body": "What happens: the plugin downloads the verification data (manifest, blacklist, settings profile) again, bypassing the cache, and makes sure the build is official. Saved data is replaced only after a successful check.\n\nWhen you need it: the build couldn’t be confirmed and features are paused, you have just updated or reinstalled the plugin, or the status looks out of date.\n\nIt’s safe: settings and configurations are not touched. Internet is required. If GitHub doesn’t respond, the plugin retries and tries a mirror. If the check still fails, everything stays as it was.",
             "check_confirm_yes": "Check",
@@ -1644,6 +1653,8 @@ class LocalizationManager:
             "header_status_failed": "チェックに失敗しました",
             "header_status_denied": "アクセスが拒否されました",
             "header_status_pending": "チェック中…",
+            "header_status_checking": "確認を実行中…",
+            "header_status_downloading": "ダウンロードとインストール中…",
             "header_status_soft": "チェックできませんでした",
             "page_locked": "このセクションは現在利用できません。設定のメインページに戻ってください。",
             "page_empty": "まだ何もありません。",
@@ -1758,7 +1769,7 @@ class LocalizationManager:
             "cute_preview": "プレビュー",
             "section_debug": "デバッグ",
             "debug_enabled": "デバッグを有効にしました",
-            "debug_already": "デバッグはすでに有効です",
+            "debug_already": "その必要はありません。デバッグはすでに有効です",
             "debug_start": "記録を開始",
             "debug_start_subtext": "プラグインのすべての操作を記録します：タップ、設定の変更、ダイアログ、通知、メッセージ処理（長さのみ、本文なし）、内部ログ。変更した設定値やチャット ID が含まれるため、誰かに送る前に確認してください。",
             "debug_stop": "記録を停止",
@@ -2062,6 +2073,7 @@ class LocalizationManager:
             "account_import_common": "共通（独自の設定がないアカウント）",
             "check_now": "アップデートを確認",
             "check_started": "確認しています…",
+            "install_started": "アップデートをダウンロードしてインストールしています…",
             "check_confirm_title": "ビルドを確認しますか？",
             "check_confirm_body": "内容：検証データ（マニフェスト、ブラックリスト、設定プロファイル）をキャッシュを使わずに再ダウンロードし、公式ビルドかを確認します。保存済みのデータは、確認に成功したときだけ置き換えられます。\n\n使う場面：ビルドを確認できず機能が停止しているとき、プラグインを更新・再インストールした直後、または状態が古いと感じたとき。\n\n安全性：設定と設定セットには影響しません。インターネットが必要です。GitHub が応答しない場合は再試行し、ミラーも試します。それでも失敗した場合は、何も変わりません。",
             "check_confirm_yes": "確認",
@@ -2228,6 +2240,8 @@ class LocalizationManager:
             "header_status_failed": "확인에 실패했습니다",
             "header_status_denied": "접근이 거부되었습니다",
             "header_status_pending": "확인 중…",
+            "header_status_checking": "확인을 진행하는 중…",
+            "header_status_downloading": "다운로드 및 설치 중…",
             "header_status_soft": "확인하지 못했습니다",
             "page_locked": "지금은 이 섹션을 사용할 수 없습니다. 설정의 메인 페이지로 돌아가세요.",
             "page_empty": "아직 아무것도 없습니다.",
@@ -2342,7 +2356,7 @@ class LocalizationManager:
             "cute_preview": "미리보기",
             "section_debug": "디버그",
             "debug_enabled": "디버그를 켰습니다",
-            "debug_already": "디버그가 이미 켜져 있습니다",
+            "debug_already": "필요 없습니다. 디버그가 이미 켜져 있습니다",
             "debug_start": "기록 시작",
             "debug_start_subtext": "플러그인의 모든 동작을 기록합니다: 탭, 설정 변경, 대화상자, 알림, 메시지 처리(길이만, 본문 없음), 내부 로그. 바뀐 설정 값과 채팅 ID가 들어가니 다른 사람에게 보내기 전에 확인하세요.",
             "debug_stop": "기록 중지",
@@ -2646,6 +2660,7 @@ class LocalizationManager:
             "account_import_common": "공용 (전용 설정이 없는 계정)",
             "check_now": "업데이트 확인",
             "check_started": "확인하는 중…",
+            "install_started": "업데이트를 다운로드하고 설치하는 중…",
             "check_confirm_title": "빌드를 확인할까요?",
             "check_confirm_body": "하는 일: 검증 데이터(매니페스트, 블랙리스트, 설정 프로필)를 캐시를 거치지 않고 다시 내려받아 공식 빌드인지 확인합니다. 저장된 데이터는 확인에 성공했을 때만 바뀝니다.\n\n필요한 경우: 빌드를 확인하지 못해 기능이 중지되었을 때, 플러그인을 방금 업데이트하거나 다시 설치했을 때, 상태가 오래된 것처럼 보일 때.\n\n안전한가요: 설정과 구성은 건드리지 않습니다. 인터넷이 필요합니다. GitHub가 응답하지 않으면 다시 시도하고 미러도 사용해 봅니다. 그래도 실패하면 아무것도 바뀌지 않습니다.",
             "check_confirm_yes": "확인",
@@ -2812,6 +2827,8 @@ class LocalizationManager:
             "header_status_failed": "Vérification échouée",
             "header_status_denied": "Accès refusé",
             "header_status_pending": "Vérification…",
+            "header_status_checking": "Vérification en cours…",
+            "header_status_downloading": "Téléchargement et installation…",
             "header_status_soft": "Vérification impossible",
             "page_locked": "Cette section n’est pas disponible pour le moment. Revenez à la page principale des réglages.",
             "page_empty": "Rien ici pour l’instant.",
@@ -2926,7 +2943,7 @@ class LocalizationManager:
             "cute_preview": "Aperçu",
             "section_debug": "Débogage",
             "debug_enabled": "Débogage activé",
-            "debug_already": "Le débogage est déjà activé",
+            "debug_already": "Inutile, le débogage est déjà activé",
             "debug_start": "Démarrer l’enregistrement",
             "debug_start_subtext": "Enregistre toutes les actions du plugin : touches, changements de réglages, dialogues, notifications, traitement des messages (longueurs seulement, sans texte) et le journal interne. Les valeurs de réglages modifiées et les ID de chats y figurent : vérifiez-le avant de l’envoyer à qui que ce soit.",
             "debug_stop": "Arrêter l’enregistrement",
@@ -3230,6 +3247,7 @@ class LocalizationManager:
             "account_import_common": "Aux réglages partagés (comptes sans réglages propres)",
             "check_now": "Rechercher des mises à jour",
             "check_started": "Vérification…",
+            "install_started": "Téléchargement et installation de la mise à jour…",
             "check_confirm_title": "Vérifier la version ?",
             "check_confirm_body": "Ce qui se passe : le plugin télécharge à nouveau les données de vérification (manifeste, liste noire, profil de réglages) sans passer par le cache et s’assure que le build est officiel. Les données enregistrées ne sont remplacées qu’après une vérification réussie.\n\nQuand l’utiliser : le build n’a pas pu être confirmé et les fonctions sont suspendues, vous venez de mettre à jour ou de réinstaller le plugin, ou le statut semble périmé.\n\nC’est sans risque : les réglages et configurations ne sont pas touchés. Internet est requis. Si GitHub ne répond pas, le plugin réessaie puis essaie un miroir. Si la vérification échoue malgré tout, rien ne change.",
             "check_confirm_yes": "Vérifier",
@@ -6329,8 +6347,18 @@ def _fill_header(root, context, list_view, current_account, resources_provider):
         header.addView(icon, icon_params)
     title = _header_label(context, _HEADER_TEXT["title"], 26.0, _header_color("primary", mode, resources_provider), bold=True)
     version = _header_label(context, _HEADER_TEXT["version"], 15.0, _header_color("secondary", mode, resources_provider))
-    status = _header_label(context, _HEADER_TEXT["status"], 15.0,
-                           _header_color(_HEADER_TEXT["tone"], mode, resources_provider))
+    status_color = _header_color(_HEADER_TEXT["tone"], mode, resources_provider)
+    shown = _HEADER_SHOWN.get("text")
+    on_screen = _header_on_screen()
+    age = time.monotonic() - _HEADER_SHOWN.get("at", 0.0)
+    if not on_screen and age > HEADER_STATUS_FRESH_SEC:
+        shown = None  # настройки открыли заново - старый статус не показывается даже на миг
+    trace_action("header_status", step="create", shown=shown or "-", target=_HEADER_TEXT["status"],
+                 on_screen=on_screen, age=round(age, 2))
+    # 60.5.0: обновление страницы создаёт шапку заново. Новый вид начинает с того статуса, что был на экране,
+    # и переходит к новому с анимацией, когда появится в окне.
+    status = _header_label(context, shown or _HEADER_TEXT["status"], 15.0,
+                           _HEADER_SHOWN.get("color") if shown else status_color)
     for label in (title, version, status):
         _header_shadow(label, mode)
     header.addView(title, lparams(-1, -2))
@@ -6340,6 +6368,10 @@ def _fill_header(root, context, list_view, current_account, resources_provider):
     tight = lparams(-1, -2)
     tight.topMargin = dp(2)
     header.addView(status, tight)
+    if shown and shown != _HEADER_TEXT["status"]:
+        _header_status_set(status, _HEADER_TEXT["status"], status_color)
+    else:
+        _HEADER_SHOWN.update(text=_HEADER_TEXT["status"], color=status_color, at=time.monotonic())
     animators = list(_ANIM_COLLECT)
     del _ANIM_COLLECT[:]
     watch = _header_pause_on_detach(root, animators)
@@ -6370,7 +6402,6 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
         mode = found[5] if len(found) > 5 else None
         title = found[6] if len(found) > 6 else None
         version.setText(_HEADER_TEXT["version"])
-        status.setText(_HEADER_TEXT["status"])
         try:
             first = view.getChildAt(0)
             if first is not None and isinstance(first, find_class("android.widget.ImageView")):
@@ -6391,9 +6422,136 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
                             _header_shadow(label, mode)
         except Exception:
             pass
-        status.setTextColor(_header_color(_HEADER_TEXT["tone"], mode, provider))
+        _header_status_set(status, _HEADER_TEXT["status"], _header_color(_HEADER_TEXT["tone"], mode, provider))
     except Exception:
         pass
+
+
+HEADER_STATUS_MS = 260
+HEADER_STATUS_WAIT_TRIES = 20
+HEADER_STATUS_WAIT_MS = 50
+HEADER_STATUS_FRESH_SEC = 15.0
+_HEADER_SHOWN: Dict[str, Any] = {"text": None, "color": None, "at": 0.0}
+
+
+def _header_status_ghost(status):
+    """Копия статуса со старым текстом поверх шапки (в оверлее родителя): она уходит, пока новый текст приходит."""
+    text_view = find_class("android.widget.TextView")
+    ghost = text_view(status.getContext())
+    ghost.setText(status.getText())
+    ghost.setTextSize(find_class("android.util.TypedValue").COMPLEX_UNIT_PX, status.getTextSize())
+    ghost.setTypeface(status.getTypeface())
+    ghost.setGravity(status.getGravity())
+    ghost.setTextColor(status.getCurrentTextColor())
+    ghost.setIncludeFontPadding(status.getIncludeFontPadding())
+    ghost.setPadding(status.getPaddingLeft(), status.getPaddingTop(), status.getPaddingRight(), status.getPaddingBottom())
+    try:
+        ghost.setLetterSpacing(status.getLetterSpacing())
+        ghost.setMaxLines(status.getMaxLines())
+        ghost.setEllipsize(status.getEllipsize())
+        ghost.setShadowLayer(status.getShadowRadius(), status.getShadowDx(), status.getShadowDy(), status.getShadowColor())
+    except Exception:
+        pass
+    spec = find_class("android.view.View$MeasureSpec")
+    width, height = status.getWidth(), status.getHeight()
+    ghost.measure(spec.makeMeasureSpec(width, spec.EXACTLY), spec.makeMeasureSpec(height, spec.EXACTLY))
+    left, top = status.getLeft(), status.getTop()
+    ghost.layout(left, top, left + width, top + height)
+    ghost.setAlpha(status.getAlpha())
+    ghost.setTranslationY(status.getTranslationY())
+    return ghost
+
+
+def _header_status_set(status, text: str, color):
+    """60.5.0: смена статуса в шапке как у статуса в профиле Telegram («был(а) недавно» → «в сети»): старый текст
+    поднимается и гаснет, а новый одновременно поднимается снизу на его место и проявляется. Без окна
+    (вид не на экране) или при любой ошибке - мгновенно."""
+    _header_status_go(status, text, color, HEADER_STATUS_WAIT_TRIES)
+
+
+def _header_on_screen() -> bool:
+    """Какая-то из уже созданных шапок сейчас в окне: страница открыта и просто обновляется."""
+    for found in list(_HEADER_VIEWS.values()):
+        try:
+            status = found[1]
+            if status is not None and status.isAttachedToWindow():
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def _header_status_go(status, text: str, color, tries: int):
+    _HEADER_SHOWN.update(text=text, color=color, at=time.monotonic())
+    try:
+        current = as_text(status.getText())
+    except Exception:
+        current = None
+    if current == text:
+        status.setTextColor(color)
+        return
+    try:
+        ready = bool(status.isAttachedToWindow() and status.isShown()) and status.getWidth() > 0
+    except Exception:
+        ready = False
+    if tries in (HEADER_STATUS_WAIT_TRIES, 0) or ready:
+        trace_action("header_status", step="go", current=current or "-", target=text, ready=ready, tries=tries)
+    if not ready and current and tries > 0:
+        # Вид только что создан и ещё не в окне - подождать, пока его выложат, и анимировать уже на экране.
+        def retry():
+            if _HEADER_SHOWN.get("text") == text:
+                _header_status_go(status, text, color, tries - 1)
+        run_on_ui_thread(retry, HEADER_STATUS_WAIT_MS)
+        return
+    if not ready or not current:
+        status.setText(text)
+        status.setTextColor(color)
+        return
+    try:
+        shift = float(find_class("org.telegram.messenger.AndroidUtilities").dp(8))
+        try:
+            ease = find_class("org.telegram.ui.Components.CubicBezierInterpolator").EASE_OUT_QUINT
+        except Exception:
+            ease = None
+        parent = status.getParent()
+        ghost = _header_status_ghost(status)
+        overlay = parent.getOverlay()
+        overlay.add(ghost)
+        outgoing = ghost.animate()
+        outgoing.alpha(0.0).translationY(-shift).setDuration(HEADER_STATUS_MS)
+        if ease is not None:
+            outgoing.setInterpolator(ease)
+        outgoing.start()
+
+        def drop():
+            try:
+                overlay.remove(ghost)
+            except Exception:
+                pass
+
+        run_on_ui_thread(drop, HEADER_STATUS_MS + 40)
+    except Exception as exc:
+        trace_action("header_status", step="ghost_failed", error=as_text(exc)[:120])
+    try:
+        incoming = status.animate()
+        incoming.cancel()
+        status.setText(text)
+        status.setTextColor(color)
+        status.setAlpha(0.0)
+        status.setTranslationY(float(find_class("org.telegram.messenger.AndroidUtilities").dp(8)))
+        incoming.alpha(1.0).translationY(0.0).setDuration(HEADER_STATUS_MS)
+        try:
+            incoming.setInterpolator(find_class("org.telegram.ui.Components.CubicBezierInterpolator").EASE_OUT_QUINT)
+        except Exception:
+            pass
+        incoming.start()
+        trace_action("header_status", step="animated", target=text)
+    except Exception as exc:
+        trace_action("header_status", step="animate_failed", error=as_text(exc)[:120])
+        status.setText(text)
+        status.setTextColor(color)
+        status.setAlpha(1.0)
+        status.setTranslationY(0.0)
 
 
 _HEADER_FACTORY = None
@@ -14562,6 +14720,7 @@ def wipe_blacklist_data(plugin):
     Они лежат запечатанными ключом Keystore, а ключ при отказе уничтожается, поэтому перед удалением их расшифровывают
     и кладут обратно открытым текстом (время изменения сохраняется: возраст кэша не «молодеет»). При следующем запуске
     плагин запечатает их уже новым ключом. Плагин остаётся включённым и заблокированным, доступна «Проверить сейчас»."""
+    _wipe_debug_recording(plugin)
     VAULT.attach(plugin.log)
     kept: List[Tuple[str, bytes, Tuple[float, float]]] = []
     for name, limit in (("Prefixfy_remote.json", REMOTE_MAX_BYTES), (BLACKLIST_CACHE_FILE, BLACKLIST_MAX_BYTES)):
@@ -14591,10 +14750,22 @@ def blacklist_guard_exists() -> bool:
     return os.path.exists(_plugins_path(BLACKLIST_GUARD_FILE))
 
 
+def _wipe_debug_recording(plugin):
+    """60.5.0: запись отладки, продолженная при запуске, останавливается и удаляется до очистки папок, иначе
+    открытый журнал продолжал бы писаться после удаления."""
+    try:
+        recorder = plugin.__dict__.get("_debug")
+        if recorder is not None:
+            recorder.delete()
+    except Exception as exc:
+        plugin.log(f"Prefixfy wipe: debug recording was not removed: {exc}")
+
+
 def wipe_plugin_data(plugin, opt_out: bool):
     """Всегда глубокий сброс: все файлы (включая служебные), ключи хранилища и все настройки.
     opt_out влияет только на то, что делает вызывающий код дальше: усыпляет плагин или оставляет его работать
     (тогда он запускается как после первой установки). Обновление до последней сборки происходит ДО сброса (_start_wipe)."""
+    _wipe_debug_recording(plugin)
     _wipe_files(True, plugin.log)
     discard_file(_plugins_path(AUTO_RESET_MARKER_FILE))
     VAULT.attach(plugin.log)
@@ -16117,18 +16288,33 @@ class RemoteControl:
         (автообновление, самолечение, удаление данных); apply=False - остановиться на «почти готово»."""
         version = self.latest_version_of(state)
         force = self._force_needed() or reinstall
-        staged = self.staged_ready()
-        reuse = staged is not None and staged.get("sha256") == state["sha256"]
-        if staged is not None and not reuse and not apply and not reinstall:
-            # 60.4.0: обновление уже скачано и ждёт «Перезапустить» - новое скачивание до перезапуска не начинается.
-            return "ota_staged", {"version": as_text(staged.get("version"))}
-        if not reuse and not force and time.monotonic() - self._flags_ok > OTA_FLAGS_MAX_AGE:
-            return "ota_failed", {"reason": "flags not verified"}
+        # 60.5.0: состояние скачанного обновления читается уже под _ota_lock - между проверкой и скачиванием
+        # фоновый поток не успеет ничего положить в раздел. Ошибка чтения раздела - отказ, а не скачивание.
         if not self._ota_lock.acquire(blocking=False):
             return "ota_busy", {}
         try:
+            try:
+                staged = self.staged_ready()
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy staged update state failed: {exc}")
+                return "ota_failed", {"reason": "staged state unavailable"}
+            reuse = staged is not None and staged.get("sha256") == state["sha256"]
+            if staged is not None and not reuse and not force:
+                # 60.4.0/60.5.0: обновление уже скачано и ждёт «Перезапустить» - другое скачивание до перезапуска
+                # не начинается ни вручную, ни автоматически. Исключения - самолечение, удаление данных и
+                # обязательное обновление безопасности (force).
+                return "ota_staged", {"version": as_text(staged.get("version"))}
+            if not reuse and not force and time.monotonic() - self._flags_ok > OTA_FLAGS_MAX_AGE:
+                return "ota_failed", {"reason": "flags not verified"}
             if not reuse:
-                self._ota_stage(self._ota_fetch(state, force), state, force)
+                self._ota_downloading = True
+                self._ota_status_changed()
+                try:
+                    self._ota_stage(self._ota_fetch(state, force), state, force)
+                finally:
+                    self._ota_downloading = False
+                    if not apply:
+                        self._ota_status_changed()
             if apply:
                 version = self._ota_switch()
         except Exception as exc:
@@ -16142,6 +16328,15 @@ class RemoteControl:
             return "ota_staged", {"version": version}
         threading.Thread(target=self._ota_apply, name="PrefixfyOTAApply", daemon=True).start()
         return "ota_installed", {"version": version}
+
+    _ota_downloading = False
+
+    def _ota_status_changed(self):
+        """60.5.0: шапка показывает «Загрузка и установка…», пока идёт скачивание."""
+        try:
+            self.plugin.reload_settings_ui()
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy settings refresh failed: {exc}")
 
     def ota_reload(self) -> Tuple[str, Dict[str, Any]]:
         """Кнопка «Перезагрузить»: без вопросов сменить активный раздел и перезапустить плагин."""
@@ -16332,7 +16527,10 @@ class RemoteControl:
             if state is None:
                 return
             apply = mode == 1 or self._ota_apply_wanted()
-            if not apply and self.staged_ready() is not None:
+            staged = self.staged_ready()
+            if staged is not None and (not apply or staged.get("sha256") != state["sha256"]):
+                # 60.5.0: скачанное обновление ждёт «Перезапустить» - фон не скачивает другую сборку поверх него.
+                # С автоустановкой ставится только то же самое скачанное обновление.
                 return
             result = self.ota_install(state, apply)
             self._ota_backoff(result)
@@ -17446,11 +17644,19 @@ class BackupRestore:
             return
         plugin = self.plugin
         done = failed = 0
+        # 60.5.0: проверка флага финальной проверки и пометка «идёт восстановление» - под одним замком с
+        # «Завершить настройку»: между ними не может начаться проверка.
+        with plugin._setup_finish_lock:
+            if setup_busy(plugin):
+                self._discard(configs)
+                return
+            plugin._setup_restoring = True
         self.restoring = in_setup
         try:
             done, failed = self._apply_parts(configs, states)
         finally:
             self.restoring = False
+            plugin._setup_restoring = False
         trace_action("restore", done=done, failed=failed, setup=in_setup)
         skip_wizard = False
         if in_setup and done and self.setup_window():
@@ -18305,6 +18511,59 @@ class PrefixfyPlugin(BasePlugin):
                 adapter.update(False)
         except Exception as exc:
             self.log(f"Prefixfy page refresh failed: {exc}")
+
+    def _close_plugin_pages(self, keep_main: bool, wait: bool = False):
+        """60.5.0: закрыть открытые страницы настроек Prefixfy. keep_main=True - со страницы отладки вернуться на
+        главную страницу настроек (после «Скрыть отладку»); False - закрыть и главную, к списку плагинов (после
+        удаления данных). Стек экранов клиента плагину недоступен (журнал беты 6: виден только верхний экран),
+        поэтому экраны закрываются по одному сверху: верхний - если это экран настроек плагина, затем, когда
+        он закроется, следующий того же класса. Список плагинов - другой класс, на нём закрытие останавливается.
+        wait=True - дождаться (до 3 секунд), пока экраны закроются."""
+        done = threading.Event()
+        state = {"kind": None, "closed": 0, "seen": set()}
+        limit = 1 if keep_main else PAGES_CLOSE_MAX
+
+        def finish():
+            self.log(f"Prefixfy close pages: keep_main={keep_main}, top={state['kind'] or '-'}, closed={state['closed']}")
+            trace_action("close_pages", keep_main=keep_main, top=(state["kind"] or "-").rsplit(".", 1)[-1],
+                         closed=state["closed"])
+            done.set()
+
+        def step(tries: int):
+            try:
+                top = get_last_fragment()
+                kind = as_text(top.getClass().getName()) if top is not None else ""
+                if state["kind"] is None:
+                    if "plugin" not in kind.lower():
+                        finish()
+                        return
+                    state["kind"] = kind
+                key = int(top.hashCode()) if top is not None else 0
+                if kind != state["kind"] or state["closed"] >= limit:
+                    finish()
+                    return
+                if key in state["seen"]:
+                    # Прошлый экран ещё закрывается (анимация) - подождать.
+                    if tries <= 0:
+                        finish()
+                        return
+                    run_on_ui_thread(lambda: step(tries - 1), PAGES_CLOSE_STEP_MS)
+                    return
+                state["seen"].add(key)
+                top.finishFragment()
+                state["closed"] += 1
+                if state["closed"] >= limit:
+                    finish()
+                    return
+                run_on_ui_thread(lambda: step(PAGES_CLOSE_TRIES), PAGES_CLOSE_STEP_MS)
+            except Exception as exc:
+                self.log(f"Prefixfy settings pages close failed: {exc}")
+                finish()
+
+        run_on_ui_thread(lambda: step(PAGES_CLOSE_TRIES))
+        if wait:
+            done.wait(3.0)
+            time.sleep(0.35)
 
     def _dialog_activity(self, fragment=None):
         for candidate in (fragment, get_last_fragment()):
@@ -19680,6 +19939,11 @@ class PrefixfyPlugin(BasePlugin):
         if not self._debug_allowed():
             self._debug_taps = 0
             return
+        if self.get_setting(DEBUG_ENABLED_KEY, False):
+            # 60.5.0: отладка уже в меню - каждое нажатие напоминает об этом, пока её не скроют.
+            self._debug_taps = 0
+            self._toast("debug_already")
+            return
         now = time.monotonic()
         taps = getattr(self, "_debug_taps", 0)
         if taps and now - getattr(self, "_debug_tap_at", 0.0) > DEBUG_TAP_GAP:
@@ -19690,9 +19954,6 @@ class PrefixfyPlugin(BasePlugin):
             self._debug_taps = taps
             return
         self._debug_taps = 0
-        if self.get_setting(DEBUG_ENABLED_KEY, False):
-            self._toast("debug_already")
-            return
         run_on_ui_thread(self._debug_unlock, 150)
 
     def _debug_unlock(self):
@@ -20170,14 +20431,21 @@ class PrefixfyPlugin(BasePlugin):
     def _debug_continue(self):
         self._debug_start_click(resume=True)
 
+    # Отладочный режим беты 60.5.0: True - «Скрыть отладку» не останавливает запись и не удаляет журнал.
+    DEBUG_HIDE_KEEPS_LOG = False
+
     def _debug_hide_click(self, *_):
-        recorder = self.__dict__.get("_debug")
-        if recorder is not None:
-            recorder.delete()
-        self.set_setting(DEBUG_RECORDING_KEY, False, reload_settings=False)
+        trace_action("debug_hide", keep_log=self.DEBUG_HIDE_KEEPS_LOG)
+        if not self.DEBUG_HIDE_KEEPS_LOG:
+            recorder = self.__dict__.get("_debug")
+            if recorder is not None:
+                recorder.delete()
+            self.set_setting(DEBUG_RECORDING_KEY, False, reload_settings=False)
         self.set_setting(DEBUG_ENABLED_KEY, False, reload_settings=False)
         self._toast("debug_hidden")
         self.reload_settings_ui()
+        # 60.5.0: страницы отладки больше нет - сразу на главную страницу настроек.
+        self._close_plugin_pages(keep_main=True)
 
     def _settings_cute(self) -> List[Any]:
         if not FEATURES.on("cute_effects"):
@@ -20585,6 +20853,7 @@ class PrefixfyPlugin(BasePlugin):
                         self._toast("wipe_failed")
                         return
                     self.log("Prefixfy wipe: an account is blacklisted, the reset keeps the blacklist state")
+                    self._close_plugin_pages(keep_main=False, wait=True)
                     if not _host_restart_plugin(self.log):
                         self._toast("wipe_restart_manual")
                     return
@@ -20627,7 +20896,11 @@ class PrefixfyPlugin(BasePlugin):
                     if kind != "ota_installed":
                         clear_wipe_marker()
                         self._toast("wipe_update_failed", reason=as_text(info.get("reason") or kind)[:80])
+                    else:
+                        # 60.5.0: после удаления данных - сразу в список плагинов, а не на пустую главную страницу.
+                        self._close_plugin_pages(keep_main=False, wait=True)
                     return
+                self._close_plugin_pages(keep_main=False, wait=True)
                 if not _host_restart_plugin(self.log):
                     self._toast("wipe_restart_manual")
             except Exception as exc:
@@ -21018,11 +21291,17 @@ class PrefixfyPlugin(BasePlugin):
             return
         if self._staged_block():
             return
+        requested = install
         auto = self._ota_on_check()
         install = install or auto
         apply = auto and clamp_int(self.settings.get("ota_action"), 1, 0, 1) == 1
         self._check_running = True
-        self._toast("check_started")
+        # 60.5.0: кнопка «Скачать и установить» - своё уведомление вместо «Проверяю…».
+        self._toast("install_started" if requested else "check_started")
+        try:
+            self.reload_settings_ui()
+        except Exception as exc:
+            self.log(f"Prefixfy settings refresh failed: {exc}")
 
         def work():
             try:
@@ -21056,12 +21335,17 @@ class PrefixfyPlugin(BasePlugin):
                     pass
             finally:
                 self._check_running = False
+                try:
+                    self.reload_settings_ui()
+                except Exception:
+                    pass
 
         threading.Thread(target=work, name="PrefixfyCheckNow", daemon=True).start()
 
 
     _setup_busy = False
     _setup_restored = False
+    _setup_restoring = False
     _setup_finish_lock = threading.Lock()
     _setup_gate_state = ""
 
@@ -21363,7 +21647,9 @@ class PrefixfyPlugin(BasePlugin):
         плашки «Спасибо за установку» нет (60.4.0). Флаг проверки ставится под замком: два быстрых нажатия
         или нажатие одновременно с восстановлением не запустят две проверки."""
         with self._setup_finish_lock:
-            if self._setup_busy:
+            if self._setup_busy or (self._setup_restoring and not restored):
+                # 60.5.0: пока восстанавливается резервная копия, ручное «Завершить настройку» не запускается:
+                # проверку запустит само восстановление, когда допишет настройки.
                 return
             if self._setup_stage() != SETUP_STAGE_COUNT:
                 return
@@ -21492,12 +21778,27 @@ class PrefixfyPlugin(BasePlugin):
         ))
         return items
 
+    def _guard_setup_items(self, items: List[Any]) -> List[Any]:
+        """60.5.0: каждое нажатие в мастере, уже стоящее в очереди к моменту начала финальной проверки, молча
+        игнорируется - не только у кнопок мастера и переключателей обновлений."""
+        for item in items:
+            # on_change не оборачивается: переключатели обновлений сами откатывают значение (_setup_busy_revert).
+            for name in ("on_click", "on_long_click"):
+                try:
+                    handler = getattr(item, name, None)
+                    if callable(handler) and not getattr(handler, "_prefixfy_guarded", False):
+                        setattr(item, name, self._unless_setup_busy(handler))
+                except Exception:
+                    pass
+        return items
+
     def _unless_setup_busy(self, handler):
         """60.4.0: во время финальной проверки начальной настройки нажатие молча игнорируется."""
         def guarded(*args, **kwargs):
-            if self._setup_busy:
+            if setup_busy(self) or self._setup_restoring:
                 return None
             return handler(*args, **kwargs)
+        guarded._prefixfy_guarded = True
         return guarded
 
     def _setup_busy_revert(self, key: str) -> bool:
@@ -21541,7 +21842,12 @@ class PrefixfyPlugin(BasePlugin):
             return self._settings_dormant()
         if self._setup_busy:
             # 60.4.0: во время финальной проверки после начальной настройки меню нет совсем.
-            return []
+            # 60.5.0: остаётся только шапка без кнопок - её статус показывает, что проверка идёт.
+            try:
+                return self._header_items()
+            except Exception as exc:
+                self.log(f"Prefixfy setup check header failed: {exc}")
+                return []
         self.localization.refresh()
         self.remote.ensure_fresh()
         in_setup = self._setup_stage() < SETUP_DONE
@@ -21550,7 +21856,7 @@ class PrefixfyPlugin(BasePlugin):
         if in_setup and not (blocked and not setup_defers_update):
             wizard = self._settings_setup(self._setup_stage())
             if wizard:
-                return wizard
+                return self._guard_setup_items(wizard)
         try:
             self.configurations.sync_target()
         except Exception as exc:
@@ -21598,6 +21904,11 @@ class PrefixfyPlugin(BasePlugin):
             return version, tr("header_status_pending"), "muted"
         if status == "status_blacklisted":
             return version, tr("header_status_denied"), "bad"
+        # 60.5.0: идущие сейчас действия важнее итогового статуса: серым, пока они не закончатся.
+        if getattr(remote, "_ota_downloading", False):
+            return version, tr("header_status_downloading"), "muted"
+        if getattr(self, "_check_running", False) or self._setup_busy:
+            return version, tr("header_status_checking"), "muted"
         if ready and status in ("status_outdated", "status_ok", "status_soft"):
             return version, tr("header_status_ready"), "accent"
         if status == "status_outdated":
