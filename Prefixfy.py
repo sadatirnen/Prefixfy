@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.5.0"
-__build__ = "BETA-60.5.0_20261206.16_131"
+__build__ = "BETA-60.5.0_20261206.17_131"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -592,7 +592,7 @@ class LocalizationManager:
             "cute_preview": "Предпросмотр",
             "section_debug": "Отладка",
             "debug_enabled": "Отладка включена",
-            "debug_already": "Отладка уже включена",
+            "debug_already": "Не нужно, отладка уже включена",
             "debug_start": "Начать запись",
             "debug_start_subtext": "Записывает все действия плагина: нажатия, изменения настроек, окна, уведомления, обработку сообщений (только длины, без текста) и служебный журнал. Изменённые значения настроек и id чатов попадают в журнал — проверьте его, прежде чем кому-то отправлять.",
             "debug_stop": "Остановить запись",
@@ -1179,7 +1179,7 @@ class LocalizationManager:
             "cute_preview": "Preview",
             "section_debug": "Debugging",
             "debug_enabled": "Debugging enabled",
-            "debug_already": "Debugging is already enabled",
+            "debug_already": "No need, debugging is already enabled",
             "debug_start": "Start recording",
             "debug_start_subtext": "Records every plugin action: taps, setting changes, dialogs, notices, message processing (lengths only, no text) and the service log. Changed setting values and chat IDs end up in the log, so check it before sending it to anyone.",
             "debug_stop": "Stop recording",
@@ -1766,7 +1766,7 @@ class LocalizationManager:
             "cute_preview": "プレビュー",
             "section_debug": "デバッグ",
             "debug_enabled": "デバッグを有効にしました",
-            "debug_already": "デバッグはすでに有効です",
+            "debug_already": "その必要はありません。デバッグはすでに有効です",
             "debug_start": "記録を開始",
             "debug_start_subtext": "プラグインのすべての操作を記録します：タップ、設定の変更、ダイアログ、通知、メッセージ処理（長さのみ、本文なし）、内部ログ。変更した設定値やチャット ID が含まれるため、誰かに送る前に確認してください。",
             "debug_stop": "記録を停止",
@@ -2353,7 +2353,7 @@ class LocalizationManager:
             "cute_preview": "미리보기",
             "section_debug": "디버그",
             "debug_enabled": "디버그를 켰습니다",
-            "debug_already": "디버그가 이미 켜져 있습니다",
+            "debug_already": "필요 없습니다. 디버그가 이미 켜져 있습니다",
             "debug_start": "기록 시작",
             "debug_start_subtext": "플러그인의 모든 동작을 기록합니다: 탭, 설정 변경, 대화상자, 알림, 메시지 처리(길이만, 본문 없음), 내부 로그. 바뀐 설정 값과 채팅 ID가 들어가니 다른 사람에게 보내기 전에 확인하세요.",
             "debug_stop": "기록 중지",
@@ -2940,7 +2940,7 @@ class LocalizationManager:
             "cute_preview": "Aperçu",
             "section_debug": "Débogage",
             "debug_enabled": "Débogage activé",
-            "debug_already": "Le débogage est déjà activé",
+            "debug_already": "Inutile, le débogage est déjà activé",
             "debug_start": "Démarrer l’enregistrement",
             "debug_start_subtext": "Enregistre toutes les actions du plugin : touches, changements de réglages, dialogues, notifications, traitement des messages (longueurs seulement, sans texte) et le journal interne. Les valeurs de réglages modifiées et les ID de chats y figurent : vérifiez-le avant de l’envoyer à qui que ce soit.",
             "debug_stop": "Arrêter l’enregistrement",
@@ -19711,6 +19711,11 @@ class PrefixfyPlugin(BasePlugin):
         if not self._debug_allowed():
             self._debug_taps = 0
             return
+        if self.get_setting(DEBUG_ENABLED_KEY, False):
+            # 60.5.0: отладка уже в меню - каждое нажатие напоминает об этом, пока её не скроют.
+            self._debug_taps = 0
+            self._toast("debug_already")
+            return
         now = time.monotonic()
         taps = getattr(self, "_debug_taps", 0)
         if taps and now - getattr(self, "_debug_tap_at", 0.0) > DEBUG_TAP_GAP:
@@ -19721,9 +19726,6 @@ class PrefixfyPlugin(BasePlugin):
             self._debug_taps = taps
             return
         self._debug_taps = 0
-        if self.get_setting(DEBUG_ENABLED_KEY, False):
-            self._toast("debug_already")
-            return
         run_on_ui_thread(self._debug_unlock, 150)
 
     def _debug_unlock(self):
