@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.24_134"
+__build__ = "BETA-61.0.0_20261207.25_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -266,19 +266,6 @@ WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
 PAGES_OPEN_WHEN_BLOCKED = ("about", "debug")
-RELATED_SELF_OPEN = False
-RELATED_TAP_DELAY_MS = 450
-RELATED_TAP_RETRY_MS = 150
-RELATED_TAP_TRIES = 8
-RELATED_PAGE_OF = {
-    "mask_text": "appearance", "separator_enabled": "appearance", "exceptions": "work", "config_active": "work",
-    "scope_targets": "work", "backup_manual": "general", "backup_enabled": "general",
-}
-RELATED_SETTINGS = {
-    "general": (("mask_text", "mask_text"), ("separator_enable", "separator_enabled"), ("exceptions", "exceptions")),
-    "appearance": (("exceptions", "exceptions"), ("config_active", "config_active"), ("scope_targets", "scope_targets")),
-    "work": (("backup_manual", "backup_manual"), ("mask_text", "mask_text"), ("backup_enabled", "backup_enabled")),
-}
 SWITCH_SETTLE_SEC = 0.4
 UPDATE_FAILED_SHOW_SEC = 2.0
 SWITCH_SETTLE_MS = 320
@@ -478,7 +465,6 @@ class LocalizationManager:
             "section_appearance": "Оформление текста",
             "section_settings": "Настройки",
             "page_general": "Основные",
-            "related_title": "Ищете что-то другое?",
             "about_status_passed": "Пройдена",
             "about_status_failed": "Не пройдена",
             "about_status_pending": "Ещё не проводилась",
@@ -1068,7 +1054,6 @@ class LocalizationManager:
             "section_appearance": "Text appearance",
             "section_settings": "Settings",
             "page_general": "General",
-            "related_title": "Looking for something else?",
             "about_status_passed": "Passed",
             "about_status_failed": "Failed",
             "about_status_pending": "Not run yet",
@@ -1658,7 +1643,6 @@ class LocalizationManager:
             "section_appearance": "テキストの装飾",
             "section_settings": "設定",
             "page_general": "一般",
-            "related_title": "お探しのものが見つかりませんか?",
             "about_status_passed": "合格",
             "about_status_failed": "不合格",
             "about_status_pending": "まだ実行されていません",
@@ -2248,7 +2232,6 @@ class LocalizationManager:
             "section_appearance": "텍스트 꾸미기",
             "section_settings": "설정",
             "page_general": "일반",
-            "related_title": "다른 것을 찾고 계신가요?",
             "about_status_passed": "통과",
             "about_status_failed": "통과하지 못함",
             "about_status_pending": "아직 실행되지 않음",
@@ -2838,7 +2821,6 @@ class LocalizationManager:
             "section_appearance": "Apparence du texte",
             "section_settings": "Réglages",
             "page_general": "Général",
-            "related_title": "Vous cherchez autre chose ?",
             "about_status_passed": "Réussie",
             "about_status_failed": "Échouée",
             "about_status_pending": "Pas encore effectuée",
@@ -6665,77 +6647,6 @@ PILL_KEEP = 3
 PILL_TAG = "prefixfy_update_button"
 PILL_SPACER_TAG = "prefixfy_update_spacer"
 PILL_HIDE_DELAY_MS = 160
-
-
-_RELATED: Dict[str, Tuple[str, Tuple[Tuple[str, str], ...]]] = {}
-_RELATED_FACTORIES: Dict[str, Any] = {}
-_RELATED_VIEWS: Dict[int, Any] = OrderedDict()
-_RELATED_PLUGIN: Dict[str, Any] = {}
-
-
-def _related_open(page: str, link: str):
-    plugin = _RELATED_PLUGIN.get("ref")() if _RELATED_PLUGIN.get("ref") else None
-    if plugin is not None:
-        plugin._related_open(page, link)
-
-
-def _create_related_view(alias: str, context, provider):
-    """Блок «Ищете что-то другое?»: заголовок серым и под ним ссылки цветом темы, каждая - своя строка."""
-    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
-    linear = find_class("android.widget.LinearLayout")
-    text_view = find_class("android.widget.TextView")
-    root = linear(context)
-    root.setOrientation(1)
-    root.setPadding(dp(24), dp(16), dp(24), dp(16))
-    gray = _theme_int(("key_windowBackgroundWhiteGrayText4", "key_windowBackgroundWhiteGrayText"), provider, 0xFF8A8A8A)
-    accent = _theme_int(("key_windowBackgroundWhiteLinkText", "key_windowBackgroundWhiteBlueText4"), provider, 0xFF2678B6)
-    title, links = _RELATED.get(alias, ("", ()))
-    head = text_view(context)
-    head.setText(title)
-    head.setTextSize(1, 16.0)
-    head.setTextColor(gray)
-    head.setPadding(0, 0, 0, dp(6))
-    root.addView(head)
-    from java import dynamic_proxy
-    click_class = find_class("android.view.View$OnClickListener")
-    keep = []
-    for label, page, link in links:
-        line = text_view(context)
-        line.setText(label)
-        line.setTextSize(1, 16.0)
-        line.setTextColor(accent)
-        line.setPadding(0, dp(8), 0, dp(8))
-
-        class _Click(dynamic_proxy(click_class)):
-            def onClick(self, view, _page=page, _link=link):
-                _related_open(_page, _link)
-
-        listener = _Click()
-        keep.append(listener)
-        line.setOnClickListener(listener)
-        try:
-            line.setBackground(find_class("org.telegram.ui.ActionBar.Theme").getSelectorDrawable(False))
-        except Exception:
-            pass
-        root.addView(line)
-    _RELATED_VIEWS[int(root.hashCode())] = (alias, root, keep)
-    while len(_RELATED_VIEWS) > 8:
-        _RELATED_VIEWS.pop(next(iter(_RELATED_VIEWS)))
-    return root
-
-
-def related_factory(alias: str):
-    factory = _RELATED_FACTORIES.get(alias)
-    if factory is None and SimpleSettingFactory is not None:
-        def create(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
-            return _create_related_view(alias, context, resources_provider)
-
-        def bind(view, item=None, divider=False, list_adapter=None, list_view=None):
-            return None
-
-        factory = _make_factory(create, bind, is_clickable=False, is_shadow=False)
-        _RELATED_FACTORIES[alias] = factory
-    return factory
 
 
 def _pill_click(*_):
@@ -19258,13 +19169,6 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy close to main page failed: {exc}")
 
-    @staticmethod
-    def _view_attached(view) -> bool:
-        try:
-            return bool(view.isAttachedToWindow())
-        except Exception:
-            return False
-
     def _close_plugin_pages(self, keep_main: bool, wait: bool = False):
         """60.5.0: закрыть открытые страницы настроек Prefixfy. keep_main=True - со страницы отладки вернуться на
         главную страницу настроек (после «Скрыть отладку»); False - закрыть и главную, к списку плагинов (после
@@ -22883,199 +22787,6 @@ class PrefixfyPlugin(BasePlugin):
                 rows += opener()
         return rows
 
-    def _related_items(self, alias: str) -> List[Any]:
-        """61.0.0: внизу страницы - блок текста «Ищете что-то другое?» и три связанных параметра с других страниц
-        ссылками цвета темы. Нажатие на ссылку открывает параметр по его ссылке на настройку."""
-        tr = self._tr
-        links = []
-        for label_key, link in RELATED_SETTINGS.get(alias, ()):
-            if link.startswith("backup") and not FEATURES.enabled("backup"):
-                continue
-            links.append((tr(label_key), RELATED_PAGE_OF.get(link, ""), link))
-        if not links:
-            return []
-        _RELATED[alias] = (tr("related_title"), tuple(links))
-        _RELATED_PLUGIN["ref"] = weakref.ref(self)
-        factory = related_factory(alias) if Custom is not None else None
-        if factory is not None:
-            try:
-                return [Divider(), Custom(factory=factory.instance.java)]
-            except Exception as exc:
-                self.log(f"Prefixfy related block is not available: {exc}")
-        return [Divider(text=tr("related_title") + "\n" + "\n".join(item[0] for item in links))]
-
-    def _related_open(self, page: str, link: str):
-        """61.0.0: клиент открывает по ссылке только пункты главной страницы, поэтому переход к параметру на
-        другой странице плагин делает сам: открывает страницу с ним (как нажатие на её пункт на главной)."""
-        trace_action("related", page=page, link=link)
-        spec = self._page_spec(page) if page and RELATED_SELF_OPEN else None
-        opened = False
-        if spec is not None:
-            opened = self._present_page(spec, "prefixfy_" + link)
-        if not opened:
-            try:
-                fragment = get_last_fragment()
-                context = fragment.getParentActivity() if fragment is not None else None
-                if context is not None:
-                    find_class("org.telegram.messenger.browser.Browser").openUrl(
-                        context, f"https://t.me/exteraSettings?p={__id__}&s=prefixfy_{link}")
-                    spec = self._page_spec(page) if page else None
-                    if spec is not None:
-                        title = as_text(spec[0])
-                        run_on_ui_thread(lambda: self._tap_page_row(title, RELATED_TAP_TRIES), RELATED_TAP_DELAY_MS)
-            except Exception as exc:
-                self.log(f"Prefixfy setting link failed: {exc}")
-
-    @staticmethod
-    def _as_java_list(items):
-        """Список пунктов настроек для конструктора экрана: java.util.List из PyObject, как клиент получает его из
-        create_settings. Массив типа PyObject принимает любые объекты Python, из него - изменяемый ArrayList."""
-        from java import jarray, jclass
-        array = jarray(jclass("com.chaquo.python.PyObject"))(list(items))
-        return jclass("java.util.ArrayList")(jclass("java.util.Arrays").asList(array))
-
-    def _tap_page_row(self, title: str, tries: int):
-        """После перехода по ссылке клиент подсвечивает на главной раздел с нужным параметром. Плагин нажимает на
-        этот раздел сам (как пальцем) - клиент открывает страницу и подсвечивает параметр уже на ней."""
-        try:
-            top = get_last_fragment()
-            root = top.getFragmentView() if top is not None else None
-            row, holder = self._find_row(root, title) if root is not None else (None, None)
-            if row is None or holder is None or not row.isShown():
-                if tries > 0:
-                    run_on_ui_thread(lambda: self._tap_page_row(title, tries - 1), RELATED_TAP_RETRY_MS)
-                else:
-                    trace_action("related_tap", found=False)
-                return
-            x = float(row.getLeft() + row.getWidth() / 2)
-            y = float(row.getTop() + row.getHeight() / 2)
-            event_class = find_class("android.view.MotionEvent")
-            clock = find_class("android.os.SystemClock")
-            down_at = clock.uptimeMillis()
-            down = event_class.obtain(down_at, down_at, 0, x, y, 0)
-            holder.dispatchTouchEvent(down)
-            down.recycle()
-
-            def release():
-                try:
-                    now = clock.uptimeMillis()
-                    up = event_class.obtain(down_at, now, 1, x, y, 0)
-                    holder.dispatchTouchEvent(up)
-                    up.recycle()
-                    trace_action("related_tap", found=True)
-                except Exception as exc:
-                    self.log(f"Prefixfy related tap failed: {exc}")
-
-            run_on_ui_thread(release, 60)
-        except Exception as exc:
-            self.log(f"Prefixfy related tap failed: {exc}")
-
-    @staticmethod
-    def _find_row(root, title: str):
-        """Строка списка с этим заголовком: (строка - прямой потомок списка, сам список) или (None, None)."""
-        stack = [root]
-        text_class = find_class("android.widget.TextView")
-        group_class = find_class("android.view.ViewGroup")
-        list_class = None
-        try:
-            list_class = find_class("androidx.recyclerview.widget.RecyclerView")
-        except Exception:
-            pass
-        while stack:
-            view = stack.pop()
-            if view is None:
-                continue
-            if text_class.isInstance(view):
-                try:
-                    if as_text(view.getText()) == title:
-                        node, parent = view, view.getParent()
-                        while parent is not None and not (list_class is not None and list_class.isInstance(parent)):
-                            node, parent = parent, parent.getParent()
-                        if parent is not None:
-                            return node, parent
-                except Exception:
-                    pass
-            if group_class.isInstance(view):
-                for index in range(int(view.getChildCount())):
-                    stack.append(view.getChildAt(index))
-        return None, None
-
-    def _host_plugin_object(self):
-        """Объект этого плагина в клиенте (com.exteragram.messenger.plugins.Plugin) - через PluginsController."""
-        try:
-            from com.exteragram.messenger.plugins import PluginsController
-            controller = PluginsController.getInstance()
-        except Exception:
-            return None
-        for getter in ("getPlugin", "getPluginById"):
-            try:
-                found = getattr(controller, getter)(__id__)
-                if found is not None:
-                    return found
-            except Exception:
-                continue
-        for name in ("plugins", "loadedPlugins"):
-            holder = self._java_member(controller, name)
-            try:
-                found = holder.get(__id__) if holder is not None else None
-                if found is not None:
-                    return found
-            except Exception:
-                continue
-        return None
-
-    def _present_page(self, spec, highlight: str = "") -> bool:
-        """Открыть страницу настроек плагина поверх текущей так же, как клиент открывает подстраницы:
-        PluginSettingsActivity(plugin, заголовок, пункты, построитель страницы[, ссылка на пункт для выделения]).
-        Объект плагина берётся из текущего экрана настроек. Без него ничего не создаётся - иначе клиент падает."""
-        title, _subtext, _icon, builder, alias = spec
-        try:
-            top = get_last_fragment()
-            if top is None:
-                return False
-            cls = top.getClass()
-            if "PluginSettingsActivity" not in as_text(cls.getName()):
-                return False
-            plugin_obj = None
-            plugin_type = None
-            probe = cls
-            while probe is not None and plugin_obj is None:
-                for field in probe.getDeclaredFields():
-                    kind = field.getType()
-                    if as_text(kind.getName()) == "com.exteragram.messenger.plugins.Plugin":
-                        field.setAccessible(True)
-                        plugin_obj = field.get(top)
-                        plugin_type = kind
-                        if plugin_obj is not None:
-                            break
-                probe = probe.getSuperclass()
-            if plugin_obj is None:
-                plugin_obj = self._host_plugin_object()
-            if plugin_obj is None:
-                self.log("Prefixfy page open: the plugin object of the settings screen was not found")
-                return False
-            items = self._page_items(builder, alias)
-            opener = self._page_opener(builder, alias)
-            java_items = self._as_java_list(items)
-            from java import jclass
-            screen = jclass(as_text(cls.getName()))
-            attempts = [(plugin_obj, title, java_items, opener, highlight or None),
-                        (plugin_obj, title, java_items, opener)]
-            for args in attempts:
-                try:
-                    fragment = screen(*args)
-                except Exception as exc:
-                    self.log(f"Prefixfy page open attempt failed: {exc}")
-                    continue
-                top.presentFragment(fragment)
-                trace_action("related_open", page=alias, highlight=highlight or "-")
-                return True
-            self.log(f"Prefixfy page open: no suitable screen constructor ({len(attempts)} tried)")
-            return False
-        except Exception as exc:
-            self.log(f"Prefixfy page open failed: {exc}")
-            return False
-
     def _page_opener(self, builder, alias: str):
         ref = weakref.ref(self)
 
@@ -23101,10 +22812,7 @@ class PrefixfyPlugin(BasePlugin):
                     return [Divider(text=tr("page_locked"))]
             if alias in PAGES_OPEN_WHEN_BLOCKED:
                 run_on_ui_thread(lambda: self._mark_open_page(alias))
-            items = list(builder() or [])
-            if items and alias != "about":
-                items += self._related_items(alias)
-            items = self._smooth_switches(items)
+            items = self._smooth_switches(list(builder() or []))
             return items or [Divider(text=tr("page_empty"))]
         except Exception as exc:
             self.log(f"Prefixfy page {alias} failed: {exc}")
