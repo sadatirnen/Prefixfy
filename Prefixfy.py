@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.6.0"
-__build__ = "BETA-60.6.0_20261207.1_132"
+__build__ = "BETA-60.6.0_20261207.2_132"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6589,7 +6589,9 @@ _PILL: Dict[str, Any] = {"text": "", "action": None, "visible": False, "overlays
 _PILL_FACTORY = None
 PILL_PRESS_SCALE = 0.94
 PILL_HEIGHT_DP = 60
-PILL_BOTTOM_DP = 28
+PILL_BOTTOM_DP = 76
+PILL_SPACER_DP = 156
+PILL_SCROLL_SLOP_DP = 6
 PILL_KEEP = 3
 
 
@@ -6653,25 +6655,74 @@ def _pill_button(context, provider):
     return button, listeners
 
 
-def _pill_show(button):
-    """Надпись и видимость кнопки по текущему состоянию: появление и исчезновение - плавные."""
-    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+def _pill_show(entry):
+    """Надпись и видимость кнопки: скрыта, пока идёт проверка или скачивание, и пока список прокручивают вниз.
+    Появляется и исчезает из своей середины: растёт из центра и сжимается в центр."""
+    button = entry["button"]
     button.setText(_PILL.get("text") or "")
-    shown = button.getVisibility() == 0
-    if _PILL.get("visible"):
-        if not shown:
-            button.setVisibility(0)
+    want = bool(_PILL.get("visible")) and not entry.get("scrolled_away")
+    if want == entry.get("shown"):
+        return
+    entry["shown"] = want
+    animator = button.animate()
+    animator.cancel()
+    try:
+        ease = find_class("org.telegram.ui.Components.CubicBezierInterpolator").EASE_OUT_QUINT
+    except Exception:
+        ease = None
+    if want:
+        button.setVisibility(0)
+        if button.getAlpha() >= 0.99 and button.getScaleX() >= 0.99:
             button.setAlpha(0.0)
-            button.setTranslationY(float(dp(24)))
-            button.setScaleX(1.0)
-            button.setScaleY(1.0)
-            button.animate().alpha(1.0).translationY(0.0).setDuration(220).start()
-    elif shown:
+            button.setScaleX(0.6)
+            button.setScaleY(0.6)
+        animator.alpha(1.0).scaleX(1.0).scaleY(1.0).setDuration(260)
+        if ease is not None:
+            animator.setInterpolator(ease)
+        animator.start()
+    else:
         def gone():
-            if not _PILL.get("visible"):
+            if not entry.get("shown"):
                 button.setVisibility(8)
-        button.animate().alpha(0.0).translationY(float(dp(24))).setDuration(180).start()
-        run_on_ui_thread(gone, 200)
+        animator.alpha(0.0).scaleX(0.6).scaleY(0.6).setDuration(200)
+        if ease is not None:
+            animator.setInterpolator(ease)
+        animator.start()
+        run_on_ui_thread(gone, 220)
+
+
+def _pill_watch_scroll(entry, list_view):
+    """Прокрутка вниз прячет кнопку, вверх - возвращает. Если список целиком помещается на экране - не прячется."""
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    slop = dp(PILL_SCROLL_SLOP_DP)
+    from java import dynamic_proxy
+    listener_class = find_class("android.view.View$OnScrollChangeListener")
+
+    class _Scroll(dynamic_proxy(listener_class)):
+        def onScrollChange(self, view, x, y, old_x, old_y):
+            try:
+                offset = int(list_view.computeVerticalScrollOffset())
+                scrollable = int(list_view.computeVerticalScrollRange()) > int(list_view.computeVerticalScrollExtent())
+                last = entry.get("offset", offset)
+                away = entry.get("scrolled_away", False)
+                if not scrollable or offset <= 0:
+                    away = False
+                elif offset - last > slop:
+                    away = True
+                elif last - offset > slop:
+                    away = False
+                else:
+                    return
+                entry["offset"] = offset
+                if away != entry.get("scrolled_away", False):
+                    entry["scrolled_away"] = away
+                    _pill_show(entry)
+            except Exception:
+                pass
+
+    watcher = _Scroll()
+    list_view.setOnScrollChangeListener(watcher)
+    entry["scroll"] = watcher
 
 
 def _pill_attach(list_view, provider):
@@ -6683,8 +6734,8 @@ def _pill_attach(list_view, provider):
     if parent is None:
         return False
     key = int(parent.hashCode())
-    found = _PILL["overlays"].get(key)
-    if found is None:
+    entry = _PILL["overlays"].get(key)
+    if entry is None:
         dp = find_class("org.telegram.messenger.AndroidUtilities").dp
         fparams = find_class("android.widget.FrameLayout$LayoutParams")
         gravity = find_class("android.view.Gravity")
@@ -6695,15 +6746,19 @@ def _pill_attach(list_view, provider):
         params.bottomMargin = dp(PILL_BOTTOM_DP)
         parent.addView(button, params)
         button.bringToFront()
-        found = (button, listeners, parent)
-        _PILL["overlays"][key] = found
+        entry = {"button": button, "listeners": listeners, "parent": parent, "shown": False, "scrolled_away": False}
+        try:
+            _pill_watch_scroll(entry, list_view)
+        except Exception:
+            pass
+        _PILL["overlays"][key] = entry
         while len(_PILL["overlays"]) > PILL_KEEP:
-            _, (old, _l, holder) = _PILL["overlays"].popitem(last=False)
+            _, old = _PILL["overlays"].popitem(last=False)
             try:
-                holder.removeView(old)
+                old["parent"].removeView(old["button"])
             except Exception:
                 pass
-    _pill_show(found[0])
+    _pill_show(entry)
     return True
 
 
@@ -6712,7 +6767,7 @@ def _create_pill_view(context, list_view=None, current_account=None, class_guid=
     Сама кнопка - отдельный слой поверх списка (_pill_attach)."""
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     spacer = find_class("android.widget.FrameLayout")(context)
-    spacer.setMinimumHeight(dp(PILL_HEIGHT_DP + PILL_BOTTOM_DP * 2))
+    spacer.setMinimumHeight(dp(PILL_SPACER_DP))
     try:
         _pill_attach(list_view, resources_provider)
     except Exception:
@@ -6725,9 +6780,9 @@ def _bind_pill_view(view, item=None, divider=False, list_adapter=None, list_view
         _pill_attach(list_view, None)
     except Exception:
         pass
-    for button, _listeners, _parent in list(_PILL["overlays"].values()):
+    for entry in list(_PILL["overlays"].values()):
         try:
-            _pill_show(button)
+            _pill_show(entry)
         except Exception:
             pass
 
@@ -6738,9 +6793,9 @@ def _pill_hide_all():
     _PILL["visible"] = False
 
     def hide():
-        for button, _listeners, _parent in list(_PILL["overlays"].values()):
+        for entry in list(_PILL["overlays"].values()):
             try:
-                _pill_show(button)
+                _pill_show(entry)
             except Exception:
                 pass
 
