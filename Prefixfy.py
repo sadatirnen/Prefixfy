@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.20_134"
+__build__ = "BETA-61.0.0_20261207.21_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -22921,18 +22921,10 @@ class PrefixfyPlugin(BasePlugin):
     @staticmethod
     def _as_java_list(items):
         """Список пунктов настроек для конструктора экрана: java.util.List из PyObject, как клиент получает его из
-        create_settings. Пункты SDK - объекты Python, напрямую в ArrayList они не кладутся."""
-        import sys
-        holder = "_prefixfy_page_items"
-        setattr(sys, holder, list(items))
-        try:
-            python = find_class("com.chaquo.python.Python").getInstance()
-            return python.getModule("sys").get(holder).asList()
-        finally:
-            try:
-                delattr(sys, holder)
-            except Exception:
-                pass
+        create_settings. Массив типа PyObject принимает любые объекты Python, из него - изменяемый ArrayList."""
+        from java import jarray, jclass
+        array = jarray(jclass("com.chaquo.python.PyObject"))(list(items))
+        return jclass("java.util.ArrayList")(jclass("java.util.Arrays").asList(array))
 
     def _host_plugin_object(self):
         """Объект этого плагина в клиенте (com.exteragram.messenger.plugins.Plugin) - через PluginsController."""
