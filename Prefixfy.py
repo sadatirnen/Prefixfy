@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.14_134"
+__build__ = "BETA-61.0.0_20261207.15_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -266,6 +266,11 @@ WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
 PAGES_OPEN_WHEN_BLOCKED = ("about", "debug")
+RELATED_SETTINGS = {
+    "general": (("mask_text", "mask_text"), ("separator_enable", "separator_enabled"), ("exceptions", "exceptions")),
+    "appearance": (("exceptions", "exceptions"), ("config_active", "config_active"), ("scope_targets", "scope_targets")),
+    "work": (("backup_manual", "backup_manual"), ("mask_text", "mask_text"), ("backup_enabled", "backup_enabled")),
+}
 SWITCH_SETTLE_SEC = 0.4
 UPDATE_FAILED_SHOW_SEC = 2.0
 SWITCH_SETTLE_MS = 320
@@ -465,6 +470,7 @@ class LocalizationManager:
             "section_appearance": "Оформление текста",
             "section_settings": "Настройки",
             "page_general": "Основные",
+            "related_title": "Ищете что-то другое?",
             "about_status_passed": "Пройдена",
             "about_status_failed": "Не пройдена",
             "about_status_pending": "Ещё не проводилась",
@@ -1054,6 +1060,7 @@ class LocalizationManager:
             "section_appearance": "Text appearance",
             "section_settings": "Settings",
             "page_general": "General",
+            "related_title": "Looking for something else?",
             "about_status_passed": "Passed",
             "about_status_failed": "Failed",
             "about_status_pending": "Not run yet",
@@ -1643,6 +1650,7 @@ class LocalizationManager:
             "section_appearance": "テキストの装飾",
             "section_settings": "設定",
             "page_general": "一般",
+            "related_title": "お探しのものが見つかりませんか?",
             "about_status_passed": "合格",
             "about_status_failed": "不合格",
             "about_status_pending": "まだ実行されていません",
@@ -2232,6 +2240,7 @@ class LocalizationManager:
             "section_appearance": "텍스트 꾸미기",
             "section_settings": "설정",
             "page_general": "일반",
+            "related_title": "다른 것을 찾고 계신가요?",
             "about_status_passed": "통과",
             "about_status_failed": "통과하지 못함",
             "about_status_pending": "아직 실행되지 않음",
@@ -2821,6 +2830,7 @@ class LocalizationManager:
             "section_appearance": "Apparence du texte",
             "section_settings": "Réglages",
             "page_general": "Général",
+            "related_title": "Vous cherchez autre chose ?",
             "about_status_passed": "Réussie",
             "about_status_failed": "Échouée",
             "about_status_pending": "Pas encore effectuée",
@@ -6649,6 +6659,71 @@ PILL_SPACER_TAG = "prefixfy_update_spacer"
 PILL_HIDE_DELAY_MS = 160
 
 
+_RELATED: Dict[str, Tuple[str, Tuple[Tuple[str, str], ...]]] = {}
+_RELATED_FACTORIES: Dict[str, Any] = {}
+_RELATED_VIEWS: Dict[int, Tuple[str, Any]] = OrderedDict()
+
+
+def _related_text(alias: str, provider=None):
+    title, links = _RELATED.get(alias, ("", ()))
+    builder = find_class("android.text.SpannableStringBuilder")()
+    builder.append(title)
+    try:
+        span_class = find_class("org.telegram.ui.Components.URLSpanNoUnderline")
+    except Exception:
+        span_class = find_class("android.text.style.URLSpan")
+    flags = find_class("android.text.Spanned").SPAN_EXCLUSIVE_EXCLUSIVE
+    for label, url in links:
+        builder.append("\n")
+        start = builder.length()
+        builder.append(label)
+        builder.setSpan(span_class(url), start, builder.length(), flags)
+    return builder
+
+
+def _create_related_view(alias: str, context, provider):
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    try:
+        view = find_class("org.telegram.ui.Components.LinkSpanDrawable$LinksTextView")(context)
+    except Exception:
+        view = find_class("android.widget.TextView")(context)
+        try:
+            view.setMovementMethod(find_class("android.text.method.LinkMovementMethod").getInstance())
+        except Exception:
+            pass
+    view.setTextSize(1, 14.0)
+    view.setLineSpacing(float(dp(4)), 1.0)
+    view.setPadding(dp(21), dp(12), dp(21), dp(20))
+    view.setTextColor(_theme_int(("key_windowBackgroundWhiteGrayText4", "key_windowBackgroundWhiteGrayText"),
+                                 provider, 0xFF8A8A8A))
+    view.setLinkTextColor(_theme_int(("key_windowBackgroundWhiteLinkText", "key_windowBackgroundWhiteBlueText4"),
+                                     provider, 0xFF2678B6))
+    view.setText(_related_text(alias, provider))
+    _RELATED_VIEWS[int(view.hashCode())] = (alias, view)
+    while len(_RELATED_VIEWS) > 8:
+        _RELATED_VIEWS.pop(next(iter(_RELATED_VIEWS)))
+    return view
+
+
+def related_factory(alias: str):
+    factory = _RELATED_FACTORIES.get(alias)
+    if factory is None and SimpleSettingFactory is not None:
+        def create(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
+            return _create_related_view(alias, context, resources_provider)
+
+        def bind(view, item=None, divider=False, list_adapter=None, list_view=None):
+            try:
+                found = _RELATED_VIEWS.get(int(view.hashCode()))
+                if found is not None:
+                    view.setText(_related_text(found[0]))
+            except Exception:
+                pass
+
+        factory = _make_factory(create, bind, is_clickable=False, is_shadow=True)
+        _RELATED_FACTORIES[alias] = factory
+    return factory
+
+
 def _pill_click(*_):
     action = _PILL.get("action")
     if callable(action) and _PILL.get("visible"):
@@ -7151,31 +7226,88 @@ def _traced_change(event: str, key, fn):
     return wrapper
 
 
+_LABEL_KEYS: Dict[str, str] = {}
+
+
+def label_string_key(label) -> str:
+    """Ключ строки интерфейса по её тексту на любом из языков: у кнопок нет ключа настройки, а ссылке нужно
+    имя, не зависящее от языка."""
+    if not _LABEL_KEYS:
+        for table in getattr(LocalizationManager, "STRINGS", {}).values():
+            if not isinstance(table, dict):
+                continue
+            for key, value in table.items():
+                if isinstance(value, str) and "{" not in value:
+                    _LABEL_KEYS.setdefault(value, key)
+    return _LABEL_KEYS.get(as_text(label), "")
+
+
 def Text(*args, **kwargs):
     label = kwargs.get("text")
     if kwargs.get("on_click") is not None:
         kwargs["on_click"] = _traced("tap", label, kwargs["on_click"])
     if kwargs.get("on_long_click") is not None:
         kwargs["on_long_click"] = _traced("long_tap", label, kwargs["on_long_click"])
-    return _SdkText(*args, **kwargs)
+    if "link_alias" not in kwargs and kwargs.get("create_sub_fragment") is None and label:
+        try:
+            alias = setting_link_alias(kwargs.get("key") or label_string_key(label))
+        except Exception:
+            alias = ""
+        if alias:
+            try:
+                return _SdkText(*args, link_alias=alias, **kwargs)
+            except TypeError:
+                pass
+    try:
+        return _SdkText(*args, **kwargs)
+    except TypeError:
+        if "link_alias" not in kwargs:
+            raise
+        kwargs.pop("link_alias", None)
+        return _SdkText(*args, **kwargs)
+
+
+def setting_link_alias(key) -> str:
+    """61.0.0: ссылка на параметр (t.me/exteraSettings?p=...&s=prefixfy_<ключ>) - из ключа настройки."""
+    text = re.sub(r"[^a-z0-9_]+", "_", as_text(key).lower()).strip("_")
+    text = re.sub(r"^prefixfy_+", "", text)
+    return "prefixfy_" + text if text else ""
+
+
+def _with_link(factory, args, kwargs):
+    """Параметр с ключом получает свою ссылку на настройку (как разделы главной страницы). SDK без ссылок -
+    без неё."""
+    if "link_alias" in kwargs:
+        try:
+            return factory(*args, **kwargs)
+        except TypeError:
+            kwargs.pop("link_alias", None)
+    if "link_alias" not in kwargs:
+        alias = setting_link_alias(kwargs.get("key"))
+        if alias:
+            try:
+                return factory(*args, link_alias=alias, **kwargs)
+            except TypeError:
+                pass
+    return factory(*args, **kwargs)
 
 
 def Switch(*args, **kwargs):
     if kwargs.get("on_change") is not None:
         kwargs["on_change"] = _traced_change("switch", kwargs.get("key"), kwargs["on_change"])
-    return _SdkSwitch(*args, **kwargs)
+    return _with_link(_SdkSwitch, args, kwargs)
 
 
 def Selector(*args, **kwargs):
     if kwargs.get("on_change") is not None:
         kwargs["on_change"] = _traced_change("select", kwargs.get("key"), kwargs["on_change"])
-    return _SdkSelector(*args, **kwargs)
+    return _with_link(_SdkSelector, args, kwargs)
 
 
 def Input(*args, **kwargs):
     if kwargs.get("on_change") is not None:
         kwargs["on_change"] = _traced_change("input", kwargs.get("key"), kwargs["on_change"])
-    return _SdkInput(*args, **kwargs)
+    return _with_link(_SdkInput, args, kwargs)
 
 
 FEATURE_FLAGS: Dict[str, bool] = {
@@ -13743,6 +13875,7 @@ class ConfigurationsManager:
                 self.plugin.log(f"Prefixfy configuration selector state failed: {exc}")
             settings.append(Selector(
                 key=selector_key,
+                link_alias="prefixfy_config_active",
                 text=tr("config_active"),
                 default=selector_index,
                 items=self.selector_display_items(),
@@ -22736,6 +22869,26 @@ class PrefixfyPlugin(BasePlugin):
                 rows += opener()
         return rows
 
+    def _related_items(self, alias: str) -> List[Any]:
+        """61.0.0: внизу страницы - блок текста «Ищете что-то другое?» и три связанных параметра с других страниц
+        ссылками цвета темы. Нажатие на ссылку открывает параметр по его ссылке на настройку."""
+        tr = self._tr
+        links = []
+        for label_key, link in RELATED_SETTINGS.get(alias, ()):
+            if link.startswith("backup") and not FEATURES.enabled("backup"):
+                continue
+            links.append((tr(label_key), f"https://t.me/exteraSettings?p={__id__}&s=prefixfy_{link}"))
+        if not links:
+            return []
+        _RELATED[alias] = (tr("related_title"), tuple(links))
+        factory = related_factory(alias) if Custom is not None else None
+        if factory is not None:
+            try:
+                return [Custom(factory=factory.instance.java)]
+            except Exception as exc:
+                self.log(f"Prefixfy related block is not available: {exc}")
+        return [Divider(text=tr("related_title") + "\n" + "\n".join(label for label, _ in links))]
+
     def _page_opener(self, builder, alias: str):
         ref = weakref.ref(self)
 
@@ -22761,7 +22914,10 @@ class PrefixfyPlugin(BasePlugin):
                     return [Divider(text=tr("page_locked"))]
             if alias in PAGES_OPEN_WHEN_BLOCKED:
                 run_on_ui_thread(lambda: self._mark_open_page(alias))
-            items = self._smooth_switches(list(builder() or []))
+            items = list(builder() or [])
+            if items and alias != "about":
+                items += self._related_items(alias)
+            items = self._smooth_switches(items)
             return items or [Divider(text=tr("page_empty"))]
         except Exception as exc:
             self.log(f"Prefixfy page {alias} failed: {exc}")
