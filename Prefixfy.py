@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.25_134"
+__build__ = "BETA-61.0.0_20261207.26_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6043,6 +6043,30 @@ def _header_icon(context, account, size: int):
 
 
 _TEXT_CARDS: Dict[str, str] = {}
+_TEXT_CARD_TITLES: Dict[str, str] = {}
+
+
+def _text_card_content(slot: str, provider=None):
+    """Текст плашки; если у плашки есть заголовок - он внутри неё, первой строкой, цветом темы и жирным."""
+    text = _TEXT_CARDS.get(slot, "")
+    title = _TEXT_CARD_TITLES.get(slot)
+    if not title:
+        return text
+    try:
+        builder = find_class("android.text.SpannableStringBuilder")()
+        builder.append(title)
+        end = builder.length()
+        flags = find_class("android.text.Spanned").SPAN_EXCLUSIVE_EXCLUSIVE
+        builder.setSpan(find_class("android.text.style.StyleSpan")(1), 0, end, flags)
+        builder.setSpan(find_class("android.text.style.ForegroundColorSpan")(
+            _theme_int(("key_windowBackgroundWhiteBlueHeader", "key_windowBackgroundWhiteBlueText4"), provider,
+                       0xFF3A8CCF)), 0, end, flags)
+        builder.setSpan(find_class("android.text.style.RelativeSizeSpan")(1.07), 0, end, flags)
+        builder.append("\n\n")
+        builder.append(text)
+        return builder
+    except Exception:
+        return title + "\n\n" + text
 _TEXT_CARD_VIEWS: "OrderedDict[int, Tuple[str, Any]]" = OrderedDict()
 _TEXT_CARD_FACTORIES: Dict[str, Any] = {}
 
@@ -6065,7 +6089,7 @@ def _text_card_factory(slot: str):
             view.setTextColor(_theme_int(("key_windowBackgroundWhiteBlackText",), resources_provider, 0xFF000000))
         except Exception:
             pass
-        view.setText(_TEXT_CARDS.get(slot, ""))
+        view.setText(_text_card_content(slot, resources_provider))
         _TEXT_CARD_VIEWS[int(view.hashCode())] = (slot, view)
         while len(_TEXT_CARD_VIEWS) > 4:
             _TEXT_CARD_VIEWS.popitem(last=False)
@@ -6074,7 +6098,7 @@ def _text_card_factory(slot: str):
     def bind(view, item=None, divider=None, adapter=None, list_view=None):
         try:
             found = _TEXT_CARD_VIEWS.get(int(view.hashCode()))
-            view.setText(_TEXT_CARDS.get(found[0] if found else slot, ""))
+            view.setText(_text_card_content(found[0] if found else slot))
         except Exception:
             pass
 
@@ -21354,6 +21378,25 @@ class PrefixfyPlugin(BasePlugin):
 
     _restart_pending = False
 
+    def _update_changelog_items(self) -> List[Any]:
+        """61.0.0: доступно обновление - его список изменений на главной странице, в плашке с заголовком внутри
+        (как «Что нового» в «О плагине»). Пока обновление скачано и ждёт перезапуска - тоже."""
+        remote = getattr(self, "remote", None)
+        if remote is None:
+            return []
+        try:
+            state = remote.ota_candidate()
+            if state is None:
+                return []
+            if not parse_version(__build__) or not own_build_key() < state_key(state):
+                return []
+            lines = changelog_for_language(state.get("changelog"), self.localization.language())
+        except Exception as exc:
+            self.log(f"Prefixfy update changelog failed: {exc}")
+            return []
+        return [Divider(), self._text_card("update_changelog", self._changelog_with_footer(lines),
+                                           title=self._tr("ota_dl_changelog"))]
+
     def _pill_check(self, *_):
         trace_action("tap", item="pill_check")
         self._run_check()
@@ -21696,16 +21739,6 @@ class PrefixfyPlugin(BasePlugin):
         value = f"{size / 1048576:.2f} {tr('ota_unit_mb')}" if size >= 1048576 else f"{max(1, round(size / 1024))} {tr('ota_unit_kb')}"
         return value.replace(".", ",") if self.localization.language() in ("ru", "fr") else value
 
-    def _ota_changelog_text(self, state) -> str:
-        """«Что нового» только для действительно более новой версии (та же проверка, что в mismatch_reason).
-        Для переустановки текущей или изменённой сборки блока нет. Ошибка здесь не должна ломать окно обновления."""
-        try:
-            if not parse_version(__build__) or not own_build_key() < state_key(state):
-                return ""
-            return self._changelog_block(state.get("changelog"))
-        except Exception:
-            return ""
-
     def _changelog_block(self, changelog) -> str:
         """Блок «Что нового» с пунктами на языке плагина, либо с пометкой, что разработчик ничего не указал."""
         lines = changelog_for_language(changelog, self.localization.language())
@@ -21738,8 +21771,7 @@ class PrefixfyPlugin(BasePlugin):
             f"{tr('ota_dl_size')}: {self._ota_size_text(state.get('size'))}",
             self._channel_line(state.get("label") or format_version(parts)),
         ]
-        notes = self._ota_changelog_text(state)
-        return "\n".join(lines) + ("\n\n" + notes if notes else "") + "\n\n" + tr("ota_dl_warning")
+        return "\n".join(lines) + "\n\n" + tr("ota_dl_warning")
 
     def _show_ota_download_dialog(self, *_):
         """60.6.0: окно со сведениями об обновлении перед «Скачать и установить» на кнопке обновлений. После
@@ -22656,6 +22688,7 @@ class PrefixfyPlugin(BasePlugin):
         items = self._header_items()
         if self.remote.blacklisted():
             return items + self._footer_items(blacklisted=True)
+        items += self._update_changelog_items()
         if blocked:
             rows: List[Any] = []
             if FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed():
@@ -22893,16 +22926,18 @@ class PrefixfyPlugin(BasePlugin):
         items += [Divider(), wipe]
         return items
 
-    def _text_card(self, slot: str, text: str):
-        """Многострочный текст в плашке; без поддержки своих видов в SDK - обычная подпись под блоком."""
+    def _text_card(self, slot: str, text: str, title: str = ""):
+        """Многострочный текст в плашке; без поддержки своих видов в SDK - обычная подпись под блоком.
+        61.0.0: title - заголовок внутри плашки (а не отдельной строкой над ней)."""
         _TEXT_CARDS[slot] = text
+        _TEXT_CARD_TITLES[slot] = title
         factory = _text_card_factory(slot) if Custom is not None else None
         if factory is not None:
             try:
                 return Custom(factory=factory.instance.java)
             except Exception as exc:
                 self.log(f"Prefixfy text card is not available: {exc}")
-        return Divider(text=text)
+        return Divider(text=(title + "\n\n" + text) if title else text)
 
     def _status_reason(self, status_key: str) -> str:
         """Причина непройденной проверки: суть из строки статуса и пояснение, что с этим делать."""
