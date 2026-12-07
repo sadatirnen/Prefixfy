@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-60.7.0"
-__build__ = "RELEASE-60.7.0_20261207.2_134"
+__version__ = "RELEASE-61.0.0"
+__build__ = "RELEASE-61.0.0_20261208.1_135"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -265,6 +265,10 @@ WIPE_BACKUP_DIR = "Prefixfy_wipe_backup"
 WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
+PAGES_OPEN_WHEN_BLOCKED = ("about", "debug")
+SWITCH_SETTLE_SEC = 0.4
+UPDATE_FAILED_SHOW_SEC = 2.0
+SWITCH_SETTLE_MS = 320
 CHANNEL_BETA_WAIT_SEC = 15.0
 PAGES_CLOSE_STEP_MS = 120
 PAGES_CLOSE_TRIES = 10
@@ -482,6 +486,8 @@ class LocalizationManager:
             "header_status_denied": "Доступ запрещён",
             "header_status_pending": "Проверка…",
             "header_status_checking": "Выполняется проверка…",
+            "header_status_update_failed": "Не удалось обновить",
+            "header_status_wiping": "Сбрасываю настройки…",
             "header_status_downloading": "Загрузка и установка…",
             "header_status_soft": "Не удалось проверить",
             "page_locked": "Раздел сейчас недоступен. Вернитесь на главную страницу настроек.",
@@ -636,6 +642,8 @@ class LocalizationManager:
             "backup_encrypt": "Шифровать паролем",
             "backup_encrypt_subtext": "Копии шифруются заданным паролем. Пароль хранится на устройстве в зашифрованном виде и нужен при импорте копии.",
             "backup_password_change": "Сменить пароль",
+            "backup_once_password_title": "Пароль для этой копии",
+            "backup_once_password_message": "Задайте пароль, чтобы зашифровать копию. Оставьте поле пустым — копия будет без пароля. Запомните пароль: без него копию не открыть.",
             "backup_password_missing": "Пароль недоступен (например, после сброса данных) — задайте его заново, иначе копии не отправляются.",
             "backup_password_title": "Пароль для резервных копий",
             "backup_password_message": "Им будут зашифрованы все автоматические копии. Запомните его: без пароля копию не открыть, а восстановить его нельзя.",
@@ -1067,6 +1075,8 @@ class LocalizationManager:
             "header_status_denied": "Access denied",
             "header_status_pending": "Checking…",
             "header_status_checking": "Checking for updates…",
+            "header_status_update_failed": "Update failed",
+            "header_status_wiping": "Resetting settings…",
             "header_status_downloading": "Downloading and installing…",
             "header_status_soft": "Couldn’t check",
             "page_locked": "This section isn’t available right now. Go back to the main settings page.",
@@ -1221,6 +1231,8 @@ class LocalizationManager:
             "backup_encrypt": "Encrypt with password",
             "backup_encrypt_subtext": "Backups are encrypted with your password. It is stored encrypted on this device and is needed to import a backup.",
             "backup_password_change": "Change password",
+            "backup_once_password_title": "Password for this backup",
+            "backup_once_password_message": "Set a password to encrypt the backup. Leave the field empty for a backup without a password. Remember it: the backup can't be opened without it.",
             "backup_password_missing": "Password unavailable (e.g. after a data reset) — set it again, otherwise backups are not sent.",
             "backup_password_title": "Backup password",
             "backup_password_message": "All automatic backups will be encrypted with it. Remember it: a backup can't be opened without it, and it can't be recovered.",
@@ -1652,6 +1664,8 @@ class LocalizationManager:
             "header_status_denied": "アクセスが拒否されました",
             "header_status_pending": "チェック中…",
             "header_status_checking": "確認を実行中…",
+            "header_status_update_failed": "アップデートに失敗しました",
+            "header_status_wiping": "設定をリセットしています…",
             "header_status_downloading": "ダウンロードとインストール中…",
             "header_status_soft": "チェックできませんでした",
             "page_locked": "このセクションは現在利用できません。設定のメインページに戻ってください。",
@@ -1806,6 +1820,8 @@ class LocalizationManager:
             "backup_encrypt": "パスワードで暗号化",
             "backup_encrypt_subtext": "バックアップはパスワードで暗号化されます。パスワードは端末に暗号化して保存され、インポート時に必要です。",
             "backup_password_change": "パスワードを変更",
+            "backup_once_password_title": "このバックアップのパスワード",
+            "backup_once_password_message": "バックアップを暗号化するにはパスワードを設定します。空欄のままにするとパスワードなしで作成されます。忘れるとバックアップを開けません。",
             "backup_password_missing": "パスワードを利用できません（データのリセット後など）。もう一度設定しないとバックアップは送信されません。",
             "backup_password_title": "バックアップのパスワード",
             "backup_password_message": "自動バックアップはすべてこのパスワードで暗号化されます。忘れるとバックアップを開けず、復元もできません。",
@@ -2237,6 +2253,8 @@ class LocalizationManager:
             "header_status_denied": "접근이 거부되었습니다",
             "header_status_pending": "확인 중…",
             "header_status_checking": "확인을 진행하는 중…",
+            "header_status_update_failed": "업데이트하지 못했습니다",
+            "header_status_wiping": "설정을 초기화하는 중…",
             "header_status_downloading": "다운로드 및 설치 중…",
             "header_status_soft": "확인하지 못했습니다",
             "page_locked": "지금은 이 섹션을 사용할 수 없습니다. 설정의 메인 페이지로 돌아가세요.",
@@ -2391,6 +2409,8 @@ class LocalizationManager:
             "backup_encrypt": "비밀번호로 암호화",
             "backup_encrypt_subtext": "백업은 비밀번호로 암호화됩니다. 비밀번호는 기기에 암호화되어 저장되며 백업을 가져올 때 필요합니다.",
             "backup_password_change": "비밀번호 변경",
+            "backup_once_password_title": "이 백업의 비밀번호",
+            "backup_once_password_message": "백업을 암호화하려면 비밀번호를 설정하세요. 비워 두면 비밀번호 없이 만들어집니다. 비밀번호를 잊으면 백업을 열 수 없습니다.",
             "backup_password_missing": "비밀번호를 사용할 수 없습니다(예: 데이터 초기화 후). 다시 설정하지 않으면 백업이 전송되지 않습니다.",
             "backup_password_title": "백업 비밀번호",
             "backup_password_message": "모든 자동 백업이 이 비밀번호로 암호화됩니다. 잊으면 백업을 열 수 없고 복구할 수도 없습니다.",
@@ -2822,6 +2842,8 @@ class LocalizationManager:
             "header_status_denied": "Accès refusé",
             "header_status_pending": "Vérification…",
             "header_status_checking": "Vérification en cours…",
+            "header_status_update_failed": "Échec de la mise à jour",
+            "header_status_wiping": "Réinitialisation des paramètres…",
             "header_status_downloading": "Téléchargement et installation…",
             "header_status_soft": "Vérification impossible",
             "page_locked": "Cette section n’est pas disponible pour le moment. Revenez à la page principale des réglages.",
@@ -2976,6 +2998,8 @@ class LocalizationManager:
             "backup_encrypt": "Chiffrer avec un mot de passe",
             "backup_encrypt_subtext": "Les sauvegardes sont chiffrées avec votre mot de passe. Il est stocké chiffré sur l’appareil et sert à importer une sauvegarde.",
             "backup_password_change": "Changer le mot de passe",
+            "backup_once_password_title": "Mot de passe de cette sauvegarde",
+            "backup_once_password_message": "Définissez un mot de passe pour chiffrer la sauvegarde. Laissez le champ vide pour une sauvegarde sans mot de passe. Retenez-le : sans lui, la sauvegarde ne peut pas être ouverte.",
             "backup_password_missing": "Mot de passe indisponible (par ex. après une réinitialisation) — redéfinissez-le, sinon les sauvegardes ne sont pas envoyées.",
             "backup_password_title": "Mot de passe des sauvegardes",
             "backup_password_message": "Toutes les sauvegardes automatiques seront chiffrées avec. Retenez-le : sans lui, impossible d’ouvrir une sauvegarde, et il ne peut pas être récupéré.",
@@ -6019,6 +6043,30 @@ def _header_icon(context, account, size: int):
 
 
 _TEXT_CARDS: Dict[str, str] = {}
+_TEXT_CARD_TITLES: Dict[str, str] = {}
+
+
+def _text_card_content(slot: str, provider=None):
+    """Текст плашки; если у плашки есть заголовок - он внутри неё, первой строкой, цветом темы и жирным."""
+    text = _TEXT_CARDS.get(slot, "")
+    title = _TEXT_CARD_TITLES.get(slot)
+    if not title:
+        return text
+    try:
+        builder = find_class("android.text.SpannableStringBuilder")()
+        builder.append(title)
+        end = builder.length()
+        flags = find_class("android.text.Spanned").SPAN_EXCLUSIVE_EXCLUSIVE
+        builder.setSpan(find_class("android.text.style.StyleSpan")(1), 0, end, flags)
+        builder.setSpan(find_class("android.text.style.ForegroundColorSpan")(
+            _theme_int(("key_windowBackgroundWhiteBlueHeader", "key_windowBackgroundWhiteBlueText4"), provider,
+                       0xFF3A8CCF)), 0, end, flags)
+        builder.setSpan(find_class("android.text.style.RelativeSizeSpan")(1.07), 0, end, flags)
+        builder.append("\n\n")
+        builder.append(text)
+        return builder
+    except Exception:
+        return title + "\n\n" + text
 _TEXT_CARD_VIEWS: "OrderedDict[int, Tuple[str, Any]]" = OrderedDict()
 _TEXT_CARD_FACTORIES: Dict[str, Any] = {}
 
@@ -6041,7 +6089,7 @@ def _text_card_factory(slot: str):
             view.setTextColor(_theme_int(("key_windowBackgroundWhiteBlackText",), resources_provider, 0xFF000000))
         except Exception:
             pass
-        view.setText(_TEXT_CARDS.get(slot, ""))
+        view.setText(_text_card_content(slot, resources_provider))
         _TEXT_CARD_VIEWS[int(view.hashCode())] = (slot, view)
         while len(_TEXT_CARD_VIEWS) > 4:
             _TEXT_CARD_VIEWS.popitem(last=False)
@@ -6050,7 +6098,7 @@ def _text_card_factory(slot: str):
     def bind(view, item=None, divider=None, adapter=None, list_view=None):
         try:
             found = _TEXT_CARD_VIEWS.get(int(view.hashCode()))
-            view.setText(_TEXT_CARDS.get(found[0] if found else slot, ""))
+            view.setText(_text_card_content(found[0] if found else slot))
         except Exception:
             pass
 
@@ -6236,6 +6284,35 @@ def _header_background(context, root, list_view, provider):
     root.addView(fade, 1, fade_params)
     _header_fit_image(root, image, pad, fade)
     return mode
+
+
+RELEASE_MONTHS = {
+    "ru": ("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
+           "ноября", "декабря"),
+    "en": ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+           "November", "December"),
+    "fr": ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+           "novembre", "décembre"),
+}
+
+
+def format_release_date(raw: str, language: str) -> str:
+    """61.0.0: дата выпуска из номера сборки (20261207) по-человечески: «7 декабря 2026 г.», «December 7, 2026»,
+    «2026年12月7日», «2026년 12월 7일», «7 décembre 2026». Не дата - как есть."""
+    try:
+        moment = datetime.strptime(as_text(raw), "%Y%m%d")
+    except ValueError:
+        return as_text(raw)
+    day, month, year = moment.day, moment.month, moment.year
+    if language == "ru":
+        return f"{day} {RELEASE_MONTHS['ru'][month - 1]} {year} г."
+    if language == "ja":
+        return f"{year}年{month}月{day}日"
+    if language == "ko":
+        return f"{year}년 {month}월 {day}일"
+    if language == "fr":
+        return f"{day} {RELEASE_MONTHS['fr'][month - 1]} {year}"
+    return f"{RELEASE_MONTHS['en'][month - 1]} {day}, {year}"
 
 
 def default_config_names() -> frozenset:
@@ -6592,7 +6669,6 @@ PILL_SPACER_DP = 120
 PILL_SCROLL_SLOP_DP = 6
 PILL_KEEP = 3
 PILL_TAG = "prefixfy_update_button"
-PILL_SPACER_TAG = "prefixfy_update_spacer"
 PILL_HIDE_DELAY_MS = 160
 
 
@@ -6720,83 +6796,38 @@ def _pill_show(entry):
         run_on_ui_thread(gone, 220)
 
 
-def _pill_covering(list_view) -> bool:
-    """Под кнопкой сейчас есть содержимое списка (кроме пустого места под ней и теней между разделами)."""
-    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
-    parent = list_view.getParent()
-    height = int(parent.getHeight())
-    if height <= 0:
-        return False
-    bottom = height - dp(PILL_BOTTOM_DP) - int(list_view.getTop())
-    top = bottom - dp(PILL_HEIGHT_DP)
-    for index in range(int(list_view.getChildCount())):
-        child = list_view.getChildAt(index)
-        if child is None or child.getVisibility() != 0:
-            continue
-        if as_text(child.getTag()) == PILL_SPACER_TAG:
-            continue
-        if "shadow" in as_text(child.getClass().getSimpleName()).lower():
-            continue
-        if int(child.getBottom()) > top and int(child.getTop()) < bottom:
-            return True
-    return False
-
-
 def _pill_watch_scroll(entry, list_view):
-    """Если под кнопкой содержимое списка, она скрыта. Прокрутка вверх возвращает её, прокрутка вниз снова
-    прячет, пока под ней что-то есть. Когда под кнопкой только пустое место в конце списка, она видна."""
+    """Прокрутка вниз прячет кнопку, вверх - возвращает. Если список целиком помещается на экране - не прячется."""
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     slop = dp(PILL_SCROLL_SLOP_DP)
     from java import dynamic_proxy
-    scroll_class = find_class("android.view.View$OnScrollChangeListener")
-    layout_class = find_class("android.view.ViewTreeObserver$OnGlobalLayoutListener")
+    listener_class = find_class("android.view.View$OnScrollChangeListener")
 
-    def update(direction=None):
-        covering = _pill_covering(list_view)
-        if direction == "up":
-            entry["revealed"] = True
-        elif direction == "down":
-            entry["revealed"] = False
-        away = covering and not entry.get("revealed", False)
-        if away != entry.get("scrolled_away", False):
-            entry["scrolled_away"] = away
-            _pill_show(entry)
-
-    class _Scroll(dynamic_proxy(scroll_class)):
+    class _Scroll(dynamic_proxy(listener_class)):
         def onScrollChange(self, view, x, y, old_x, old_y):
             try:
                 offset = int(list_view.computeVerticalScrollOffset())
+                scrollable = int(list_view.computeVerticalScrollRange()) > int(list_view.computeVerticalScrollExtent())
                 last = entry.get("offset", offset)
-                direction = None
-                if offset - last > slop:
-                    direction = "down"
+                away = entry.get("scrolled_away", False)
+                if not scrollable or offset <= 0:
+                    away = False
+                elif offset - last > slop:
+                    away = True
                 elif last - offset > slop:
-                    direction = "up"
-                if direction is not None:
-                    entry["offset"] = offset
-                update(direction)
+                    away = False
+                else:
+                    return
+                entry["offset"] = offset
+                if away != entry.get("scrolled_away", False):
+                    entry["scrolled_away"] = away
+                    _pill_show(entry)
             except Exception:
                 pass
 
-    class _Layout(dynamic_proxy(layout_class)):
-        def onGlobalLayout(self):
-            try:
-                update()
-            except Exception:
-                pass
-
-    watcher, layout = _Scroll(), _Layout()
+    watcher = _Scroll()
     list_view.setOnScrollChangeListener(watcher)
-    try:
-        old = entry.get("layout")
-        if old is not None and entry.get("layout_view") is not None:
-            entry["layout_view"].getViewTreeObserver().removeOnGlobalLayoutListener(old)
-    except Exception:
-        pass
-    list_view.getViewTreeObserver().addOnGlobalLayoutListener(layout)
-    entry["scroll"], entry["layout"], entry["layout_view"] = watcher, layout, list_view
-    entry["revealed"] = False
-    run_on_ui_thread(lambda: update(), 60)
+    entry["scroll"], entry["layout_view"] = watcher, list_view
 
 
 def _pill_release(entry):
@@ -6814,6 +6845,23 @@ def _pill_release(entry):
     except Exception:
         pass
     entry.clear()
+
+
+def _pill_owner(entry):
+    """Экран (фрагмент) главной страницы, на которой кнопка: верхний экран, чей вид содержит контейнер кнопки."""
+    if entry.get("fragment") is not None:
+        return
+    try:
+        top = get_last_fragment()
+        view = top.getFragmentView() if top is not None else None
+        node = entry.get("parent")
+        while node is not None and view is not None:
+            if node.equals(view):
+                entry["fragment"] = top
+                return
+            node = node.getParent()
+    except Exception:
+        pass
 
 
 def _pill_attach(list_view, provider):
@@ -6871,6 +6919,7 @@ def _pill_attach(list_view, provider):
         while len(_PILL["overlays"]) > PILL_KEEP:
             _, old = _PILL["overlays"].popitem(last=False)
             _pill_release(old)
+    _pill_owner(entry)
     _pill_show(entry)
     return True
 
@@ -6881,10 +6930,6 @@ def _create_pill_view(context, list_view=None, current_account=None, class_guid=
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     spacer = find_class("android.widget.FrameLayout")(context)
     spacer.setMinimumHeight(dp(PILL_SPACER_DP))
-    try:
-        spacer.setTag(PILL_SPACER_TAG)
-    except Exception:
-        pass
     try:
         _pill_attach(list_view, resources_provider)
     except Exception:
@@ -7080,31 +7125,88 @@ def _traced_change(event: str, key, fn):
     return wrapper
 
 
+_LABEL_KEYS: Dict[str, str] = {}
+
+
+def label_string_key(label) -> str:
+    """Ключ строки интерфейса по её тексту на любом из языков: у кнопок нет ключа настройки, а ссылке нужно
+    имя, не зависящее от языка."""
+    if not _LABEL_KEYS:
+        for table in getattr(LocalizationManager, "STRINGS", {}).values():
+            if not isinstance(table, dict):
+                continue
+            for key, value in table.items():
+                if isinstance(value, str) and "{" not in value:
+                    _LABEL_KEYS.setdefault(value, key)
+    return _LABEL_KEYS.get(as_text(label), "")
+
+
 def Text(*args, **kwargs):
     label = kwargs.get("text")
     if kwargs.get("on_click") is not None:
         kwargs["on_click"] = _traced("tap", label, kwargs["on_click"])
     if kwargs.get("on_long_click") is not None:
         kwargs["on_long_click"] = _traced("long_tap", label, kwargs["on_long_click"])
-    return _SdkText(*args, **kwargs)
+    if "link_alias" not in kwargs and kwargs.get("create_sub_fragment") is None and label:
+        try:
+            alias = setting_link_alias(kwargs.get("key") or label_string_key(label))
+        except Exception:
+            alias = ""
+        if alias:
+            try:
+                return _SdkText(*args, link_alias=alias, **kwargs)
+            except TypeError:
+                pass
+    try:
+        return _SdkText(*args, **kwargs)
+    except TypeError:
+        if "link_alias" not in kwargs:
+            raise
+        kwargs.pop("link_alias", None)
+        return _SdkText(*args, **kwargs)
+
+
+def setting_link_alias(key) -> str:
+    """61.0.0: ссылка на параметр (t.me/exteraSettings?p=...&s=prefixfy_<ключ>) - из ключа настройки."""
+    text = re.sub(r"[^a-z0-9_]+", "_", as_text(key).lower()).strip("_")
+    text = re.sub(r"^prefixfy_+", "", text)
+    return "prefixfy_" + text if text else ""
+
+
+def _with_link(factory, args, kwargs):
+    """Параметр с ключом получает свою ссылку на настройку (как разделы главной страницы). SDK без ссылок -
+    без неё."""
+    if "link_alias" in kwargs:
+        try:
+            return factory(*args, **kwargs)
+        except TypeError:
+            kwargs.pop("link_alias", None)
+    if "link_alias" not in kwargs:
+        alias = setting_link_alias(kwargs.get("key"))
+        if alias:
+            try:
+                return factory(*args, link_alias=alias, **kwargs)
+            except TypeError:
+                pass
+    return factory(*args, **kwargs)
 
 
 def Switch(*args, **kwargs):
     if kwargs.get("on_change") is not None:
         kwargs["on_change"] = _traced_change("switch", kwargs.get("key"), kwargs["on_change"])
-    return _SdkSwitch(*args, **kwargs)
+    return _with_link(_SdkSwitch, args, kwargs)
 
 
 def Selector(*args, **kwargs):
     if kwargs.get("on_change") is not None:
         kwargs["on_change"] = _traced_change("select", kwargs.get("key"), kwargs["on_change"])
-    return _SdkSelector(*args, **kwargs)
+    return _with_link(_SdkSelector, args, kwargs)
 
 
 def Input(*args, **kwargs):
     if kwargs.get("on_change") is not None:
         kwargs["on_change"] = _traced_change("input", kwargs.get("key"), kwargs["on_change"])
-    return _SdkInput(*args, **kwargs)
+    return _with_link(_SdkInput, args, kwargs)
 
 
 FEATURE_FLAGS: Dict[str, bool] = {
@@ -7784,7 +7886,9 @@ class PrefixfySettings:
                 self._pending[key] = value
                 self._pending_reload = self._pending_reload or bool(reload_settings)
         if not batching:
-            self.plugin.set_setting(key, value, reload_settings=reload_settings)
+            self.plugin.set_setting(key, value, reload_settings=False)
+            if reload_settings:
+                self.plugin.reload_settings_ui()
         self.plugin.handle_setting_changed(key)
 
     @contextmanager
@@ -13670,6 +13774,7 @@ class ConfigurationsManager:
                 self.plugin.log(f"Prefixfy configuration selector state failed: {exc}")
             settings.append(Selector(
                 key=selector_key,
+                link_alias="prefixfy_config_active",
                 text=tr("config_active"),
                 default=selector_index,
                 items=self.selector_display_items(),
@@ -16963,6 +17068,10 @@ class RemoteControl:
             self.plugin.log(f"Prefixfy OTA notice failed: {exc}")
 
     def _announce(self):
+        try:
+            self.plugin._update_found_check()
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy update found check failed: {exc}")
         if self.blocked():
             self._soft_notified = False
             if self._notified:
@@ -18838,6 +18947,11 @@ class PrefixfyPlugin(BasePlugin):
 
     def _toast(self, key, fragment=None, **kwargs):
         trace_action("toast", key=key)
+        if key == "ota_failed":
+            try:
+                self._note_update_failed()
+            except Exception as exc:
+                self.log(f"Prefixfy update failure status failed: {exc}")
         text = self._tr(key, **kwargs)
         stop = self.stop_event
         if stop is not None and stop.is_set():
@@ -18852,7 +18966,34 @@ class PrefixfyPlugin(BasePlugin):
 
         run_on_ui_thread(show)
 
+    _switch_at = 0.0
+
+    def _smooth_switches(self, items: List[Any]) -> List[Any]:
+        """61.0.0: перерисовка страницы сразу после нажатия на переключатель обрывала его анимацию - он
+        переключался рывками. Нажатие запоминается, и перерисовка ждёт, пока анимация переключателя закончится."""
+        for item in items or []:
+            try:
+                if type(item).__name__ != "Switch":
+                    continue
+                handler = getattr(item, "on_change", None)
+                if not callable(handler) or getattr(handler, "_prefixfy_smooth", False):
+                    continue
+
+                def smooth(*args, _handler=handler, **kwargs):
+                    self._switch_at = time.monotonic()
+                    return _handler(*args, **kwargs)
+
+                smooth._prefixfy_smooth = True
+                if getattr(handler, "_prefixfy_guarded", False):
+                    smooth._prefixfy_guarded = True
+                item.on_change = smooth
+            except Exception:
+                continue
+        return items
+
     def reload_settings_ui(self, delay_ms: int = 0):
+        if delay_ms <= 0 and time.monotonic() - self._switch_at < SWITCH_SETTLE_SEC:
+            delay_ms = SWITCH_SETTLE_MS
         if delay_ms <= 0:
             self._reload_settings_now()
             return
@@ -18925,6 +19066,82 @@ class PrefixfyPlugin(BasePlugin):
                 adapter.update(False)
         except Exception as exc:
             self.log(f"Prefixfy page refresh failed: {exc}")
+
+    _candidate_seen = None
+    _open_pages: "OrderedDict[int, Tuple[Any, str]]" = None
+
+    def _mark_open_page(self, alias: str):
+        """Запомнить экран страницы, которая остаётся доступной при обязательном обновлении («О плагине», «Отладка»)."""
+        try:
+            top = get_last_fragment()
+            if top is None:
+                return
+            if self._open_pages is None:
+                self._open_pages = OrderedDict()
+            self._open_pages[int(top.hashCode())] = (top, alias)
+            while len(self._open_pages) > 8:
+                self._open_pages.popitem(last=False)
+        except Exception:
+            pass
+
+    def _page_stays_open(self, fragment) -> bool:
+        found = (self._open_pages or {}).get(int(fragment.hashCode()))
+        if found is None or not found[0].equals(fragment):
+            return False
+        if found[1] == "debug":
+            remote = getattr(self, "remote", None)
+            return not (remote is not None and remote.blacklisted())
+        return True
+
+    def _update_found_check(self):
+        """61.0.0: найдено новое обязательное обновление - подстраницы, которые из-за него станут недоступны,
+        закрываются до главной страницы, где видны статус и кнопка «Скачать и установить». «О плагине» и «Отладка»
+        остаются (они доступны и при обновлении). Срабатывает один раз на каждую новую найденную версию."""
+        remote = getattr(self, "remote", None)
+        if remote is None:
+            return
+        state = remote.ota_candidate()
+        label = as_text(remote.latest_version_of(state)) if state is not None else None
+        previous, self._candidate_seen = self._candidate_seen, label
+        if not label or label == previous:
+            return
+        if self._setup_busy or self._setup_stage() < SETUP_DONE:
+            return
+        if not remote.blocked():
+            return
+        trace_action("update_found", version=label)
+        run_on_ui_thread(lambda: self._close_to_main(PAGES_CLOSE_MAX))
+
+    def _close_to_main(self, budget: int):
+        """Закрывать верхние страницы настроек плагина, пока сверху не окажется главная страница Prefixfy
+        (экран, на котором висит кнопка обновлений). Главная должна быть ещё открыта (в стеке) - иначе ничего."""
+        if budget <= 0:
+            return
+        main = None
+        for entry in reversed(list(_PILL["overlays"].values())):
+            if entry.get("fragment") is not None:
+                main = entry["fragment"]
+                break
+        if main is None:
+            return
+        try:
+            if main.getParentLayout() is None:
+                return
+            try:
+                if main.isFinishing() or main.isRemovingFromStack():
+                    return
+            except Exception:
+                pass
+            top = get_last_fragment()
+            if top is None or top.equals(main) or "plugin" not in as_text(top.getClass().getName()).lower():
+                return
+            if self._page_stays_open(top):
+                return
+            top.finishFragment()
+            trace_action("close_pages", reason="update_found", closed=1)
+            run_on_ui_thread(lambda: self._close_to_main(budget - 1), PAGES_CLOSE_STEP_MS * 3)
+        except Exception as exc:
+            self.log(f"Prefixfy close to main page failed: {exc}")
 
     def _close_plugin_pages(self, keep_main: bool, wait: bool = False):
         """60.5.0: закрыть открытые страницы настроек Prefixfy. keep_main=True - со страницы отладки вернуться на
@@ -19066,8 +19283,9 @@ class PrefixfyPlugin(BasePlugin):
         return self._show_builder(builder, guard if on_cancel else None)
 
     def show_password_dialog(self, title, message, on_password, *, confirm: bool, positive=None, fragment=None,
-                             on_cancel=None) -> bool:
-        """53.0.0: ввод пароля (скрытый текст). confirm=True - второе поле «Повторите пароль»."""
+                             on_cancel=None, allow_empty: bool = False) -> bool:
+        """53.0.0: ввод пароля (скрытый текст). confirm=True - второе поле «Повторите пароль».
+        61.0.0: allow_empty=True - пустое поле допустимо и значит «без пароля» (on_password получает "")."""
         activity = self._dialog_activity(fragment)
         if not activity:
             return False
@@ -19091,6 +19309,14 @@ class PrefixfyPlugin(BasePlugin):
 
         def ok(bld, which):
             password = fields[0].getText().toString()
+            if allow_empty and not password:
+                if confirm and fields[1].getText().toString():
+                    fields[1].setError(self._tr("password_mismatch"))
+                    return
+                guard.mark()
+                bld.dismiss()
+                on_password("")
+                return
             if not PASSWORD_MIN_LENGTH <= len(password) <= PASSWORD_MAX_LENGTH:
                 fields[0].setError(self._tr("password_length", min=PASSWORD_MIN_LENGTH, max=PASSWORD_MAX_LENGTH))
                 return
@@ -20560,13 +20786,21 @@ class PrefixfyPlugin(BasePlugin):
                 self._toast("backup_parts_none")
                 return False
             states_picked = tuple(key for key in picked if key in BACKUP_STATE_PARTS)
-            self._later(lambda: self._backup_manual_destination(selected, parts, states_picked))
+            self._later(lambda: self._backup_manual_password(selected, parts, states_picked))
             return True
 
         self.show_checklist(self._tr("backup_parts"), rows, chosen, message=self._tr("backup_parts_hint"),
                             positive=self._tr("action_next"))
 
-    def _backup_manual_destination(self, selected, components, states):
+    def _backup_manual_password(self, selected, components, states):
+        """61.0.0: пароль для этой копии. Пусто - копия без пароля."""
+        def chosen(password):
+            self._later(lambda: self._backup_manual_destination(selected, components, states, password))
+
+        self.show_password_dialog(self._tr("backup_once_password_title"), self._tr("backup_once_password_message"),
+                                  chosen, confirm=True, positive=self._tr("action_next"), allow_empty=True)
+
+    def _backup_manual_destination(self, selected, components, states, password=None):
         activity = self._dialog_activity(None)
         if not activity:
             return
@@ -20577,7 +20811,7 @@ class PrefixfyPlugin(BasePlugin):
         options.append(("device", tr("config_export_to_device")))
         builder = AlertDialogBuilder(activity)
         builder.set_title(tr("backup_manual_title"))
-        content = (selected, components, states)
+        content = (selected, components, states, password)
 
         def chosen(bld, which):
             bld.dismiss()
@@ -20602,15 +20836,11 @@ class PrefixfyPlugin(BasePlugin):
         builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
         self._show_builder(builder)
 
-    def _backup_manual_run(self, target, selected=None, components=None, states=None):
-        """target: (аккаунт, чат) для отправки или None - сохранить в память устройства. Без выбора - всё."""
+    def _backup_manual_run(self, target, selected=None, components=None, states=None, password=None):
+        """target: (аккаунт, чат) для отправки или None - сохранить в память устройства. Без выбора - всё.
+        61.0.0: password - пароль, заданный для этой копии (пусто/None - без пароля)."""
         backup = self.backup
-        password = None
-        if backup.encrypted():
-            password = backup.password()
-            if not password:
-                self._toast("backup_err_password")
-                return
+        password = password or None
         if not backup._busy.acquire(blocking=False):
             self._toast("backup_busy")
             return
@@ -21098,6 +21328,25 @@ class PrefixfyPlugin(BasePlugin):
 
     _restart_pending = False
 
+    def _update_changelog_items(self) -> List[Any]:
+        """61.0.0: доступно обновление - его список изменений на главной странице, в плашке с заголовком внутри
+        (как «Что нового» в «О плагине»). Пока обновление скачано и ждёт перезапуска - тоже."""
+        remote = getattr(self, "remote", None)
+        if remote is None:
+            return []
+        try:
+            state = remote.ota_candidate()
+            if state is None:
+                return []
+            if not parse_version(__build__) or not own_build_key() < state_key(state):
+                return []
+            lines = changelog_for_language(state.get("changelog"), self.localization.language())
+        except Exception as exc:
+            self.log(f"Prefixfy update changelog failed: {exc}")
+            return []
+        return [Divider(), self._text_card("update_changelog", self._changelog_with_footer(lines),
+                                           title=self._tr("ota_dl_changelog"))]
+
     def _pill_check(self, *_):
         trace_action("tap", item="pill_check")
         self._run_check()
@@ -21153,7 +21402,16 @@ class PrefixfyPlugin(BasePlugin):
         tr = self._tr
         if not opt_out and self._wipe_backup_available():
             def confirmed(_selected, backup):
-                self._start_wipe(False, backup=bool(backup))
+                if not backup:
+                    self._start_wipe(False)
+                    return True
+
+                def with_password(password):
+                    self._start_wipe(False, backup=True, backup_password=password or None)
+
+                self._later(lambda: self.show_password_dialog(
+                    self._tr("backup_once_password_title"), self._tr("backup_once_password_message"), with_password,
+                    confirm=True, positive=self._tr("wipe_confirm_btn"), allow_empty=True))
                 return True
 
             self.show_checklist(
@@ -21235,16 +21493,11 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy wipe backup availability check failed: {exc}")
             return False
 
-    def _wipe_backup_to_saved(self) -> bool:
+    def _wipe_backup_to_saved(self, password=None) -> bool:
         """60.3.0: полная копия (все конфигурации, все части) в «Избранное» текущего аккаунта перед сбросом.
         Файл лежит вне папок, которые стирает сброс, чтобы Telegram успел его отправить. False - копия не создана."""
         backup = self.backup
-        password = None
-        if backup.encrypted():
-            password = backup.password()
-            if not password:
-                self.log("Prefixfy wipe backup: the backup password is not available")
-                return False
+        password = password or None
         if not backup._busy.acquire(timeout=60):
             self.log("Prefixfy wipe backup: another backup is still running")
             return False
@@ -21271,16 +21524,17 @@ class PrefixfyPlugin(BasePlugin):
             if path:
                 discard_file(path)
 
-    def _start_wipe(self, opt_out: bool, backup: bool = False):
+    def _start_wipe(self, opt_out: bool, backup: bool = False, backup_password=None):
         if self._wipe_running:
             return
         self._wipe_running = True
         self._toast("backup_manual_building" if backup else ("wipe_started" if opt_out else "wipe_started_multi"))
+        self.reload_settings_ui()
 
         def work():
             try:
                 if backup:
-                    if not self._wipe_backup_to_saved():
+                    if not self._wipe_backup_to_saved(backup_password):
                         self._toast("wipe_backup_failed")
                         return
                     self._toast("wipe_started_multi")
@@ -21345,6 +21599,10 @@ class PrefixfyPlugin(BasePlugin):
                 self._toast("wipe_failed")
             finally:
                 self._wipe_running = False
+                try:
+                    self.reload_settings_ui()
+                except Exception:
+                    pass
 
         threading.Thread(target=work, name="PrefixfyWipe", daemon=True).start()
 
@@ -21431,16 +21689,6 @@ class PrefixfyPlugin(BasePlugin):
         value = f"{size / 1048576:.2f} {tr('ota_unit_mb')}" if size >= 1048576 else f"{max(1, round(size / 1024))} {tr('ota_unit_kb')}"
         return value.replace(".", ",") if self.localization.language() in ("ru", "fr") else value
 
-    def _ota_changelog_text(self, state) -> str:
-        """«Что нового» только для действительно более новой версии (та же проверка, что в mismatch_reason).
-        Для переустановки текущей или изменённой сборки блока нет. Ошибка здесь не должна ломать окно обновления."""
-        try:
-            if not parse_version(__build__) or not own_build_key() < state_key(state):
-                return ""
-            return self._changelog_block(state.get("changelog"))
-        except Exception:
-            return ""
-
     def _changelog_block(self, changelog) -> str:
         """Блок «Что нового» с пунктами на языке плагина, либо с пометкой, что разработчик ничего не указал."""
         lines = changelog_for_language(changelog, self.localization.language())
@@ -21462,10 +21710,7 @@ class PrefixfyPlugin(BasePlugin):
             main = f"{parts[0]}.{parts[1]}.{parts[2]}"
         if len(parts) == 6:
             raw_date = f"{parts[3]:08d}"
-            try:
-                date_text = datetime.strptime(raw_date, "%Y%m%d").strftime("%Y-%m-%d")
-            except ValueError:
-                date_text = raw_date
+            date_text = self._release_date_text(raw_date)
             number, serial = str(parts[4]), str(parts[5])
         lines = [
             f"{tr('about_version')}: {main}",
@@ -21476,8 +21721,7 @@ class PrefixfyPlugin(BasePlugin):
             f"{tr('ota_dl_size')}: {self._ota_size_text(state.get('size'))}",
             self._channel_line(state.get("label") or format_version(parts)),
         ]
-        notes = self._ota_changelog_text(state)
-        return "\n".join(lines) + ("\n\n" + notes if notes else "") + "\n\n" + tr("ota_dl_warning")
+        return "\n".join(lines) + "\n\n" + tr("ota_dl_warning")
 
     def _show_ota_download_dialog(self, *_):
         """60.6.0: окно со сведениями об обновлении перед «Скачать и установить» на кнопке обновлений. После
@@ -21523,6 +21767,28 @@ class PrefixfyPlugin(BasePlugin):
 
     _ota_dialog_open = False
     _install_running = False
+
+    _update_failed_until = 0.0
+
+    def _note_update_failed(self):
+        """61.0.0: обновление не удалось - в шапке на UPDATE_FAILED_SHOW_SEC секунды красный статус."""
+        self._update_failed_until = time.monotonic() + UPDATE_FAILED_SHOW_SEC
+        self.reload_settings_ui()
+        ref = weakref.ref(self)
+
+        def back():
+            plugin = ref()
+            if plugin is not None:
+                plugin.reload_settings_ui()
+
+        run_on_queue(back, PLUGINS_QUEUE, int(UPDATE_FAILED_SHOW_SEC * 1000) + 50)
+
+    def _release_date_text(self, raw: str) -> str:
+        try:
+            language = self.localization.language()
+        except Exception:
+            language = "en"
+        return format_release_date(raw, language)
 
     def _staged_block(self) -> bool:
         """60.4.0: обновление уже скачано - проверка и скачивание закрыты до «Перезапустить». Вместо них
@@ -21912,6 +22178,10 @@ class PrefixfyPlugin(BasePlugin):
                 remote.refresh(force=True)
             except Exception as exc:
                 self.log(f"Prefixfy setup account check failed: {exc}")
+            try:
+                remote._refresh_header(False)
+            except Exception as exc:
+                self.log(f"Prefixfy setup header image check failed: {exc}")
             finally:
                 self._setup_gate_state = "done"
                 self._language_ui_invalidate()
@@ -22213,15 +22483,23 @@ class PrefixfyPlugin(BasePlugin):
             self._setup_busy = False
             self.reload_settings_ui()
 
+    _header_override = None
+
+    def _setup_header(self, status: str, tone: str = "accent") -> List[Any]:
+        """61.0.0: в мастере настройки тоже есть шапка; шаг мастера или проверка аккаунта - её статус."""
+        self._header_override = (status, tone)
+        try:
+            return self._header_items()
+        except Exception as exc:
+            self.log(f"Prefixfy setup header failed: {exc}")
+            return [Header(text=status)]
+
     def _settings_setup(self, stage: int) -> List[Any]:
         tr = self._tr
         if self._setup_gate_state != "done":
             self._setup_gate_start()
             if self._setup_gate_state == "checking":
-                return [Text(
-                    text=tr("setup_checking"), subtext=tr("setup_checking_subtext"),
-                    icon=self._icon("msg_retry"), on_click=lambda *_: None,
-                )]
+                return self._setup_header(tr("setup_checking"), "muted")
         language_choice = has_language_choice()
         if stage == 1 and not language_choice:
             stage = 2
@@ -22238,7 +22516,7 @@ class PrefixfyPlugin(BasePlugin):
             body = self._section_body(self._settings_appearance())
         else:
             body = self._ota_auto_items()
-        items: List[Any] = [Header(text=tr(f"setup_step_{stage}"))] + list(body) + [Divider()]
+        items: List[Any] = self._setup_header(tr(f"setup_step_{stage}")) + [Divider()] + list(body) + [Divider()]
         forward = self._icon("msg_arrowright", self._icon("msg_forward", "msg_retry"))
         backward = self._icon("msg_back", self._icon("msg_go_up", "msg_retry"))
         if stage < SETUP_STAGE_COUNT:
@@ -22303,8 +22581,8 @@ class PrefixfyPlugin(BasePlugin):
         """57.0.0: шаг 1 из 4 — начать с нуля или восстановить резервную копию .pfx_backup."""
         tr = self._tr
         first = 1 if language_choice else 2
-        items: List[Any] = [
-            Header(text=tr("setup_step_0")),
+        items: List[Any] = self._setup_header(tr("setup_step_0")) + [
+            Divider(),
             self._setup_button(
                 tr("setup_start_new"), tr("setup_start_new_subtext"),
                 self._icon("msg_arrowright", self._icon("msg_forward", "msg_retry")),
@@ -22322,7 +22600,8 @@ class PrefixfyPlugin(BasePlugin):
         """60.6.0: если на странице нет кнопки обновлений (мастер, сон, блокировка, финальная проверка), уже
         висящая поверх списка кнопка скрывается."""
         self._pill_included = False
-        items = self._create_settings_items()
+        self._header_override = None
+        items = self._smooth_switches(self._create_settings_items())
         if not self._pill_included:
             _pill_hide_all()
         return items
@@ -22359,6 +22638,7 @@ class PrefixfyPlugin(BasePlugin):
         items = self._header_items()
         if self.remote.blacklisted():
             return items + self._footer_items(blacklisted=True)
+        items += self._update_changelog_items()
         if blocked:
             rows: List[Any] = []
             if FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed():
@@ -22394,6 +22674,12 @@ class PrefixfyPlugin(BasePlugin):
             return version, tr("header_status_pending"), "muted"
         if status == "status_blacklisted":
             return version, tr("header_status_denied"), "bad"
+        if self._header_override is not None:
+            return version, self._header_override[0], self._header_override[1]
+        if self._wipe_running:
+            return version, tr("header_status_wiping"), "muted"
+        if time.monotonic() < self._update_failed_until:
+            return version, tr("header_status_update_failed"), "bad"
         if getattr(remote, "_ota_downloading", False):
             return version, tr("header_status_downloading"), "muted"
         if getattr(self, "_check_running", False) or self._setup_busy:
@@ -22507,7 +22793,9 @@ class PrefixfyPlugin(BasePlugin):
                     blocked = False
                 if self._wipe_halt or self._dormant or self._setup_stage() < SETUP_DONE or blocked:
                     return [Divider(text=tr("page_locked"))]
-            items = list(builder() or [])
+            if alias in PAGES_OPEN_WHEN_BLOCKED:
+                run_on_ui_thread(lambda: self._mark_open_page(alias))
+            items = self._smooth_switches(list(builder() or []))
             return items or [Divider(text=tr("page_empty"))]
         except Exception as exc:
             self.log(f"Prefixfy page {alias} failed: {exc}")
@@ -22553,10 +22841,7 @@ class PrefixfyPlugin(BasePlugin):
             main = f"{parts[0]}.{parts[1]}.{parts[2]}"
         if len(parts) == 6:
             raw_date = f"{parts[3]:08d}"
-            try:
-                date_text = datetime.strptime(raw_date, "%Y%m%d").strftime("%Y-%m-%d")
-            except ValueError:
-                date_text = raw_date
+            date_text = self._release_date_text(raw_date)
             number, serial = str(parts[4]), str(parts[5])
         channel = tr("about_channel_beta") if build_channel(__build__) == BUILD_CHANNEL_BETA else tr("about_channel_release")
         rows = [
@@ -22591,16 +22876,18 @@ class PrefixfyPlugin(BasePlugin):
         items += [Divider(), wipe]
         return items
 
-    def _text_card(self, slot: str, text: str):
-        """Многострочный текст в плашке; без поддержки своих видов в SDK - обычная подпись под блоком."""
+    def _text_card(self, slot: str, text: str, title: str = ""):
+        """Многострочный текст в плашке; без поддержки своих видов в SDK - обычная подпись под блоком.
+        61.0.0: title - заголовок внутри плашки (а не отдельной строкой над ней)."""
         _TEXT_CARDS[slot] = text
+        _TEXT_CARD_TITLES[slot] = title
         factory = _text_card_factory(slot) if Custom is not None else None
         if factory is not None:
             try:
                 return Custom(factory=factory.instance.java)
             except Exception as exc:
                 self.log(f"Prefixfy text card is not available: {exc}")
-        return Divider(text=text)
+        return Divider(text=(title + "\n\n" + text) if title else text)
 
     def _status_reason(self, status_key: str) -> str:
         """Причина непройденной проверки: суть из строки статуса и пояснение, что с этим делать."""
