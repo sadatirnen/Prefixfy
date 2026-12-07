@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.6.0"
-__build__ = "BETA-60.6.0_20261207.5_132"
+__build__ = "BETA-60.6.0_20261207.6_132"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6760,6 +6760,15 @@ def _pill_attach(list_view, provider):
         return False
     key = int(parent.hashCode())
     entry = _PILL["overlays"].get(key)
+    if entry is not None and entry.get("list") is not list_view:
+        # Тот же экран, но список пересоздан - следить за прокруткой нового.
+        entry["list"] = list_view
+        entry["scrolled_away"] = False
+        entry.pop("offset", None)
+        try:
+            _pill_watch_scroll(entry, list_view)
+        except Exception:
+            pass
     if entry is None:
         dp = find_class("org.telegram.messenger.AndroidUtilities").dp
         fparams = find_class("android.widget.FrameLayout$LayoutParams")
@@ -6791,7 +6800,8 @@ def _pill_attach(list_view, provider):
         params.bottomMargin = dp(PILL_BOTTOM_DP)
         parent.addView(button, params)
         button.bringToFront()
-        entry = {"button": button, "listeners": listeners, "parent": parent, "shown": was_shown, "scrolled_away": False}
+        entry = {"button": button, "listeners": listeners, "parent": parent, "shown": was_shown, "scrolled_away": False,
+                 "list": list_view}
         try:
             _pill_watch_scroll(entry, list_view)
         except Exception:
@@ -20982,7 +20992,7 @@ class PrefixfyPlugin(BasePlugin):
             if remote.blacklisted():
                 return []
             if getattr(self, "_check_running", False) or getattr(remote, "_ota_downloading", False) \
-                    or self._reload_running or self._setup_busy or self._restart_pending:
+                    or self._reload_running or self._setup_busy or self._restart_pending or self._install_running:
                 visible = False
             elif remote.staged_ready() is not None:
                 key, action = "ota_reload", self._ota_reload_now
@@ -21399,6 +21409,8 @@ class PrefixfyPlugin(BasePlugin):
         if state is None:
             self._run_check(install=True)
             return
+        if self._ota_dialog_open:
+            return
         activity = self._dialog_activity()
         if not activity:
             return
@@ -21408,14 +21420,31 @@ class PrefixfyPlugin(BasePlugin):
         builder.set_message(self._ota_info_text(state))
 
         def confirm(bld, which):
+            self._ota_dialog_open = False
             bld.dismiss()
             if self._staged_block():
                 return
+            # Кнопка исчезает только сейчас - после подтверждения в окне - и не возвращается «Проверить
+            # обновления», пока проверка и скачивание не закончатся.
+            self._install_running = True
+            self.reload_settings_ui()
             self._run_check(install=True)
 
+        def cancel(bld, which):
+            self._ota_dialog_open = False
+            bld.dismiss()
+
         builder.set_positive_button(tr("ota_dl_confirm"), confirm)
-        builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
+        builder.set_negative_button(tr("action_cancel"), cancel)
+        try:
+            builder.set_on_dismiss_listener(lambda *_: setattr(self, "_ota_dialog_open", False))
+        except Exception:
+            pass
+        self._ota_dialog_open = True
         self._show_builder(builder)
+
+    _ota_dialog_open = False
+    _install_running = False
 
     def _staged_block(self) -> bool:
         """60.4.0: обновление уже скачано - проверка и скачивание закрыты до «Перезапустить». Вместо них
@@ -21668,9 +21697,10 @@ class PrefixfyPlugin(BasePlugin):
 
     def _run_check(self, install: bool = False):
         remote = getattr(self, "remote", None)
-        if remote is None or getattr(self, "_check_running", False):
-            return
-        if self._staged_block():
+        if remote is None or getattr(self, "_check_running", False) or self._staged_block():
+            if self._install_running and not getattr(self, "_check_running", False):
+                self._install_running = False
+                self.reload_settings_ui()
             return
         requested = install
         auto = self._ota_on_check()
@@ -21719,6 +21749,7 @@ class PrefixfyPlugin(BasePlugin):
                     pass
             finally:
                 self._check_running = False
+                self._install_running = False
                 try:
                     self.reload_settings_ui()
                 except Exception:
