@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-60.5.0"
-__build__ = "BETA-60.5.0_20261206.22_131"
+__version__ = "BETA-60.6.0"
+__build__ = "BETA-60.6.0_20261207.1_132"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -265,6 +265,7 @@ WIPE_BACKUP_DIR = "Prefixfy_wipe_backup"
 WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
+CHANNEL_BETA_WAIT_SEC = 15.0
 PAGES_CLOSE_STEP_MS = 120
 PAGES_CLOSE_TRIES = 10
 MAX_CAPTURED_EMOJI = 20
@@ -6581,6 +6582,176 @@ def header_factory():
     if _HEADER_FACTORY is None and SimpleSettingFactory is not None:
         _HEADER_FACTORY = _make_factory(_create_header_view, _bind_header_view, is_clickable=False, is_shadow=True)
     return _HEADER_FACTORY
+
+
+# ---------- 60.6.0: кнопка обновлений, закреплённая внизу экрана (как «Проверить обновления» в One UI) ----------
+_PILL: Dict[str, Any] = {"text": "", "action": None, "visible": False, "overlays": OrderedDict()}
+_PILL_FACTORY = None
+PILL_PRESS_SCALE = 0.94
+PILL_HEIGHT_DP = 60
+PILL_BOTTOM_DP = 28
+PILL_KEEP = 3
+
+
+def _pill_click(*_):
+    action = _PILL.get("action")
+    if callable(action) and _PILL.get("visible"):
+        try:
+            action()
+        except Exception:
+            pass
+
+
+def _pill_button(context, provider):
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    gravity = find_class("android.view.Gravity")
+    button = find_class("android.widget.TextView")(context)
+    button.setTextSize(1, 17.0)
+    button.setGravity(gravity.CENTER)
+    button.setTextColor(_signed_argb(0xFFFFFFFF))
+    try:
+        button.setTypeface(find_class("org.telegram.messenger.AndroidUtilities").bold())
+    except Exception:
+        try:
+            button.setTypeface(None, 1)
+        except Exception:
+            pass
+    button.setPadding(dp(36), 0, dp(36), 0)
+    button.setMinWidth(dp(240))
+    background = find_class("android.graphics.drawable.GradientDrawable")()
+    background.setCornerRadius(float(dp(PILL_HEIGHT_DP // 2)))
+    background.setColor(_theme_int(("key_featuredStickers_addButton", "key_windowBackgroundWhiteBlueText4"),
+                                   provider, 0xFF7E57C2))
+    button.setBackground(background)
+    try:
+        button.setElevation(float(dp(6)))
+    except Exception:
+        pass
+    from java import dynamic_proxy
+    click_class = find_class("android.view.View$OnClickListener")
+    touch_class = find_class("android.view.View$OnTouchListener")
+
+    class _Click(dynamic_proxy(click_class)):
+        def onClick(self, view):
+            _pill_click()
+
+    class _Touch(dynamic_proxy(touch_class)):
+        def onTouch(self, view, event):
+            try:
+                action = event.getActionMasked()
+                if action == 0:
+                    view.animate().scaleX(PILL_PRESS_SCALE).scaleY(PILL_PRESS_SCALE).setDuration(110).start()
+                elif action in (1, 3):
+                    view.animate().scaleX(1.0).scaleY(1.0).setDuration(200).start()
+            except Exception:
+                pass
+            return False
+
+    listeners = (_Click(), _Touch())
+    button.setOnClickListener(listeners[0])
+    button.setOnTouchListener(listeners[1])
+    return button, listeners
+
+
+def _pill_show(button):
+    """Надпись и видимость кнопки по текущему состоянию: появление и исчезновение - плавные."""
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    button.setText(_PILL.get("text") or "")
+    shown = button.getVisibility() == 0
+    if _PILL.get("visible"):
+        if not shown:
+            button.setVisibility(0)
+            button.setAlpha(0.0)
+            button.setTranslationY(float(dp(24)))
+            button.setScaleX(1.0)
+            button.setScaleY(1.0)
+            button.animate().alpha(1.0).translationY(0.0).setDuration(220).start()
+    elif shown:
+        def gone():
+            if not _PILL.get("visible"):
+                button.setVisibility(8)
+        button.animate().alpha(0.0).translationY(float(dp(24))).setDuration(180).start()
+        run_on_ui_thread(gone, 200)
+
+
+def _pill_attach(list_view, provider):
+    """Кнопка кладётся поверх списка - в тот же контейнер экрана, что и сам список, у нижнего края по центру.
+    Один раз на экран; при каждой перепривязке обновляются надпись и видимость."""
+    if list_view is None:
+        return False
+    parent = list_view.getParent()
+    if parent is None:
+        return False
+    key = int(parent.hashCode())
+    found = _PILL["overlays"].get(key)
+    if found is None:
+        dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+        fparams = find_class("android.widget.FrameLayout$LayoutParams")
+        gravity = find_class("android.view.Gravity")
+        button, listeners = _pill_button(list_view.getContext(), provider)
+        button.setVisibility(8)
+        params = fparams(-2, dp(PILL_HEIGHT_DP))
+        params.gravity = gravity.BOTTOM | gravity.CENTER_HORIZONTAL
+        params.bottomMargin = dp(PILL_BOTTOM_DP)
+        parent.addView(button, params)
+        button.bringToFront()
+        found = (button, listeners, parent)
+        _PILL["overlays"][key] = found
+        while len(_PILL["overlays"]) > PILL_KEEP:
+            _, (old, _l, holder) = _PILL["overlays"].popitem(last=False)
+            try:
+                holder.removeView(old)
+            except Exception:
+                pass
+    _pill_show(found[0])
+    return True
+
+
+def _create_pill_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
+    """Пункт списка - только пустое место внизу, чтобы закреплённая кнопка не закрывала последние разделы.
+    Сама кнопка - отдельный слой поверх списка (_pill_attach)."""
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    spacer = find_class("android.widget.FrameLayout")(context)
+    spacer.setMinimumHeight(dp(PILL_HEIGHT_DP + PILL_BOTTOM_DP * 2))
+    try:
+        _pill_attach(list_view, resources_provider)
+    except Exception:
+        pass
+    return spacer
+
+
+def _bind_pill_view(view, item=None, divider=False, list_adapter=None, list_view=None):
+    try:
+        _pill_attach(list_view, None)
+    except Exception:
+        pass
+    for button, _listeners, _parent in list(_PILL["overlays"].values()):
+        try:
+            _pill_show(button)
+        except Exception:
+            pass
+
+
+def _pill_hide_all():
+    if not _PILL["overlays"]:
+        return
+    _PILL["visible"] = False
+
+    def hide():
+        for button, _listeners, _parent in list(_PILL["overlays"].values()):
+            try:
+                _pill_show(button)
+            except Exception:
+                pass
+
+    run_on_ui_thread(hide)
+
+
+def pill_factory():
+    global _PILL_FACTORY
+    if _PILL_FACTORY is None and SimpleSettingFactory is not None:
+        _PILL_FACTORY = _make_factory(_create_pill_view, _bind_pill_view, is_clickable=False, is_shadow=True)
+    return _PILL_FACTORY
 
 
 def header_image_meta() -> Dict[str, Any]:
@@ -14324,6 +14495,37 @@ def _slot_store(data: bytes, meta: Dict[str, Any]):
     _write_file_atomic(_slot_meta_path(), json.dumps(meta).encode("utf-8"))
 
 
+_SLOT_VERIFY_CACHE: Dict[str, Any] = {"key": None, "ok": False}
+_SLOT_VERIFY_LOCK = threading.Lock()
+
+
+def _slot_stamp(meta: Dict[str, Any]):
+    """Отпечаток раздела для кэша проверки: размер и время изменения файла раздела и описания, хеш из описания."""
+    try:
+        slot, info = os.stat(_slot_file()), os.stat(_slot_meta_path())
+    except OSError:
+        return None
+    return (slot.st_size, slot.st_mtime_ns, info.st_size, info.st_mtime_ns, as_text(meta.get("sha256")),
+            as_text(meta.get("version")))
+
+
+def _slot_staged_verified(meta: Dict[str, Any], fresh: bool = False) -> bool:
+    stamp = _slot_stamp(meta)
+    if stamp is None:
+        return False
+    with _SLOT_VERIFY_LOCK:
+        if not fresh and _SLOT_VERIFY_CACHE["key"] == stamp:
+            return bool(_SLOT_VERIFY_CACHE["ok"])
+    try:
+        _slot_verified_bytes(meta, SLOT_STAGED)
+        ok = True
+    except Exception:
+        ok = False
+    with _SLOT_VERIFY_LOCK:
+        _SLOT_VERIFY_CACHE.update(key=stamp, ok=ok)
+    return ok
+
+
 def _slot_verified_bytes(meta: Dict[str, Any], role: str) -> bytes:
     """Содержимое неактивного раздела, если оно цело и является плагином с нужным id."""
     if meta.get("role") != role:
@@ -15659,7 +15861,9 @@ class RemoteControl:
         if state is None:
             return "ota_failed", {"reason": "no stable build"}
         self.plugin._channel_backup()
-        return self.ota_install(state, True, reinstall=True)
+        # 60.5.0: после возврата на стабильную - сразу в список плагинов, как после удаления данных.
+        return self.ota_install(state, True, reinstall=True,
+                                before_apply=lambda: self.plugin._close_plugin_pages(keep_main=False, wait=True))
 
     def _refresh_flags(self, fresh: bool = False, bust: bool = False):
         meta: Dict[str, str] = {}
@@ -16252,17 +16456,19 @@ class RemoteControl:
             "manifest": state["signed"],
         })
 
-    def staged_ready(self) -> Optional[Dict[str, Any]]:
-        """Описание версии, которая уже скачана в неактивный раздел и ждёт только смены разделов. Иначе None."""
+    def staged_ready(self, fresh: bool = False) -> Optional[Dict[str, Any]]:
+        """Описание версии, которая уже скачана в неактивный раздел и ждёт только смены разделов. Иначе None.
+        60.5.0: полная проверка раздела (две хеш-суммы и подпись манифеста по всему файлу) занимает заметное время,
+        а страница настроек спрашивает об этом несколько раз за каждую перерисовку - экран лагал. Итог проверки
+        запоминается, пока не изменились файл раздела и его описание. fresh=True (смена разделов) - всегда
+        полная проверка."""
         meta = _slot_meta_read()
         if meta.get("role") != SLOT_STAGED:
             return None
         version = label_key(meta.get("version"))
         if not version or (version <= own_build_key() and not meta.get("heal")):
             return None
-        try:
-            _slot_verified_bytes(meta, SLOT_STAGED)
-        except Exception:
+        if not _slot_staged_verified(meta, fresh):
             return None
         if build_channel(meta.get("version")) == BUILD_CHANNEL_BETA and self.channel() != BUILD_CHANNEL_BETA:
             return None
@@ -16275,7 +16481,7 @@ class RemoteControl:
 
     def _ota_switch(self) -> str:
         """Смена активного раздела. Вызывается только под _ota_lock и только по команде, но не при включении плагина."""
-        meta = self.staged_ready()
+        meta = self.staged_ready(fresh=True)
         if meta is None:
             raise ValueError("no downloaded update")
         _slot_swap(self.plugin.log, bool(meta.get("heal")))
@@ -16283,7 +16489,8 @@ class RemoteControl:
         self._ota_done = version
         return version
 
-    def ota_install(self, state: Dict[str, Any], apply: bool = True, reinstall: bool = False) -> Tuple[str, Dict[str, Any]]:
+    def ota_install(self, state: Dict[str, Any], apply: bool = True, reinstall: bool = False,
+                    before_apply=None) -> Tuple[str, Dict[str, Any]]:
         """Скачать и проверить версию в неактивный раздел. apply=True - сразу сменить раздел и перезапустить плагин
         (автообновление, самолечение, удаление данных); apply=False - остановиться на «почти готово»."""
         version = self.latest_version_of(state)
@@ -16326,6 +16533,12 @@ class RemoteControl:
             self._ota_lock.release()
         if not apply:
             return "ota_staged", {"version": version}
+        if before_apply is not None:
+            # 60.5.0: например, закрыть страницы настроек до перезапуска (удаление данных, возврат на стабильную).
+            try:
+                before_apply()
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy OTA pre-restart step failed: {exc}")
         threading.Thread(target=self._ota_apply, name="PrefixfyOTAApply", daemon=True).start()
         return "ota_installed", {"version": version}
 
@@ -20651,6 +20864,50 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy features UI scheduling failed: {exc}")
 
 
+    def _pill_items(self) -> List[Any]:
+        """60.6.0: кнопка обновлений, закреплённая внизу экрана поверх списка. Надпись и действие по состоянию:
+        «Проверить обновления» → (найдено) «Скачать и установить» → (скачано) «Перезапустить». Пока идёт проверка
+        или скачивание, кнопка скрыта. Нажатия - без диалогов подтверждения. В списке - только пустое место под ней."""
+        remote = getattr(self, "remote", None)
+        if remote is None:
+            return []
+        visible = True
+        key, action = "check_now", self._pill_check
+        try:
+            if remote.blacklisted():
+                return []
+            if getattr(self, "_check_running", False) or getattr(remote, "_ota_downloading", False) \
+                    or self._reload_running or self._setup_busy:
+                visible = False
+            elif remote.staged_ready() is not None:
+                key, action = "ota_reload", self._ota_reload_now
+            elif remote.ota_candidate() is not None:
+                key, action = "ota_dl_confirm", self._pill_install
+        except Exception as exc:
+            self.log(f"Prefixfy update button state failed: {exc}")
+            visible = False
+        label = self._tr(key)
+        _PILL.update(text=label, action=action, visible=visible)
+        self._pill_included = True
+        factory = pill_factory() if Custom is not None else None
+        if factory is not None:
+            try:
+                return [Custom(factory=factory.instance.java)]
+            except Exception as exc:
+                self.log(f"Prefixfy update button is not available: {exc}")
+        if not visible:
+            return []
+        return [Divider(), Text(text=label, icon=self._icon("msg_retry", "msg_download"), on_click=lambda *_: action())]
+
+    def _pill_check(self, *_):
+        trace_action("tap", item="pill_check")
+        self._run_check()
+
+    def _pill_install(self, *_):
+        """«Скачать и установить»: сначала заново проверить обновления, потом скачать (_run_check с install)."""
+        trace_action("tap", item="pill_install")
+        self._run_check(install=True)
+
     def _remote_actions(self) -> List[Any]:
         """60.0.0: кнопок-уведомлений нет, состояние показывает статус в шапке. Остаются только действия:
         «Перезапустить», когда обновление уже скачано, и «Скачать», когда есть что ставить при обязательном обновлении."""
@@ -20879,7 +21136,9 @@ class PrefixfyPlugin(BasePlugin):
                     self._toast("wipe_reinstalling" if reinstall else "wipe_updating", version=need)
                     kind, info = "ota_failed", {}
                     for attempt in range(4):
-                        kind, info = remote.ota_install(state, True, reinstall=True)
+                        kind, info = remote.ota_install(
+                            state, True, reinstall=True,
+                            before_apply=lambda: self._close_plugin_pages(keep_main=False, wait=True))
                         if kind == "ota_installed":
                             break
                         if kind == "ota_busy":
@@ -20896,9 +21155,6 @@ class PrefixfyPlugin(BasePlugin):
                     if kind != "ota_installed":
                         clear_wipe_marker()
                         self._toast("wipe_update_failed", reason=as_text(info.get("reason") or kind)[:80])
-                    else:
-                        # 60.5.0: после удаления данных - сразу в список плагинов, а не на пустую главную страницу.
-                        self._close_plugin_pages(keep_main=False, wait=True)
                     return
                 self._close_plugin_pages(keep_main=False, wait=True)
                 if not _host_restart_plugin(self.log):
@@ -21098,6 +21354,7 @@ class PrefixfyPlugin(BasePlugin):
         if remote is None or self._reload_running:
             return
         self._reload_running = True
+        self.reload_settings_ui()
 
         def work():
             try:
@@ -21110,6 +21367,10 @@ class PrefixfyPlugin(BasePlugin):
                 self._toast("ota_failed", reason=as_text(exc)[:80])
             finally:
                 self._reload_running = False
+                try:
+                    self.reload_settings_ui()
+                except Exception:
+                    pass
 
         threading.Thread(target=work, name="PrefixfyOTAReload", daemon=True).start()
 
@@ -21132,7 +21393,7 @@ class PrefixfyPlugin(BasePlugin):
             items.append(Switch(
                 key=UPDATE_CHANNEL_KEY, text=tr("update_channel"), default=remote.channel_wanted() == BUILD_CHANNEL_BETA,
                 subtext=None if compact else tr("update_channel_subtext"), icon=self._icon("msg_download", "msg_retry"),
-                on_change=self._on_channel_change,
+                on_change=self._on_channel_change_main if compact else self._on_channel_change,
             ))
         if back is not None:
             items.append(Text(
@@ -21142,14 +21403,61 @@ class PrefixfyPlugin(BasePlugin):
             ))
         return items
 
-    def _on_channel_change(self, enabled):
+    def _on_channel_change_main(self, enabled):
+        """Тот же переключатель на главной странице (при доступном обновлении): закрывать там нечего."""
+        self._on_channel_change(enabled, close_page=False)
+
+    def _on_channel_change(self, enabled, close_page: bool = True):
         value = bool(enabled)
         self.set_setting(UPDATE_CHANNEL_KEY, value, reload_settings=False)
         trace_action("update_channel", value=value)
         remote = getattr(self, "remote", None)
         if remote is not None:
-            threading.Thread(target=remote.channel_changed, name="PrefixfyChannel", daemon=True).start()
+            try:
+                page = get_last_fragment() if value and close_page else None
+            except Exception:
+                page = None
+
+            def work():
+                remote.channel_changed()
+                if page is not None:
+                    self._close_page_when_beta(remote, page)
+
+            threading.Thread(target=work, name="PrefixfyChannel", daemon=True).start()
         self.reload_settings_ui(250)
+
+    def _close_page_when_beta(self, remote, page):
+        """60.5.0: бета-обновления включили, и бета доступна - страница «Основные» закрывается, как страница отладки
+        после «Скрыть отладку»: на главной сразу видно обновление. Ждёт проверку до CHANNEL_BETA_WAIT_SEC;
+        закрывается только та же страница, на которой переключали, и только если она всё ещё сверху."""
+        deadline = time.monotonic() + CHANNEL_BETA_WAIT_SEC
+        while time.monotonic() < deadline:
+            try:
+                if not self.get_setting(UPDATE_CHANNEL_KEY, False):
+                    return
+                state = remote.ota_candidate()
+                if state is not None and build_channel(remote.latest_version_of(state)) == BUILD_CHANNEL_BETA:
+                    break
+            except Exception as exc:
+                self.log(f"Prefixfy beta availability check failed: {exc}")
+                return
+            time.sleep(0.5)
+        else:
+            return
+
+        def close():
+            try:
+                top = get_last_fragment()
+                if top is None or not top.equals(page):
+                    return
+                if "plugin" not in as_text(top.getClass().getName()).lower():
+                    return
+                trace_action("close_pages", reason="beta_available", closed=1)
+                top.finishFragment()
+            except Exception as exc:
+                self.log(f"Prefixfy general page close failed: {exc}")
+
+        run_on_ui_thread(close)
 
     _channel_return_running = False
 
@@ -21262,23 +21570,8 @@ class PrefixfyPlugin(BasePlugin):
             return
         if self._staged_block():
             return
-        activity = self._dialog_activity()
-        if not activity:
-            return
-        tr = self._tr
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(tr("check_confirm_title"))
-        builder.set_message(tr("check_confirm_body") + self._bypass_note())
-
-        def start(bld, which):
-            bld.dismiss()
-            if self._staged_block():
-                return
-            self._run_check()
-
-        builder.set_positive_button(tr("check_confirm_yes"), start)
-        builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
-        self._show_builder(builder)
+        # 60.6.0: без окна подтверждения - проверка начинается сразу.
+        self._run_check()
 
     def _ota_on_check(self) -> bool:
         if not self.settings.get("ota_auto"):
@@ -21833,6 +22126,17 @@ class PrefixfyPlugin(BasePlugin):
         return items
 
     def create_settings(self) -> List[Any]:
+        """60.6.0: если на странице нет кнопки обновлений (мастер, сон, блокировка, финальная проверка), уже
+        висящая поверх списка кнопка скрывается."""
+        self._pill_included = False
+        items = self._create_settings_items()
+        if not self._pill_included:
+            _pill_hide_all()
+        return items
+
+    _pill_included = False
+
+    def _create_settings_items(self) -> List[Any]:
         """60.0.0: главная страница с шапкой и разделы на отдельных страницах. Сон, остановка после сброса и мастер
         настройки остаются одной страницей без украшений. 60.0.1: конфигурация синхронизируется до шапки - язык
         плагина хранится в конфигурации, и шапка иначе бралась с языком прежней конфигурации."""
@@ -21864,9 +22168,7 @@ class PrefixfyPlugin(BasePlugin):
         items = self._header_items()
         if self.remote.blacklisted():
             return items + self._footer_items(blacklisted=True)
-        actions = self._remote_actions()
-        if actions:
-            items += [Divider()] + actions
+        # 60.6.0: «Перезапустить» и «Скачать» больше не отдельные пункты - их делает кнопка обновлений внизу.
         if blocked:
             rows: List[Any] = []
             if FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed():
@@ -21875,7 +22177,7 @@ class PrefixfyPlugin(BasePlugin):
             if rows:
                 items += [Divider()] + rows
             items += self._page_updates(compact=True)
-            return items + self._footer_items()
+            return items + self._footer_items() + self._pill_items()
         notices = self._welcome_items() + self._updated_items()
         if notices:
             items += [Divider()] + notices
@@ -21884,7 +22186,7 @@ class PrefixfyPlugin(BasePlugin):
         rows = self._page_rows([spec for spec in specs if spec])
         # 60.3.0: разделы - отдельный безымянный блок. Разделитель всегда: он отделяет их от уведомлений и действий
         # сверху, а без них даёт отступ от шапки, чтобы карточка не наезжала на её нижний край.
-        return items + [Divider()] + rows
+        return items + [Divider()] + rows + self._pill_items()
 
     def _header_state(self) -> Tuple[str, str, str]:
         """(строка версии, статус, тон статуса) для шапки."""
