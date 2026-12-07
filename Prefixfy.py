@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.6.0"
-__build__ = "BETA-60.6.0_20261207.2_132"
+__build__ = "BETA-60.6.0_20261207.3_132"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -901,9 +901,6 @@ class LocalizationManager:
             "check_now": "Проверить обновления",
             "check_started": "Проверяю…",
             "install_started": "Скачиваю и устанавливаю обновление…",
-            "check_confirm_title": "Проверить сборку?",
-            "check_confirm_body": "Что произойдёт: плагин заново скачает данные проверки (манифест, чёрный список, профиль настроек) в обход кэша и убедится, что сборка официальная. Сохранённые данные заменяются только после успешной проверки.\n\nКогда это нужно: сборку не удалось подтвердить и функции приостановлены, вы только что обновили или переустановили плагин, или статус выглядит устаревшим.\n\nЭто безопасно: настройки и конфигурации не затрагиваются. Нужен интернет. Если GitHub не отвечает, плагин повторит запрос и попробует зеркало. Если проверка всё же не пройдёт, всё останется как было.",
-            "check_confirm_yes": "Проверить",
             "check_ok": "Обновления не найдены",
             "check_failed": "Проверка не пройдена. Проверьте интернет и попробуйте ещё раз.",
             "ota_auto": "Автообновление",
@@ -936,15 +933,11 @@ class LocalizationManager:
             "ota_busy": "Обновление уже идёт",
             "ota_reload": "Перезапустить",
             "ota_staged": "Prefixfy {version} скачан. Нажмите «Перезапустить».",
-            "ota_download": "Скачать",
             "check_update_found": "Вышел Prefixfy {version}. Нажмите «Скачать» под «Требуется обновление».",
-            "ota_dl_title": "Обновление Prefixfy",
-            "ota_dl_size": "Размер",
             "ota_dl_changelog": "Что нового",
             "ota_dl_changelog_none": "Разработчик не предоставил информацию",
             "changelog_footer": "Среди прочего, обновление плагина также может включать:\n• новые и/или усовершенствованные функции\n• дополнительные оптимизации\n• повышенную безопасность и стабильность работы",
             "ota_dl_confirm": "Скачать и установить",
-            "ota_dl_warning": "В мобильной сети оператор может взять плату за трафик. Лучше подключиться к Wi-Fi.",
             "ota_unit_kb": "КБ",
             "ota_unit_mb": "МБ",
             "gate_update_required_subtext": "Установите официальную сборку Prefixfy {version}. До этого плагин не оформляет сообщения.",
@@ -1488,9 +1481,6 @@ class LocalizationManager:
             "check_now": "Check for updates",
             "check_started": "Checking…",
             "install_started": "Downloading and installing the update…",
-            "check_confirm_title": "Check the build?",
-            "check_confirm_body": "What happens: the plugin downloads the verification data (manifest, blacklist, settings profile) again, bypassing the cache, and makes sure the build is official. Saved data is replaced only after a successful check.\n\nWhen you need it: the build couldn’t be confirmed and features are paused, you have just updated or reinstalled the plugin, or the status looks out of date.\n\nIt’s safe: settings and configurations are not touched. Internet is required. If GitHub doesn’t respond, the plugin retries and tries a mirror. If the check still fails, everything stays as it was.",
-            "check_confirm_yes": "Check",
             "check_ok": "No updates found",
             "check_failed": "Check failed. Check your connection and try again.",
             "ota_auto": "Auto-update",
@@ -1523,15 +1513,11 @@ class LocalizationManager:
             "ota_busy": "An update is already in progress",
             "ota_reload": "Restart",
             "ota_staged": "Prefixfy {version} downloaded. Tap “Restart”.",
-            "ota_download": "Download",
             "check_update_found": "Prefixfy {version} is out. Tap “Download” under “Update required”.",
-            "ota_dl_title": "Prefixfy update",
-            "ota_dl_size": "Size",
             "ota_dl_changelog": "What’s new",
             "ota_dl_changelog_none": "The developer hasn’t provided any information",
             "changelog_footer": "Among other things, a plugin update may also include:\n• new and/or improved features\n• additional optimizations\n• improved security and stability",
             "ota_dl_confirm": "Download and install",
-            "ota_dl_warning": "On mobile data your carrier may charge for traffic. Wi-Fi is better.",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
             "gate_update_required_subtext": "Install the official Prefixfy {version} build. Until then the plugin doesn’t style messages.",
@@ -2075,9 +2061,6 @@ class LocalizationManager:
             "check_now": "アップデートを確認",
             "check_started": "確認しています…",
             "install_started": "アップデートをダウンロードしてインストールしています…",
-            "check_confirm_title": "ビルドを確認しますか？",
-            "check_confirm_body": "内容：検証データ（マニフェスト、ブラックリスト、設定プロファイル）をキャッシュを使わずに再ダウンロードし、公式ビルドかを確認します。保存済みのデータは、確認に成功したときだけ置き換えられます。\n\n使う場面：ビルドを確認できず機能が停止しているとき、プラグインを更新・再インストールした直後、または状態が古いと感じたとき。\n\n安全性：設定と設定セットには影響しません。インターネットが必要です。GitHub が応答しない場合は再試行し、ミラーも試します。それでも失敗した場合は、何も変わりません。",
-            "check_confirm_yes": "確認",
             "check_ok": "アップデートは見つかりませんでした",
             "check_failed": "確認に失敗しました。接続を確認してもう一度お試しください。",
             "ota_auto": "自動アップデート",
@@ -2110,15 +2093,11 @@ class LocalizationManager:
             "ota_busy": "アップデートはすでに進行中です",
             "ota_reload": "再起動",
             "ota_staged": "Prefixfy {version} をダウンロードしました。「再起動」をタップしてください。",
-            "ota_download": "ダウンロード",
             "check_update_found": "Prefixfy {version} が公開されました。「アップデートが必要」の下の「ダウンロード」をタップしてください。",
-            "ota_dl_title": "Prefixfy のアップデート",
-            "ota_dl_size": "サイズ",
             "ota_dl_changelog": "新機能",
             "ota_dl_changelog_none": "開発者から情報は提供されていません",
             "changelog_footer": "このほか、プラグインのアップデートには次の内容が含まれる場合があります:\n• 新機能や機能の改善\n• さらなる最適化\n• セキュリティと安定性の向上",
             "ota_dl_confirm": "ダウンロードしてインストール",
-            "ota_dl_warning": "モバイル通信では通信料がかかる場合があります。Wi-Fi をおすすめします。",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
             "gate_update_required_subtext": "Prefixfy {version} の公式ビルドをインストールしてください。それまでメッセージは装飾されません。",
@@ -2662,9 +2641,6 @@ class LocalizationManager:
             "check_now": "업데이트 확인",
             "check_started": "확인하는 중…",
             "install_started": "업데이트를 다운로드하고 설치하는 중…",
-            "check_confirm_title": "빌드를 확인할까요?",
-            "check_confirm_body": "하는 일: 검증 데이터(매니페스트, 블랙리스트, 설정 프로필)를 캐시를 거치지 않고 다시 내려받아 공식 빌드인지 확인합니다. 저장된 데이터는 확인에 성공했을 때만 바뀝니다.\n\n필요한 경우: 빌드를 확인하지 못해 기능이 중지되었을 때, 플러그인을 방금 업데이트하거나 다시 설치했을 때, 상태가 오래된 것처럼 보일 때.\n\n안전한가요: 설정과 구성은 건드리지 않습니다. 인터넷이 필요합니다. GitHub가 응답하지 않으면 다시 시도하고 미러도 사용해 봅니다. 그래도 실패하면 아무것도 바뀌지 않습니다.",
-            "check_confirm_yes": "확인",
             "check_ok": "업데이트가 없습니다",
             "check_failed": "확인하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
             "ota_auto": "자동 업데이트",
@@ -2697,15 +2673,11 @@ class LocalizationManager:
             "ota_busy": "이미 업데이트가 진행 중입니다",
             "ota_reload": "다시 시작",
             "ota_staged": "Prefixfy {version}을(를) 내려받았습니다. ‘다시 시작’을 누르세요.",
-            "ota_download": "다운로드",
             "check_update_found": "Prefixfy {version}이(가) 나왔습니다. ‘업데이트 필요’ 아래의 ‘다운로드’를 누르세요.",
-            "ota_dl_title": "Prefixfy 업데이트",
-            "ota_dl_size": "크기",
             "ota_dl_changelog": "새로운 기능",
             "ota_dl_changelog_none": "개발자가 정보를 제공하지 않았습니다",
             "changelog_footer": "이 밖에도 플러그인 업데이트에는 다음이 포함될 수 있습니다:\n• 새로운 기능 및/또는 개선된 기능\n• 추가 최적화\n• 보안 및 안정성 향상",
             "ota_dl_confirm": "내려받고 설치",
-            "ota_dl_warning": "모바일 데이터에서는 통신사 요금이 부과될 수 있습니다. Wi-Fi 사용을 권장합니다.",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
             "gate_update_required_subtext": "Prefixfy {version} 공식 빌드를 설치하세요. 그때까지 메시지를 꾸미지 않습니다.",
@@ -3249,9 +3221,6 @@ class LocalizationManager:
             "check_now": "Rechercher des mises à jour",
             "check_started": "Vérification…",
             "install_started": "Téléchargement et installation de la mise à jour…",
-            "check_confirm_title": "Vérifier la version ?",
-            "check_confirm_body": "Ce qui se passe : le plugin télécharge à nouveau les données de vérification (manifeste, liste noire, profil de réglages) sans passer par le cache et s’assure que le build est officiel. Les données enregistrées ne sont remplacées qu’après une vérification réussie.\n\nQuand l’utiliser : le build n’a pas pu être confirmé et les fonctions sont suspendues, vous venez de mettre à jour ou de réinstaller le plugin, ou le statut semble périmé.\n\nC’est sans risque : les réglages et configurations ne sont pas touchés. Internet est requis. Si GitHub ne répond pas, le plugin réessaie puis essaie un miroir. Si la vérification échoue malgré tout, rien ne change.",
-            "check_confirm_yes": "Vérifier",
             "check_ok": "Aucune mise à jour trouvée",
             "check_failed": "Échec de la vérification. Vérifiez votre connexion et réessayez.",
             "ota_auto": "Mise à jour automatique",
@@ -3284,15 +3253,11 @@ class LocalizationManager:
             "ota_busy": "Une mise à jour est déjà en cours",
             "ota_reload": "Redémarrer",
             "ota_staged": "Prefixfy {version} téléchargé. Touchez « Redémarrer ».",
-            "ota_download": "Télécharger",
             "check_update_found": "Prefixfy {version} est disponible. Touchez « Télécharger » sous « Mise à jour requise ».",
-            "ota_dl_title": "Mise à jour de Prefixfy",
-            "ota_dl_size": "Taille",
             "ota_dl_changelog": "Nouveautés",
             "ota_dl_changelog_none": "Le développeur n’a fourni aucune information",
             "changelog_footer": "Entre autres, une mise à jour du plugin peut aussi inclure :\n• des fonctions nouvelles et/ou améliorées\n• des optimisations supplémentaires\n• une sécurité et une stabilité renforcées",
             "ota_dl_confirm": "Télécharger et installer",
-            "ota_dl_warning": "En données mobiles, votre opérateur peut facturer le trafic. Le Wi-Fi est préférable.",
             "ota_unit_kb": "Ko",
             "ota_unit_mb": "Mo",
             "gate_update_required_subtext": "Installez la version officielle de Prefixfy {version}. D’ici là, le plugin ne met pas les messages en forme.",
@@ -6588,9 +6553,9 @@ def header_factory():
 _PILL: Dict[str, Any] = {"text": "", "action": None, "visible": False, "overlays": OrderedDict()}
 _PILL_FACTORY = None
 PILL_PRESS_SCALE = 0.94
-PILL_HEIGHT_DP = 60
-PILL_BOTTOM_DP = 76
-PILL_SPACER_DP = 156
+PILL_HEIGHT_DP = 52
+PILL_BOTTOM_DP = 50
+PILL_SPACER_DP = 120
 PILL_SCROLL_SLOP_DP = 6
 PILL_KEEP = 3
 
@@ -6608,7 +6573,7 @@ def _pill_button(context, provider):
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     gravity = find_class("android.view.Gravity")
     button = find_class("android.widget.TextView")(context)
-    button.setTextSize(1, 17.0)
+    button.setTextSize(1, 15.0)
     button.setGravity(gravity.CENTER)
     button.setTextColor(_signed_argb(0xFFFFFFFF))
     try:
@@ -6618,8 +6583,8 @@ def _pill_button(context, provider):
             button.setTypeface(None, 1)
         except Exception:
             pass
-    button.setPadding(dp(36), 0, dp(36), 0)
-    button.setMinWidth(dp(240))
+    button.setPadding(dp(30), 0, dp(30), 0)
+    button.setMinWidth(dp(200))
     background = find_class("android.graphics.drawable.GradientDrawable")()
     background.setCornerRadius(float(dp(PILL_HEIGHT_DP // 2)))
     background.setColor(_theme_int(("key_featuredStickers_addButton", "key_windowBackgroundWhiteBlueText4"),
@@ -16623,6 +16588,7 @@ class RemoteControl:
     def _ota_apply(self):
         """Перезапуск плагина и наблюдение: если новая версия не загрузилась, прошлая возвращается автоматически."""
         log = self.plugin.log
+        self.plugin._restart_pending = True
         if not _host_set_plugin_enabled(False, log):
             self._ota_report(("ota_restart_manual", {"version": self._ota_done}))
             return
@@ -20932,7 +20898,7 @@ class PrefixfyPlugin(BasePlugin):
             if remote.blacklisted():
                 return []
             if getattr(self, "_check_running", False) or getattr(remote, "_ota_downloading", False) \
-                    or self._reload_running or self._setup_busy:
+                    or self._reload_running or self._setup_busy or self._restart_pending:
                 visible = False
             elif remote.staged_ready() is not None:
                 key, action = "ota_reload", self._ota_reload_now
@@ -20954,6 +20920,10 @@ class PrefixfyPlugin(BasePlugin):
             return []
         return [Divider(), Text(text=label, icon=self._icon("msg_retry", "msg_download"), on_click=lambda *_: action())]
 
+    # 60.6.0: новая версия уже установлена, плагин вот-вот перезапустится - кнопка не возвращается (иначе она
+    # успевала мелькнуть «Проверить обновления» до перезапуска).
+    _restart_pending = False
+
     def _pill_check(self, *_):
         trace_action("tap", item="pill_check")
         self._run_check()
@@ -20962,25 +20932,6 @@ class PrefixfyPlugin(BasePlugin):
         """«Скачать и установить»: сначала заново проверить обновления, потом скачать (_run_check с install)."""
         trace_action("tap", item="pill_install")
         self._run_check(install=True)
-
-    def _remote_actions(self) -> List[Any]:
-        """60.0.0: кнопок-уведомлений нет, состояние показывает статус в шапке. Остаются только действия:
-        «Перезапустить», когда обновление уже скачано, и «Скачать», когда есть что ставить при обязательном обновлении."""
-        remote = getattr(self, "remote", None)
-        if remote is None:
-            return []
-        tr = self._tr
-        try:
-            if remote.blocked() and remote.blacklisted():
-                return []
-            if remote.staged_ready() is not None:
-                return [Text(text=tr("ota_reload"), icon=self._icon("msg_retry", "msg_download"), on_click=self._ota_reload_now)]
-            if remote.blocked() and remote.ota_candidate() is not None:
-                return [Text(text=tr("ota_download"), icon=self._icon("msg_download", "msg_retry"), on_click=self._show_ota_download_dialog)]
-        except Exception as exc:
-            self.log(f"Prefixfy update actions failed: {exc}")
-        return []
-
 
     def _about_status_key(self) -> str:
         remote = getattr(self, "remote", None)
@@ -21262,13 +21213,6 @@ class PrefixfyPlugin(BasePlugin):
         self._toast("resume_done")
         self.reload_settings_ui(200)
 
-    def _check_items(self) -> List[Any]:
-        return [
-            Text(
-                text=self._tr("check_now"), icon=self._icon("msg_retry"), on_click=self._check_now,
-            ),
-        ]
-
     def _on_ota_auto_change(self, enabled):
         if self._setup_busy_revert("ota_auto"):
             return
@@ -21300,23 +21244,6 @@ class PrefixfyPlugin(BasePlugin):
         self.settings.set("ota_time", f"{parsed[0]:02d}:{parsed[1]:02d}", reload_settings=True)
         self.remote.ota_reschedule()
 
-    def _ota_size_text(self, size) -> str:
-        tr = self._tr
-        if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
-            return tr("about_unknown")
-        value = f"{size / 1048576:.2f} {tr('ota_unit_mb')}" if size >= 1048576 else f"{max(1, round(size / 1024))} {tr('ota_unit_kb')}"
-        return value.replace(".", ",") if self.localization.language() in ("ru", "fr") else value
-
-    def _ota_changelog_text(self, state) -> str:
-        """«Что нового» только для действительно более новой версии (та же проверка, что в mismatch_reason).
-        Для переустановки текущей или изменённой сборки блока нет. Ошибка здесь не должна ломать окно обновления."""
-        try:
-            if not parse_version(__build__) or not own_build_key() < state_key(state):
-                return ""
-            return self._changelog_block(state.get("changelog"))
-        except Exception:
-            return ""
-
     def _changelog_block(self, changelog) -> str:
         """Блок «Что нового» с пунктами на языке плагина, либо с пометкой, что разработчик ничего не указал."""
         lines = changelog_for_language(changelog, self.localization.language())
@@ -21328,60 +21255,6 @@ class PrefixfyPlugin(BasePlugin):
         footer = self._tr("changelog_footer")
         lines = [as_text(line) for line in (lines or ()) if as_text(line).strip()]
         return "\n".join(lines) + "\n\n" + footer if lines else footer
-
-    def _ota_info_text(self, state) -> str:
-        tr = self._tr
-        unknown = tr("about_unknown")
-        parts = tuple(state["version"])
-        main = date_text = number = serial = unknown
-        if len(parts) >= 3:
-            main = f"{parts[0]}.{parts[1]}.{parts[2]}"
-        if len(parts) == 6:
-            raw_date = f"{parts[3]:08d}"
-            try:
-                date_text = datetime.strptime(raw_date, "%Y%m%d").strftime("%Y-%m-%d")
-            except ValueError:
-                date_text = raw_date
-            number, serial = str(parts[4]), str(parts[5])
-        lines = [
-            f"{tr('about_version')}: {main}",
-            f"{tr('about_build_date')}: {date_text}",
-            f"{tr('about_build_number')}: {number}",
-            f"{tr('about_serial')}: {serial}",
-            f"{tr('about_build_label')}: {state.get('label') or format_version(parts) or unknown}",
-            f"{tr('ota_dl_size')}: {self._ota_size_text(state.get('size'))}",
-            self._channel_line(state.get("label") or format_version(parts)),
-        ]
-        notes = self._ota_changelog_text(state)
-        return "\n".join(lines) + ("\n\n" + notes if notes else "") + "\n\n" + tr("ota_dl_warning")
-
-    def _show_ota_download_dialog(self, *_):
-        if self._staged_block():
-            return
-        remote = getattr(self, "remote", None)
-        state = remote.ota_candidate() if remote is not None else None
-        if state is None:
-            return
-        activity = self._dialog_activity()
-        if not activity:
-            return
-        tr = self._tr
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(tr("ota_dl_title"))
-        builder.set_message(self._ota_info_text(state))
-
-        def confirm(bld, which):
-            bld.dismiss()
-            self._ota_update_now()
-
-        builder.set_positive_button(tr("ota_dl_confirm"), confirm)
-        builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
-        self._show_builder(builder)
-
-    def _ota_update_now(self, *_):
-        if self._staged_block():
-            return
-        self._run_check(install=True)
 
     def _staged_block(self) -> bool:
         """60.4.0: обновление уже скачано - проверка и скачивание закрыты до «Перезапустить». Вместо них
@@ -21414,6 +21287,8 @@ class PrefixfyPlugin(BasePlugin):
         def work():
             try:
                 kind, info = remote.ota_reload()
+                if kind != "ota_failed":
+                    self._restart_pending = True
                 self._toast(kind, **info)
                 if kind == "ota_failed":
                     self.reload_settings_ui()
@@ -21619,15 +21494,6 @@ class PrefixfyPlugin(BasePlugin):
             ))
         return items
 
-    def _check_now(self, *_):
-        remote = getattr(self, "remote", None)
-        if remote is None or getattr(self, "_check_running", False):
-            return
-        if self._staged_block():
-            return
-        # 60.6.0: без окна подтверждения - проверка начинается сразу.
-        self._run_check()
-
     def _ota_on_check(self) -> bool:
         if not self.settings.get("ota_auto"):
             return False
@@ -21657,6 +21523,8 @@ class PrefixfyPlugin(BasePlugin):
                 outcome = None
                 if install:
                     outcome = remote.ota_manual(refreshed, apply=apply)
+                    if apply and outcome and outcome[0] == "ota_installed":
+                        self._restart_pending = True
                 elif refreshed:
                     found = remote.ota_candidate()
                     staged = remote.staged_ready()
@@ -22438,7 +22306,7 @@ class PrefixfyPlugin(BasePlugin):
             rows.append(("about_latest", display_version(latest)))
         short = {"status_ok": "about_status_passed", "status_pending": "about_status_pending"}.get(status_key, "about_status_failed")
         rows.append(("about_status", tr(short)))
-        items: List[Any] = self._check_items() + [Header(text=tr("about_title"))]
+        items: List[Any] = [Header(text=tr("about_title"))]
         for key, value in rows:
             if key == "about_build_label":
                 items.append(Text(text=tr(key), subtext=value, on_click=self._build_label_tap))
