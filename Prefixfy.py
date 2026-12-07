@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-60.7.0"
-__build__ = "BETA-60.7.0_20261207.10_133"
+__version__ = "BETA-61.0.0"
+__build__ = "BETA-61.0.0_20261207.11_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -265,6 +265,8 @@ WIPE_BACKUP_DIR = "Prefixfy_wipe_backup"
 WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
+SWITCH_SETTLE_SEC = 0.4
+SWITCH_SETTLE_MS = 320
 CHANNEL_BETA_WAIT_SEC = 15.0
 PAGES_CLOSE_STEP_MS = 120
 PAGES_CLOSE_TRIES = 10
@@ -636,6 +638,8 @@ class LocalizationManager:
             "backup_encrypt": "Шифровать паролем",
             "backup_encrypt_subtext": "Копии шифруются заданным паролем. Пароль хранится на устройстве в зашифрованном виде и нужен при импорте копии.",
             "backup_password_change": "Сменить пароль",
+            "backup_once_password_title": "Пароль для этой копии",
+            "backup_once_password_message": "Задайте пароль, чтобы зашифровать копию. Оставьте поле пустым — копия будет без пароля. Запомните пароль: без него копию не открыть.",
             "backup_password_missing": "Пароль недоступен (например, после сброса данных) — задайте его заново, иначе копии не отправляются.",
             "backup_password_title": "Пароль для резервных копий",
             "backup_password_message": "Им будут зашифрованы все автоматические копии. Запомните его: без пароля копию не открыть, а восстановить его нельзя.",
@@ -1221,6 +1225,8 @@ class LocalizationManager:
             "backup_encrypt": "Encrypt with password",
             "backup_encrypt_subtext": "Backups are encrypted with your password. It is stored encrypted on this device and is needed to import a backup.",
             "backup_password_change": "Change password",
+            "backup_once_password_title": "Password for this backup",
+            "backup_once_password_message": "Set a password to encrypt the backup. Leave the field empty for a backup without a password. Remember it: the backup can't be opened without it.",
             "backup_password_missing": "Password unavailable (e.g. after a data reset) — set it again, otherwise backups are not sent.",
             "backup_password_title": "Backup password",
             "backup_password_message": "All automatic backups will be encrypted with it. Remember it: a backup can't be opened without it, and it can't be recovered.",
@@ -1806,6 +1812,8 @@ class LocalizationManager:
             "backup_encrypt": "パスワードで暗号化",
             "backup_encrypt_subtext": "バックアップはパスワードで暗号化されます。パスワードは端末に暗号化して保存され、インポート時に必要です。",
             "backup_password_change": "パスワードを変更",
+            "backup_once_password_title": "このバックアップのパスワード",
+            "backup_once_password_message": "バックアップを暗号化するにはパスワードを設定します。空欄のままにするとパスワードなしで作成されます。忘れるとバックアップを開けません。",
             "backup_password_missing": "パスワードを利用できません（データのリセット後など）。もう一度設定しないとバックアップは送信されません。",
             "backup_password_title": "バックアップのパスワード",
             "backup_password_message": "自動バックアップはすべてこのパスワードで暗号化されます。忘れるとバックアップを開けず、復元もできません。",
@@ -2391,6 +2399,8 @@ class LocalizationManager:
             "backup_encrypt": "비밀번호로 암호화",
             "backup_encrypt_subtext": "백업은 비밀번호로 암호화됩니다. 비밀번호는 기기에 암호화되어 저장되며 백업을 가져올 때 필요합니다.",
             "backup_password_change": "비밀번호 변경",
+            "backup_once_password_title": "이 백업의 비밀번호",
+            "backup_once_password_message": "백업을 암호화하려면 비밀번호를 설정하세요. 비워 두면 비밀번호 없이 만들어집니다. 비밀번호를 잊으면 백업을 열 수 없습니다.",
             "backup_password_missing": "비밀번호를 사용할 수 없습니다(예: 데이터 초기화 후). 다시 설정하지 않으면 백업이 전송되지 않습니다.",
             "backup_password_title": "백업 비밀번호",
             "backup_password_message": "모든 자동 백업이 이 비밀번호로 암호화됩니다. 잊으면 백업을 열 수 없고 복구할 수도 없습니다.",
@@ -2976,6 +2986,8 @@ class LocalizationManager:
             "backup_encrypt": "Chiffrer avec un mot de passe",
             "backup_encrypt_subtext": "Les sauvegardes sont chiffrées avec votre mot de passe. Il est stocké chiffré sur l’appareil et sert à importer une sauvegarde.",
             "backup_password_change": "Changer le mot de passe",
+            "backup_once_password_title": "Mot de passe de cette sauvegarde",
+            "backup_once_password_message": "Définissez un mot de passe pour chiffrer la sauvegarde. Laissez le champ vide pour une sauvegarde sans mot de passe. Retenez-le : sans lui, la sauvegarde ne peut pas être ouverte.",
             "backup_password_missing": "Mot de passe indisponible (par ex. après une réinitialisation) — redéfinissez-le, sinon les sauvegardes ne sont pas envoyées.",
             "backup_password_title": "Mot de passe des sauvegardes",
             "backup_password_message": "Toutes les sauvegardes automatiques seront chiffrées avec. Retenez-le : sans lui, impossible d’ouvrir une sauvegarde, et il ne peut pas être récupéré.",
@@ -7784,7 +7796,9 @@ class PrefixfySettings:
                 self._pending[key] = value
                 self._pending_reload = self._pending_reload or bool(reload_settings)
         if not batching:
-            self.plugin.set_setting(key, value, reload_settings=reload_settings)
+            self.plugin.set_setting(key, value, reload_settings=False)
+            if reload_settings:
+                self.plugin.reload_settings_ui()
         self.plugin.handle_setting_changed(key)
 
     @contextmanager
@@ -18852,7 +18866,34 @@ class PrefixfyPlugin(BasePlugin):
 
         run_on_ui_thread(show)
 
+    _switch_at = 0.0
+
+    def _smooth_switches(self, items: List[Any]) -> List[Any]:
+        """61.0.0: перерисовка страницы сразу после нажатия на переключатель обрывала его анимацию - он
+        переключался рывками. Нажатие запоминается, и перерисовка ждёт, пока анимация переключателя закончится."""
+        for item in items or []:
+            try:
+                if type(item).__name__ != "Switch":
+                    continue
+                handler = getattr(item, "on_change", None)
+                if not callable(handler) or getattr(handler, "_prefixfy_smooth", False):
+                    continue
+
+                def smooth(*args, _handler=handler, **kwargs):
+                    self._switch_at = time.monotonic()
+                    return _handler(*args, **kwargs)
+
+                smooth._prefixfy_smooth = True
+                if getattr(handler, "_prefixfy_guarded", False):
+                    smooth._prefixfy_guarded = True
+                item.on_change = smooth
+            except Exception:
+                continue
+        return items
+
     def reload_settings_ui(self, delay_ms: int = 0):
+        if delay_ms <= 0 and time.monotonic() - self._switch_at < SWITCH_SETTLE_SEC:
+            delay_ms = SWITCH_SETTLE_MS
         if delay_ms <= 0:
             self._reload_settings_now()
             return
@@ -19066,8 +19107,9 @@ class PrefixfyPlugin(BasePlugin):
         return self._show_builder(builder, guard if on_cancel else None)
 
     def show_password_dialog(self, title, message, on_password, *, confirm: bool, positive=None, fragment=None,
-                             on_cancel=None) -> bool:
-        """53.0.0: ввод пароля (скрытый текст). confirm=True - второе поле «Повторите пароль»."""
+                             on_cancel=None, allow_empty: bool = False) -> bool:
+        """53.0.0: ввод пароля (скрытый текст). confirm=True - второе поле «Повторите пароль».
+        61.0.0: allow_empty=True - пустое поле допустимо и значит «без пароля» (on_password получает "")."""
         activity = self._dialog_activity(fragment)
         if not activity:
             return False
@@ -19091,6 +19133,14 @@ class PrefixfyPlugin(BasePlugin):
 
         def ok(bld, which):
             password = fields[0].getText().toString()
+            if allow_empty and not password:
+                if confirm and fields[1].getText().toString():
+                    fields[1].setError(self._tr("password_mismatch"))
+                    return
+                guard.mark()
+                bld.dismiss()
+                on_password("")
+                return
             if not PASSWORD_MIN_LENGTH <= len(password) <= PASSWORD_MAX_LENGTH:
                 fields[0].setError(self._tr("password_length", min=PASSWORD_MIN_LENGTH, max=PASSWORD_MAX_LENGTH))
                 return
@@ -20560,13 +20610,21 @@ class PrefixfyPlugin(BasePlugin):
                 self._toast("backup_parts_none")
                 return False
             states_picked = tuple(key for key in picked if key in BACKUP_STATE_PARTS)
-            self._later(lambda: self._backup_manual_destination(selected, parts, states_picked))
+            self._later(lambda: self._backup_manual_password(selected, parts, states_picked))
             return True
 
         self.show_checklist(self._tr("backup_parts"), rows, chosen, message=self._tr("backup_parts_hint"),
                             positive=self._tr("action_next"))
 
-    def _backup_manual_destination(self, selected, components, states):
+    def _backup_manual_password(self, selected, components, states):
+        """61.0.0: пароль для этой копии. Пусто - копия без пароля."""
+        def chosen(password):
+            self._later(lambda: self._backup_manual_destination(selected, components, states, password))
+
+        self.show_password_dialog(self._tr("backup_once_password_title"), self._tr("backup_once_password_message"),
+                                  chosen, confirm=True, positive=self._tr("action_next"), allow_empty=True)
+
+    def _backup_manual_destination(self, selected, components, states, password=None):
         activity = self._dialog_activity(None)
         if not activity:
             return
@@ -20577,7 +20635,7 @@ class PrefixfyPlugin(BasePlugin):
         options.append(("device", tr("config_export_to_device")))
         builder = AlertDialogBuilder(activity)
         builder.set_title(tr("backup_manual_title"))
-        content = (selected, components, states)
+        content = (selected, components, states, password)
 
         def chosen(bld, which):
             bld.dismiss()
@@ -20602,15 +20660,11 @@ class PrefixfyPlugin(BasePlugin):
         builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
         self._show_builder(builder)
 
-    def _backup_manual_run(self, target, selected=None, components=None, states=None):
-        """target: (аккаунт, чат) для отправки или None - сохранить в память устройства. Без выбора - всё."""
+    def _backup_manual_run(self, target, selected=None, components=None, states=None, password=None):
+        """target: (аккаунт, чат) для отправки или None - сохранить в память устройства. Без выбора - всё.
+        61.0.0: password - пароль, заданный для этой копии (пусто/None - без пароля)."""
         backup = self.backup
-        password = None
-        if backup.encrypted():
-            password = backup.password()
-            if not password:
-                self._toast("backup_err_password")
-                return
+        password = password or None
         if not backup._busy.acquire(blocking=False):
             self._toast("backup_busy")
             return
@@ -21153,7 +21207,16 @@ class PrefixfyPlugin(BasePlugin):
         tr = self._tr
         if not opt_out and self._wipe_backup_available():
             def confirmed(_selected, backup):
-                self._start_wipe(False, backup=bool(backup))
+                if not backup:
+                    self._start_wipe(False)
+                    return True
+
+                def with_password(password):
+                    self._start_wipe(False, backup=True, backup_password=password or None)
+
+                self._later(lambda: self.show_password_dialog(
+                    self._tr("backup_once_password_title"), self._tr("backup_once_password_message"), with_password,
+                    confirm=True, positive=self._tr("wipe_confirm_btn"), allow_empty=True))
                 return True
 
             self.show_checklist(
@@ -21235,16 +21298,11 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy wipe backup availability check failed: {exc}")
             return False
 
-    def _wipe_backup_to_saved(self) -> bool:
+    def _wipe_backup_to_saved(self, password=None) -> bool:
         """60.3.0: полная копия (все конфигурации, все части) в «Избранное» текущего аккаунта перед сбросом.
         Файл лежит вне папок, которые стирает сброс, чтобы Telegram успел его отправить. False - копия не создана."""
         backup = self.backup
-        password = None
-        if backup.encrypted():
-            password = backup.password()
-            if not password:
-                self.log("Prefixfy wipe backup: the backup password is not available")
-                return False
+        password = password or None
         if not backup._busy.acquire(timeout=60):
             self.log("Prefixfy wipe backup: another backup is still running")
             return False
@@ -21271,7 +21329,7 @@ class PrefixfyPlugin(BasePlugin):
             if path:
                 discard_file(path)
 
-    def _start_wipe(self, opt_out: bool, backup: bool = False):
+    def _start_wipe(self, opt_out: bool, backup: bool = False, backup_password=None):
         if self._wipe_running:
             return
         self._wipe_running = True
@@ -21280,7 +21338,7 @@ class PrefixfyPlugin(BasePlugin):
         def work():
             try:
                 if backup:
-                    if not self._wipe_backup_to_saved():
+                    if not self._wipe_backup_to_saved(backup_password):
                         self._toast("wipe_backup_failed")
                         return
                     self._toast("wipe_started_multi")
@@ -22322,7 +22380,7 @@ class PrefixfyPlugin(BasePlugin):
         """60.6.0: если на странице нет кнопки обновлений (мастер, сон, блокировка, финальная проверка), уже
         висящая поверх списка кнопка скрывается."""
         self._pill_included = False
-        items = self._create_settings_items()
+        items = self._smooth_switches(self._create_settings_items())
         if not self._pill_included:
             _pill_hide_all()
         return items
@@ -22507,7 +22565,7 @@ class PrefixfyPlugin(BasePlugin):
                     blocked = False
                 if self._wipe_halt or self._dormant or self._setup_stage() < SETUP_DONE or blocked:
                     return [Divider(text=tr("page_locked"))]
-            items = list(builder() or [])
+            items = self._smooth_switches(list(builder() or []))
             return items or [Divider(text=tr("page_empty"))]
         except Exception as exc:
             self.log(f"Prefixfy page {alias} failed: {exc}")
