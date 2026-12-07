@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.19_134"
+__build__ = "BETA-61.0.0_20261207.20_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -22914,9 +22914,49 @@ class PrefixfyPlugin(BasePlugin):
                 context = fragment.getParentActivity() if fragment is not None else None
                 if context is not None:
                     find_class("org.telegram.messenger.browser.Browser").openUrl(
-                        context, f"https://t.me/exteraSettings?p={__id__}&s=prefixfy_{page or link}")
+                        context, f"https://t.me/exteraSettings?p={__id__}&s=prefixfy_{link}")
             except Exception as exc:
                 self.log(f"Prefixfy setting link failed: {exc}")
+
+    @staticmethod
+    def _as_java_list(items):
+        """Список пунктов настроек для конструктора экрана: java.util.List из PyObject, как клиент получает его из
+        create_settings. Пункты SDK - объекты Python, напрямую в ArrayList они не кладутся."""
+        import sys
+        holder = "_prefixfy_page_items"
+        setattr(sys, holder, list(items))
+        try:
+            python = find_class("com.chaquo.python.Python").getInstance()
+            return python.getModule("sys").get(holder).asList()
+        finally:
+            try:
+                delattr(sys, holder)
+            except Exception:
+                pass
+
+    def _host_plugin_object(self):
+        """Объект этого плагина в клиенте (com.exteragram.messenger.plugins.Plugin) - через PluginsController."""
+        try:
+            from com.exteragram.messenger.plugins import PluginsController
+            controller = PluginsController.getInstance()
+        except Exception:
+            return None
+        for getter in ("getPlugin", "getPluginById"):
+            try:
+                found = getattr(controller, getter)(__id__)
+                if found is not None:
+                    return found
+            except Exception:
+                continue
+        for name in ("plugins", "loadedPlugins"):
+            holder = self._java_member(controller, name)
+            try:
+                found = holder.get(__id__) if holder is not None else None
+                if found is not None:
+                    return found
+            except Exception:
+                continue
+        return None
 
     def _present_page(self, spec, highlight: str = "") -> bool:
         """Открыть страницу настроек плагина поверх текущей так же, как клиент открывает подстраницы:
@@ -22943,14 +22983,14 @@ class PrefixfyPlugin(BasePlugin):
                         if plugin_obj is not None:
                             break
                 probe = probe.getSuperclass()
-            if plugin_obj is None or plugin_type is None:
+            if plugin_obj is None:
+                plugin_obj = self._host_plugin_object()
+            if plugin_obj is None:
                 self.log("Prefixfy page open: the plugin object of the settings screen was not found")
                 return False
             items = self._page_items(builder, alias)
             opener = self._page_opener(builder, alias)
-            java_items = find_class("java.util.ArrayList")()
-            for item in items:
-                java_items.add(item)
+            java_items = self._as_java_list(items)
             attempts = []
             for constructor in cls.getConstructors():
                 types = [as_text(t.getName()) for t in constructor.getParameterTypes()]
@@ -22969,6 +23009,7 @@ class PrefixfyPlugin(BasePlugin):
                 top.presentFragment(fragment)
                 trace_action("related_open", page=alias, highlight=highlight or "-")
                 return True
+            self.log(f"Prefixfy page open: no suitable screen constructor ({len(attempts)} tried)")
             return False
         except Exception as exc:
             self.log(f"Prefixfy page open failed: {exc}")
