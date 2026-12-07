@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.7.0"
-__build__ = "BETA-60.7.0_20261207.7_133"
+__build__ = "BETA-60.7.0_20261207.8_133"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6582,6 +6582,7 @@ PILL_SPACER_DP = 120
 PILL_SCROLL_SLOP_DP = 6
 PILL_KEEP = 3
 PILL_TAG = "prefixfy_update_button"
+PILL_SPACER_TAG = "prefixfy_update_spacer"
 PILL_HIDE_DELAY_MS = 160
 
 
@@ -6709,38 +6710,83 @@ def _pill_show(entry):
         run_on_ui_thread(gone, 220)
 
 
+def _pill_covering(list_view) -> bool:
+    """Под кнопкой сейчас есть содержимое списка (кроме пустого места под ней и теней между разделами)."""
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    parent = list_view.getParent()
+    height = int(parent.getHeight())
+    if height <= 0:
+        return False
+    bottom = height - dp(PILL_BOTTOM_DP) - int(list_view.getTop())
+    top = bottom - dp(PILL_HEIGHT_DP)
+    for index in range(int(list_view.getChildCount())):
+        child = list_view.getChildAt(index)
+        if child is None or child.getVisibility() != 0:
+            continue
+        if as_text(child.getTag()) == PILL_SPACER_TAG:
+            continue
+        if "shadow" in as_text(child.getClass().getSimpleName()).lower():
+            continue
+        if int(child.getBottom()) > top and int(child.getTop()) < bottom:
+            return True
+    return False
+
+
 def _pill_watch_scroll(entry, list_view):
-    """Прокрутка вниз прячет кнопку, вверх - возвращает. Если список целиком помещается на экране - не прячется."""
+    """Если под кнопкой содержимое списка, она скрыта. Прокрутка вверх возвращает её, прокрутка вниз снова
+    прячет, пока под ней что-то есть. Когда под кнопкой только пустое место в конце списка, она видна."""
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     slop = dp(PILL_SCROLL_SLOP_DP)
     from java import dynamic_proxy
-    listener_class = find_class("android.view.View$OnScrollChangeListener")
+    scroll_class = find_class("android.view.View$OnScrollChangeListener")
+    layout_class = find_class("android.view.ViewTreeObserver$OnGlobalLayoutListener")
 
-    class _Scroll(dynamic_proxy(listener_class)):
+    def update(direction=None):
+        covering = _pill_covering(list_view)
+        if direction == "up":
+            entry["revealed"] = True
+        elif direction == "down":
+            entry["revealed"] = False
+        away = covering and not entry.get("revealed", False)
+        if away != entry.get("scrolled_away", False):
+            entry["scrolled_away"] = away
+            _pill_show(entry)
+
+    class _Scroll(dynamic_proxy(scroll_class)):
         def onScrollChange(self, view, x, y, old_x, old_y):
             try:
                 offset = int(list_view.computeVerticalScrollOffset())
-                scrollable = int(list_view.computeVerticalScrollRange()) > int(list_view.computeVerticalScrollExtent())
                 last = entry.get("offset", offset)
-                away = entry.get("scrolled_away", False)
-                if not scrollable or offset <= 0:
-                    away = False
-                elif offset - last > slop:
-                    away = True
+                direction = None
+                if offset - last > slop:
+                    direction = "down"
                 elif last - offset > slop:
-                    away = False
-                else:
-                    return
-                entry["offset"] = offset
-                if away != entry.get("scrolled_away", False):
-                    entry["scrolled_away"] = away
-                    _pill_show(entry)
+                    direction = "up"
+                if direction is not None:
+                    entry["offset"] = offset
+                update(direction)
             except Exception:
                 pass
 
-    watcher = _Scroll()
+    class _Layout(dynamic_proxy(layout_class)):
+        def onGlobalLayout(self):
+            try:
+                update()
+            except Exception:
+                pass
+
+    watcher, layout = _Scroll(), _Layout()
     list_view.setOnScrollChangeListener(watcher)
-    entry["scroll"] = watcher
+    try:
+        old = entry.get("layout")
+        if old is not None and entry.get("layout_view") is not None:
+            entry["layout_view"].getViewTreeObserver().removeOnGlobalLayoutListener(old)
+    except Exception:
+        pass
+    list_view.getViewTreeObserver().addOnGlobalLayoutListener(layout)
+    entry["scroll"], entry["layout"], entry["layout_view"] = watcher, layout, list_view
+    entry["revealed"] = False
+    run_on_ui_thread(lambda: update(), 60)
 
 
 def _pill_attach(list_view, provider):
@@ -6811,6 +6857,10 @@ def _create_pill_view(context, list_view=None, current_account=None, class_guid=
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     spacer = find_class("android.widget.FrameLayout")(context)
     spacer.setMinimumHeight(dp(PILL_SPACER_DP))
+    try:
+        spacer.setTag(PILL_SPACER_TAG)
+    except Exception:
+        pass
     try:
         _pill_attach(list_view, resources_provider)
     except Exception:
