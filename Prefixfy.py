@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.23_134"
+__build__ = "BETA-61.0.0_20261207.24_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -267,6 +267,9 @@ WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
 PAGES_OPEN_WHEN_BLOCKED = ("about", "debug")
 RELATED_SELF_OPEN = False
+RELATED_TAP_DELAY_MS = 450
+RELATED_TAP_RETRY_MS = 150
+RELATED_TAP_TRIES = 8
 RELATED_PAGE_OF = {
     "mask_text": "appearance", "separator_enabled": "appearance", "exceptions": "work", "config_active": "work",
     "scope_targets": "work", "backup_manual": "general", "backup_enabled": "general",
@@ -22915,7 +22918,11 @@ class PrefixfyPlugin(BasePlugin):
                 context = fragment.getParentActivity() if fragment is not None else None
                 if context is not None:
                     find_class("org.telegram.messenger.browser.Browser").openUrl(
-                        context, f"https://t.me/exteraSettings?p={__id__}&s=prefixfy_{page or link}")
+                        context, f"https://t.me/exteraSettings?p={__id__}&s=prefixfy_{link}")
+                    spec = self._page_spec(page) if page else None
+                    if spec is not None:
+                        title = as_text(spec[0])
+                        run_on_ui_thread(lambda: self._tap_page_row(title, RELATED_TAP_TRIES), RELATED_TAP_DELAY_MS)
             except Exception as exc:
                 self.log(f"Prefixfy setting link failed: {exc}")
 
@@ -22926,6 +22933,72 @@ class PrefixfyPlugin(BasePlugin):
         from java import jarray, jclass
         array = jarray(jclass("com.chaquo.python.PyObject"))(list(items))
         return jclass("java.util.ArrayList")(jclass("java.util.Arrays").asList(array))
+
+    def _tap_page_row(self, title: str, tries: int):
+        """После перехода по ссылке клиент подсвечивает на главной раздел с нужным параметром. Плагин нажимает на
+        этот раздел сам (как пальцем) - клиент открывает страницу и подсвечивает параметр уже на ней."""
+        try:
+            top = get_last_fragment()
+            root = top.getFragmentView() if top is not None else None
+            row, holder = self._find_row(root, title) if root is not None else (None, None)
+            if row is None or holder is None or not row.isShown():
+                if tries > 0:
+                    run_on_ui_thread(lambda: self._tap_page_row(title, tries - 1), RELATED_TAP_RETRY_MS)
+                else:
+                    trace_action("related_tap", found=False)
+                return
+            x = float(row.getLeft() + row.getWidth() / 2)
+            y = float(row.getTop() + row.getHeight() / 2)
+            event_class = find_class("android.view.MotionEvent")
+            clock = find_class("android.os.SystemClock")
+            down_at = clock.uptimeMillis()
+            down = event_class.obtain(down_at, down_at, 0, x, y, 0)
+            holder.dispatchTouchEvent(down)
+            down.recycle()
+
+            def release():
+                try:
+                    now = clock.uptimeMillis()
+                    up = event_class.obtain(down_at, now, 1, x, y, 0)
+                    holder.dispatchTouchEvent(up)
+                    up.recycle()
+                    trace_action("related_tap", found=True)
+                except Exception as exc:
+                    self.log(f"Prefixfy related tap failed: {exc}")
+
+            run_on_ui_thread(release, 60)
+        except Exception as exc:
+            self.log(f"Prefixfy related tap failed: {exc}")
+
+    @staticmethod
+    def _find_row(root, title: str):
+        """Строка списка с этим заголовком: (строка - прямой потомок списка, сам список) или (None, None)."""
+        stack = [root]
+        text_class = find_class("android.widget.TextView")
+        group_class = find_class("android.view.ViewGroup")
+        list_class = None
+        try:
+            list_class = find_class("androidx.recyclerview.widget.RecyclerView")
+        except Exception:
+            pass
+        while stack:
+            view = stack.pop()
+            if view is None:
+                continue
+            if text_class.isInstance(view):
+                try:
+                    if as_text(view.getText()) == title:
+                        node, parent = view, view.getParent()
+                        while parent is not None and not (list_class is not None and list_class.isInstance(parent)):
+                            node, parent = parent, parent.getParent()
+                        if parent is not None:
+                            return node, parent
+                except Exception:
+                    pass
+            if group_class.isInstance(view):
+                for index in range(int(view.getChildCount())):
+                    stack.append(view.getChildAt(index))
+        return None, None
 
     def _host_plugin_object(self):
         """Объект этого плагина в клиенте (com.exteragram.messenger.plugins.Plugin) - через PluginsController."""
