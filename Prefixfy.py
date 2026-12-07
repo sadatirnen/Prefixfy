@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-60.6.0"
-__build__ = "BETA-60.6.0_20261207.6_132"
+__version__ = "BETA-60.7.0"
+__build__ = "BETA-60.7.0_20261207.7_133"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6344,11 +6344,9 @@ def _fill_header(root, context, list_view, current_account, resources_provider):
     on_screen = _header_on_screen()
     age = time.monotonic() - _HEADER_SHOWN.get("at", 0.0)
     if not on_screen and age > HEADER_STATUS_FRESH_SEC:
-        shown = None  # настройки открыли заново - старый статус не показывается даже на миг
+        shown = None
     trace_action("header_status", step="create", shown=shown or "-", target=_HEADER_TEXT["status"],
                  on_screen=on_screen, age=round(age, 2))
-    # 60.5.0: обновление страницы создаёт шапку заново. Новый вид начинает с того статуса, что был на экране,
-    # и переходит к новому с анимацией, когда появится в окне.
     status = _header_label(context, shown or _HEADER_TEXT["status"], 15.0,
                            _HEADER_SHOWN.get("color") if shown else status_color)
     for label in (title, version, status):
@@ -6489,7 +6487,6 @@ def _header_status_go(status, text: str, color, tries: int):
     if tries in (HEADER_STATUS_WAIT_TRIES, 0) or ready:
         trace_action("header_status", step="go", current=current or "-", target=text, ready=ready, tries=tries)
     if not ready and current and tries > 0:
-        # Вид только что создан и ещё не в окне - подождать, пока его выложат, и анимировать уже на экране.
         def retry():
             if _HEADER_SHOWN.get("text") == text:
                 _header_status_go(status, text, color, tries - 1)
@@ -6575,7 +6572,6 @@ def header_factory():
     return _HEADER_FACTORY
 
 
-# ---------- 60.6.0: кнопка обновлений, закреплённая внизу экрана (как «Проверить обновления» в One UI) ----------
 _PILL: Dict[str, Any] = {"text": "", "action": None, "visible": False, "shown_global": False,
                          "overlays": OrderedDict()}
 _PILL_FACTORY = None
@@ -6659,8 +6655,6 @@ def _pill_show(entry):
     if entry.get("hide_due"):
         return
     if not want and entry.get("shown") and not entry.pop("hide_now", False):
-        # Скрытие откладывается на миг: если сразу следом кнопку снова нужно показать (страница перестроилась),
-        # она просто остаётся на месте, а не мигает.
         entry["hide_due"] = True
 
         def later():
@@ -6676,7 +6670,6 @@ def _pill_show(entry):
     if want == entry.get("shown"):
         if as_text(button.getText()) != text:
             if want and button.getVisibility() == 0:
-                # Надпись меняется на видимой кнопке: короткое угасание и проявление вместо резкой подмены.
                 def swap():
                     button.setText(text)
                     button.animate().alpha(1.0).setDuration(140).start()
@@ -6761,7 +6754,6 @@ def _pill_attach(list_view, provider):
     key = int(parent.hashCode())
     entry = _PILL["overlays"].get(key)
     if entry is not None and entry.get("list") is not list_view:
-        # Тот же экран, но список пересоздан - следить за прокруткой нового.
         entry["list"] = list_view
         entry["scrolled_away"] = False
         entry.pop("offset", None)
@@ -6773,8 +6765,6 @@ def _pill_attach(list_view, provider):
         dp = find_class("org.telegram.messenger.AndroidUtilities").dp
         fparams = find_class("android.widget.FrameLayout$LayoutParams")
         gravity = find_class("android.view.Gravity")
-        # После перезапуска плагина (обновление) экран настроек остаётся тем же, а в нём - кнопка прежнего
-        # экземпляра плагина. Она убирается, а её видимость переходит к новой: без второй кнопки и мелькания.
         orphan_shown = False
         try:
             for index in range(int(parent.getChildCount()) - 1, -1, -1):
@@ -6789,8 +6779,6 @@ def _pill_attach(list_view, provider):
             button.setTag(PILL_TAG)
         except Exception:
             pass
-        # Экран пересоздан при обновлении страницы: если кнопка уже была видна, новая сразу видна, без
-        # повторного «вырастания» (иначе старая пропадала резко, а новая появлялась заново).
         was_shown = bool(_PILL.get("shown_global")) or orphan_shown
         trace_action("update_button", step="attach", was_shown=was_shown, orphan=orphan_shown)
         button.setText(_PILL.get("text") or "")
@@ -14997,7 +14985,6 @@ def _wipe_files(opt_out: bool, log):
             discard_file(os.path.join(base, name))
     for name in _WIPE_DIRS:
         shutil.rmtree(os.path.join(base, name), ignore_errors=True)
-    # 60.4.0: фон шапки удаляется при любом сбросе - и файлы, и уже декодированная картинка в памяти.
     try:
         header_image_clear(log)
     except Exception as exc:
@@ -15719,7 +15706,6 @@ class RemoteControl:
             self.plugin.log(f"Prefixfy remote check failed: {exc}")
             self._note_failure()
             self._announce()
-            # 60.4.0: фон шапки проверяется при каждой проверке обновлений, даже если манифест сейчас недоступен.
             try:
                 self._refresh_header(bust)
             except Exception as header_exc:
@@ -15971,7 +15957,6 @@ class RemoteControl:
         if state is None:
             return "ota_failed", {"reason": "no stable build"}
         self.plugin._channel_backup()
-        # 60.5.0: после возврата на стабильную - сразу в список плагинов, как после удаления данных.
         return self.ota_install(state, True, reinstall=True,
                                 before_apply=lambda: self.plugin._close_plugin_pages(keep_main=False, wait=True))
 
@@ -16465,7 +16450,12 @@ class RemoteControl:
         """42.0.0: в режиме «по мере выхода» выбрано «загрузка и установка» (по умолчанию) или только «загрузка».
         60.6.0: с автоперезагрузкой - всегда сразу установка и перезапуск."""
         settings = self.plugin.settings
-        return clamp_int(settings.get("ota_action"), 1, 0, 1) == 1 or bool(settings.get("ota_restart"))
+        return clamp_int(settings.get("ota_action"), 1, 0, 1) == 1 or self._ota_restart_on()
+
+    def _ota_restart_on(self) -> bool:
+        """Автоперезагрузка действует, только пока автообновление выключено (60.7.0)."""
+        settings = self.plugin.settings
+        return bool(settings.get("ota_restart")) and not settings.get("ota_auto")
 
     def ota_candidate(self) -> Optional[Dict[str, Any]]:
         """Подписанный манифест новой версии, если её можно поставить по воздуху."""
@@ -16607,8 +16597,6 @@ class RemoteControl:
         (автообновление, самолечение, удаление данных); apply=False - остановиться на «почти готово»."""
         version = self.latest_version_of(state)
         force = self._force_needed() or reinstall
-        # 60.5.0: состояние скачанного обновления читается уже под _ota_lock - между проверкой и скачиванием
-        # фоновый поток не успеет ничего положить в раздел. Ошибка чтения раздела - отказ, а не скачивание.
         if not self._ota_lock.acquire(blocking=False):
             return "ota_busy", {}
         try:
@@ -16619,9 +16607,6 @@ class RemoteControl:
                 return "ota_failed", {"reason": "staged state unavailable"}
             reuse = staged is not None and staged.get("sha256") == state["sha256"]
             if staged is not None and not reuse and not force:
-                # 60.4.0/60.5.0: обновление уже скачано и ждёт «Перезапустить» - другое скачивание до перезапуска
-                # не начинается ни вручную, ни автоматически. Исключения - самолечение, удаление данных и
-                # обязательное обновление безопасности (force).
                 return "ota_staged", {"version": as_text(staged.get("version"))}
             if not reuse and not force and time.monotonic() - self._flags_ok > OTA_FLAGS_MAX_AGE:
                 return "ota_failed", {"reason": "flags not verified"}
@@ -16646,7 +16631,6 @@ class RemoteControl:
         if not apply:
             return "ota_staged", {"version": version}
         if before_apply is not None:
-            # 60.5.0: например, закрыть страницы настроек до перезапуска (удаление данных, возврат на стабильную).
             try:
                 before_apply()
             except Exception as exc:
@@ -16855,8 +16839,6 @@ class RemoteControl:
             apply = mode == 1 or self._ota_apply_wanted()
             staged = self.staged_ready()
             if staged is not None and (not apply or staged.get("sha256") != state["sha256"]):
-                # 60.5.0: скачанное обновление ждёт «Перезапустить» - фон не скачивает другую сборку поверх него.
-                # С автоустановкой ставится только то же самое скачанное обновление.
                 return
             result = self.ota_install(state, apply)
             self._ota_backoff(result)
@@ -17970,8 +17952,6 @@ class BackupRestore:
             return
         plugin = self.plugin
         done = failed = 0
-        # 60.5.0: проверка флага финальной проверки и пометка «идёт восстановление» - под одним замком с
-        # «Завершить настройку»: между ними не может начаться проверка.
         with plugin._setup_finish_lock:
             if setup_busy(plugin):
                 self._discard(configs)
@@ -18318,8 +18298,6 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy OTA confirm failed: {exc}")
         self._updated_arm()
         try:
-            # 60.3.0: копия, отправленная перед сбросом, не остаётся в кэше: удаляется при следующем запуске,
-            # когда Telegram уже давно её отправил.
             sweep_old_files(os.path.join(get_cache_dir(), WIPE_BACKUP_DIR), WIPE_BACKUP_KEEP_SEC)
         except Exception as exc:
             self.log(f"Prefixfy wipe backup cleanup failed: {exc}")
@@ -18871,7 +18849,6 @@ class PrefixfyPlugin(BasePlugin):
                     finish()
                     return
                 if key in state["seen"]:
-                    # Прошлый экран ещё закрывается (анимация) - подождать.
                     if tries <= 0:
                         finish()
                         return
@@ -20268,7 +20245,6 @@ class PrefixfyPlugin(BasePlugin):
             self._debug_taps = 0
             return
         if self.get_setting(DEBUG_ENABLED_KEY, False):
-            # 60.5.0: отладка уже в меню - каждое нажатие напоминает об этом, пока её не скроют.
             self._debug_taps = 0
             self._toast("debug_already")
             return
@@ -20759,7 +20735,6 @@ class PrefixfyPlugin(BasePlugin):
     def _debug_continue(self):
         self._debug_start_click(resume=True)
 
-    # Отладочный режим беты 60.5.0: True - «Скрыть отладку» не останавливает запись и не удаляет журнал.
     DEBUG_HIDE_KEEPS_LOG = False
 
     def _debug_hide_click(self, *_):
@@ -20772,7 +20747,6 @@ class PrefixfyPlugin(BasePlugin):
         self.set_setting(DEBUG_ENABLED_KEY, False, reload_settings=False)
         self._toast("debug_hidden")
         self.reload_settings_ui()
-        # 60.5.0: страницы отладки больше нет - сразу на главную страницу настроек.
         self._close_plugin_pages(keep_main=True)
 
     def _settings_cute(self) -> List[Any]:
@@ -21014,8 +20988,6 @@ class PrefixfyPlugin(BasePlugin):
             return []
         return [Divider(), Text(text=label, icon=self._icon("msg_retry", "msg_download"), on_click=lambda *_: action())]
 
-    # 60.6.0: новая версия уже установлена, плагин вот-вот перезапустится - кнопка не возвращается (иначе она
-    # успевала мелькнуть «Проверить обновления» до перезапуска).
     _restart_pending = False
 
     def _pill_check(self, *_):
@@ -21424,8 +21396,6 @@ class PrefixfyPlugin(BasePlugin):
             bld.dismiss()
             if self._staged_block():
                 return
-            # Кнопка исчезает только сейчас - после подтверждения в окне - и не возвращается «Проверить
-            # обновления», пока проверка и скачивание не закончатся.
             self._install_running = True
             self.reload_settings_ui()
             self._run_check(install=True)
@@ -21660,13 +21630,12 @@ class PrefixfyPlugin(BasePlugin):
             key="ota_auto", text=tr("ota_auto"), default=PrefixfySettings.DEFAULTS["ota_auto"],
             subtext=None if compact else tr("ota_auto_subtext"), icon=icon, on_change=self._on_ota_auto_change,
         ))
-        # 60.6.0: автоперезагрузка - после загрузки и установки сразу перезапуск, без «Перезапустить».
-        items.append(Switch(
-            key="ota_restart", text=tr("ota_restart"), default=PrefixfySettings.DEFAULTS["ota_restart"],
-            subtext=None if compact else tr("ota_restart_subtext"), icon=self._icon("msg_retry", "msg_download"),
-            on_change=self._on_ota_restart_change,
-        ))
         if not self.settings.get("ota_auto"):
+            items.append(Switch(
+                key="ota_restart", text=tr("ota_restart"), default=PrefixfySettings.DEFAULTS["ota_restart"],
+                subtext=None if compact else tr("ota_restart_subtext"), icon=self._icon("msg_retry", "msg_download"),
+                on_change=self._on_ota_restart_change,
+            ))
             return items
         mode = clamp_int(self.settings.get("ota_mode"), 0, 0, 1)
         items.append(Selector(
@@ -21706,9 +21675,8 @@ class PrefixfyPlugin(BasePlugin):
         auto = self._ota_on_check()
         install = install or auto
         apply = (auto and clamp_int(self.settings.get("ota_action"), 1, 0, 1) == 1) \
-            or (install and bool(self.settings.get("ota_restart")))
+            or (install and bool(self.settings.get("ota_restart")) and not self.settings.get("ota_auto"))
         self._check_running = True
-        # 60.5.0: кнопка «Скачать и установить» - своё уведомление вместо «Проверяю…».
         self._toast("install_started" if requested else "check_started")
         try:
             self.reload_settings_ui()
@@ -21952,8 +21920,6 @@ class PrefixfyPlugin(BasePlugin):
             except Exception as exc:
                 self.log(f"Prefixfy update notice clear failed: {exc}")
             return []
-        # 60.3.0: без списка изменений для этой сборки плашка не показывается (срок не сбрасывается: список может
-        # прийти позже вместе с манифестом).
         if not changelog_for_language(self._updated_notes(), self.localization.language()):
             return []
         tr = self._tr
@@ -22063,8 +22029,6 @@ class PrefixfyPlugin(BasePlugin):
         или нажатие одновременно с восстановлением не запустят две проверки."""
         with self._setup_finish_lock:
             if self._setup_busy or (self._setup_restoring and not restored):
-                # 60.5.0: пока восстанавливается резервная копия, ручное «Завершить настройку» не запускается:
-                # проверку запустит само восстановление, когда допишет настройки.
                 return
             if self._setup_stage() != SETUP_STAGE_COUNT:
                 return
@@ -22197,7 +22161,6 @@ class PrefixfyPlugin(BasePlugin):
         """60.5.0: каждое нажатие в мастере, уже стоящее в очереди к моменту начала финальной проверки, молча
         игнорируется - не только у кнопок мастера и переключателей обновлений."""
         for item in items:
-            # on_change не оборачивается: переключатели обновлений сами откатывают значение (_setup_busy_revert).
             for name in ("on_click", "on_long_click"):
                 try:
                     handler = getattr(item, name, None)
@@ -22267,8 +22230,6 @@ class PrefixfyPlugin(BasePlugin):
         if self._dormant:
             return self._settings_dormant()
         if self._setup_busy:
-            # 60.4.0: во время финальной проверки после начальной настройки меню нет совсем.
-            # 60.5.0: остаётся только шапка без кнопок - её статус показывает, что проверка идёт.
             try:
                 return self._header_items()
             except Exception as exc:
@@ -22290,7 +22251,6 @@ class PrefixfyPlugin(BasePlugin):
         items = self._header_items()
         if self.remote.blacklisted():
             return items + self._footer_items(blacklisted=True)
-        # 60.6.0: «Перезапустить» и «Скачать» больше не отдельные пункты - их делает кнопка обновлений внизу.
         if blocked:
             rows: List[Any] = []
             if FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed():
@@ -22306,8 +22266,6 @@ class PrefixfyPlugin(BasePlugin):
         specs = [self._page_spec(name) for name in
                  ("general", "appearance", "work", "debug", "about")]
         rows = self._page_rows([spec for spec in specs if spec])
-        # 60.3.0: разделы - отдельный безымянный блок. Разделитель всегда: он отделяет их от уведомлений и действий
-        # сверху, а без них даёт отступ от шапки, чтобы карточка не наезжала на её нижний край.
         return items + [Divider()] + rows + self._pill_items()
 
     def _header_state(self) -> Tuple[str, str, str]:
@@ -22328,7 +22286,6 @@ class PrefixfyPlugin(BasePlugin):
             return version, tr("header_status_pending"), "muted"
         if status == "status_blacklisted":
             return version, tr("header_status_denied"), "bad"
-        # 60.5.0: идущие сейчас действия важнее итогового статуса: серым, пока они не закончатся.
         if getattr(remote, "_ota_downloading", False):
             return version, tr("header_status_downloading"), "muted"
         if getattr(self, "_check_running", False) or self._setup_busy:
