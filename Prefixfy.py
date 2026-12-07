@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.12_134"
+__build__ = "BETA-61.0.0_20261207.13_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6868,6 +6868,23 @@ def _pill_release(entry):
     entry.clear()
 
 
+def _pill_owner(entry):
+    """Экран (фрагмент) главной страницы, на которой кнопка: верхний экран, чей вид содержит контейнер кнопки."""
+    if entry.get("fragment") is not None:
+        return
+    try:
+        top = get_last_fragment()
+        view = top.getFragmentView() if top is not None else None
+        node = entry.get("parent")
+        while node is not None and view is not None:
+            if node.equals(view):
+                entry["fragment"] = top
+                return
+            node = node.getParent()
+    except Exception:
+        pass
+
+
 def _pill_attach(list_view, provider):
     """Кнопка кладётся поверх списка - в тот же контейнер экрана, что и сам список, у нижнего края по центру.
     Один раз на экран; при каждой перепривязке обновляются надпись и видимость."""
@@ -6923,6 +6940,7 @@ def _pill_attach(list_view, provider):
         while len(_PILL["overlays"]) > PILL_KEEP:
             _, old = _PILL["overlays"].popitem(last=False)
             _pill_release(old)
+    _pill_owner(entry)
     _pill_show(entry)
     return True
 
@@ -17017,6 +17035,10 @@ class RemoteControl:
             self.plugin.log(f"Prefixfy OTA notice failed: {exc}")
 
     def _announce(self):
+        try:
+            self.plugin._update_found_check()
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy update found check failed: {exc}")
         if self.blocked():
             self._soft_notified = False
             if self._notified:
@@ -19011,6 +19033,60 @@ class PrefixfyPlugin(BasePlugin):
                 adapter.update(False)
         except Exception as exc:
             self.log(f"Prefixfy page refresh failed: {exc}")
+
+    _candidate_seen = None
+
+    def _update_found_check(self):
+        """61.0.0: найдено новое обновление - открытые подстраницы настроек закрываются до главной страницы, где
+        видны статус и кнопка «Скачать и установить». Срабатывает один раз на каждую новую найденную версию."""
+        remote = getattr(self, "remote", None)
+        if remote is None:
+            return
+        state = remote.ota_candidate()
+        label = as_text(remote.latest_version_of(state)) if state is not None else None
+        previous, self._candidate_seen = self._candidate_seen, label
+        if not label or label == previous:
+            return
+        if self._setup_busy or self._setup_stage() < SETUP_DONE:
+            return
+        trace_action("update_found", version=label)
+        run_on_ui_thread(lambda: self._close_to_main(PAGES_CLOSE_MAX))
+
+    def _close_to_main(self, budget: int):
+        """Закрывать верхние страницы настроек плагина, пока сверху не окажется главная страница Prefixfy
+        (экран, на котором висит кнопка обновлений). Главная должна быть ещё открыта (в стеке) - иначе ничего."""
+        if budget <= 0:
+            return
+        main = None
+        for entry in reversed(list(_PILL["overlays"].values())):
+            if entry.get("fragment") is not None:
+                main = entry["fragment"]
+                break
+        if main is None:
+            return
+        try:
+            if main.getParentLayout() is None:
+                return
+            try:
+                if main.isFinishing() or main.isRemovingFromStack():
+                    return
+            except Exception:
+                pass
+            top = get_last_fragment()
+            if top is None or top.equals(main) or "plugin" not in as_text(top.getClass().getName()).lower():
+                return
+            top.finishFragment()
+            trace_action("close_pages", reason="update_found", closed=1)
+            run_on_ui_thread(lambda: self._close_to_main(budget - 1), PAGES_CLOSE_STEP_MS * 3)
+        except Exception as exc:
+            self.log(f"Prefixfy close to main page failed: {exc}")
+
+    @staticmethod
+    def _view_attached(view) -> bool:
+        try:
+            return bool(view.isAttachedToWindow())
+        except Exception:
+            return False
 
     def _close_plugin_pages(self, keep_main: bool, wait: bool = False):
         """60.5.0: закрыть открытые страницы настроек Prefixfy. keep_main=True - со страницы отладки вернуться на
