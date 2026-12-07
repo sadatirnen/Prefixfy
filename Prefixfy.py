@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-60.6.0"
-__build__ = "RELEASE-60.6.0_20261207.1_133"
+__version__ = "RELEASE-60.7.0"
+__build__ = "RELEASE-60.7.0_20261207.2_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6238,6 +6238,16 @@ def _header_background(context, root, list_view, provider):
     return mode
 
 
+def default_config_names() -> frozenset:
+    """Название общей конфигурации по умолчанию на всех языках интерфейса."""
+    names = set()
+    for table in getattr(LocalizationManager, "STRINGS", {}).values():
+        value = table.get("config_default_name") if isinstance(table, dict) else None
+        if value:
+            names.add(as_text(value))
+    return frozenset(names)
+
+
 def setup_busy(plugin) -> bool:
     """60.4.0: идёт финальная проверка после начальной настройки - любые нажатия и импорты молча игнорируются.
     При любой ошибке чтения флага считается, что проверка идёт (закрыто)."""
@@ -6582,6 +6592,7 @@ PILL_SPACER_DP = 120
 PILL_SCROLL_SLOP_DP = 6
 PILL_KEEP = 3
 PILL_TAG = "prefixfy_update_button"
+PILL_SPACER_TAG = "prefixfy_update_spacer"
 PILL_HIDE_DELAY_MS = 160
 
 
@@ -6709,38 +6720,100 @@ def _pill_show(entry):
         run_on_ui_thread(gone, 220)
 
 
+def _pill_covering(list_view) -> bool:
+    """Под кнопкой сейчас есть содержимое списка (кроме пустого места под ней и теней между разделами)."""
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    parent = list_view.getParent()
+    height = int(parent.getHeight())
+    if height <= 0:
+        return False
+    bottom = height - dp(PILL_BOTTOM_DP) - int(list_view.getTop())
+    top = bottom - dp(PILL_HEIGHT_DP)
+    for index in range(int(list_view.getChildCount())):
+        child = list_view.getChildAt(index)
+        if child is None or child.getVisibility() != 0:
+            continue
+        if as_text(child.getTag()) == PILL_SPACER_TAG:
+            continue
+        if "shadow" in as_text(child.getClass().getSimpleName()).lower():
+            continue
+        if int(child.getBottom()) > top and int(child.getTop()) < bottom:
+            return True
+    return False
+
+
 def _pill_watch_scroll(entry, list_view):
-    """Прокрутка вниз прячет кнопку, вверх - возвращает. Если список целиком помещается на экране - не прячется."""
+    """Если под кнопкой содержимое списка, она скрыта. Прокрутка вверх возвращает её, прокрутка вниз снова
+    прячет, пока под ней что-то есть. Когда под кнопкой только пустое место в конце списка, она видна."""
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     slop = dp(PILL_SCROLL_SLOP_DP)
     from java import dynamic_proxy
-    listener_class = find_class("android.view.View$OnScrollChangeListener")
+    scroll_class = find_class("android.view.View$OnScrollChangeListener")
+    layout_class = find_class("android.view.ViewTreeObserver$OnGlobalLayoutListener")
 
-    class _Scroll(dynamic_proxy(listener_class)):
+    def update(direction=None):
+        covering = _pill_covering(list_view)
+        if direction == "up":
+            entry["revealed"] = True
+        elif direction == "down":
+            entry["revealed"] = False
+        away = covering and not entry.get("revealed", False)
+        if away != entry.get("scrolled_away", False):
+            entry["scrolled_away"] = away
+            _pill_show(entry)
+
+    class _Scroll(dynamic_proxy(scroll_class)):
         def onScrollChange(self, view, x, y, old_x, old_y):
             try:
                 offset = int(list_view.computeVerticalScrollOffset())
-                scrollable = int(list_view.computeVerticalScrollRange()) > int(list_view.computeVerticalScrollExtent())
                 last = entry.get("offset", offset)
-                away = entry.get("scrolled_away", False)
-                if not scrollable or offset <= 0:
-                    away = False
-                elif offset - last > slop:
-                    away = True
+                direction = None
+                if offset - last > slop:
+                    direction = "down"
                 elif last - offset > slop:
-                    away = False
-                else:
-                    return
-                entry["offset"] = offset
-                if away != entry.get("scrolled_away", False):
-                    entry["scrolled_away"] = away
-                    _pill_show(entry)
+                    direction = "up"
+                if direction is not None:
+                    entry["offset"] = offset
+                update(direction)
             except Exception:
                 pass
 
-    watcher = _Scroll()
+    class _Layout(dynamic_proxy(layout_class)):
+        def onGlobalLayout(self):
+            try:
+                update()
+            except Exception:
+                pass
+
+    watcher, layout = _Scroll(), _Layout()
     list_view.setOnScrollChangeListener(watcher)
-    entry["scroll"] = watcher
+    try:
+        old = entry.get("layout")
+        if old is not None and entry.get("layout_view") is not None:
+            entry["layout_view"].getViewTreeObserver().removeOnGlobalLayoutListener(old)
+    except Exception:
+        pass
+    list_view.getViewTreeObserver().addOnGlobalLayoutListener(layout)
+    entry["scroll"], entry["layout"], entry["layout_view"] = watcher, layout, list_view
+    entry["revealed"] = False
+    run_on_ui_thread(lambda: update(), 60)
+
+
+def _pill_release(entry):
+    """Кнопка старого экрана убирается вместе со слежением за его списком, чтобы ничего не держало экран."""
+    try:
+        entry["parent"].removeView(entry["button"])
+    except Exception:
+        pass
+    view = entry.get("layout_view")
+    try:
+        if view is not None and entry.get("layout") is not None:
+            view.getViewTreeObserver().removeOnGlobalLayoutListener(entry["layout"])
+        if view is not None and entry.get("scroll") is not None:
+            view.setOnScrollChangeListener(None)
+    except Exception:
+        pass
+    entry.clear()
 
 
 def _pill_attach(list_view, provider):
@@ -6797,10 +6870,7 @@ def _pill_attach(list_view, provider):
         _PILL["overlays"][key] = entry
         while len(_PILL["overlays"]) > PILL_KEEP:
             _, old = _PILL["overlays"].popitem(last=False)
-            try:
-                old["parent"].removeView(old["button"])
-            except Exception:
-                pass
+            _pill_release(old)
     _pill_show(entry)
     return True
 
@@ -6811,6 +6881,10 @@ def _create_pill_view(context, list_view=None, current_account=None, class_guid=
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     spacer = find_class("android.widget.FrameLayout")(context)
     spacer.setMinimumHeight(dp(PILL_SPACER_DP))
+    try:
+        spacer.setTag(PILL_SPACER_TAG)
+    except Exception:
+        pass
     try:
         _pill_attach(list_view, resources_provider)
     except Exception:
@@ -13152,7 +13226,7 @@ class ConfigurationsManager:
         active = self.scope_active_id()
         return [config_id for config_id in self.scope_records() if config_id != active]
 
-    def delete_many(self, config_ids) -> int:
+    def delete_many(self, config_ids, quiet: bool = False) -> int:
         with self._lock:
             owner = self.edit_uid
             records = self.scope_records()
@@ -13182,7 +13256,8 @@ class ConfigurationsManager:
             self.accounts.invalidate()
             self.plugin.prune_chat_bindings()
         self._refresh_ui()
-        self.plugin._toast("config_deleted", n=len(selected))
+        if not quiet:
+            self.plugin._toast("config_deleted", n=len(selected))
         return len(selected)
 
     def reset_active_components(self, components, plugin_defaults: bool = False):
@@ -16450,7 +16525,12 @@ class RemoteControl:
         """42.0.0: в режиме «по мере выхода» выбрано «загрузка и установка» (по умолчанию) или только «загрузка».
         60.6.0: с автоперезагрузкой - всегда сразу установка и перезапуск."""
         settings = self.plugin.settings
-        return clamp_int(settings.get("ota_action"), 1, 0, 1) == 1 or bool(settings.get("ota_restart"))
+        return clamp_int(settings.get("ota_action"), 1, 0, 1) == 1 or self._ota_restart_on()
+
+    def _ota_restart_on(self) -> bool:
+        """Автоперезагрузка действует, только пока автообновление выключено (60.7.0)."""
+        settings = self.plugin.settings
+        return bool(settings.get("ota_restart")) and not settings.get("ota_auto")
 
     def ota_candidate(self) -> Optional[Dict[str, Any]]:
         """Подписанный манифест новой версии, если её можно поставить по воздуху."""
@@ -17938,6 +18018,33 @@ class BackupRestore:
             records = configurations.configurations if uid is None else configurations.accounts.bucket(uid)
             return [as_text((record or {}).get("name")) for record in records.values()]
 
+    _default_imports: List[Tuple[str, str]] = []
+
+    def _drop_fresh_default(self):
+        """60.7.0: настройка завершена восстановлением, и в копии был свой общий «Конфигурация по умолчанию» -
+        созданный при установке пустой общий конфиг удаляется, а импортированный получает его имя без номера:
+        двух одинаковых конфигураций по умолчанию не остаётся."""
+        configurations = self.plugin.configurations
+        imports, self._default_imports = self._default_imports, []
+        try:
+            if configurations.edit_uid is not None:
+                return
+            record = configurations.configurations.get("default")
+            if record is None or configurations._owner_of("default") is not None or configurations.active_id == "default":
+                return
+            if not configurations.delete_many(["default"], quiet=True):
+                return
+            trace_action("restore", dropped_default=True)
+            for original, assigned in imports:
+                if original == assigned:
+                    continue
+                for config_id, item in list(configurations.configurations.items()):
+                    if as_text((item or {}).get("name")) == assigned:
+                        configurations.rename(config_id, original)
+                        break
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy default configuration cleanup after restore failed: {exc}")
+
     def _apply(self, configs, states, fragment):
         in_setup = self.setup_window()
         if self.transfer._import_locked(fragment, setup_restore=True):
@@ -17974,6 +18081,8 @@ class BackupRestore:
         pending, self._pending_target = self._pending_target, None
         if pending is not None:
             run_on_ui_thread(lambda: self._confirm_target(pending, fragment))
+        if skip_wizard and self._default_imports:
+            self._drop_fresh_default()
         if skip_wizard:
             self._toast("setup_restored", fragment)
             plugin._setup_restored = True
@@ -18008,6 +18117,8 @@ class BackupRestore:
                 failed += 1
                 plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
         ordered = sorted(configs, key=lambda item: bool(item[0].get("active")))
+        defaults = default_config_names()
+        self._default_imports = []
         for entry, data, components in ordered:
             try:
                 if not components:
@@ -18017,6 +18128,8 @@ class BackupRestore:
                 uid = owner if owner in present and self._account_sets_on() else None
                 name = unique_name(entry["name"], self._target_names(uid))
                 plugin.configurations.import_new_to_account(data, components, name, uid if uid is not None else ACCT_COMMON)
+                if uid is None and as_text(entry["name"]) in defaults:
+                    self._default_imports.append((as_text(entry["name"]), name))
                 done += 1
             except Exception as exc:
                 failed += 1
@@ -21625,12 +21738,12 @@ class PrefixfyPlugin(BasePlugin):
             key="ota_auto", text=tr("ota_auto"), default=PrefixfySettings.DEFAULTS["ota_auto"],
             subtext=None if compact else tr("ota_auto_subtext"), icon=icon, on_change=self._on_ota_auto_change,
         ))
-        items.append(Switch(
-            key="ota_restart", text=tr("ota_restart"), default=PrefixfySettings.DEFAULTS["ota_restart"],
-            subtext=None if compact else tr("ota_restart_subtext"), icon=self._icon("msg_retry", "msg_download"),
-            on_change=self._on_ota_restart_change,
-        ))
         if not self.settings.get("ota_auto"):
+            items.append(Switch(
+                key="ota_restart", text=tr("ota_restart"), default=PrefixfySettings.DEFAULTS["ota_restart"],
+                subtext=None if compact else tr("ota_restart_subtext"), icon=self._icon("msg_retry", "msg_download"),
+                on_change=self._on_ota_restart_change,
+            ))
             return items
         mode = clamp_int(self.settings.get("ota_mode"), 0, 0, 1)
         items.append(Selector(
@@ -21670,7 +21783,7 @@ class PrefixfyPlugin(BasePlugin):
         auto = self._ota_on_check()
         install = install or auto
         apply = (auto and clamp_int(self.settings.get("ota_action"), 1, 0, 1) == 1) \
-            or (install and bool(self.settings.get("ota_restart")))
+            or (install and bool(self.settings.get("ota_restart")) and not self.settings.get("ota_auto"))
         self._check_running = True
         self._toast("install_started" if requested else "check_started")
         try:
