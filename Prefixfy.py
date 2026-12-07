@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.16_134"
+__build__ = "BETA-61.0.0_20261207.18_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -266,6 +266,10 @@ WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
 PAGES_OPEN_WHEN_BLOCKED = ("about", "debug")
+RELATED_PAGE_OF = {
+    "mask_text": "appearance", "separator_enabled": "appearance", "exceptions": "work", "config_active": "work",
+    "scope_targets": "work", "backup_manual": "general", "backup_enabled": "general",
+}
 RELATED_SETTINGS = {
     "general": (("mask_text", "mask_text"), ("separator_enable", "separator_enabled"), ("exceptions", "exceptions")),
     "appearance": (("exceptions", "exceptions"), ("config_active", "config_active"), ("scope_targets", "scope_targets")),
@@ -6661,48 +6665,59 @@ PILL_HIDE_DELAY_MS = 160
 
 _RELATED: Dict[str, Tuple[str, Tuple[Tuple[str, str], ...]]] = {}
 _RELATED_FACTORIES: Dict[str, Any] = {}
-_RELATED_VIEWS: Dict[int, Tuple[str, Any]] = OrderedDict()
+_RELATED_VIEWS: Dict[int, Any] = OrderedDict()
+_RELATED_PLUGIN: Dict[str, Any] = {}
 
 
-def _related_text(alias: str, provider=None):
-    title, links = _RELATED.get(alias, ("", ()))
-    builder = find_class("android.text.SpannableStringBuilder")()
-    builder.append(title)
-    try:
-        span_class = find_class("org.telegram.ui.Components.URLSpanNoUnderline")
-    except Exception:
-        span_class = find_class("android.text.style.URLSpan")
-    flags = find_class("android.text.Spanned").SPAN_EXCLUSIVE_EXCLUSIVE
-    for label, url in links:
-        builder.append("\n")
-        start = builder.length()
-        builder.append(label)
-        builder.setSpan(span_class(url), start, builder.length(), flags)
-    return builder
+def _related_open(page: str, link: str):
+    plugin = _RELATED_PLUGIN.get("ref")() if _RELATED_PLUGIN.get("ref") else None
+    if plugin is not None:
+        plugin._related_open(page, link)
 
 
 def _create_related_view(alias: str, context, provider):
+    """Блок «Ищете что-то другое?»: заголовок серым и под ним ссылки цветом темы, каждая - своя строка."""
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
-    try:
-        view = find_class("org.telegram.ui.Components.LinkSpanDrawable$LinksTextView")(context)
-    except Exception:
-        view = find_class("android.widget.TextView")(context)
+    linear = find_class("android.widget.LinearLayout")
+    text_view = find_class("android.widget.TextView")
+    root = linear(context)
+    root.setOrientation(1)
+    root.setPadding(dp(24), dp(16), dp(24), dp(16))
+    gray = _theme_int(("key_windowBackgroundWhiteGrayText4", "key_windowBackgroundWhiteGrayText"), provider, 0xFF8A8A8A)
+    accent = _theme_int(("key_windowBackgroundWhiteLinkText", "key_windowBackgroundWhiteBlueText4"), provider, 0xFF2678B6)
+    title, links = _RELATED.get(alias, ("", ()))
+    head = text_view(context)
+    head.setText(title)
+    head.setTextSize(1, 16.0)
+    head.setTextColor(gray)
+    head.setPadding(0, 0, 0, dp(6))
+    root.addView(head)
+    from java import dynamic_proxy
+    click_class = find_class("android.view.View$OnClickListener")
+    keep = []
+    for label, page, link in links:
+        line = text_view(context)
+        line.setText(label)
+        line.setTextSize(1, 16.0)
+        line.setTextColor(accent)
+        line.setPadding(0, dp(8), 0, dp(8))
+
+        class _Click(dynamic_proxy(click_class)):
+            def onClick(self, view, _page=page, _link=link):
+                _related_open(_page, _link)
+
+        listener = _Click()
+        keep.append(listener)
+        line.setOnClickListener(listener)
         try:
-            view.setMovementMethod(find_class("android.text.method.LinkMovementMethod").getInstance())
+            line.setBackground(find_class("org.telegram.ui.ActionBar.Theme").getSelectorDrawable(False))
         except Exception:
             pass
-    view.setTextSize(1, 16.0)
-    view.setLineSpacing(float(dp(12)), 1.0)
-    view.setPadding(dp(24), dp(18), dp(24), dp(20))
-    view.setTextColor(_theme_int(("key_windowBackgroundWhiteGrayText4", "key_windowBackgroundWhiteGrayText"),
-                                 provider, 0xFF8A8A8A))
-    view.setLinkTextColor(_theme_int(("key_windowBackgroundWhiteLinkText", "key_windowBackgroundWhiteBlueText4"),
-                                     provider, 0xFF2678B6))
-    view.setText(_related_text(alias, provider))
-    _RELATED_VIEWS[int(view.hashCode())] = (alias, view)
+        root.addView(line)
+    _RELATED_VIEWS[int(root.hashCode())] = (alias, root, keep)
     while len(_RELATED_VIEWS) > 8:
         _RELATED_VIEWS.pop(next(iter(_RELATED_VIEWS)))
-    return view
+    return root
 
 
 def related_factory(alias: str):
@@ -6712,12 +6727,7 @@ def related_factory(alias: str):
             return _create_related_view(alias, context, resources_provider)
 
         def bind(view, item=None, divider=False, list_adapter=None, list_view=None):
-            try:
-                found = _RELATED_VIEWS.get(int(view.hashCode()))
-                if found is not None:
-                    view.setText(_related_text(found[0]))
-            except Exception:
-                pass
+            return None
 
         factory = _make_factory(create, bind, is_clickable=False, is_shadow=False)
         _RELATED_FACTORIES[alias] = factory
@@ -22877,17 +22887,84 @@ class PrefixfyPlugin(BasePlugin):
         for label_key, link in RELATED_SETTINGS.get(alias, ()):
             if link.startswith("backup") and not FEATURES.enabled("backup"):
                 continue
-            links.append((tr(label_key), f"https://t.me/exteraSettings?p={__id__}&s=prefixfy_{link}"))
+            links.append((tr(label_key), RELATED_PAGE_OF.get(link, ""), link))
         if not links:
             return []
         _RELATED[alias] = (tr("related_title"), tuple(links))
+        _RELATED_PLUGIN["ref"] = weakref.ref(self)
         factory = related_factory(alias) if Custom is not None else None
         if factory is not None:
             try:
                 return [Divider(), Custom(factory=factory.instance.java)]
             except Exception as exc:
                 self.log(f"Prefixfy related block is not available: {exc}")
-        return [Divider(text=tr("related_title") + "\n" + "\n".join(label for label, _ in links))]
+        return [Divider(text=tr("related_title") + "\n" + "\n".join(item[0] for item in links))]
+
+    def _related_open(self, page: str, link: str):
+        """61.0.0: клиент открывает по ссылке только пункты главной страницы, поэтому переход к параметру на
+        другой странице плагин делает сам: открывает страницу с ним (как нажатие на её пункт на главной)."""
+        trace_action("related", page=page, link=link)
+        spec = self._page_spec(page) if page else None
+        opened = False
+        if spec is not None:
+            opened = self._present_page(spec)
+        if not opened:
+            try:
+                fragment = get_last_fragment()
+                context = fragment.getParentActivity() if fragment is not None else None
+                if context is not None:
+                    find_class("org.telegram.messenger.browser.Browser").openUrl(
+                        context, f"https://t.me/exteraSettings?p={__id__}&s=prefixfy_{page or link}")
+            except Exception as exc:
+                self.log(f"Prefixfy setting link failed: {exc}")
+
+    def _present_page(self, spec) -> bool:
+        """Открыть страницу настроек плагина поверх текущей тем же способом, каким клиент открывает подстраницы:
+        новый экран того же класса с построителем страницы. Перебираются конструкторы класса экрана."""
+        title, _subtext, _icon, builder, alias = spec
+        try:
+            top = get_last_fragment()
+            if top is None:
+                return False
+            cls = top.getClass()
+            constructors = list(cls.getConstructors())
+            signatures = [", ".join(as_text(t.getName()) for t in c.getParameterTypes()) for c in constructors]
+            self.log(f"Prefixfy page open: {cls.getName()} constructors: {' | '.join(signatures)}")
+            opener = self._page_opener(builder, alias)
+            plugin_obj = None
+            for name in ("plugin", "pluginInfo", "mPlugin"):
+                plugin_obj = self._java_member(top, name)
+                if plugin_obj is not None:
+                    break
+            fragment = None
+            for constructor in constructors:
+                types = [as_text(t.getName()) for t in constructor.getParameterTypes()]
+                args = []
+                for kind in types:
+                    lower = kind.lower()
+                    if plugin_obj is not None and ("plugin" in lower and not lower.endswith("string")):
+                        args.append(plugin_obj)
+                    elif lower in ("java.lang.string",):
+                        args.append(title)
+                    elif "function" in lower or "callable" in lower or "pyobject" in lower or "object" == lower.rsplit(".", 1)[-1]:
+                        args.append(opener)
+                    else:
+                        args = None
+                        break
+                if args is None:
+                    continue
+                try:
+                    fragment = constructor.newInstance(*args)
+                    break
+                except Exception as exc:
+                    self.log(f"Prefixfy page open via ({', '.join(types)}) failed: {exc}")
+            if fragment is None:
+                return False
+            top.presentFragment(fragment)
+            return True
+        except Exception as exc:
+            self.log(f"Prefixfy page open failed: {exc}")
+            return False
 
     def _page_opener(self, builder, alias: str):
         ref = weakref.ref(self)
