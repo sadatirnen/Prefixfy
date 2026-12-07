@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.22_134"
+__build__ = "BETA-61.0.0_20261207.23_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -266,6 +266,7 @@ WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
 PAGES_OPEN_WHEN_BLOCKED = ("about", "debug")
+RELATED_SELF_OPEN = False
 RELATED_PAGE_OF = {
     "mask_text": "appearance", "separator_enabled": "appearance", "exceptions": "work", "config_active": "work",
     "scope_targets": "work", "backup_manual": "general", "backup_enabled": "general",
@@ -22904,7 +22905,7 @@ class PrefixfyPlugin(BasePlugin):
         """61.0.0: клиент открывает по ссылке только пункты главной страницы, поэтому переход к параметру на
         другой странице плагин делает сам: открывает страницу с ним (как нажатие на её пункт на главной)."""
         trace_action("related", page=page, link=link)
-        spec = self._page_spec(page) if page else None
+        spec = self._page_spec(page) if page and RELATED_SELF_OPEN else None
         opened = False
         if spec is not None:
             opened = self._present_page(spec, "prefixfy_" + link)
