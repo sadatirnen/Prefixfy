@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.6.0"
-__build__ = "BETA-60.6.0_20261207.4_132"
+__build__ = "BETA-60.6.0_20261207.5_132"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -941,6 +941,9 @@ class LocalizationManager:
             "ota_dl_changelog_none": "Разработчик не предоставил информацию",
             "changelog_footer": "Среди прочего, обновление плагина также может включать:\n• новые и/или усовершенствованные функции\n• дополнительные оптимизации\n• повышенную безопасность и стабильность работы",
             "ota_dl_confirm": "Скачать и установить",
+            "ota_dl_title": "Обновление Prefixfy",
+            "ota_dl_size": "Размер",
+            "ota_dl_warning": "В мобильной сети оператор может взять плату за трафик. Лучше подключиться к Wi-Fi.",
             "ota_unit_kb": "КБ",
             "ota_unit_mb": "МБ",
             "gate_update_required_subtext": "Установите официальную сборку Prefixfy {version}. До этого плагин не оформляет сообщения.",
@@ -1523,6 +1526,9 @@ class LocalizationManager:
             "ota_dl_changelog_none": "The developer hasn’t provided any information",
             "changelog_footer": "Among other things, a plugin update may also include:\n• new and/or improved features\n• additional optimizations\n• improved security and stability",
             "ota_dl_confirm": "Download and install",
+            "ota_dl_title": "Prefixfy update",
+            "ota_dl_size": "Size",
+            "ota_dl_warning": "On mobile data your carrier may charge for traffic. Wi-Fi is better.",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
             "gate_update_required_subtext": "Install the official Prefixfy {version} build. Until then the plugin doesn’t style messages.",
@@ -2105,6 +2111,9 @@ class LocalizationManager:
             "ota_dl_changelog_none": "開発者から情報は提供されていません",
             "changelog_footer": "このほか、プラグインのアップデートには次の内容が含まれる場合があります:\n• 新機能や機能の改善\n• さらなる最適化\n• セキュリティと安定性の向上",
             "ota_dl_confirm": "ダウンロードしてインストール",
+            "ota_dl_title": "Prefixfy のアップデート",
+            "ota_dl_size": "サイズ",
+            "ota_dl_warning": "モバイル通信では通信料がかかる場合があります。Wi-Fi をおすすめします。",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
             "gate_update_required_subtext": "Prefixfy {version} の公式ビルドをインストールしてください。それまでメッセージは装飾されません。",
@@ -2687,6 +2696,9 @@ class LocalizationManager:
             "ota_dl_changelog_none": "개발자가 정보를 제공하지 않았습니다",
             "changelog_footer": "이 밖에도 플러그인 업데이트에는 다음이 포함될 수 있습니다:\n• 새로운 기능 및/또는 개선된 기능\n• 추가 최적화\n• 보안 및 안정성 향상",
             "ota_dl_confirm": "내려받고 설치",
+            "ota_dl_title": "Prefixfy 업데이트",
+            "ota_dl_size": "크기",
+            "ota_dl_warning": "모바일 데이터에서는 통신사 요금이 부과될 수 있습니다. Wi-Fi 사용을 권장합니다.",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
             "gate_update_required_subtext": "Prefixfy {version} 공식 빌드를 설치하세요. 그때까지 메시지를 꾸미지 않습니다.",
@@ -3269,6 +3281,9 @@ class LocalizationManager:
             "ota_dl_changelog_none": "Le développeur n’a fourni aucune information",
             "changelog_footer": "Entre autres, une mise à jour du plugin peut aussi inclure :\n• des fonctions nouvelles et/ou améliorées\n• des optimisations supplémentaires\n• une sécurité et une stabilité renforcées",
             "ota_dl_confirm": "Télécharger et installer",
+            "ota_dl_title": "Mise à jour de Prefixfy",
+            "ota_dl_size": "Taille",
+            "ota_dl_warning": "En données mobiles, votre opérateur peut facturer le trafic. Le Wi-Fi est préférable.",
             "ota_unit_kb": "Ko",
             "ota_unit_mb": "Mo",
             "gate_update_required_subtext": "Installez la version officielle de Prefixfy {version}. D’ici là, le plugin ne met pas les messages en forme.",
@@ -6561,7 +6576,8 @@ def header_factory():
 
 
 # ---------- 60.6.0: кнопка обновлений, закреплённая внизу экрана (как «Проверить обновления» в One UI) ----------
-_PILL: Dict[str, Any] = {"text": "", "action": None, "visible": False, "overlays": OrderedDict()}
+_PILL: Dict[str, Any] = {"text": "", "action": None, "visible": False, "shown_global": False,
+                         "overlays": OrderedDict()}
 _PILL_FACTORY = None
 PILL_PRESS_SCALE = 0.94
 PILL_HEIGHT_DP = 52
@@ -6569,6 +6585,8 @@ PILL_BOTTOM_DP = 50
 PILL_SPACER_DP = 120
 PILL_SCROLL_SLOP_DP = 6
 PILL_KEEP = 3
+PILL_TAG = "prefixfy_update_button"
+PILL_HIDE_DELAY_MS = 160
 
 
 def _pill_click(*_):
@@ -6635,11 +6653,42 @@ def _pill_show(entry):
     """Надпись и видимость кнопки: скрыта, пока идёт проверка или скачивание, и пока список прокручивают вниз.
     Появляется и исчезает из своей середины: растёт из центра и сжимается в центр."""
     button = entry["button"]
-    button.setText(_PILL.get("text") or "")
+    text = _PILL.get("text") or ""
     want = bool(_PILL.get("visible")) and not entry.get("scrolled_away")
-    if want == entry.get("shown"):
+    _PILL["shown_global"] = want
+    if entry.get("hide_due"):
         return
+    if not want and entry.get("shown") and not entry.pop("hide_now", False):
+        # Скрытие откладывается на миг: если сразу следом кнопку снова нужно показать (страница перестроилась),
+        # она просто остаётся на месте, а не мигает.
+        entry["hide_due"] = True
+
+        def later():
+            entry["hide_due"] = False
+            entry["hide_now"] = True
+            try:
+                _pill_show(entry)
+            finally:
+                entry.pop("hide_now", None)
+
+        run_on_ui_thread(later, PILL_HIDE_DELAY_MS)
+        return
+    if want == entry.get("shown"):
+        if as_text(button.getText()) != text:
+            if want and button.getVisibility() == 0:
+                # Надпись меняется на видимой кнопке: короткое угасание и проявление вместо резкой подмены.
+                def swap():
+                    button.setText(text)
+                    button.animate().alpha(1.0).setDuration(140).start()
+                button.animate().cancel()
+                button.animate().alpha(0.0).setDuration(110).start()
+                run_on_ui_thread(swap, 120)
+            else:
+                button.setText(text)
+        return
+    button.setText(text)
     entry["shown"] = want
+    trace_action("update_button", shown=want, text=text, scrolled=bool(entry.get("scrolled_away")))
     animator = button.animate()
     animator.cancel()
     try:
@@ -6715,14 +6764,34 @@ def _pill_attach(list_view, provider):
         dp = find_class("org.telegram.messenger.AndroidUtilities").dp
         fparams = find_class("android.widget.FrameLayout$LayoutParams")
         gravity = find_class("android.view.Gravity")
+        # После перезапуска плагина (обновление) экран настроек остаётся тем же, а в нём - кнопка прежнего
+        # экземпляра плагина. Она убирается, а её видимость переходит к новой: без второй кнопки и мелькания.
+        orphan_shown = False
+        try:
+            for index in range(int(parent.getChildCount()) - 1, -1, -1):
+                child = parent.getChildAt(index)
+                if child is not None and as_text(child.getTag()) == PILL_TAG:
+                    orphan_shown = orphan_shown or (child.getVisibility() == 0 and child.getAlpha() > 0.5)
+                    parent.removeView(child)
+        except Exception:
+            pass
         button, listeners = _pill_button(list_view.getContext(), provider)
-        button.setVisibility(8)
+        try:
+            button.setTag(PILL_TAG)
+        except Exception:
+            pass
+        # Экран пересоздан при обновлении страницы: если кнопка уже была видна, новая сразу видна, без
+        # повторного «вырастания» (иначе старая пропадала резко, а новая появлялась заново).
+        was_shown = bool(_PILL.get("shown_global")) or orphan_shown
+        trace_action("update_button", step="attach", was_shown=was_shown, orphan=orphan_shown)
+        button.setText(_PILL.get("text") or "")
+        button.setVisibility(0 if was_shown else 8)
         params = fparams(-2, dp(PILL_HEIGHT_DP))
         params.gravity = gravity.BOTTOM | gravity.CENTER_HORIZONTAL
         params.bottomMargin = dp(PILL_BOTTOM_DP)
         parent.addView(button, params)
         button.bringToFront()
-        entry = {"button": button, "listeners": listeners, "parent": parent, "shown": False, "scrolled_away": False}
+        entry = {"button": button, "listeners": listeners, "parent": parent, "shown": was_shown, "scrolled_away": False}
         try:
             _pill_watch_scroll(entry, list_view)
         except Exception:
@@ -20946,7 +21015,7 @@ class PrefixfyPlugin(BasePlugin):
     def _pill_install(self, *_):
         """«Скачать и установить»: сначала заново проверить обновления, потом скачать (_run_check с install)."""
         trace_action("tap", item="pill_install")
-        self._run_check(install=True)
+        self._show_ota_download_dialog()
 
     def _about_status_key(self) -> str:
         remote = getattr(self, "remote", None)
@@ -21265,6 +21334,23 @@ class PrefixfyPlugin(BasePlugin):
         self.settings.set("ota_time", f"{parsed[0]:02d}:{parsed[1]:02d}", reload_settings=True)
         self.remote.ota_reschedule()
 
+    def _ota_size_text(self, size) -> str:
+        tr = self._tr
+        if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+            return tr("about_unknown")
+        value = f"{size / 1048576:.2f} {tr('ota_unit_mb')}" if size >= 1048576 else f"{max(1, round(size / 1024))} {tr('ota_unit_kb')}"
+        return value.replace(".", ",") if self.localization.language() in ("ru", "fr") else value
+
+    def _ota_changelog_text(self, state) -> str:
+        """«Что нового» только для действительно более новой версии (та же проверка, что в mismatch_reason).
+        Для переустановки текущей или изменённой сборки блока нет. Ошибка здесь не должна ломать окно обновления."""
+        try:
+            if not parse_version(__build__) or not own_build_key() < state_key(state):
+                return ""
+            return self._changelog_block(state.get("changelog"))
+        except Exception:
+            return ""
+
     def _changelog_block(self, changelog) -> str:
         """Блок «Что нового» с пунктами на языке плагина, либо с пометкой, что разработчик ничего не указал."""
         lines = changelog_for_language(changelog, self.localization.language())
@@ -21276,6 +21362,60 @@ class PrefixfyPlugin(BasePlugin):
         footer = self._tr("changelog_footer")
         lines = [as_text(line) for line in (lines or ()) if as_text(line).strip()]
         return "\n".join(lines) + "\n\n" + footer if lines else footer
+
+    def _ota_info_text(self, state) -> str:
+        tr = self._tr
+        unknown = tr("about_unknown")
+        parts = tuple(state["version"])
+        main = date_text = number = serial = unknown
+        if len(parts) >= 3:
+            main = f"{parts[0]}.{parts[1]}.{parts[2]}"
+        if len(parts) == 6:
+            raw_date = f"{parts[3]:08d}"
+            try:
+                date_text = datetime.strptime(raw_date, "%Y%m%d").strftime("%Y-%m-%d")
+            except ValueError:
+                date_text = raw_date
+            number, serial = str(parts[4]), str(parts[5])
+        lines = [
+            f"{tr('about_version')}: {main}",
+            f"{tr('about_build_date')}: {date_text}",
+            f"{tr('about_build_number')}: {number}",
+            f"{tr('about_serial')}: {serial}",
+            f"{tr('about_build_label')}: {state.get('label') or format_version(parts) or unknown}",
+            f"{tr('ota_dl_size')}: {self._ota_size_text(state.get('size'))}",
+            self._channel_line(state.get("label") or format_version(parts)),
+        ]
+        notes = self._ota_changelog_text(state)
+        return "\n".join(lines) + ("\n\n" + notes if notes else "") + "\n\n" + tr("ota_dl_warning")
+
+    def _show_ota_download_dialog(self, *_):
+        """60.6.0: окно со сведениями об обновлении перед «Скачать и установить» на кнопке обновлений. После
+        подтверждения - заново проверка обновлений и скачивание."""
+        if self._staged_block():
+            return
+        remote = getattr(self, "remote", None)
+        state = remote.ota_candidate() if remote is not None else None
+        if state is None:
+            self._run_check(install=True)
+            return
+        activity = self._dialog_activity()
+        if not activity:
+            return
+        tr = self._tr
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(tr("ota_dl_title"))
+        builder.set_message(self._ota_info_text(state))
+
+        def confirm(bld, which):
+            bld.dismiss()
+            if self._staged_block():
+                return
+            self._run_check(install=True)
+
+        builder.set_positive_button(tr("ota_dl_confirm"), confirm)
+        builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
+        self._show_builder(builder)
 
     def _staged_block(self) -> bool:
         """60.4.0: обновление уже скачано - проверка и скачивание закрыты до «Перезапустить». Вместо них
