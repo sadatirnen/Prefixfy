@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.13_134"
+__build__ = "BETA-61.0.0_20261207.14_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -265,6 +265,7 @@ WIPE_BACKUP_DIR = "Prefixfy_wipe_backup"
 WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
+PAGES_OPEN_WHEN_BLOCKED = ("about", "debug")
 SWITCH_SETTLE_SEC = 0.4
 UPDATE_FAILED_SHOW_SEC = 2.0
 SWITCH_SETTLE_MS = 320
@@ -19035,10 +19036,35 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy page refresh failed: {exc}")
 
     _candidate_seen = None
+    _open_pages: "OrderedDict[int, Tuple[Any, str]]" = None
+
+    def _mark_open_page(self, alias: str):
+        """Запомнить экран страницы, которая остаётся доступной при обязательном обновлении («О плагине», «Отладка»)."""
+        try:
+            top = get_last_fragment()
+            if top is None:
+                return
+            if self._open_pages is None:
+                self._open_pages = OrderedDict()
+            self._open_pages[int(top.hashCode())] = (top, alias)
+            while len(self._open_pages) > 8:
+                self._open_pages.popitem(last=False)
+        except Exception:
+            pass
+
+    def _page_stays_open(self, fragment) -> bool:
+        found = (self._open_pages or {}).get(int(fragment.hashCode()))
+        if found is None or not found[0].equals(fragment):
+            return False
+        if found[1] == "debug":
+            remote = getattr(self, "remote", None)
+            return not (remote is not None and remote.blacklisted())
+        return True
 
     def _update_found_check(self):
-        """61.0.0: найдено новое обновление - открытые подстраницы настроек закрываются до главной страницы, где
-        видны статус и кнопка «Скачать и установить». Срабатывает один раз на каждую новую найденную версию."""
+        """61.0.0: найдено новое обязательное обновление - подстраницы, которые из-за него станут недоступны,
+        закрываются до главной страницы, где видны статус и кнопка «Скачать и установить». «О плагине» и «Отладка»
+        остаются (они доступны и при обновлении). Срабатывает один раз на каждую новую найденную версию."""
         remote = getattr(self, "remote", None)
         if remote is None:
             return
@@ -19048,6 +19074,8 @@ class PrefixfyPlugin(BasePlugin):
         if not label or label == previous:
             return
         if self._setup_busy or self._setup_stage() < SETUP_DONE:
+            return
+        if not remote.blocked():
             return
         trace_action("update_found", version=label)
         run_on_ui_thread(lambda: self._close_to_main(PAGES_CLOSE_MAX))
@@ -19074,6 +19102,8 @@ class PrefixfyPlugin(BasePlugin):
                 pass
             top = get_last_fragment()
             if top is None or top.equals(main) or "plugin" not in as_text(top.getClass().getName()).lower():
+                return
+            if self._page_stays_open(top):
                 return
             top.finishFragment()
             trace_action("close_pages", reason="update_found", closed=1)
@@ -22729,6 +22759,8 @@ class PrefixfyPlugin(BasePlugin):
                     blocked = False
                 if self._wipe_halt or self._dormant or self._setup_stage() < SETUP_DONE or blocked:
                     return [Divider(text=tr("page_locked"))]
+            if alias in PAGES_OPEN_WHEN_BLOCKED:
+                run_on_ui_thread(lambda: self._mark_open_page(alias))
             items = self._smooth_switches(list(builder() or []))
             return items or [Divider(text=tr("page_empty"))]
         except Exception as exc:
