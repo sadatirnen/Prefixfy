@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.18_134"
+__build__ = "BETA-61.0.0_20261207.19_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -22907,7 +22907,7 @@ class PrefixfyPlugin(BasePlugin):
         spec = self._page_spec(page) if page else None
         opened = False
         if spec is not None:
-            opened = self._present_page(spec)
+            opened = self._present_page(spec, "prefixfy_" + link)
         if not opened:
             try:
                 fragment = get_last_fragment()
@@ -22918,50 +22918,58 @@ class PrefixfyPlugin(BasePlugin):
             except Exception as exc:
                 self.log(f"Prefixfy setting link failed: {exc}")
 
-    def _present_page(self, spec) -> bool:
-        """Открыть страницу настроек плагина поверх текущей тем же способом, каким клиент открывает подстраницы:
-        новый экран того же класса с построителем страницы. Перебираются конструкторы класса экрана."""
+    def _present_page(self, spec, highlight: str = "") -> bool:
+        """Открыть страницу настроек плагина поверх текущей так же, как клиент открывает подстраницы:
+        PluginSettingsActivity(plugin, заголовок, пункты, построитель страницы[, ссылка на пункт для выделения]).
+        Объект плагина берётся из текущего экрана настроек. Без него ничего не создаётся - иначе клиент падает."""
         title, _subtext, _icon, builder, alias = spec
         try:
             top = get_last_fragment()
             if top is None:
                 return False
             cls = top.getClass()
-            constructors = list(cls.getConstructors())
-            signatures = [", ".join(as_text(t.getName()) for t in c.getParameterTypes()) for c in constructors]
-            self.log(f"Prefixfy page open: {cls.getName()} constructors: {' | '.join(signatures)}")
-            opener = self._page_opener(builder, alias)
+            if "PluginSettingsActivity" not in as_text(cls.getName()):
+                return False
             plugin_obj = None
-            for name in ("plugin", "pluginInfo", "mPlugin"):
-                plugin_obj = self._java_member(top, name)
-                if plugin_obj is not None:
-                    break
-            fragment = None
-            for constructor in constructors:
+            plugin_type = None
+            probe = cls
+            while probe is not None and plugin_obj is None:
+                for field in probe.getDeclaredFields():
+                    kind = field.getType()
+                    if as_text(kind.getName()) == "com.exteragram.messenger.plugins.Plugin":
+                        field.setAccessible(True)
+                        plugin_obj = field.get(top)
+                        plugin_type = kind
+                        if plugin_obj is not None:
+                            break
+                probe = probe.getSuperclass()
+            if plugin_obj is None or plugin_type is None:
+                self.log("Prefixfy page open: the plugin object of the settings screen was not found")
+                return False
+            items = self._page_items(builder, alias)
+            opener = self._page_opener(builder, alias)
+            java_items = find_class("java.util.ArrayList")()
+            for item in items:
+                java_items.add(item)
+            attempts = []
+            for constructor in cls.getConstructors():
                 types = [as_text(t.getName()) for t in constructor.getParameterTypes()]
-                args = []
-                for kind in types:
-                    lower = kind.lower()
-                    if plugin_obj is not None and ("plugin" in lower and not lower.endswith("string")):
-                        args.append(plugin_obj)
-                    elif lower in ("java.lang.string",):
-                        args.append(title)
-                    elif "function" in lower or "callable" in lower or "pyobject" in lower or "object" == lower.rsplit(".", 1)[-1]:
-                        args.append(opener)
-                    else:
-                        args = None
-                        break
-                if args is None:
-                    continue
+                if types == ["com.exteragram.messenger.plugins.Plugin", "java.lang.String", "java.util.List",
+                             "com.chaquo.python.PyObject", "java.lang.String"]:
+                    attempts.insert(0, (constructor, (plugin_obj, title, java_items, opener, highlight or None)))
+                elif types == ["com.exteragram.messenger.plugins.Plugin", "java.lang.String", "java.util.List",
+                               "com.chaquo.python.PyObject"]:
+                    attempts.append((constructor, (plugin_obj, title, java_items, opener)))
+            for constructor, args in attempts:
                 try:
                     fragment = constructor.newInstance(*args)
-                    break
                 except Exception as exc:
-                    self.log(f"Prefixfy page open via ({', '.join(types)}) failed: {exc}")
-            if fragment is None:
-                return False
-            top.presentFragment(fragment)
-            return True
+                    self.log(f"Prefixfy page open attempt failed: {exc}")
+                    continue
+                top.presentFragment(fragment)
+                trace_action("related_open", page=alias, highlight=highlight or "-")
+                return True
+            return False
         except Exception as exc:
             self.log(f"Prefixfy page open failed: {exc}")
             return False
