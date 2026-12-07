@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-60.5.0"
-__build__ = "RELEASE-60.5.0_20261206.6_132"
+__version__ = "RELEASE-60.6.0"
+__build__ = "RELEASE-60.6.0_20261207.1_133"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -427,6 +427,7 @@ OTA_SETTING_DEFAULTS = {
     "ota_mode": 0,
     "ota_action": 1,
     "ota_time": "04:00",
+    "ota_restart": False,
 }
 
 MEDIA_EXTENSIONS = frozenset({
@@ -901,12 +902,11 @@ class LocalizationManager:
             "check_now": "Проверить обновления",
             "check_started": "Проверяю…",
             "install_started": "Скачиваю и устанавливаю обновление…",
-            "check_confirm_title": "Проверить сборку?",
-            "check_confirm_body": "Что произойдёт: плагин заново скачает данные проверки (манифест, чёрный список, профиль настроек) в обход кэша и убедится, что сборка официальная. Сохранённые данные заменяются только после успешной проверки.\n\nКогда это нужно: сборку не удалось подтвердить и функции приостановлены, вы только что обновили или переустановили плагин, или статус выглядит устаревшим.\n\nЭто безопасно: настройки и конфигурации не затрагиваются. Нужен интернет. Если GitHub не отвечает, плагин повторит запрос и попробует зеркало. Если проверка всё же не пройдёт, всё останется как было.",
-            "check_confirm_yes": "Проверить",
             "check_ok": "Обновления не найдены",
             "check_failed": "Проверка не пройдена. Проверьте интернет и попробуйте ещё раз.",
             "ota_auto": "Автообновление",
+            "ota_restart": "Автоперезагрузка",
+            "ota_restart_subtext": "Плагин перезапускается сразу после загрузки и установки обновления, без кнопки «Перезапустить».",
             "ota_auto_subtext": "Плагин сам скачивает и устанавливает обновления, проверяя подпись и контрольные суммы.",
             "ota_mode": "Когда обновлять",
             "ota_mode_available": "Сразу после выхода",
@@ -936,14 +936,13 @@ class LocalizationManager:
             "ota_busy": "Обновление уже идёт",
             "ota_reload": "Перезапустить",
             "ota_staged": "Prefixfy {version} скачан. Нажмите «Перезапустить».",
-            "ota_download": "Скачать",
             "check_update_found": "Вышел Prefixfy {version}. Нажмите «Скачать» под «Требуется обновление».",
-            "ota_dl_title": "Обновление Prefixfy",
-            "ota_dl_size": "Размер",
             "ota_dl_changelog": "Что нового",
             "ota_dl_changelog_none": "Разработчик не предоставил информацию",
             "changelog_footer": "Среди прочего, обновление плагина также может включать:\n• новые и/или усовершенствованные функции\n• дополнительные оптимизации\n• повышенную безопасность и стабильность работы",
             "ota_dl_confirm": "Скачать и установить",
+            "ota_dl_title": "Обновление Prefixfy",
+            "ota_dl_size": "Размер",
             "ota_dl_warning": "В мобильной сети оператор может взять плату за трафик. Лучше подключиться к Wi-Fi.",
             "ota_unit_kb": "КБ",
             "ota_unit_mb": "МБ",
@@ -1488,12 +1487,11 @@ class LocalizationManager:
             "check_now": "Check for updates",
             "check_started": "Checking…",
             "install_started": "Downloading and installing the update…",
-            "check_confirm_title": "Check the build?",
-            "check_confirm_body": "What happens: the plugin downloads the verification data (manifest, blacklist, settings profile) again, bypassing the cache, and makes sure the build is official. Saved data is replaced only after a successful check.\n\nWhen you need it: the build couldn’t be confirmed and features are paused, you have just updated or reinstalled the plugin, or the status looks out of date.\n\nIt’s safe: settings and configurations are not touched. Internet is required. If GitHub doesn’t respond, the plugin retries and tries a mirror. If the check still fails, everything stays as it was.",
-            "check_confirm_yes": "Check",
             "check_ok": "No updates found",
             "check_failed": "Check failed. Check your connection and try again.",
             "ota_auto": "Auto-update",
+            "ota_restart": "Auto-restart",
+            "ota_restart_subtext": "The plugin restarts right after the update is downloaded and installed, without the Restart button.",
             "ota_auto_subtext": "The plugin downloads and installs updates itself, verifying the signature and checksums.",
             "ota_mode": "When to update",
             "ota_mode_available": "As soon as released",
@@ -1523,14 +1521,13 @@ class LocalizationManager:
             "ota_busy": "An update is already in progress",
             "ota_reload": "Restart",
             "ota_staged": "Prefixfy {version} downloaded. Tap “Restart”.",
-            "ota_download": "Download",
             "check_update_found": "Prefixfy {version} is out. Tap “Download” under “Update required”.",
-            "ota_dl_title": "Prefixfy update",
-            "ota_dl_size": "Size",
             "ota_dl_changelog": "What’s new",
             "ota_dl_changelog_none": "The developer hasn’t provided any information",
             "changelog_footer": "Among other things, a plugin update may also include:\n• new and/or improved features\n• additional optimizations\n• improved security and stability",
             "ota_dl_confirm": "Download and install",
+            "ota_dl_title": "Prefixfy update",
+            "ota_dl_size": "Size",
             "ota_dl_warning": "On mobile data your carrier may charge for traffic. Wi-Fi is better.",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
@@ -2075,12 +2072,11 @@ class LocalizationManager:
             "check_now": "アップデートを確認",
             "check_started": "確認しています…",
             "install_started": "アップデートをダウンロードしてインストールしています…",
-            "check_confirm_title": "ビルドを確認しますか？",
-            "check_confirm_body": "内容：検証データ（マニフェスト、ブラックリスト、設定プロファイル）をキャッシュを使わずに再ダウンロードし、公式ビルドかを確認します。保存済みのデータは、確認に成功したときだけ置き換えられます。\n\n使う場面：ビルドを確認できず機能が停止しているとき、プラグインを更新・再インストールした直後、または状態が古いと感じたとき。\n\n安全性：設定と設定セットには影響しません。インターネットが必要です。GitHub が応答しない場合は再試行し、ミラーも試します。それでも失敗した場合は、何も変わりません。",
-            "check_confirm_yes": "確認",
             "check_ok": "アップデートは見つかりませんでした",
             "check_failed": "確認に失敗しました。接続を確認してもう一度お試しください。",
             "ota_auto": "自動アップデート",
+            "ota_restart": "自動再起動",
+            "ota_restart_subtext": "アップデートのダウンロードとインストールが終わるとすぐにプラグインを再起動します。「再起動」ボタンは不要です。",
             "ota_auto_subtext": "署名とチェックサムを検証したうえで、アップデートを自動でダウンロード・インストールします。",
             "ota_mode": "アップデートのタイミング",
             "ota_mode_available": "公開されたらすぐ",
@@ -2110,14 +2106,13 @@ class LocalizationManager:
             "ota_busy": "アップデートはすでに進行中です",
             "ota_reload": "再起動",
             "ota_staged": "Prefixfy {version} をダウンロードしました。「再起動」をタップしてください。",
-            "ota_download": "ダウンロード",
             "check_update_found": "Prefixfy {version} が公開されました。「アップデートが必要」の下の「ダウンロード」をタップしてください。",
-            "ota_dl_title": "Prefixfy のアップデート",
-            "ota_dl_size": "サイズ",
             "ota_dl_changelog": "新機能",
             "ota_dl_changelog_none": "開発者から情報は提供されていません",
             "changelog_footer": "このほか、プラグインのアップデートには次の内容が含まれる場合があります:\n• 新機能や機能の改善\n• さらなる最適化\n• セキュリティと安定性の向上",
             "ota_dl_confirm": "ダウンロードしてインストール",
+            "ota_dl_title": "Prefixfy のアップデート",
+            "ota_dl_size": "サイズ",
             "ota_dl_warning": "モバイル通信では通信料がかかる場合があります。Wi-Fi をおすすめします。",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
@@ -2662,12 +2657,11 @@ class LocalizationManager:
             "check_now": "업데이트 확인",
             "check_started": "확인하는 중…",
             "install_started": "업데이트를 다운로드하고 설치하는 중…",
-            "check_confirm_title": "빌드를 확인할까요?",
-            "check_confirm_body": "하는 일: 검증 데이터(매니페스트, 블랙리스트, 설정 프로필)를 캐시를 거치지 않고 다시 내려받아 공식 빌드인지 확인합니다. 저장된 데이터는 확인에 성공했을 때만 바뀝니다.\n\n필요한 경우: 빌드를 확인하지 못해 기능이 중지되었을 때, 플러그인을 방금 업데이트하거나 다시 설치했을 때, 상태가 오래된 것처럼 보일 때.\n\n안전한가요: 설정과 구성은 건드리지 않습니다. 인터넷이 필요합니다. GitHub가 응답하지 않으면 다시 시도하고 미러도 사용해 봅니다. 그래도 실패하면 아무것도 바뀌지 않습니다.",
-            "check_confirm_yes": "확인",
             "check_ok": "업데이트가 없습니다",
             "check_failed": "확인하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
             "ota_auto": "자동 업데이트",
+            "ota_restart": "자동 다시 시작",
+            "ota_restart_subtext": "업데이트를 내려받아 설치하면 ‘다시 시작’ 버튼 없이 바로 플러그인을 다시 시작합니다.",
             "ota_auto_subtext": "서명과 체크섬을 검증한 뒤 업데이트를 알아서 내려받아 설치합니다.",
             "ota_mode": "업데이트 시점",
             "ota_mode_available": "나오는 즉시",
@@ -2697,14 +2691,13 @@ class LocalizationManager:
             "ota_busy": "이미 업데이트가 진행 중입니다",
             "ota_reload": "다시 시작",
             "ota_staged": "Prefixfy {version}을(를) 내려받았습니다. ‘다시 시작’을 누르세요.",
-            "ota_download": "다운로드",
             "check_update_found": "Prefixfy {version}이(가) 나왔습니다. ‘업데이트 필요’ 아래의 ‘다운로드’를 누르세요.",
-            "ota_dl_title": "Prefixfy 업데이트",
-            "ota_dl_size": "크기",
             "ota_dl_changelog": "새로운 기능",
             "ota_dl_changelog_none": "개발자가 정보를 제공하지 않았습니다",
             "changelog_footer": "이 밖에도 플러그인 업데이트에는 다음이 포함될 수 있습니다:\n• 새로운 기능 및/또는 개선된 기능\n• 추가 최적화\n• 보안 및 안정성 향상",
             "ota_dl_confirm": "내려받고 설치",
+            "ota_dl_title": "Prefixfy 업데이트",
+            "ota_dl_size": "크기",
             "ota_dl_warning": "모바일 데이터에서는 통신사 요금이 부과될 수 있습니다. Wi-Fi 사용을 권장합니다.",
             "ota_unit_kb": "KB",
             "ota_unit_mb": "MB",
@@ -3249,12 +3242,11 @@ class LocalizationManager:
             "check_now": "Rechercher des mises à jour",
             "check_started": "Vérification…",
             "install_started": "Téléchargement et installation de la mise à jour…",
-            "check_confirm_title": "Vérifier la version ?",
-            "check_confirm_body": "Ce qui se passe : le plugin télécharge à nouveau les données de vérification (manifeste, liste noire, profil de réglages) sans passer par le cache et s’assure que le build est officiel. Les données enregistrées ne sont remplacées qu’après une vérification réussie.\n\nQuand l’utiliser : le build n’a pas pu être confirmé et les fonctions sont suspendues, vous venez de mettre à jour ou de réinstaller le plugin, ou le statut semble périmé.\n\nC’est sans risque : les réglages et configurations ne sont pas touchés. Internet est requis. Si GitHub ne répond pas, le plugin réessaie puis essaie un miroir. Si la vérification échoue malgré tout, rien ne change.",
-            "check_confirm_yes": "Vérifier",
             "check_ok": "Aucune mise à jour trouvée",
             "check_failed": "Échec de la vérification. Vérifiez votre connexion et réessayez.",
             "ota_auto": "Mise à jour automatique",
+            "ota_restart": "Redémarrage automatique",
+            "ota_restart_subtext": "Le plugin redémarre dès que la mise à jour est téléchargée et installée, sans le bouton Redémarrer.",
             "ota_auto_subtext": "Le plugin télécharge et installe lui-même les mises à jour en vérifiant la signature et les sommes de contrôle.",
             "ota_mode": "Quand mettre à jour",
             "ota_mode_available": "Dès la sortie",
@@ -3284,14 +3276,13 @@ class LocalizationManager:
             "ota_busy": "Une mise à jour est déjà en cours",
             "ota_reload": "Redémarrer",
             "ota_staged": "Prefixfy {version} téléchargé. Touchez « Redémarrer ».",
-            "ota_download": "Télécharger",
             "check_update_found": "Prefixfy {version} est disponible. Touchez « Télécharger » sous « Mise à jour requise ».",
-            "ota_dl_title": "Mise à jour de Prefixfy",
-            "ota_dl_size": "Taille",
             "ota_dl_changelog": "Nouveautés",
             "ota_dl_changelog_none": "Le développeur n’a fourni aucune information",
             "changelog_footer": "Entre autres, une mise à jour du plugin peut aussi inclure :\n• des fonctions nouvelles et/ou améliorées\n• des optimisations supplémentaires\n• une sécurité et une stabilité renforcées",
             "ota_dl_confirm": "Télécharger et installer",
+            "ota_dl_title": "Mise à jour de Prefixfy",
+            "ota_dl_size": "Taille",
             "ota_dl_warning": "En données mobiles, votre opérateur peut facturer le trafic. Le Wi-Fi est préférable.",
             "ota_unit_kb": "Ko",
             "ota_unit_mb": "Mo",
@@ -6353,11 +6344,9 @@ def _fill_header(root, context, list_view, current_account, resources_provider):
     on_screen = _header_on_screen()
     age = time.monotonic() - _HEADER_SHOWN.get("at", 0.0)
     if not on_screen and age > HEADER_STATUS_FRESH_SEC:
-        shown = None  # настройки открыли заново - старый статус не показывается даже на миг
+        shown = None
     trace_action("header_status", step="create", shown=shown or "-", target=_HEADER_TEXT["status"],
                  on_screen=on_screen, age=round(age, 2))
-    # 60.5.0: обновление страницы создаёт шапку заново. Новый вид начинает с того статуса, что был на экране,
-    # и переходит к новому с анимацией, когда появится в окне.
     status = _header_label(context, shown or _HEADER_TEXT["status"], 15.0,
                            _HEADER_SHOWN.get("color") if shown else status_color)
     for label in (title, version, status):
@@ -6498,7 +6487,6 @@ def _header_status_go(status, text: str, color, tries: int):
     if tries in (HEADER_STATUS_WAIT_TRIES, 0) or ready:
         trace_action("header_status", step="go", current=current or "-", target=text, ready=ready, tries=tries)
     if not ready and current and tries > 0:
-        # Вид только что создан и ещё не в окне - подождать, пока его выложат, и анимировать уже на экране.
         def retry():
             if _HEADER_SHOWN.get("text") == text:
                 _header_status_go(status, text, color, tries - 1)
@@ -6582,6 +6570,286 @@ def header_factory():
     if _HEADER_FACTORY is None and SimpleSettingFactory is not None:
         _HEADER_FACTORY = _make_factory(_create_header_view, _bind_header_view, is_clickable=False, is_shadow=True)
     return _HEADER_FACTORY
+
+
+_PILL: Dict[str, Any] = {"text": "", "action": None, "visible": False, "shown_global": False,
+                         "overlays": OrderedDict()}
+_PILL_FACTORY = None
+PILL_PRESS_SCALE = 0.94
+PILL_HEIGHT_DP = 52
+PILL_BOTTOM_DP = 50
+PILL_SPACER_DP = 120
+PILL_SCROLL_SLOP_DP = 6
+PILL_KEEP = 3
+PILL_TAG = "prefixfy_update_button"
+PILL_HIDE_DELAY_MS = 160
+
+
+def _pill_click(*_):
+    action = _PILL.get("action")
+    if callable(action) and _PILL.get("visible"):
+        try:
+            action()
+        except Exception:
+            pass
+
+
+def _pill_button(context, provider):
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    gravity = find_class("android.view.Gravity")
+    button = find_class("android.widget.TextView")(context)
+    button.setTextSize(1, 15.0)
+    button.setGravity(gravity.CENTER)
+    button.setTextColor(_signed_argb(0xFFFFFFFF))
+    try:
+        button.setTypeface(find_class("org.telegram.messenger.AndroidUtilities").bold())
+    except Exception:
+        try:
+            button.setTypeface(None, 1)
+        except Exception:
+            pass
+    button.setPadding(dp(30), 0, dp(30), 0)
+    button.setMinWidth(dp(200))
+    background = find_class("android.graphics.drawable.GradientDrawable")()
+    background.setCornerRadius(float(dp(PILL_HEIGHT_DP // 2)))
+    background.setColor(_theme_int(("key_featuredStickers_addButton", "key_windowBackgroundWhiteBlueText4"),
+                                   provider, 0xFF7E57C2))
+    button.setBackground(background)
+    try:
+        button.setElevation(float(dp(6)))
+    except Exception:
+        pass
+    from java import dynamic_proxy
+    click_class = find_class("android.view.View$OnClickListener")
+    touch_class = find_class("android.view.View$OnTouchListener")
+
+    class _Click(dynamic_proxy(click_class)):
+        def onClick(self, view):
+            _pill_click()
+
+    class _Touch(dynamic_proxy(touch_class)):
+        def onTouch(self, view, event):
+            try:
+                action = event.getActionMasked()
+                if action == 0:
+                    view.animate().scaleX(PILL_PRESS_SCALE).scaleY(PILL_PRESS_SCALE).setDuration(110).start()
+                elif action in (1, 3):
+                    view.animate().scaleX(1.0).scaleY(1.0).setDuration(200).start()
+            except Exception:
+                pass
+            return False
+
+    listeners = (_Click(), _Touch())
+    button.setOnClickListener(listeners[0])
+    button.setOnTouchListener(listeners[1])
+    return button, listeners
+
+
+def _pill_show(entry):
+    """Надпись и видимость кнопки: скрыта, пока идёт проверка или скачивание, и пока список прокручивают вниз.
+    Появляется и исчезает из своей середины: растёт из центра и сжимается в центр."""
+    button = entry["button"]
+    text = _PILL.get("text") or ""
+    want = bool(_PILL.get("visible")) and not entry.get("scrolled_away")
+    _PILL["shown_global"] = want
+    if entry.get("hide_due"):
+        return
+    if not want and entry.get("shown") and not entry.pop("hide_now", False):
+        entry["hide_due"] = True
+
+        def later():
+            entry["hide_due"] = False
+            entry["hide_now"] = True
+            try:
+                _pill_show(entry)
+            finally:
+                entry.pop("hide_now", None)
+
+        run_on_ui_thread(later, PILL_HIDE_DELAY_MS)
+        return
+    if want == entry.get("shown"):
+        if as_text(button.getText()) != text:
+            if want and button.getVisibility() == 0:
+                def swap():
+                    button.setText(text)
+                    button.animate().alpha(1.0).setDuration(140).start()
+                button.animate().cancel()
+                button.animate().alpha(0.0).setDuration(110).start()
+                run_on_ui_thread(swap, 120)
+            else:
+                button.setText(text)
+        return
+    button.setText(text)
+    entry["shown"] = want
+    trace_action("update_button", shown=want, text=text, scrolled=bool(entry.get("scrolled_away")))
+    animator = button.animate()
+    animator.cancel()
+    try:
+        ease = find_class("org.telegram.ui.Components.CubicBezierInterpolator").EASE_OUT_QUINT
+    except Exception:
+        ease = None
+    if want:
+        button.setVisibility(0)
+        if button.getAlpha() >= 0.99 and button.getScaleX() >= 0.99:
+            button.setAlpha(0.0)
+            button.setScaleX(0.6)
+            button.setScaleY(0.6)
+        animator.alpha(1.0).scaleX(1.0).scaleY(1.0).setDuration(260)
+        if ease is not None:
+            animator.setInterpolator(ease)
+        animator.start()
+    else:
+        def gone():
+            if not entry.get("shown"):
+                button.setVisibility(8)
+        animator.alpha(0.0).scaleX(0.6).scaleY(0.6).setDuration(200)
+        if ease is not None:
+            animator.setInterpolator(ease)
+        animator.start()
+        run_on_ui_thread(gone, 220)
+
+
+def _pill_watch_scroll(entry, list_view):
+    """Прокрутка вниз прячет кнопку, вверх - возвращает. Если список целиком помещается на экране - не прячется."""
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    slop = dp(PILL_SCROLL_SLOP_DP)
+    from java import dynamic_proxy
+    listener_class = find_class("android.view.View$OnScrollChangeListener")
+
+    class _Scroll(dynamic_proxy(listener_class)):
+        def onScrollChange(self, view, x, y, old_x, old_y):
+            try:
+                offset = int(list_view.computeVerticalScrollOffset())
+                scrollable = int(list_view.computeVerticalScrollRange()) > int(list_view.computeVerticalScrollExtent())
+                last = entry.get("offset", offset)
+                away = entry.get("scrolled_away", False)
+                if not scrollable or offset <= 0:
+                    away = False
+                elif offset - last > slop:
+                    away = True
+                elif last - offset > slop:
+                    away = False
+                else:
+                    return
+                entry["offset"] = offset
+                if away != entry.get("scrolled_away", False):
+                    entry["scrolled_away"] = away
+                    _pill_show(entry)
+            except Exception:
+                pass
+
+    watcher = _Scroll()
+    list_view.setOnScrollChangeListener(watcher)
+    entry["scroll"] = watcher
+
+
+def _pill_attach(list_view, provider):
+    """Кнопка кладётся поверх списка - в тот же контейнер экрана, что и сам список, у нижнего края по центру.
+    Один раз на экран; при каждой перепривязке обновляются надпись и видимость."""
+    if list_view is None:
+        return False
+    parent = list_view.getParent()
+    if parent is None:
+        return False
+    key = int(parent.hashCode())
+    entry = _PILL["overlays"].get(key)
+    if entry is not None and entry.get("list") is not list_view:
+        entry["list"] = list_view
+        entry["scrolled_away"] = False
+        entry.pop("offset", None)
+        try:
+            _pill_watch_scroll(entry, list_view)
+        except Exception:
+            pass
+    if entry is None:
+        dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+        fparams = find_class("android.widget.FrameLayout$LayoutParams")
+        gravity = find_class("android.view.Gravity")
+        orphan_shown = False
+        try:
+            for index in range(int(parent.getChildCount()) - 1, -1, -1):
+                child = parent.getChildAt(index)
+                if child is not None and as_text(child.getTag()) == PILL_TAG:
+                    orphan_shown = orphan_shown or (child.getVisibility() == 0 and child.getAlpha() > 0.5)
+                    parent.removeView(child)
+        except Exception:
+            pass
+        button, listeners = _pill_button(list_view.getContext(), provider)
+        try:
+            button.setTag(PILL_TAG)
+        except Exception:
+            pass
+        was_shown = bool(_PILL.get("shown_global")) or orphan_shown
+        trace_action("update_button", step="attach", was_shown=was_shown, orphan=orphan_shown)
+        button.setText(_PILL.get("text") or "")
+        button.setVisibility(0 if was_shown else 8)
+        params = fparams(-2, dp(PILL_HEIGHT_DP))
+        params.gravity = gravity.BOTTOM | gravity.CENTER_HORIZONTAL
+        params.bottomMargin = dp(PILL_BOTTOM_DP)
+        parent.addView(button, params)
+        button.bringToFront()
+        entry = {"button": button, "listeners": listeners, "parent": parent, "shown": was_shown, "scrolled_away": False,
+                 "list": list_view}
+        try:
+            _pill_watch_scroll(entry, list_view)
+        except Exception:
+            pass
+        _PILL["overlays"][key] = entry
+        while len(_PILL["overlays"]) > PILL_KEEP:
+            _, old = _PILL["overlays"].popitem(last=False)
+            try:
+                old["parent"].removeView(old["button"])
+            except Exception:
+                pass
+    _pill_show(entry)
+    return True
+
+
+def _create_pill_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
+    """Пункт списка - только пустое место внизу, чтобы закреплённая кнопка не закрывала последние разделы.
+    Сама кнопка - отдельный слой поверх списка (_pill_attach)."""
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    spacer = find_class("android.widget.FrameLayout")(context)
+    spacer.setMinimumHeight(dp(PILL_SPACER_DP))
+    try:
+        _pill_attach(list_view, resources_provider)
+    except Exception:
+        pass
+    return spacer
+
+
+def _bind_pill_view(view, item=None, divider=False, list_adapter=None, list_view=None):
+    try:
+        _pill_attach(list_view, None)
+    except Exception:
+        pass
+    for entry in list(_PILL["overlays"].values()):
+        try:
+            _pill_show(entry)
+        except Exception:
+            pass
+
+
+def _pill_hide_all():
+    if not _PILL["overlays"]:
+        return
+    _PILL["visible"] = False
+
+    def hide():
+        for entry in list(_PILL["overlays"].values()):
+            try:
+                _pill_show(entry)
+            except Exception:
+                pass
+
+    run_on_ui_thread(hide)
+
+
+def pill_factory():
+    global _PILL_FACTORY
+    if _PILL_FACTORY is None and SimpleSettingFactory is not None:
+        _PILL_FACTORY = _make_factory(_create_pill_view, _bind_pill_view, is_clickable=False, is_shadow=True)
+    return _PILL_FACTORY
 
 
 def header_image_meta() -> Dict[str, Any]:
@@ -14717,7 +14985,6 @@ def _wipe_files(opt_out: bool, log):
             discard_file(os.path.join(base, name))
     for name in _WIPE_DIRS:
         shutil.rmtree(os.path.join(base, name), ignore_errors=True)
-    # 60.4.0: фон шапки удаляется при любом сбросе - и файлы, и уже декодированная картинка в памяти.
     try:
         header_image_clear(log)
     except Exception as exc:
@@ -15439,7 +15706,6 @@ class RemoteControl:
             self.plugin.log(f"Prefixfy remote check failed: {exc}")
             self._note_failure()
             self._announce()
-            # 60.4.0: фон шапки проверяется при каждой проверке обновлений, даже если манифест сейчас недоступен.
             try:
                 self._refresh_header(bust)
             except Exception as header_exc:
@@ -15691,7 +15957,6 @@ class RemoteControl:
         if state is None:
             return "ota_failed", {"reason": "no stable build"}
         self.plugin._channel_backup()
-        # 60.5.0: после возврата на стабильную - сразу в список плагинов, как после удаления данных.
         return self.ota_install(state, True, reinstall=True,
                                 before_apply=lambda: self.plugin._close_plugin_pages(keep_main=False, wait=True))
 
@@ -16182,8 +16447,10 @@ class RemoteControl:
         )
 
     def _ota_apply_wanted(self) -> bool:
-        """42.0.0: в режиме «по мере выхода» выбрано «загрузка и установка» (по умолчанию) или только «загрузка»."""
-        return clamp_int(self.plugin.settings.get("ota_action"), 1, 0, 1) == 1
+        """42.0.0: в режиме «по мере выхода» выбрано «загрузка и установка» (по умолчанию) или только «загрузка».
+        60.6.0: с автоперезагрузкой - всегда сразу установка и перезапуск."""
+        settings = self.plugin.settings
+        return clamp_int(settings.get("ota_action"), 1, 0, 1) == 1 or bool(settings.get("ota_restart"))
 
     def ota_candidate(self) -> Optional[Dict[str, Any]]:
         """Подписанный манифест новой версии, если её можно поставить по воздуху."""
@@ -16325,8 +16592,6 @@ class RemoteControl:
         (автообновление, самолечение, удаление данных); apply=False - остановиться на «почти готово»."""
         version = self.latest_version_of(state)
         force = self._force_needed() or reinstall
-        # 60.5.0: состояние скачанного обновления читается уже под _ota_lock - между проверкой и скачиванием
-        # фоновый поток не успеет ничего положить в раздел. Ошибка чтения раздела - отказ, а не скачивание.
         if not self._ota_lock.acquire(blocking=False):
             return "ota_busy", {}
         try:
@@ -16337,9 +16602,6 @@ class RemoteControl:
                 return "ota_failed", {"reason": "staged state unavailable"}
             reuse = staged is not None and staged.get("sha256") == state["sha256"]
             if staged is not None and not reuse and not force:
-                # 60.4.0/60.5.0: обновление уже скачано и ждёт «Перезапустить» - другое скачивание до перезапуска
-                # не начинается ни вручную, ни автоматически. Исключения - самолечение, удаление данных и
-                # обязательное обновление безопасности (force).
                 return "ota_staged", {"version": as_text(staged.get("version"))}
             if not reuse and not force and time.monotonic() - self._flags_ok > OTA_FLAGS_MAX_AGE:
                 return "ota_failed", {"reason": "flags not verified"}
@@ -16364,7 +16626,6 @@ class RemoteControl:
         if not apply:
             return "ota_staged", {"version": version}
         if before_apply is not None:
-            # 60.5.0: например, закрыть страницы настроек до перезапуска (удаление данных, возврат на стабильную).
             try:
                 before_apply()
             except Exception as exc:
@@ -16398,6 +16659,7 @@ class RemoteControl:
     def _ota_apply(self):
         """Перезапуск плагина и наблюдение: если новая версия не загрузилась, прошлая возвращается автоматически."""
         log = self.plugin.log
+        self.plugin._restart_pending = True
         if not _host_set_plugin_enabled(False, log):
             self._ota_report(("ota_restart_manual", {"version": self._ota_done}))
             return
@@ -16572,8 +16834,6 @@ class RemoteControl:
             apply = mode == 1 or self._ota_apply_wanted()
             staged = self.staged_ready()
             if staged is not None and (not apply or staged.get("sha256") != state["sha256"]):
-                # 60.5.0: скачанное обновление ждёт «Перезапустить» - фон не скачивает другую сборку поверх него.
-                # С автоустановкой ставится только то же самое скачанное обновление.
                 return
             result = self.ota_install(state, apply)
             self._ota_backoff(result)
@@ -17687,8 +17947,6 @@ class BackupRestore:
             return
         plugin = self.plugin
         done = failed = 0
-        # 60.5.0: проверка флага финальной проверки и пометка «идёт восстановление» - под одним замком с
-        # «Завершить настройку»: между ними не может начаться проверка.
         with plugin._setup_finish_lock:
             if setup_busy(plugin):
                 self._discard(configs)
@@ -17787,6 +18045,8 @@ class BackupRestore:
             settings = plugin.settings
             if isinstance(value.get("ota_auto"), bool):
                 settings.set("ota_auto", value["ota_auto"])
+            if isinstance(value.get("ota_restart"), bool):
+                settings.set("ota_restart", value["ota_restart"])
             for key in ("ota_mode", "ota_action"):
                 if isinstance(value.get(key), int) and not isinstance(value.get(key), bool):
                     settings.set(key, clamp_int(value[key], OTA_SETTING_DEFAULTS[key], 0, 1))
@@ -18033,8 +18293,6 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy OTA confirm failed: {exc}")
         self._updated_arm()
         try:
-            # 60.3.0: копия, отправленная перед сбросом, не остаётся в кэше: удаляется при следующем запуске,
-            # когда Telegram уже давно её отправил.
             sweep_old_files(os.path.join(get_cache_dir(), WIPE_BACKUP_DIR), WIPE_BACKUP_KEEP_SEC)
         except Exception as exc:
             self.log(f"Prefixfy wipe backup cleanup failed: {exc}")
@@ -18586,7 +18844,6 @@ class PrefixfyPlugin(BasePlugin):
                     finish()
                     return
                 if key in state["seen"]:
-                    # Прошлый экран ещё закрывается (анимация) - подождать.
                     if tries <= 0:
                         finish()
                         return
@@ -19983,7 +20240,6 @@ class PrefixfyPlugin(BasePlugin):
             self._debug_taps = 0
             return
         if self.get_setting(DEBUG_ENABLED_KEY, False):
-            # 60.5.0: отладка уже в меню - каждое нажатие напоминает об этом, пока её не скроют.
             self._debug_taps = 0
             self._toast("debug_already")
             return
@@ -20474,7 +20730,6 @@ class PrefixfyPlugin(BasePlugin):
     def _debug_continue(self):
         self._debug_start_click(resume=True)
 
-    # Отладочный режим беты 60.5.0: True - «Скрыть отладку» не останавливает запись и не удаляет журнал.
     DEBUG_HIDE_KEEPS_LOG = False
 
     def _debug_hide_click(self, *_):
@@ -20487,7 +20742,6 @@ class PrefixfyPlugin(BasePlugin):
         self.set_setting(DEBUG_ENABLED_KEY, False, reload_settings=False)
         self._toast("debug_hidden")
         self.reload_settings_ui()
-        # 60.5.0: страницы отладки больше нет - сразу на главную страницу настроек.
         self._close_plugin_pages(keep_main=True)
 
     def _settings_cute(self) -> List[Any]:
@@ -20694,24 +20948,51 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy features UI scheduling failed: {exc}")
 
 
-    def _remote_actions(self) -> List[Any]:
-        """60.0.0: кнопок-уведомлений нет, состояние показывает статус в шапке. Остаются только действия:
-        «Перезапустить», когда обновление уже скачано, и «Скачать», когда есть что ставить при обязательном обновлении."""
+    def _pill_items(self) -> List[Any]:
+        """60.6.0: кнопка обновлений, закреплённая внизу экрана поверх списка. Надпись и действие по состоянию:
+        «Проверить обновления» → (найдено) «Скачать и установить» → (скачано) «Перезапустить». Пока идёт проверка
+        или скачивание, кнопка скрыта. Нажатия - без диалогов подтверждения. В списке - только пустое место под ней."""
         remote = getattr(self, "remote", None)
         if remote is None:
             return []
-        tr = self._tr
+        visible = True
+        key, action = "check_now", self._pill_check
         try:
-            if remote.blocked() and remote.blacklisted():
+            if remote.blacklisted():
                 return []
-            if remote.staged_ready() is not None:
-                return [Text(text=tr("ota_reload"), icon=self._icon("msg_retry", "msg_download"), on_click=self._ota_reload_now)]
-            if remote.blocked() and remote.ota_candidate() is not None:
-                return [Text(text=tr("ota_download"), icon=self._icon("msg_download", "msg_retry"), on_click=self._show_ota_download_dialog)]
+            if getattr(self, "_check_running", False) or getattr(remote, "_ota_downloading", False) \
+                    or self._reload_running or self._setup_busy or self._restart_pending or self._install_running:
+                visible = False
+            elif remote.staged_ready() is not None:
+                key, action = "ota_reload", self._ota_reload_now
+            elif remote.ota_candidate() is not None:
+                key, action = "ota_dl_confirm", self._pill_install
         except Exception as exc:
-            self.log(f"Prefixfy update actions failed: {exc}")
-        return []
+            self.log(f"Prefixfy update button state failed: {exc}")
+            visible = False
+        label = self._tr(key)
+        _PILL.update(text=label, action=action, visible=visible)
+        self._pill_included = True
+        factory = pill_factory() if Custom is not None else None
+        if factory is not None:
+            try:
+                return [Custom(factory=factory.instance.java)]
+            except Exception as exc:
+                self.log(f"Prefixfy update button is not available: {exc}")
+        if not visible:
+            return []
+        return [Divider(), Text(text=label, icon=self._icon("msg_retry", "msg_download"), on_click=lambda *_: action())]
 
+    _restart_pending = False
+
+    def _pill_check(self, *_):
+        trace_action("tap", item="pill_check")
+        self._run_check()
+
+    def _pill_install(self, *_):
+        """«Скачать и установить»: сначала заново проверить обновления, потом скачать (_run_check с install)."""
+        trace_action("tap", item="pill_install")
+        self._show_ota_download_dialog()
 
     def _about_status_key(self) -> str:
         remote = getattr(self, "remote", None)
@@ -20993,13 +21274,6 @@ class PrefixfyPlugin(BasePlugin):
         self._toast("resume_done")
         self.reload_settings_ui(200)
 
-    def _check_items(self) -> List[Any]:
-        return [
-            Text(
-                text=self._tr("check_now"), icon=self._icon("msg_retry"), on_click=self._check_now,
-            ),
-        ]
-
     def _on_ota_auto_change(self, enabled):
         if self._setup_busy_revert("ota_auto"):
             return
@@ -21008,6 +21282,12 @@ class PrefixfyPlugin(BasePlugin):
         self.remote.ota_reschedule()
         if enabled:
             self.remote.ota_kick()
+
+    def _on_ota_restart_change(self, enabled):
+        if self._setup_busy_revert("ota_restart"):
+            return
+        self.settings.set("ota_restart", bool(enabled), reload_settings=False)
+        trace_action("ota_restart", value=bool(enabled))
 
     def _on_ota_action_change(self, index):
         if self._setup_busy_revert("ota_action"):
@@ -21087,11 +21367,16 @@ class PrefixfyPlugin(BasePlugin):
         return "\n".join(lines) + ("\n\n" + notes if notes else "") + "\n\n" + tr("ota_dl_warning")
 
     def _show_ota_download_dialog(self, *_):
+        """60.6.0: окно со сведениями об обновлении перед «Скачать и установить» на кнопке обновлений. После
+        подтверждения - заново проверка обновлений и скачивание."""
         if self._staged_block():
             return
         remote = getattr(self, "remote", None)
         state = remote.ota_candidate() if remote is not None else None
         if state is None:
+            self._run_check(install=True)
+            return
+        if self._ota_dialog_open:
             return
         activity = self._dialog_activity()
         if not activity:
@@ -21102,17 +21387,29 @@ class PrefixfyPlugin(BasePlugin):
         builder.set_message(self._ota_info_text(state))
 
         def confirm(bld, which):
+            self._ota_dialog_open = False
             bld.dismiss()
-            self._ota_update_now()
+            if self._staged_block():
+                return
+            self._install_running = True
+            self.reload_settings_ui()
+            self._run_check(install=True)
+
+        def cancel(bld, which):
+            self._ota_dialog_open = False
+            bld.dismiss()
 
         builder.set_positive_button(tr("ota_dl_confirm"), confirm)
-        builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
+        builder.set_negative_button(tr("action_cancel"), cancel)
+        try:
+            builder.set_on_dismiss_listener(lambda *_: setattr(self, "_ota_dialog_open", False))
+        except Exception:
+            pass
+        self._ota_dialog_open = True
         self._show_builder(builder)
 
-    def _ota_update_now(self, *_):
-        if self._staged_block():
-            return
-        self._run_check(install=True)
+    _ota_dialog_open = False
+    _install_running = False
 
     def _staged_block(self) -> bool:
         """60.4.0: обновление уже скачано - проверка и скачивание закрыты до «Перезапустить». Вместо них
@@ -21140,10 +21437,13 @@ class PrefixfyPlugin(BasePlugin):
         if remote is None or self._reload_running:
             return
         self._reload_running = True
+        self.reload_settings_ui()
 
         def work():
             try:
                 kind, info = remote.ota_reload()
+                if kind != "ota_failed":
+                    self._restart_pending = True
                 self._toast(kind, **info)
                 if kind == "ota_failed":
                     self.reload_settings_ui()
@@ -21152,6 +21452,10 @@ class PrefixfyPlugin(BasePlugin):
                 self._toast("ota_failed", reason=as_text(exc)[:80])
             finally:
                 self._reload_running = False
+                try:
+                    self.reload_settings_ui()
+                except Exception:
+                    pass
 
         threading.Thread(target=work, name="PrefixfyOTAReload", daemon=True).start()
 
@@ -21321,6 +21625,11 @@ class PrefixfyPlugin(BasePlugin):
             key="ota_auto", text=tr("ota_auto"), default=PrefixfySettings.DEFAULTS["ota_auto"],
             subtext=None if compact else tr("ota_auto_subtext"), icon=icon, on_change=self._on_ota_auto_change,
         ))
+        items.append(Switch(
+            key="ota_restart", text=tr("ota_restart"), default=PrefixfySettings.DEFAULTS["ota_restart"],
+            subtext=None if compact else tr("ota_restart_subtext"), icon=self._icon("msg_retry", "msg_download"),
+            on_change=self._on_ota_restart_change,
+        ))
         if not self.settings.get("ota_auto"):
             return items
         mode = clamp_int(self.settings.get("ota_mode"), 0, 0, 1)
@@ -21345,30 +21654,6 @@ class PrefixfyPlugin(BasePlugin):
             ))
         return items
 
-    def _check_now(self, *_):
-        remote = getattr(self, "remote", None)
-        if remote is None or getattr(self, "_check_running", False):
-            return
-        if self._staged_block():
-            return
-        activity = self._dialog_activity()
-        if not activity:
-            return
-        tr = self._tr
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(tr("check_confirm_title"))
-        builder.set_message(tr("check_confirm_body") + self._bypass_note())
-
-        def start(bld, which):
-            bld.dismiss()
-            if self._staged_block():
-                return
-            self._run_check()
-
-        builder.set_positive_button(tr("check_confirm_yes"), start)
-        builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
-        self._show_builder(builder)
-
     def _ota_on_check(self) -> bool:
         if not self.settings.get("ota_auto"):
             return False
@@ -21376,16 +21661,17 @@ class PrefixfyPlugin(BasePlugin):
 
     def _run_check(self, install: bool = False):
         remote = getattr(self, "remote", None)
-        if remote is None or getattr(self, "_check_running", False):
-            return
-        if self._staged_block():
+        if remote is None or getattr(self, "_check_running", False) or self._staged_block():
+            if self._install_running and not getattr(self, "_check_running", False):
+                self._install_running = False
+                self.reload_settings_ui()
             return
         requested = install
         auto = self._ota_on_check()
         install = install or auto
-        apply = auto and clamp_int(self.settings.get("ota_action"), 1, 0, 1) == 1
+        apply = (auto and clamp_int(self.settings.get("ota_action"), 1, 0, 1) == 1) \
+            or (install and bool(self.settings.get("ota_restart")))
         self._check_running = True
-        # 60.5.0: кнопка «Скачать и установить» - своё уведомление вместо «Проверяю…».
         self._toast("install_started" if requested else "check_started")
         try:
             self.reload_settings_ui()
@@ -21398,6 +21684,8 @@ class PrefixfyPlugin(BasePlugin):
                 outcome = None
                 if install:
                     outcome = remote.ota_manual(refreshed, apply=apply)
+                    if apply and outcome and outcome[0] == "ota_installed":
+                        self._restart_pending = True
                 elif refreshed:
                     found = remote.ota_candidate()
                     staged = remote.staged_ready()
@@ -21424,6 +21712,7 @@ class PrefixfyPlugin(BasePlugin):
                     pass
             finally:
                 self._check_running = False
+                self._install_running = False
                 try:
                     self.reload_settings_ui()
                 except Exception:
@@ -21626,8 +21915,6 @@ class PrefixfyPlugin(BasePlugin):
             except Exception as exc:
                 self.log(f"Prefixfy update notice clear failed: {exc}")
             return []
-        # 60.3.0: без списка изменений для этой сборки плашка не показывается (срок не сбрасывается: список может
-        # прийти позже вместе с манифестом).
         if not changelog_for_language(self._updated_notes(), self.localization.language()):
             return []
         tr = self._tr
@@ -21737,8 +22024,6 @@ class PrefixfyPlugin(BasePlugin):
         или нажатие одновременно с восстановлением не запустят две проверки."""
         with self._setup_finish_lock:
             if self._setup_busy or (self._setup_restoring and not restored):
-                # 60.5.0: пока восстанавливается резервная копия, ручное «Завершить настройку» не запускается:
-                # проверку запустит само восстановление, когда допишет настройки.
                 return
             if self._setup_stage() != SETUP_STAGE_COUNT:
                 return
@@ -21871,7 +22156,6 @@ class PrefixfyPlugin(BasePlugin):
         """60.5.0: каждое нажатие в мастере, уже стоящее в очереди к моменту начала финальной проверки, молча
         игнорируется - не только у кнопок мастера и переключателей обновлений."""
         for item in items:
-            # on_change не оборачивается: переключатели обновлений сами откатывают значение (_setup_busy_revert).
             for name in ("on_click", "on_long_click"):
                 try:
                     handler = getattr(item, name, None)
@@ -21922,6 +22206,17 @@ class PrefixfyPlugin(BasePlugin):
         return items
 
     def create_settings(self) -> List[Any]:
+        """60.6.0: если на странице нет кнопки обновлений (мастер, сон, блокировка, финальная проверка), уже
+        висящая поверх списка кнопка скрывается."""
+        self._pill_included = False
+        items = self._create_settings_items()
+        if not self._pill_included:
+            _pill_hide_all()
+        return items
+
+    _pill_included = False
+
+    def _create_settings_items(self) -> List[Any]:
         """60.0.0: главная страница с шапкой и разделы на отдельных страницах. Сон, остановка после сброса и мастер
         настройки остаются одной страницей без украшений. 60.0.1: конфигурация синхронизируется до шапки - язык
         плагина хранится в конфигурации, и шапка иначе бралась с языком прежней конфигурации."""
@@ -21930,8 +22225,6 @@ class PrefixfyPlugin(BasePlugin):
         if self._dormant:
             return self._settings_dormant()
         if self._setup_busy:
-            # 60.4.0: во время финальной проверки после начальной настройки меню нет совсем.
-            # 60.5.0: остаётся только шапка без кнопок - её статус показывает, что проверка идёт.
             try:
                 return self._header_items()
             except Exception as exc:
@@ -21953,9 +22246,6 @@ class PrefixfyPlugin(BasePlugin):
         items = self._header_items()
         if self.remote.blacklisted():
             return items + self._footer_items(blacklisted=True)
-        actions = self._remote_actions()
-        if actions:
-            items += [Divider()] + actions
         if blocked:
             rows: List[Any] = []
             if FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed():
@@ -21964,16 +22254,14 @@ class PrefixfyPlugin(BasePlugin):
             if rows:
                 items += [Divider()] + rows
             items += self._page_updates(compact=True)
-            return items + self._footer_items()
+            return items + self._footer_items() + self._pill_items()
         notices = self._welcome_items() + self._updated_items()
         if notices:
             items += [Divider()] + notices
         specs = [self._page_spec(name) for name in
                  ("general", "appearance", "work", "debug", "about")]
         rows = self._page_rows([spec for spec in specs if spec])
-        # 60.3.0: разделы - отдельный безымянный блок. Разделитель всегда: он отделяет их от уведомлений и действий
-        # сверху, а без них даёт отступ от шапки, чтобы карточка не наезжала на её нижний край.
-        return items + [Divider()] + rows
+        return items + [Divider()] + rows + self._pill_items()
 
     def _header_state(self) -> Tuple[str, str, str]:
         """(строка версии, статус, тон статуса) для шапки."""
@@ -21993,7 +22281,6 @@ class PrefixfyPlugin(BasePlugin):
             return version, tr("header_status_pending"), "muted"
         if status == "status_blacklisted":
             return version, tr("header_status_denied"), "bad"
-        # 60.5.0: идущие сейчас действия важнее итогового статуса: серым, пока они не закончатся.
         if getattr(remote, "_ota_downloading", False):
             return version, tr("header_status_downloading"), "muted"
         if getattr(self, "_check_running", False) or self._setup_busy:
@@ -22170,7 +22457,7 @@ class PrefixfyPlugin(BasePlugin):
             rows.append(("about_latest", display_version(latest)))
         short = {"status_ok": "about_status_passed", "status_pending": "about_status_pending"}.get(status_key, "about_status_failed")
         rows.append(("about_status", tr(short)))
-        items: List[Any] = self._check_items() + [Header(text=tr("about_title"))]
+        items: List[Any] = [Header(text=tr("about_title"))]
         for key, value in rows:
             if key == "about_build_label":
                 items.append(Text(text=tr(key), subtext=value, on_click=self._build_label_tap))
