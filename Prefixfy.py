@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.7.0"
-__build__ = "BETA-60.7.0_20261207.9_133"
+__build__ = "BETA-60.7.0_20261207.10_133"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6799,6 +6799,23 @@ def _pill_watch_scroll(entry, list_view):
     run_on_ui_thread(lambda: update(), 60)
 
 
+def _pill_release(entry):
+    """Кнопка старого экрана убирается вместе со слежением за его списком, чтобы ничего не держало экран."""
+    try:
+        entry["parent"].removeView(entry["button"])
+    except Exception:
+        pass
+    view = entry.get("layout_view")
+    try:
+        if view is not None and entry.get("layout") is not None:
+            view.getViewTreeObserver().removeOnGlobalLayoutListener(entry["layout"])
+        if view is not None and entry.get("scroll") is not None:
+            view.setOnScrollChangeListener(None)
+    except Exception:
+        pass
+    entry.clear()
+
+
 def _pill_attach(list_view, provider):
     """Кнопка кладётся поверх списка - в тот же контейнер экрана, что и сам список, у нижнего края по центру.
     Один раз на экран; при каждой перепривязке обновляются надпись и видимость."""
@@ -6853,10 +6870,7 @@ def _pill_attach(list_view, provider):
         _PILL["overlays"][key] = entry
         while len(_PILL["overlays"]) > PILL_KEEP:
             _, old = _PILL["overlays"].popitem(last=False)
-            try:
-                old["parent"].removeView(old["button"])
-            except Exception:
-                pass
+            _pill_release(old)
     _pill_show(entry)
     return True
 
