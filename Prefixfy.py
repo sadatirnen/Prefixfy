@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.21_134"
+__build__ = "BETA-61.0.0_20261207.22_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -22914,7 +22914,7 @@ class PrefixfyPlugin(BasePlugin):
                 context = fragment.getParentActivity() if fragment is not None else None
                 if context is not None:
                     find_class("org.telegram.messenger.browser.Browser").openUrl(
-                        context, f"https://t.me/exteraSettings?p={__id__}&s=prefixfy_{link}")
+                        context, f"https://t.me/exteraSettings?p={__id__}&s=prefixfy_{page or link}")
             except Exception as exc:
                 self.log(f"Prefixfy setting link failed: {exc}")
 
@@ -22983,18 +22983,13 @@ class PrefixfyPlugin(BasePlugin):
             items = self._page_items(builder, alias)
             opener = self._page_opener(builder, alias)
             java_items = self._as_java_list(items)
-            attempts = []
-            for constructor in cls.getConstructors():
-                types = [as_text(t.getName()) for t in constructor.getParameterTypes()]
-                if types == ["com.exteragram.messenger.plugins.Plugin", "java.lang.String", "java.util.List",
-                             "com.chaquo.python.PyObject", "java.lang.String"]:
-                    attempts.insert(0, (constructor, (plugin_obj, title, java_items, opener, highlight or None)))
-                elif types == ["com.exteragram.messenger.plugins.Plugin", "java.lang.String", "java.util.List",
-                               "com.chaquo.python.PyObject"]:
-                    attempts.append((constructor, (plugin_obj, title, java_items, opener)))
-            for constructor, args in attempts:
+            from java import jclass
+            screen = jclass(as_text(cls.getName()))
+            attempts = [(plugin_obj, title, java_items, opener, highlight or None),
+                        (plugin_obj, title, java_items, opener)]
+            for args in attempts:
                 try:
-                    fragment = constructor.newInstance(*args)
+                    fragment = screen(*args)
                 except Exception as exc:
                     self.log(f"Prefixfy page open attempt failed: {exc}")
                     continue
