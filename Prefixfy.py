@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.6.0"
-__build__ = "BETA-60.6.0_20261207.3_132"
+__build__ = "BETA-60.6.0_20261207.4_132"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -427,6 +427,7 @@ OTA_SETTING_DEFAULTS = {
     "ota_mode": 0,
     "ota_action": 1,
     "ota_time": "04:00",
+    "ota_restart": False,
 }
 
 MEDIA_EXTENSIONS = frozenset({
@@ -904,6 +905,8 @@ class LocalizationManager:
             "check_ok": "Обновления не найдены",
             "check_failed": "Проверка не пройдена. Проверьте интернет и попробуйте ещё раз.",
             "ota_auto": "Автообновление",
+            "ota_restart": "Автоперезагрузка",
+            "ota_restart_subtext": "Плагин перезапускается сразу после загрузки и установки обновления, без кнопки «Перезапустить».",
             "ota_auto_subtext": "Плагин сам скачивает и устанавливает обновления, проверяя подпись и контрольные суммы.",
             "ota_mode": "Когда обновлять",
             "ota_mode_available": "Сразу после выхода",
@@ -1484,6 +1487,8 @@ class LocalizationManager:
             "check_ok": "No updates found",
             "check_failed": "Check failed. Check your connection and try again.",
             "ota_auto": "Auto-update",
+            "ota_restart": "Auto-restart",
+            "ota_restart_subtext": "The plugin restarts right after the update is downloaded and installed, without the Restart button.",
             "ota_auto_subtext": "The plugin downloads and installs updates itself, verifying the signature and checksums.",
             "ota_mode": "When to update",
             "ota_mode_available": "As soon as released",
@@ -2064,6 +2069,8 @@ class LocalizationManager:
             "check_ok": "アップデートは見つかりませんでした",
             "check_failed": "確認に失敗しました。接続を確認してもう一度お試しください。",
             "ota_auto": "自動アップデート",
+            "ota_restart": "自動再起動",
+            "ota_restart_subtext": "アップデートのダウンロードとインストールが終わるとすぐにプラグインを再起動します。「再起動」ボタンは不要です。",
             "ota_auto_subtext": "署名とチェックサムを検証したうえで、アップデートを自動でダウンロード・インストールします。",
             "ota_mode": "アップデートのタイミング",
             "ota_mode_available": "公開されたらすぐ",
@@ -2644,6 +2651,8 @@ class LocalizationManager:
             "check_ok": "업데이트가 없습니다",
             "check_failed": "확인하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
             "ota_auto": "자동 업데이트",
+            "ota_restart": "자동 다시 시작",
+            "ota_restart_subtext": "업데이트를 내려받아 설치하면 ‘다시 시작’ 버튼 없이 바로 플러그인을 다시 시작합니다.",
             "ota_auto_subtext": "서명과 체크섬을 검증한 뒤 업데이트를 알아서 내려받아 설치합니다.",
             "ota_mode": "업데이트 시점",
             "ota_mode_available": "나오는 즉시",
@@ -3224,6 +3233,8 @@ class LocalizationManager:
             "check_ok": "Aucune mise à jour trouvée",
             "check_failed": "Échec de la vérification. Vérifiez votre connexion et réessayez.",
             "ota_auto": "Mise à jour automatique",
+            "ota_restart": "Redémarrage automatique",
+            "ota_restart_subtext": "Le plugin redémarre dès que la mise à jour est téléchargée et installée, sans le bouton Redémarrer.",
             "ota_auto_subtext": "Le plugin télécharge et installe lui-même les mises à jour en vérifiant la signature et les sommes de contrôle.",
             "ota_mode": "Quand mettre à jour",
             "ota_mode_available": "Dès la sortie",
@@ -16372,8 +16383,10 @@ class RemoteControl:
         )
 
     def _ota_apply_wanted(self) -> bool:
-        """42.0.0: в режиме «по мере выхода» выбрано «загрузка и установка» (по умолчанию) или только «загрузка»."""
-        return clamp_int(self.plugin.settings.get("ota_action"), 1, 0, 1) == 1
+        """42.0.0: в режиме «по мере выхода» выбрано «загрузка и установка» (по умолчанию) или только «загрузка».
+        60.6.0: с автоперезагрузкой - всегда сразу установка и перезапуск."""
+        settings = self.plugin.settings
+        return clamp_int(settings.get("ota_action"), 1, 0, 1) == 1 or bool(settings.get("ota_restart"))
 
     def ota_candidate(self) -> Optional[Dict[str, Any]]:
         """Подписанный манифест новой версии, если её можно поставить по воздуху."""
@@ -17978,6 +17991,8 @@ class BackupRestore:
             settings = plugin.settings
             if isinstance(value.get("ota_auto"), bool):
                 settings.set("ota_auto", value["ota_auto"])
+            if isinstance(value.get("ota_restart"), bool):
+                settings.set("ota_restart", value["ota_restart"])
             for key in ("ota_mode", "ota_action"):
                 if isinstance(value.get(key), int) and not isinstance(value.get(key), bool):
                     settings.set(key, clamp_int(value[key], OTA_SETTING_DEFAULTS[key], 0, 1))
@@ -21222,6 +21237,12 @@ class PrefixfyPlugin(BasePlugin):
         if enabled:
             self.remote.ota_kick()
 
+    def _on_ota_restart_change(self, enabled):
+        if self._setup_busy_revert("ota_restart"):
+            return
+        self.settings.set("ota_restart", bool(enabled), reload_settings=False)
+        trace_action("ota_restart", value=bool(enabled))
+
     def _on_ota_action_change(self, index):
         if self._setup_busy_revert("ota_action"):
             return
@@ -21470,6 +21491,12 @@ class PrefixfyPlugin(BasePlugin):
             key="ota_auto", text=tr("ota_auto"), default=PrefixfySettings.DEFAULTS["ota_auto"],
             subtext=None if compact else tr("ota_auto_subtext"), icon=icon, on_change=self._on_ota_auto_change,
         ))
+        # 60.6.0: автоперезагрузка - после загрузки и установки сразу перезапуск, без «Перезапустить».
+        items.append(Switch(
+            key="ota_restart", text=tr("ota_restart"), default=PrefixfySettings.DEFAULTS["ota_restart"],
+            subtext=None if compact else tr("ota_restart_subtext"), icon=self._icon("msg_retry", "msg_download"),
+            on_change=self._on_ota_restart_change,
+        ))
         if not self.settings.get("ota_auto"):
             return items
         mode = clamp_int(self.settings.get("ota_mode"), 0, 0, 1)
@@ -21508,7 +21535,8 @@ class PrefixfyPlugin(BasePlugin):
         requested = install
         auto = self._ota_on_check()
         install = install or auto
-        apply = auto and clamp_int(self.settings.get("ota_action"), 1, 0, 1) == 1
+        apply = (auto and clamp_int(self.settings.get("ota_action"), 1, 0, 1) == 1) \
+            or (install and bool(self.settings.get("ota_restart")))
         self._check_running = True
         # 60.5.0: кнопка «Скачать и установить» - своё уведомление вместо «Проверяю…».
         self._toast("install_started" if requested else "check_started")
