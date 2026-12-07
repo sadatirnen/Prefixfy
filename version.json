@@ -2,11 +2,11 @@
   "channel": "beta",
   "file": "Prefixfy.py",
   "format": 1,
-  "issued_at": 1796647461,
+  "issued_at": 1796648014,
   "serial": 134,
-  "sha256": "8d9a96d1b47461a284c089403e3b9e598843154c1b679d02bf05b328039fbb0d",
-  "sha512": "b9f9e50e7c005f3f43b6adff61a9dd96d6a6ddbb79ebd714885d35425ad8b4bcff8cff29b4ef3f44cacdc71bf8416aba11af594c14de59ad617e21227e4091e9",
-  "signature": "A5aF2YfyVXZgkMI+y+RBBte00ZNwRkE0kPoq7GOgmZDkBXbx0gUp8fJ9Pz7NENoGFHFiMPlijk9ronlyaTnZ8l5A8jEDurNm50oEErz3o2T8xH3JX7hqFzRnK5oCkgqc1z/LZpOKmivH9xdzLkaczxZMboUPgXvadW21u83uNKfFL8ZcgJk1x8NzWmYM772k74RQXxeVuHmlCFzlGtONoulz30jdD6/xawsDMzWzkCPqPGmCd9f9YOh3LkEkg+fS91x7sqbx4Fzyxq3OZ8Xeon/EETp4j3Ik7+THceGIvcfpgaU7YixAHU6vzkcO4OsGaA8UfaBCPye954kwcrEGUhGUmQS7QBKoPU91np/7+ezlRhwfZhD74XdxmWXA8IRaHME2Bq02UaxjCekPMZc2wOBPLEY6olCi0uWC5ZDoAc9aKycCH3h5g6iMFcQcYBa3qrtJOvRgofZIhe14czKVPji9XT9e5X8M6DT2PRiwg8KYHkr2ljSz13pX6ADTk7jk",
-  "size": 1228793,
-  "version": "BETA-61.0.0_20261207.15_134"
+  "sha256": "709c3d282dd4995ab772a9f16227bf6ffa486283008175dccf92e20cd4e616ad",
+  "sha512": "25f5ff6fb6206e63414638b26b858a14574189434d8e7796debc3cadc0300f6021971b7aaba6b2603f96d0c7a62cce5ca364f22ad2dc318bfd7d81c76c1268aa",
+  "signature": "J8rykTGrQW+KB5p0Dbsbus/r8+5Kb86rKm8Pi6wtUOhFGEAIhSZu3JfLUaY0tj5qaaxOXleRXCxTGHVFC99JOW0Ejw3LUkpstUK/vpVyILKlm2jkdG+02smSc4QMNoUAPBRqezCZ2yD2PX0EoNacUkdUyyz8xbhwymG+5ls8kd31ImgSy8hS3beXPdD1LxmfJzkkulkIuxdc1CfT1Y33wzStlij86cHS2xZae9AVUiCaoexAOKLHIsD2fIjA3tqlkUeBFC7xqj/vC+L2lw8Xkg+l4HWjnTCuDGhgjXfDtuIrpN9C4p/MFe5GeF6yXaxJ0aZ2DXdrWvTpPJqdw4eiwWDwPCCVYgfiJc1026eC7tTy45/SppK8amhmt5yGSfvHywZ9+32zuLXr4QbOXoCacc9AHZaGPOPT8SlMDq9Sa6+tfdYRk/ZZ4ckF2EL+v59Rhn1oH0shaK9BC6xFuI1DesYBVE6w6zSMcLDyoC/GQMxu7KGfUqwYzPjVdb/CQPRC",
+  "size": 1228806,
+  "version": "BETA-61.0.0_20261207.16_134"
 }

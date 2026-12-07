@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.15_134"
+__build__ = "BETA-61.0.0_20261207.16_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6691,9 +6691,9 @@ def _create_related_view(alias: str, context, provider):
             view.setMovementMethod(find_class("android.text.method.LinkMovementMethod").getInstance())
         except Exception:
             pass
-    view.setTextSize(1, 14.0)
-    view.setLineSpacing(float(dp(4)), 1.0)
-    view.setPadding(dp(21), dp(12), dp(21), dp(20))
+    view.setTextSize(1, 16.0)
+    view.setLineSpacing(float(dp(12)), 1.0)
+    view.setPadding(dp(24), dp(18), dp(24), dp(20))
     view.setTextColor(_theme_int(("key_windowBackgroundWhiteGrayText4", "key_windowBackgroundWhiteGrayText"),
                                  provider, 0xFF8A8A8A))
     view.setLinkTextColor(_theme_int(("key_windowBackgroundWhiteLinkText", "key_windowBackgroundWhiteBlueText4"),
@@ -6719,7 +6719,7 @@ def related_factory(alias: str):
             except Exception:
                 pass
 
-        factory = _make_factory(create, bind, is_clickable=False, is_shadow=True)
+        factory = _make_factory(create, bind, is_clickable=False, is_shadow=False)
         _RELATED_FACTORIES[alias] = factory
     return factory
 
@@ -22884,7 +22884,7 @@ class PrefixfyPlugin(BasePlugin):
         factory = related_factory(alias) if Custom is not None else None
         if factory is not None:
             try:
-                return [Custom(factory=factory.instance.java)]
+                return [Divider(), Custom(factory=factory.instance.java)]
             except Exception as exc:
                 self.log(f"Prefixfy related block is not available: {exc}")
         return [Divider(text=tr("related_title") + "\n" + "\n".join(label for label, _ in links))]
