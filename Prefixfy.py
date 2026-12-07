@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.11_134"
+__build__ = "BETA-61.0.0_20261207.12_134"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -266,6 +266,7 @@ WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
 SWITCH_SETTLE_SEC = 0.4
+UPDATE_FAILED_SHOW_SEC = 2.0
 SWITCH_SETTLE_MS = 320
 CHANNEL_BETA_WAIT_SEC = 15.0
 PAGES_CLOSE_STEP_MS = 120
@@ -484,6 +485,8 @@ class LocalizationManager:
             "header_status_denied": "Доступ запрещён",
             "header_status_pending": "Проверка…",
             "header_status_checking": "Выполняется проверка…",
+            "header_status_update_failed": "Не удалось обновить",
+            "header_status_wiping": "Сбрасываю настройки…",
             "header_status_downloading": "Загрузка и установка…",
             "header_status_soft": "Не удалось проверить",
             "page_locked": "Раздел сейчас недоступен. Вернитесь на главную страницу настроек.",
@@ -1071,6 +1074,8 @@ class LocalizationManager:
             "header_status_denied": "Access denied",
             "header_status_pending": "Checking…",
             "header_status_checking": "Checking for updates…",
+            "header_status_update_failed": "Update failed",
+            "header_status_wiping": "Resetting settings…",
             "header_status_downloading": "Downloading and installing…",
             "header_status_soft": "Couldn’t check",
             "page_locked": "This section isn’t available right now. Go back to the main settings page.",
@@ -1658,6 +1663,8 @@ class LocalizationManager:
             "header_status_denied": "アクセスが拒否されました",
             "header_status_pending": "チェック中…",
             "header_status_checking": "確認を実行中…",
+            "header_status_update_failed": "アップデートに失敗しました",
+            "header_status_wiping": "設定をリセットしています…",
             "header_status_downloading": "ダウンロードとインストール中…",
             "header_status_soft": "チェックできませんでした",
             "page_locked": "このセクションは現在利用できません。設定のメインページに戻ってください。",
@@ -2245,6 +2252,8 @@ class LocalizationManager:
             "header_status_denied": "접근이 거부되었습니다",
             "header_status_pending": "확인 중…",
             "header_status_checking": "확인을 진행하는 중…",
+            "header_status_update_failed": "업데이트하지 못했습니다",
+            "header_status_wiping": "설정을 초기화하는 중…",
             "header_status_downloading": "다운로드 및 설치 중…",
             "header_status_soft": "확인하지 못했습니다",
             "page_locked": "지금은 이 섹션을 사용할 수 없습니다. 설정의 메인 페이지로 돌아가세요.",
@@ -2832,6 +2841,8 @@ class LocalizationManager:
             "header_status_denied": "Accès refusé",
             "header_status_pending": "Vérification…",
             "header_status_checking": "Vérification en cours…",
+            "header_status_update_failed": "Échec de la mise à jour",
+            "header_status_wiping": "Réinitialisation des paramètres…",
             "header_status_downloading": "Téléchargement et installation…",
             "header_status_soft": "Vérification impossible",
             "page_locked": "Cette section n’est pas disponible pour le moment. Revenez à la page principale des réglages.",
@@ -6248,6 +6259,35 @@ def _header_background(context, root, list_view, provider):
     root.addView(fade, 1, fade_params)
     _header_fit_image(root, image, pad, fade)
     return mode
+
+
+RELEASE_MONTHS = {
+    "ru": ("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
+           "ноября", "декабря"),
+    "en": ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+           "November", "December"),
+    "fr": ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+           "novembre", "décembre"),
+}
+
+
+def format_release_date(raw: str, language: str) -> str:
+    """61.0.0: дата выпуска из номера сборки (20261207) по-человечески: «7 декабря 2026 г.», «December 7, 2026»,
+    «2026年12月7日», «2026년 12월 7일», «7 décembre 2026». Не дата - как есть."""
+    try:
+        moment = datetime.strptime(as_text(raw), "%Y%m%d")
+    except ValueError:
+        return as_text(raw)
+    day, month, year = moment.day, moment.month, moment.year
+    if language == "ru":
+        return f"{day} {RELEASE_MONTHS['ru'][month - 1]} {year} г."
+    if language == "ja":
+        return f"{year}年{month}月{day}日"
+    if language == "ko":
+        return f"{year}년 {month}월 {day}일"
+    if language == "fr":
+        return f"{day} {RELEASE_MONTHS['fr'][month - 1]} {year}"
+    return f"{RELEASE_MONTHS['en'][month - 1]} {day}, {year}"
 
 
 def default_config_names() -> frozenset:
@@ -18852,6 +18892,11 @@ class PrefixfyPlugin(BasePlugin):
 
     def _toast(self, key, fragment=None, **kwargs):
         trace_action("toast", key=key)
+        if key == "ota_failed":
+            try:
+                self._note_update_failed()
+            except Exception as exc:
+                self.log(f"Prefixfy update failure status failed: {exc}")
         text = self._tr(key, **kwargs)
         stop = self.stop_event
         if stop is not None and stop.is_set():
@@ -21334,6 +21379,7 @@ class PrefixfyPlugin(BasePlugin):
             return
         self._wipe_running = True
         self._toast("backup_manual_building" if backup else ("wipe_started" if opt_out else "wipe_started_multi"))
+        self.reload_settings_ui()
 
         def work():
             try:
@@ -21403,6 +21449,10 @@ class PrefixfyPlugin(BasePlugin):
                 self._toast("wipe_failed")
             finally:
                 self._wipe_running = False
+                try:
+                    self.reload_settings_ui()
+                except Exception:
+                    pass
 
         threading.Thread(target=work, name="PrefixfyWipe", daemon=True).start()
 
@@ -21520,10 +21570,7 @@ class PrefixfyPlugin(BasePlugin):
             main = f"{parts[0]}.{parts[1]}.{parts[2]}"
         if len(parts) == 6:
             raw_date = f"{parts[3]:08d}"
-            try:
-                date_text = datetime.strptime(raw_date, "%Y%m%d").strftime("%Y-%m-%d")
-            except ValueError:
-                date_text = raw_date
+            date_text = self._release_date_text(raw_date)
             number, serial = str(parts[4]), str(parts[5])
         lines = [
             f"{tr('about_version')}: {main}",
@@ -21581,6 +21628,28 @@ class PrefixfyPlugin(BasePlugin):
 
     _ota_dialog_open = False
     _install_running = False
+
+    _update_failed_until = 0.0
+
+    def _note_update_failed(self):
+        """61.0.0: обновление не удалось - в шапке на UPDATE_FAILED_SHOW_SEC секунды красный статус."""
+        self._update_failed_until = time.monotonic() + UPDATE_FAILED_SHOW_SEC
+        self.reload_settings_ui()
+        ref = weakref.ref(self)
+
+        def back():
+            plugin = ref()
+            if plugin is not None:
+                plugin.reload_settings_ui()
+
+        run_on_queue(back, PLUGINS_QUEUE, int(UPDATE_FAILED_SHOW_SEC * 1000) + 50)
+
+    def _release_date_text(self, raw: str) -> str:
+        try:
+            language = self.localization.language()
+        except Exception:
+            language = "en"
+        return format_release_date(raw, language)
 
     def _staged_block(self) -> bool:
         """60.4.0: обновление уже скачано - проверка и скачивание закрыты до «Перезапустить». Вместо них
@@ -21970,6 +22039,10 @@ class PrefixfyPlugin(BasePlugin):
                 remote.refresh(force=True)
             except Exception as exc:
                 self.log(f"Prefixfy setup account check failed: {exc}")
+            try:
+                remote._refresh_header(False)
+            except Exception as exc:
+                self.log(f"Prefixfy setup header image check failed: {exc}")
             finally:
                 self._setup_gate_state = "done"
                 self._language_ui_invalidate()
@@ -22271,15 +22344,23 @@ class PrefixfyPlugin(BasePlugin):
             self._setup_busy = False
             self.reload_settings_ui()
 
+    _header_override = None
+
+    def _setup_header(self, status: str, tone: str = "accent") -> List[Any]:
+        """61.0.0: в мастере настройки тоже есть шапка; шаг мастера или проверка аккаунта - её статус."""
+        self._header_override = (status, tone)
+        try:
+            return self._header_items()
+        except Exception as exc:
+            self.log(f"Prefixfy setup header failed: {exc}")
+            return [Header(text=status)]
+
     def _settings_setup(self, stage: int) -> List[Any]:
         tr = self._tr
         if self._setup_gate_state != "done":
             self._setup_gate_start()
             if self._setup_gate_state == "checking":
-                return [Text(
-                    text=tr("setup_checking"), subtext=tr("setup_checking_subtext"),
-                    icon=self._icon("msg_retry"), on_click=lambda *_: None,
-                )]
+                return self._setup_header(tr("setup_checking"), "muted")
         language_choice = has_language_choice()
         if stage == 1 and not language_choice:
             stage = 2
@@ -22296,7 +22377,7 @@ class PrefixfyPlugin(BasePlugin):
             body = self._section_body(self._settings_appearance())
         else:
             body = self._ota_auto_items()
-        items: List[Any] = [Header(text=tr(f"setup_step_{stage}"))] + list(body) + [Divider()]
+        items: List[Any] = self._setup_header(tr(f"setup_step_{stage}")) + [Divider()] + list(body) + [Divider()]
         forward = self._icon("msg_arrowright", self._icon("msg_forward", "msg_retry"))
         backward = self._icon("msg_back", self._icon("msg_go_up", "msg_retry"))
         if stage < SETUP_STAGE_COUNT:
@@ -22361,8 +22442,8 @@ class PrefixfyPlugin(BasePlugin):
         """57.0.0: шаг 1 из 4 — начать с нуля или восстановить резервную копию .pfx_backup."""
         tr = self._tr
         first = 1 if language_choice else 2
-        items: List[Any] = [
-            Header(text=tr("setup_step_0")),
+        items: List[Any] = self._setup_header(tr("setup_step_0")) + [
+            Divider(),
             self._setup_button(
                 tr("setup_start_new"), tr("setup_start_new_subtext"),
                 self._icon("msg_arrowright", self._icon("msg_forward", "msg_retry")),
@@ -22380,6 +22461,7 @@ class PrefixfyPlugin(BasePlugin):
         """60.6.0: если на странице нет кнопки обновлений (мастер, сон, блокировка, финальная проверка), уже
         висящая поверх списка кнопка скрывается."""
         self._pill_included = False
+        self._header_override = None
         items = self._smooth_switches(self._create_settings_items())
         if not self._pill_included:
             _pill_hide_all()
@@ -22452,6 +22534,12 @@ class PrefixfyPlugin(BasePlugin):
             return version, tr("header_status_pending"), "muted"
         if status == "status_blacklisted":
             return version, tr("header_status_denied"), "bad"
+        if self._header_override is not None:
+            return version, self._header_override[0], self._header_override[1]
+        if self._wipe_running:
+            return version, tr("header_status_wiping"), "muted"
+        if time.monotonic() < self._update_failed_until:
+            return version, tr("header_status_update_failed"), "bad"
         if getattr(remote, "_ota_downloading", False):
             return version, tr("header_status_downloading"), "muted"
         if getattr(self, "_check_running", False) or self._setup_busy:
@@ -22611,10 +22699,7 @@ class PrefixfyPlugin(BasePlugin):
             main = f"{parts[0]}.{parts[1]}.{parts[2]}"
         if len(parts) == 6:
             raw_date = f"{parts[3]:08d}"
-            try:
-                date_text = datetime.strptime(raw_date, "%Y%m%d").strftime("%Y-%m-%d")
-            except ValueError:
-                date_text = raw_date
+            date_text = self._release_date_text(raw_date)
             number, serial = str(parts[4]), str(parts[5])
         channel = tr("about_channel_beta") if build_channel(__build__) == BUILD_CHANNEL_BETA else tr("about_channel_release")
         rows = [
