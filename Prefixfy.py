@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-60.7.0"
-__build__ = "BETA-60.7.0_20261207.8_133"
+__build__ = "BETA-60.7.0_20261207.9_133"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6236,6 +6236,16 @@ def _header_background(context, root, list_view, provider):
     root.addView(fade, 1, fade_params)
     _header_fit_image(root, image, pad, fade)
     return mode
+
+
+def default_config_names() -> frozenset:
+    """Название общей конфигурации по умолчанию на всех языках интерфейса."""
+    names = set()
+    for table in getattr(LocalizationManager, "STRINGS", {}).values():
+        value = table.get("config_default_name") if isinstance(table, dict) else None
+        if value:
+            names.add(as_text(value))
+    return frozenset(names)
 
 
 def setup_busy(plugin) -> bool:
@@ -13202,7 +13212,7 @@ class ConfigurationsManager:
         active = self.scope_active_id()
         return [config_id for config_id in self.scope_records() if config_id != active]
 
-    def delete_many(self, config_ids) -> int:
+    def delete_many(self, config_ids, quiet: bool = False) -> int:
         with self._lock:
             owner = self.edit_uid
             records = self.scope_records()
@@ -13232,7 +13242,8 @@ class ConfigurationsManager:
             self.accounts.invalidate()
             self.plugin.prune_chat_bindings()
         self._refresh_ui()
-        self.plugin._toast("config_deleted", n=len(selected))
+        if not quiet:
+            self.plugin._toast("config_deleted", n=len(selected))
         return len(selected)
 
     def reset_active_components(self, components, plugin_defaults: bool = False):
@@ -17993,6 +18004,33 @@ class BackupRestore:
             records = configurations.configurations if uid is None else configurations.accounts.bucket(uid)
             return [as_text((record or {}).get("name")) for record in records.values()]
 
+    _default_imports: List[Tuple[str, str]] = []
+
+    def _drop_fresh_default(self):
+        """60.7.0: настройка завершена восстановлением, и в копии был свой общий «Конфигурация по умолчанию» -
+        созданный при установке пустой общий конфиг удаляется, а импортированный получает его имя без номера:
+        двух одинаковых конфигураций по умолчанию не остаётся."""
+        configurations = self.plugin.configurations
+        imports, self._default_imports = self._default_imports, []
+        try:
+            if configurations.edit_uid is not None:
+                return
+            record = configurations.configurations.get("default")
+            if record is None or configurations._owner_of("default") is not None or configurations.active_id == "default":
+                return
+            if not configurations.delete_many(["default"], quiet=True):
+                return
+            trace_action("restore", dropped_default=True)
+            for original, assigned in imports:
+                if original == assigned:
+                    continue
+                for config_id, item in list(configurations.configurations.items()):
+                    if as_text((item or {}).get("name")) == assigned:
+                        configurations.rename(config_id, original)
+                        break
+        except Exception as exc:
+            self.plugin.log(f"Prefixfy default configuration cleanup after restore failed: {exc}")
+
     def _apply(self, configs, states, fragment):
         in_setup = self.setup_window()
         if self.transfer._import_locked(fragment, setup_restore=True):
@@ -18029,6 +18067,8 @@ class BackupRestore:
         pending, self._pending_target = self._pending_target, None
         if pending is not None:
             run_on_ui_thread(lambda: self._confirm_target(pending, fragment))
+        if skip_wizard and self._default_imports:
+            self._drop_fresh_default()
         if skip_wizard:
             self._toast("setup_restored", fragment)
             plugin._setup_restored = True
@@ -18063,6 +18103,8 @@ class BackupRestore:
                 failed += 1
                 plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
         ordered = sorted(configs, key=lambda item: bool(item[0].get("active")))
+        defaults = default_config_names()
+        self._default_imports = []
         for entry, data, components in ordered:
             try:
                 if not components:
@@ -18072,6 +18114,8 @@ class BackupRestore:
                 uid = owner if owner in present and self._account_sets_on() else None
                 name = unique_name(entry["name"], self._target_names(uid))
                 plugin.configurations.import_new_to_account(data, components, name, uid if uid is not None else ACCT_COMMON)
+                if uid is None and as_text(entry["name"]) in defaults:
+                    self._default_imports.append((as_text(entry["name"]), name))
                 done += 1
             except Exception as exc:
                 failed += 1
