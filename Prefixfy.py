@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-61.0.0"
-__build__ = "BETA-61.0.0_20261207.27_134"
+__version__ = "BETA-62.0.0"
+__build__ = "BETA-62.0.0_20261208.1_135"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -3404,7 +3404,6 @@ class LocalizationManager:
         "french": "fr",
     }
     RU_LIKE_CODES = frozenset(("ru", "uk", "be", "kk", "ky", "uz", "tg", "tk", "az", "hy", "ka", "tt", "ba", "cv", "os", "ce", "mo"))
-    _ru_like = False
     AUTO_LANGUAGE_TTL = 5.0
     AUTO_LANGUAGE_REFRESH = 2.0
 
@@ -3436,7 +3435,7 @@ class LocalizationManager:
         if info is None:
             return None
         readable = False
-        self._ru_like = False
+        ru_like = False
         for attr in ("shortName", "pluralLangCode", "baseLangCode"):
             try:
                 value = getattr(info, attr, None)
@@ -3450,10 +3449,10 @@ class LocalizationManager:
                 if found:
                     return found
                 if as_text(value).strip().lower().replace("-", "_").split("_", 1)[0] in self.RU_LIKE_CODES:
-                    self._ru_like = True
+                    ru_like = True
         if not readable:
             return None
-        return "en" if language_enabled("en") and not self._ru_like else "ru"
+        return "en" if language_enabled("en") and not ru_like else "ru"
 
     def language(self) -> str:
         forced = LANGUAGE_MODES[self.plugin.settings.language_index()]
@@ -3566,7 +3565,6 @@ _unicode_category = unicodedata.category
 
 
 def _zalgo_spans(text) -> List[Tuple[int, int]]:
-    """Границы стопок комбинирующих знаков длиннее ZALGO_MAX_RUN: [(начало, конец), ...]."""
     if not isinstance(text, str) or len(text) <= ZALGO_MAX_RUN or max(text) < "\u0300":
         return []
     spans: List[Tuple[int, int]] = []
@@ -3593,7 +3591,6 @@ def _zalgo_spans(text) -> List[Tuple[int, int]]:
 
 
 def strip_zalgo(text):
-    """Убирает комбинирующие знаки из каждой стопки длиннее лимита; остальной текст не меняется. Не строки возвращаются как есть."""
     spans = _zalgo_spans(text)
     if not spans:
         return text
@@ -3644,7 +3641,6 @@ _BLACK_FLAG = "\U0001F3F4"
 
 
 def _joiner_script(char: str) -> bool:
-    """Буква или знак письменности, где ZWNJ/ZWJ значимы: арабское и сирийское, индийские, бирманское, кхмерское."""
     code = ord(char)
     return (0x0600 <= code <= 0x0DFF or 0x1000 <= code <= 0x109F or 0x1780 <= code <= 0x17FF) and _unicode_category(char)[0] in "LM"
 
@@ -3711,15 +3707,12 @@ def _limit_emoji_run(match) -> str:
 
 
 def limit_emoji_chains(text):
-    """Режет ZWJ-цепочки длиннее EMOJI_MAX_ZWJ_LINKS (хвост становится отдельными эмодзи) и серии длиннее EMOJI_MAX_RUN."""
     if not isinstance(text, str) or len(text) < 2:
         return text
     return _EMOJI_RUN_RE.sub(_limit_emoji_run, text)
 
 
 def sanitize_text(text):
-    """Приводит текст к безопасному виду: убирает bidi, невидимые и управляющие символы, Zalgo, аномальные цепочки эмодзи.
-    Обычный текст возвращается тем же объектом. Не строки возвращаются как есть. Результат стабилен: повторный вызов ничего не меняет."""
     if not isinstance(text, str) or not text:
         return text
     cleaned = text
@@ -3742,15 +3735,25 @@ def has_unsafe_text(text) -> bool:
 
 MASK_TOKEN_RE = re.compile(r"\[text(?:[ \t]*:[ \t]*([^\[\]\r\n]*?))?[ \t]*\]")
 
-_LINK_SCHEME_PREFIX_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+\-]*):")
+_LINK_SCHEME_PREFIX_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+.\-]*):")
 _LINK_SAFE_SCHEMES = frozenset(("http", "https", "tg", "mailto", "ton"))
-_LINK_BLOCKED_SCHEMES = frozenset(("javascript", "vbscript", "data", "file", "content", "intent", "blob", "about"))
+
+
+def _valid_http_url(url: str) -> bool:
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname
+        _ = parts.port
+    except ValueError:
+        return False
+    if parts.username is not None or parts.password is not None:
+        return False
+    if not host or host.startswith(".") or host.endswith(".") or ".." in host:
+        return False
+    return "." in host or host == "localhost" or ":" in host
 
 
 def normalize_link(raw) -> Optional[str]:
-    """49.2.0: ссылка из [text: …]. Разрешены http(s), tg, mailto и ton; javascript:, data:, file:, intent: и подобные
-    отбрасываются (маска может прийти из чужого файла конфигурации). «site.com:8080/x» и «localhost:3000» раньше
-    принимались за схему и уходили без https://, то есть нерабочей ссылкой."""
     link = as_text(raw).strip()
     if not link or any(ch.isspace() for ch in link) or len(link) > 2048:
         return None
@@ -3760,17 +3763,24 @@ def normalize_link(raw) -> Optional[str]:
         name = link[1:]
         return "https://t.me/" + name if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{3,31}", name) else None
     found = _LINK_SCHEME_PREFIX_RE.match(link)
-    scheme = found.group(1).lower() if found else ""
-    if scheme in _LINK_SAFE_SCHEMES:
+    if found:
+        scheme = found.group(1).lower()
         rest = link[found.end():]
-        if scheme in ("http", "https") and not rest.startswith("//"):
+        if scheme in _LINK_SAFE_SCHEMES:
+            if scheme in ("http", "https"):
+                return link if rest.startswith("//") and _valid_http_url(link) else None
+            if scheme == "mailto":
+                if rest.startswith("//"):
+                    return None
+                local, sep, domain = rest.split("?", 1)[0].partition("@")
+                return link if sep and local and "." in domain.strip(".") else None
+            return link if rest.lstrip("/") else None
+        if not ((scheme == "localhost" or "." in scheme) and re.match(r"^[0-9]{1,5}(?:[/?#]|$)", rest)):
             return None
-        return link if rest else None
-    if scheme in _LINK_BLOCKED_SCHEMES:
-        return None
     if link.startswith("//"):
         link = link[2:]
-    return "https://" + link
+    candidate = "https://" + link
+    return candidate if _valid_http_url(candidate) else None
 
 
 def mask_tokens(mask) -> list:
@@ -4208,8 +4218,6 @@ _BOT_API_CHANNEL_SHIFT = 10 ** 12
 
 
 def normalize_dialog_id(number: int) -> int:
-    """52.1.0: id канала или супергруппы в формате Bot API (-100XXXXXXXXXX, его показывают боты вроде @userinfobot)
-    -> dialog_id клиента (-XXXXXXXXXX). Раньше такой id в списке исключений просто ни с чем не совпадал."""
     if -2 * _BOT_API_CHANNEL_SHIFT < number <= -_BOT_API_CHANNEL_SHIFT:
         return -(-number - _BOT_API_CHANNEL_SHIFT)
     return number
@@ -4227,8 +4235,6 @@ def parse_chat_ids(raw) -> frozenset:
 
 
 def parse_chat_type_rules(raw) -> frozenset:
-    """59.2.0: боты - отдельный тип. В правилах, сохранённых до него, боты считались личными чатами: там, где нет ни
-    "bot", ни "nobot", они идут вместе с личными. Новые правила без ботов помечаются "nobot"."""
     parts = {part.strip().lower() for part in as_text(raw).split(",")}
     kinds = set(part for part in parts if part in CHAT_KINDS)
     if "bot" not in parts and CHAT_KIND_NO_BOT not in parts and "private" in kinds:
@@ -4254,6 +4260,10 @@ def _regex_is_repeat(op) -> bool:
     return op in (_re_constants.MAX_REPEAT, _re_constants.MIN_REPEAT)
 
 
+def _regex_is_flexible(op, av) -> bool:
+    return _regex_is_repeat(op) and (av[1] == _re_constants.MAXREPEAT or av[1] > av[0])
+
+
 def _regex_has_unbounded(items) -> bool:
     for op, av in _regex_seq(items):
         if _regex_is_repeat(op):
@@ -4265,24 +4275,35 @@ def _regex_has_unbounded(items) -> bool:
         elif op == _re_constants.BRANCH:
             if any(_regex_has_unbounded(branch) for branch in av[1]):
                 return True
+        elif op in (_re_constants.ASSERT, _re_constants.ASSERT_NOT):
+            if _regex_has_unbounded(av[1]):
+                return True
     return False
 
 
-def _regex_count_unbounded(items) -> int:
-    total = 0
+def _regex_count_repeats(items) -> Tuple[int, int]:
+    unbounded = flex = 0
     for op, av in _regex_seq(items):
         if _regex_is_repeat(op):
-            total += (av[1] == _re_constants.MAXREPEAT) + _regex_count_unbounded(av[2])
+            unbounded += int(av[1] == _re_constants.MAXREPEAT)
+            flex += int(_regex_is_flexible(op, av) and (av[1] == _re_constants.MAXREPEAT or av[1] > 1))
+            sub_u, sub_f = _regex_count_repeats(av[2])
+            unbounded += sub_u
+            flex += sub_f
         elif op == _re_constants.SUBPATTERN:
-            total += _regex_count_unbounded(av[-1])
+            sub_u, sub_f = _regex_count_repeats(av[-1])
+            unbounded += sub_u
+            flex += sub_f
         elif op == _re_constants.BRANCH:
-            total += sum(_regex_count_unbounded(branch) for branch in av[1])
-    return total
-
-
-def _regex_is_flexible(op, av) -> bool:
-    """Повтор с переменной длиной совпадения: a*, a+, a?, a{1,40}. Фиксированное a{3} гибким не считается."""
-    return _regex_is_repeat(op) and (av[1] == _re_constants.MAXREPEAT or av[1] > av[0])
+            for branch in av[1]:
+                sub_u, sub_f = _regex_count_repeats(branch)
+                unbounded += sub_u
+                flex += sub_f
+        elif op in (_re_constants.ASSERT, _re_constants.ASSERT_NOT):
+            sub_u, sub_f = _regex_count_repeats(av[1])
+            unbounded += sub_u
+            flex += sub_f
+    return unbounded, flex
 
 
 def _regex_has_flex(items) -> bool:
@@ -4296,12 +4317,18 @@ def _regex_has_flex(items) -> bool:
         elif op == _re_constants.BRANCH:
             if any(_regex_has_flex(branch) for branch in av[1]):
                 return True
+        elif op in (_re_constants.ASSERT, _re_constants.ASSERT_NOT):
+            if _regex_has_flex(av[1]):
+                return True
     return False
 
 
 def _regex_ambiguous_body(items) -> bool:
+    seq = list(_regex_seq(items))
+    while len(seq) == 1 and seq[0][0] == _re_constants.SUBPATTERN:
+        seq = list(_regex_seq(seq[0][1][-1]))
     carriers, delimiter = 0, False
-    for op, av in _regex_seq(items):
+    for op, av in seq:
         if op in (_re_constants.AT, _re_constants.ASSERT, _re_constants.ASSERT_NOT):
             continue
         if _regex_is_repeat(op):
@@ -4327,7 +4354,7 @@ def _regex_ambiguous_body(items) -> bool:
 def _regex_nested_repeat(items) -> bool:
     for op, av in _regex_seq(items):
         if _regex_is_repeat(op):
-            if (av[1] == _re_constants.MAXREPEAT or av[1] > 8) and _regex_ambiguous_body(av[2]):
+            if (av[1] == _re_constants.MAXREPEAT or av[1] > 1) and _regex_ambiguous_body(av[2]):
                 return True
             if _regex_nested_repeat(av[2]):
                 return True
@@ -4343,22 +4370,35 @@ def _regex_nested_repeat(items) -> bool:
     return False
 
 
-def _regex_first_chars(items):
+def _regex_sub_ignore_case(av, ignore_case: bool) -> bool:
+    if isinstance(av, tuple) and len(av) >= 4:
+        add_flags, del_flags = av[1] or 0, av[2] or 0
+        if del_flags & re.IGNORECASE:
+            return False
+        if add_flags & re.IGNORECASE:
+            return True
+    return ignore_case
+
+
+def _regex_first_chars(items, ignore_case: bool = False):
     seq = list(_regex_seq(items))
     if not seq:
         return None
     op, av = seq[0]
     if op == _re_constants.LITERAL:
-        return {av}
+        if not ignore_case:
+            return {av}
+        ch = chr(av)
+        return {ord(v) for v in (ch, ch.lower(), ch.upper(), ch.casefold()) if len(v) == 1}
     if op == _re_constants.SUBPATTERN:
-        return _regex_first_chars(av[-1])
+        return _regex_first_chars(av[-1], _regex_sub_ignore_case(av, ignore_case))
     return None
 
 
-def _regex_branch_overlap(items) -> bool:
+def _regex_branch_overlap(items, ignore_case: bool = False) -> bool:
     for op, av in _regex_seq(items):
         if op == _re_constants.BRANCH:
-            firsts = [_regex_first_chars(branch) for branch in av[1]]
+            firsts = [_regex_first_chars(branch, ignore_case) for branch in av[1]]
             if any(first is None for first in firsts):
                 return True
             seen = set()
@@ -4366,33 +4406,36 @@ def _regex_branch_overlap(items) -> bool:
                 if seen & first:
                     return True
                 seen |= first
-            if any(_regex_branch_overlap(branch) for branch in av[1]):
+            if any(_regex_branch_overlap(branch, ignore_case) for branch in av[1]):
                 return True
         elif _regex_is_repeat(op):
-            if _regex_branch_overlap(av[2]):
+            if _regex_branch_overlap(av[2], ignore_case):
                 return True
         elif op == _re_constants.SUBPATTERN:
-            if _regex_branch_overlap(av[-1]):
+            if _regex_branch_overlap(av[-1], _regex_sub_ignore_case(av, ignore_case)):
+                return True
+        elif op in (_re_constants.ASSERT, _re_constants.ASSERT_NOT):
+            if _regex_branch_overlap(av[1], ignore_case):
                 return True
     return False
 
 
-def _regex_repeated_ambiguity(items) -> bool:
+def _regex_repeated_ambiguity(items, ignore_case: bool = False) -> bool:
     for op, av in _regex_seq(items):
         if _regex_is_repeat(op):
-            heavy = av[1] == _re_constants.MAXREPEAT or av[1] > 8
-            if heavy and (_regex_branch_overlap(av[2]) or (av[1] != _re_constants.MAXREPEAT and _regex_has_unbounded(av[2]))):
+            heavy = av[1] == _re_constants.MAXREPEAT or av[1] > 1
+            if heavy and _regex_branch_overlap(av[2], ignore_case):
                 return True
-            if _regex_repeated_ambiguity(av[2]):
+            if _regex_repeated_ambiguity(av[2], ignore_case):
                 return True
         elif op == _re_constants.SUBPATTERN:
-            if _regex_repeated_ambiguity(av[-1]):
+            if _regex_repeated_ambiguity(av[-1], _regex_sub_ignore_case(av, ignore_case)):
                 return True
         elif op == _re_constants.BRANCH:
-            if any(_regex_repeated_ambiguity(branch) for branch in av[1]):
+            if any(_regex_repeated_ambiguity(branch, ignore_case) for branch in av[1]):
                 return True
         elif op in (_re_constants.ASSERT, _re_constants.ASSERT_NOT):
-            if _regex_repeated_ambiguity(av[1]):
+            if _regex_repeated_ambiguity(av[1], ignore_case):
                 return True
     return False
 
@@ -4417,7 +4460,36 @@ def _regex_has_backref(items) -> bool:
 
 
 _REGEX_PROBE = tuple(chr(code) for code in range(256)) + tuple("\u044f\u044d\u0451\u6f22\u7ae0\u3000\u200d\U0001F600")
-_REGEX_WIDE = 64
+_REGEX_WIDE = 4
+
+
+def _regex_item_probes(item) -> Tuple[str, ...]:
+    if item is None:
+        return ()
+    op, av = item
+    if op in (_re_constants.LITERAL, _re_constants.NOT_LITERAL):
+        ch = chr(av)
+        out = [ch, ch.lower(), ch.upper()]
+        if av < 0x10FFFF:
+            out.append(chr(av + 1))
+        return tuple(c for c in out if len(c) == 1)
+    if op == _re_constants.IN:
+        chars = []
+        for kind, value in av:
+            if kind == _re_constants.LITERAL:
+                ch = chr(value)
+                chars.extend((ch, ch.lower(), ch.upper()))
+                if value < 0x10FFFF:
+                    chars.append(chr(value + 1))
+            elif kind == _re_constants.RANGE:
+                lo, hi = value[0], value[1]
+                for code in (lo, hi, (lo + hi) // 2):
+                    ch = chr(code)
+                    chars.extend((ch, ch.lower(), ch.upper()))
+                if hi < 0x10FFFF:
+                    chars.append(chr(hi + 1))
+        return tuple(c for c in dict.fromkeys(chars) if len(c) == 1)
+    return ()
 
 
 def _regex_category_matches(category, ch: str) -> bool:
@@ -4441,7 +4513,7 @@ def _regex_literal_matches(code: int, ch: str, ignore_case: bool) -> bool:
         return True
     if ignore_case:
         other = chr(code)
-        return ch.lower() == other.lower() or ch.upper() == other.upper()
+        return ch.lower() == other.lower() or ch.upper() == other.upper() or ch.casefold() == other.casefold()
     return False
 
 
@@ -4462,7 +4534,7 @@ def _regex_item_matches(item, ch: str, ignore_case: bool) -> bool:
             elif kind == _re_constants.LITERAL:
                 hit = hit or _regex_literal_matches(value, ch, ignore_case)
             elif kind == _re_constants.RANGE:
-                variants = {ch, ch.lower(), ch.upper()} if ignore_case else {ch}
+                variants = {ch, ch.lower(), ch.upper(), ch.casefold()} if ignore_case else {ch}
                 hit = hit or any(value[0] <= ord(variant) <= value[1] for variant in variants if len(variant) == 1)
             elif kind == _re_constants.CATEGORY:
                 hit = hit or _regex_category_matches(value, ch)
@@ -4483,19 +4555,18 @@ def _regex_simple_item(items):
 def _regex_bodies_overlap(first, second, ignore_case: bool) -> bool:
     if first is None or second is None:
         return True
+    probes = _REGEX_PROBE + _regex_item_probes(first) + _regex_item_probes(second)
     return any(
         _regex_item_matches(first, ch, ignore_case) and _regex_item_matches(second, ch, ignore_case)
-        for ch in _REGEX_PROBE
+        for ch in probes
     )
 
 
 def _regex_wide_repeat(op, av) -> bool:
-    return _regex_is_repeat(op) and (av[1] == _re_constants.MAXREPEAT or av[1] > _REGEX_WIDE)
+    return _regex_is_flexible(op, av) and (av[1] == _re_constants.MAXREPEAT or av[1] > _REGEX_WIDE)
 
 
 def _regex_adjacent_overlap(items, ignore_case: bool) -> bool:
-    """Соседние неограниченные повторы, способные съесть одни и те же символы (a*a*b, .*-.*=),
-    дают полиномиальный перебор: сообщение в 4096 знаков подвесит отправку."""
     chain: List[Any] = []
     for op, av in _regex_seq(items):
         if op in (_re_constants.AT, _re_constants.ASSERT, _re_constants.ASSERT_NOT):
@@ -4511,20 +4582,21 @@ def _regex_adjacent_overlap(items, ignore_case: bool) -> bool:
             chain = [body] if av[0] > 0 else chain + [body]
             continue
         if op == _re_constants.SUBPATTERN:
+            sub_ic = _regex_sub_ignore_case(av, ignore_case)
             inner = av[-1]
             seq = list(_regex_seq(inner))
             if len(seq) == 1 and _regex_wide_repeat(seq[0][0], seq[0][1]):
-                if _regex_adjacent_overlap(inner, ignore_case):
+                if _regex_adjacent_overlap(inner, sub_ic):
                     return True
                 node_op, node_av = seq[0]
                 body = _regex_simple_item(node_av[2])
-                if any(_regex_bodies_overlap(earlier, body, ignore_case) for earlier in chain):
+                if any(_regex_bodies_overlap(earlier, body, ignore_case or sub_ic) for earlier in chain):
                     return True
                 chain = [body] if node_av[0] > 0 else chain + [body]
                 continue
-            if _regex_adjacent_overlap(inner, ignore_case):
+            if _regex_adjacent_overlap(inner, sub_ic):
                 return True
-            if _regex_has_unbounded(inner):
+            if _regex_has_unbounded(inner) or _regex_count_repeats(inner)[1] > 0:
                 if chain:
                     return True
                 chain = [None]
@@ -4532,7 +4604,7 @@ def _regex_adjacent_overlap(items, ignore_case: bool) -> bool:
         if op == _re_constants.BRANCH:
             if any(_regex_adjacent_overlap(branch, ignore_case) for branch in av[1]):
                 return True
-            if any(_regex_has_unbounded(branch) for branch in av[1]):
+            if any(_regex_has_unbounded(branch) or _regex_count_repeats(branch)[1] > 0 for branch in av[1]):
                 if chain:
                     return True
                 chain = [None]
@@ -4552,8 +4624,6 @@ def _regex_adjacent_overlap(items, ignore_case: bool) -> bool:
 
 
 def _regex_flex_carriers(items, out: list) -> bool:
-    """Собирает тела гибких повторов внутри items. False - внутри есть гибкий повтор не из одного простого элемента
-    (группа, ветвление) или вложенный повтор: такой случай безопасным не признаётся."""
     for op, av in _regex_seq(items):
         if _regex_is_repeat(op):
             body = _regex_simple_item(av[2])
@@ -4583,14 +4653,11 @@ def _regex_flex_delimiters(items, out: list):
             body = _regex_simple_item(av[2])
             if body is not None:
                 out.append(body)
-        elif op == _re_constants.SUBPATTERN and not _regex_has_flex(av[-1]):
+        elif op == _re_constants.SUBPATTERN:
             _regex_flex_delimiters(av[-1], out)
 
 
 def _regex_star_height_unsafe(items, ignore_case: bool) -> bool:
-    """52.0.0: повтор (max > 1), внутри которого есть ещё один гибкий повтор, допускается только в виде
-    «носитель + разделитель», где разделитель не может совпасть с символами носителя: (\\d+,)* - можно,
-    (?:.{0,40}a){0,40} - нельзя (точка съедает «a», перебор растёт экспоненциально и подвешивает отправку)."""
     for op, av in _regex_seq(items):
         if _regex_is_repeat(op):
             if av[1] > 1 and _regex_has_flex(av[2]):
@@ -4607,7 +4674,7 @@ def _regex_star_height_unsafe(items, ignore_case: bool) -> bool:
             if _regex_star_height_unsafe(av[2], ignore_case):
                 return True
         elif op == _re_constants.SUBPATTERN:
-            if _regex_star_height_unsafe(av[-1], ignore_case):
+            if _regex_star_height_unsafe(av[-1], _regex_sub_ignore_case(av, ignore_case)):
                 return True
         elif op == _re_constants.BRANCH:
             if any(_regex_star_height_unsafe(branch, ignore_case) for branch in av[1]):
@@ -4625,21 +4692,21 @@ def regex_is_safe(pattern: str) -> bool:
     try:
         tree = _re_parser.parse(pattern)
         ignore_case = bool(getattr(getattr(tree, "state", None), "flags", 0) & re.IGNORECASE)
+        unbounded, flex = _regex_count_repeats(tree)
         return (
-            _regex_count_unbounded(tree) <= MAX_REGEX_REPEATS
+            unbounded <= MAX_REGEX_REPEATS
+            and flex <= MAX_REGEX_REPEATS * 2
             and not _regex_star_height_unsafe(tree, ignore_case)
             and not _regex_nested_repeat(tree)
-            and not _regex_repeated_ambiguity(tree)
+            and not _regex_repeated_ambiguity(tree, ignore_case)
             and not _regex_has_backref(tree)
-            and not _regex_adjacent_overlap(tree, bool(getattr(getattr(tree, "state", None), "flags", 0) & re.IGNORECASE))
+            and not _regex_adjacent_overlap(tree, ignore_case)
         )
     except Exception:
         return False
 
 
 def clean_regex_exceptions(raw) -> str:
-    """52.1.0: для импорта: только правильные и безопасные шаблоны (до MAX_REGEX_EXCEPTIONS). Раньше из чужого файла
-    сохранялось всё, а негодные строки молча не работали и не давали сохранить редактор."""
     kept = []
     for line in parse_lines(raw):
         if len(kept) >= MAX_REGEX_EXCEPTIONS:
@@ -4666,12 +4733,37 @@ def compile_regex_exceptions(raw) -> tuple:
     return tuple(compiled)
 
 
+def clean_conditional_masks(raw) -> str:
+    kept = []
+    for line in as_text(raw).splitlines():
+        if len(kept) >= MAX_CONDITIONAL_MASKS:
+            break
+        line = line.strip()
+        if not line or has_unsafe_text(line):
+            continue
+        pattern, separator, mask = line.partition("=>")
+        pattern, mask = pattern.strip(), mask.strip()
+        if not separator or not pattern or len(pattern) > MAX_REGEX_LENGTH or not is_valid_mask(mask):
+            continue
+        if not regex_is_safe(pattern):
+            continue
+        try:
+            re.compile(pattern)
+        except re.error:
+            continue
+        kept.append(f"{pattern} => {mask}")
+    return "\n".join(kept)
+
+
 def parse_conditional_masks(raw):
     rules, errors = [], []
     for number, line in enumerate(as_text(raw).splitlines(), 1):
         line = line.strip()
         if not line:
             continue
+        if len(rules) >= MAX_CONDITIONAL_MASKS:
+            errors.append((0, "limit"))
+            break
         pattern, separator, mask = line.partition("=>")
         pattern, mask = pattern.strip(), mask.strip()
         if not separator or not pattern or len(pattern) > MAX_REGEX_LENGTH:
@@ -4688,8 +4780,6 @@ def parse_conditional_masks(raw):
                 rules.append((compiled, mask))
             else:
                 errors.append((number, "regex:" + REGEX_UNSAFE_REASON))
-    if len(rules) > MAX_CONDITIONAL_MASKS:
-        errors.append((0, "limit"))
     return tuple(rules[:MAX_CONDITIONAL_MASKS]), errors
 
 
@@ -4819,8 +4909,6 @@ def _schedule_tokens(text: str):
 
 
 class _ScheduleParser:
-    """Условие правила: и / или / не, скобки, «иначе»; между условиями без слова подразумевается «и»."""
-
     def __init__(self, tokens):
         self.tokens = tokens
         self.index = 0
@@ -4961,7 +5049,7 @@ class _ScheduleParser:
             return ("random", percent)
         if kind == "chat":
             number = int(match.group("chat_id"))
-            if abs(number) >= 2 ** 63:
+            if number == 0 or abs(number) >= 2 ** 63:
                 raise _ScheduleSyntaxError("schedule_err_unknown", match.group("chat")[:16])
             self.needs_chat = True
             return ("chat", normalize_dialog_id(number))
@@ -4984,7 +5072,6 @@ class _ScheduleParser:
 
 
 def parse_schedule_expression(text: str):
-    """Условие правила -> (дерево, ярус, нужен ли чат, интервалы через полночь). Ярусы: 0 — с датой, 1 — остальные, 2 — «иначе»."""
     if len(text) > MAX_SCHEDULE_EXPR_LENGTH:
         raise _ScheduleSyntaxError("schedule_err_deep")
     parser = _ScheduleParser(_schedule_tokens(text))
@@ -4996,6 +5083,30 @@ def parse_schedule_expression(text: str):
 _CHAT_BIND_KEY_RE = re.compile(r"(?:[0-9]{1,16}:)?-?[0-9]{1,20}")
 
 
+def _normalize_chat_bind_key(raw_key, allow_account: bool = True) -> Optional[str]:
+    text = str(raw_key)
+    if not _CHAT_BIND_KEY_RE.fullmatch(text):
+        return None
+    prefix, sep, raw_id = text.rpartition(":")
+    if sep:
+        if not allow_account:
+            return None
+        try:
+            uid = int(prefix)
+        except ValueError:
+            return None
+        if not (0 < uid <= 2 ** 53 and str(uid) == prefix):
+            return None
+    try:
+        number = int(raw_id)
+    except ValueError:
+        return None
+    if number == 0 or abs(number) >= 2 ** 63:
+        return None
+    normalized = normalize_dialog_id(number)
+    return f"{prefix}:{normalized}" if sep else str(normalized)
+
+
 def parse_chat_configs(raw) -> Dict[str, str]:
     try:
         data = json.loads(as_text(raw).strip() or "{}")
@@ -5003,7 +5114,14 @@ def parse_chat_configs(raw) -> Dict[str, str]:
         return {}
     if not isinstance(data, dict):
         return {}
-    return {str(k): v for k, v in data.items() if _CHAT_BIND_KEY_RE.fullmatch(str(k)) and isinstance(v, str) and v}
+    result: Dict[str, str] = {}
+    for k, v in data.items():
+        if not (isinstance(v, str) and v):
+            continue
+        norm_key = _normalize_chat_bind_key(k)
+        if norm_key is not None:
+            result[norm_key] = v
+    return result
 
 
 def dump_chat_configs(mapping: Dict[str, str]) -> str:
@@ -5033,7 +5151,6 @@ def _schedule_dates_hit(dates, day) -> bool:
 
 
 def _parse_schedule_line(line: str, number: int):
-    """Одна строка -> (правило, None) или (None, ошибка). Не бросает исключений."""
     try:
         if has_unsafe_text(line):
             return None, (number, "schedule_err_format", "")
@@ -5054,8 +5171,6 @@ def _parse_schedule_line(line: str, number: int):
 
 
 def parse_schedule(raw):
-    """Строки расписания -> (правила, ошибки). Ошибка — (номер строки, код, подробность).
-    Слишком большой текст не разбирается вовсе: правил нет, ошибка одна."""
     text = as_text(raw)
     if len(text) > MAX_SCHEDULE_TEXT_LENGTH:
         return [], [(1, "schedule_err_size", "")]
@@ -5078,7 +5193,6 @@ def parse_schedule(raw):
 
 
 def clean_schedule_text(raw) -> str:
-    """Для импорта: оставляет только правильные правила (до MAX_SCHEDULE_RULES), всё остальное отбрасывается."""
     text = as_text(raw)
     if len(text) > MAX_SCHEDULE_TEXT_LENGTH:
         return ""
@@ -5099,6 +5213,7 @@ class _ScheduleEnv:
         self.minutes = minutes
         self.anchor = anchor
         self.previous = previous if previous is not None else anchor - timedelta(days=1)
+        self.no_tail = False
         self._chat_source = chat
         self._chat = None
 
@@ -5113,8 +5228,6 @@ class _ScheduleEnv:
 
 
 def _schedule_in_tail(node, minutes: int) -> bool:
-    """Есть ли в группе «и» интервал через полночь, который сейчас в своей части после полуночи.
-    Под «не» не заходим: исключённое время не задаёт день группы."""
     op = node[0]
     if op == "time":
         return node[1] > node[2] and minutes < node[2]
@@ -5126,13 +5239,20 @@ def _schedule_in_tail(node, minutes: int) -> bool:
 def _schedule_eval(node, env) -> bool:
     op = node[0]
     if op == "and":
-        if _schedule_in_tail(node, env.minutes) and env.anchor != env.previous:
+        if not env.no_tail and _schedule_in_tail(node, env.minutes) and env.anchor != env.previous:
             saved = env.anchor
             env.anchor = env.previous
             try:
-                return all(_schedule_eval(item, env) for item in node[1])
+                if all(_schedule_eval(item, env) for item in node[1]):
+                    return True
             finally:
                 env.anchor = saved
+            saved_tail = env.no_tail
+            env.no_tail = True
+            try:
+                return all(_schedule_eval(item, env) for item in node[1])
+            finally:
+                env.no_tail = saved_tail
         return all(_schedule_eval(item, env) for item in node[1])
     if op == "or":
         return any(_schedule_eval(item, env) for item in node[1])
@@ -5142,7 +5262,9 @@ def _schedule_eval(node, env) -> bool:
         return True
     if op == "time":
         begin, finish, minutes = node[1], node[2], env.minutes
-        return begin <= minutes < finish if begin < finish else (minutes >= begin or minutes < finish)
+        if begin < finish:
+            return begin <= minutes < finish
+        return minutes >= begin if env.no_tail else (minutes >= begin or minutes < finish)
     if op == "days":
         return env.anchor.weekday() in node[1]
     if op == "date":
@@ -5160,9 +5282,6 @@ def _schedule_eval(node, env) -> bool:
 
 
 def schedule_match(rules, now, resolve=None, chat=None):
-    """Имя (или результат resolve) первого подходящего правила. Порядок: правила с датой, остальные, затем «иначе».
-    День недели и дата правила считаются по дню начала интервала, если время перешло через полночь.
-    chat — функция без аргументов, возвращающая (вид чата, id чата, id аккаунта); вызывается только если она нужна."""
     minutes = now.hour * 60 + now.minute
     today = now.date()
     yesterday = today - timedelta(days=1)
@@ -5287,7 +5406,6 @@ MEDIA_STORE_DIRS = frozenset({"Prefixfy_media", "Prefixfy_configurations"})
 
 
 def is_media_store_file(path) -> bool:
-    """Файл внутри папок самого плагина (или обычный медиафайл прямо в папке плагинов): чужие папки и служебные данные не подходят."""
     if not is_plugin_file(path):
         return False
     try:
@@ -5325,7 +5443,6 @@ def is_inside(path, directory) -> bool:
 
 
 def is_import_temp(path) -> bool:
-    """Только файлы, которые плагин сам распаковал из контейнера, а не произвольный путь из чужого конфига."""
     return bool(path) and is_inside(path, os.path.join(get_cache_dir(), "Prefixfy_tmp", "imports"))
 
 
@@ -5338,15 +5455,6 @@ class VaultError(ValueError):
 
 
 class StoreVault:
-    """Запечатывание файлов хранилища (настройки и конфигурации): AES-GCM с привязкой к пути файла.
-
-    Ключ данных (32 байта) лежит на диске только в обёрнутом виде: его оборачивает ключ из Android Keystore, который
-    нельзя ни прочитать, ни подделать снаружи приложения. Поэтому подложить в хранилище свой файл в обход плагина
-    нельзя: без ключа не получится ни собрать валидный файл, ни переставить чужой — путь файла входит в AAD.
-    Отдельный ключ-флаг в Keystore означает «всё уже запечатано»: с него обычные (нешифрованные) файлы отвергаются,
-    а удалить запись Keystore снаружи приложения нельзя, так что откатить режим подменой файлов тоже не выйдет.
-    """
-
     MAGIC = b"PFXS\x01"
     KEY_ALIAS = "Prefixfy.store.kek.v1"
     FLAG_ALIAS = "Prefixfy.store.sealed.v2"
@@ -5377,8 +5485,6 @@ class StoreVault:
 
     @property
     def degraded(self) -> bool:
-        """49.0.0: ключ есть, но сейчас не открывается. Писать нельзя: открытый текст поверх запечатанных файлов
-        при следующем запуске был бы отвергнут, и автосброс стёр бы данные."""
         return self._degraded
 
     @staticmethod
@@ -5489,7 +5595,6 @@ class StoreVault:
         return key
 
     def prepare(self) -> bool:
-        """Вызывается при запуске до чтения хранилища. False — Keystore недоступен, файлы остаются как были."""
         if self._usable is not None:
             return self._usable
         with self._lock:
@@ -5509,7 +5614,6 @@ class StoreVault:
             return self._usable
 
     def finish_migration(self):
-        """Всё хранилище запечатано: с этой минуты нешифрованные файлы отвергаются."""
         with self._lock:
             if not self._usable or self._strict:
                 return
@@ -5521,7 +5625,6 @@ class StoreVault:
                 self._log(f"Prefixfy vault: cannot enable strict mode: {exc}")
 
     def destroy(self):
-        """Удаляет оба ключа из Keystore и сбрасывает состояние: следующий prepare() создаст всё заново, как при первой установке."""
         with self._lock:
             try:
                 store = self._store()
@@ -5537,42 +5640,45 @@ class StoreVault:
             self._degraded = False
 
     def internal_marked(self) -> bool:
-        """57.2.0: метка в Keystore «служебные настройки уже подписаны». Через файлы её не поставить и не убрать."""
-        try:
-            return bool(self._usable) and self._has(self.SEAL_ALIAS)
-        except Exception:
-            return False
+        with self._lock:
+            try:
+                return bool(self._usable) and self._has(self.SEAL_ALIAS)
+            except Exception:
+                return False
 
     def mark_internal(self):
-        try:
-            if self._usable and not self._has(self.SEAL_ALIAS):
-                self._create(self.SEAL_ALIAS)
-        except Exception as exc:
-            self._log(f"Prefixfy vault: cannot mark internal settings as sealed: {exc}")
+        with self._lock:
+            try:
+                if self._usable and not self._has(self.SEAL_ALIAS):
+                    self._create(self.SEAL_ALIAS)
+            except Exception as exc:
+                self._log(f"Prefixfy vault: cannot mark internal settings as sealed: {exc}")
 
     def subkey(self, label: bytes) -> Optional[bytes]:
-        """53.0.0: 64 байта ключа, производного от ключа данных (HMAC-SHA512). None - хранилище недоступно."""
-        if not self._usable or self._data_key is None:
+        key = self._data_key
+        if not self._usable or key is None:
             return None
-        return hmac.new(bytes(self._data_key), b"Prefixfy-subkey/" + label, hashlib.sha512).digest()
+        return hmac.new(bytes(key), b"Prefixfy-subkey/" + label, hashlib.sha512).digest()
 
     def seal(self, plain: bytes, aad: bytes) -> bytes:
-        if not self._usable or self._data_key is None:
+        key = self._data_key
+        if not self._usable or key is None:
             raise VaultError("vault is not available")
         iv = os.urandom(self.IV_LEN)
         try:
-            return self.MAGIC + iv + self._aes(1, self._data_key, iv, plain, aad)
+            return self.MAGIC + iv + self._aes(1, key, iv, plain, aad)
         except Exception as exc:
             raise VaultError(f"sealing failed: {exc}")
 
     def unseal(self, blob: bytes, aad: bytes) -> bytes:
         head = len(self.MAGIC) + self.IV_LEN
-        if not self._usable or self._data_key is None:
+        key = self._data_key
+        if not self._usable or key is None:
             raise VaultError("vault is not available")
         if not blob.startswith(self.MAGIC) or len(blob) <= head + 16:
             raise VaultError("not a sealed file")
         try:
-            return self._aes(2, self._data_key, blob[len(self.MAGIC):head], blob[head:], aad)
+            return self._aes(2, key, blob[len(self.MAGIC):head], blob[head:], aad)
         except Exception as exc:
             raise VaultError(f"authentication failed: {exc}")
 
@@ -5617,7 +5723,6 @@ VAULT_OVERHEAD = 64
 
 
 def vault_read_bytes(path: str, limit: int) -> bytes:
-    """Содержимое файла кэша или состояния (расшифрованное); как и раньше, длиннее limit байт не отдаёт."""
     VAULT.prepare()
     with open(path, "rb") as handle:
         blob = handle.read(limit + VAULT_OVERHEAD + 1)
@@ -5629,7 +5734,9 @@ def vault_read_bytes(path: str, limit: int) -> bytes:
         raise VaultError("unsealed file rejected")
     else:
         data = blob
-    return data[:limit + 1]
+    if len(data) > limit:
+        raise ValueError("file is too large")
+    return data
 
 
 def vault_read_json(path: str, limit: int):
@@ -5664,7 +5771,6 @@ def vault_write_json(path: str, obj):
 
 
 def seal_plain_file(path: str, log) -> bool:
-    """Запечатывает один оставшийся от прежних версий файл. False — не удалось, строгий режим включать рано."""
     try:
         with open(path, "rb") as handle:
             blob = handle.read(MAX_STORE_JSON_BYTES + VAULT_OVERHEAD + 1)
@@ -5732,7 +5838,6 @@ _TRACE_SINK = None
 
 
 def trace_action(event: str, **fields):
-    """Записать действие плагина в журнал отладки (если запись идёт и отладка разрешена флагом)."""
     sink = _TRACE_SINK
     if sink is not None:
         try:
@@ -5745,11 +5850,9 @@ _HEADER_TEXT = {"title": "Prefixfy", "version": "", "status": "", "tone": "muted
 _HEADER_VIEWS: "OrderedDict[int, Tuple[Any, Any]]" = OrderedDict()
 _HEADER_BULBS = (0xFFFFB74D, 0xFFFF6E6E, 0xFF64D8F0, 0xFFFFD54F, 0xFF7CE38B)
 _HEADER_KEEP = 3
-_ANIM_COLLECT: List[Any] = []
 
 
 def _header_forget(entry):
-    """Остановить анимации шапки, которую больше не показывают."""
     try:
         for animator in entry[3]:
             try:
@@ -5761,19 +5864,16 @@ def _header_forget(entry):
 
 
 def header_release():
-    """Выгрузка плагина: анимации шапки останавливаются, ссылки на виды отпускаются. Фабрики своих видов SDK
-    снимает сам при выгрузке; ранний release() мог бы сломать ещё открытый экран настроек."""
     while _HEADER_VIEWS:
         _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
     while _HEADER_FITS:
         _header_unfit(*_HEADER_FITS.pop(0))
     _HEADER_BG_CACHE.clear()
     _TEXT_CARD_VIEWS.clear()
+    pill_release()
 
 
 def _header_pause_on_detach(root, animators):
-    """Снег и мерцание идут, только пока шапка на экране: при уходе с экрана анимации ставятся на паузу,
-    при возвращении продолжаются."""
     try:
         from java import dynamic_proxy
         listener_class = find_class("android.view.View$OnAttachStateChangeListener")
@@ -5810,7 +5910,6 @@ def _with_alpha(color: int, alpha: int) -> int:
 
 
 def _theme_int(names, provider=None, fallback=0xFF888888) -> int:
-    """Цвет темы по первому ключу, который есть в этой сборке клиента."""
     try:
         theme = find_class("org.telegram.ui.ActionBar.Theme")
     except Exception:
@@ -5849,7 +5948,7 @@ def _header_oval(context, color: int):
     return view
 
 
-def _header_twinkle(view, low: float, high: float, duration: int, delay: int):
+def _header_twinkle(view, low: float, high: float, duration: int, delay: int, animators: List[Any]):
     animator_class = find_class("android.animation.ObjectAnimator")
     value_class = find_class("android.animation.ValueAnimator")
     animator = animator_class.ofFloat(view, "alpha", float(high), float(low))
@@ -5858,13 +5957,12 @@ def _header_twinkle(view, low: float, high: float, duration: int, delay: int):
     animator.setRepeatCount(value_class.INFINITE)
     animator.setRepeatMode(value_class.REVERSE)
     animator.start()
-    _ANIM_COLLECT.append(animator)
+    animators.append(animator)
 
 
-def _build_garland(context, width: int, provider=None):
-    """60.0.0: новогодняя гирлянда шапки, нарисованная обычными виджетами Android: провисающий провод из коротких
-    отрезков и мерцающие лампочки с ореолом. Без картинок и сети; мерцание - ObjectAnimator, который сам
-    останавливается вместе с видом."""
+def _build_garland(context, width: int, provider=None, animators: Optional[List[Any]] = None):
+    if animators is None:
+        animators = []
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     frame_class = find_class("android.widget.FrameLayout")
     params_class = find_class("android.widget.FrameLayout$LayoutParams")
@@ -5912,8 +6010,8 @@ def _build_garland(context, width: int, provider=None):
         try:
             duration = rng.randint(900, 1900)
             delay = rng.randint(0, 1200)
-            _header_twinkle(glow, 0.15, 1.0, duration, delay)
-            _header_twinkle(bulb, 0.6, 1.0, duration, delay)
+            _header_twinkle(glow, 0.15, 1.0, duration, delay, animators)
+            _header_twinkle(bulb, 0.6, 1.0, duration, delay, animators)
         except Exception:
             pass
     return frame
@@ -5925,7 +6023,7 @@ def _header_is_light(provider=None) -> bool:
     return (0.299 * red + 0.587 * green + 0.114 * blue) >= 140
 
 
-def _header_float(view, prop: str, start: float, finish: float, duration: int, delay: int, reverse: bool):
+def _header_float(view, prop: str, start: float, finish: float, duration: int, delay: int, reverse: bool, animators: List[Any]):
     animator_class = find_class("android.animation.ObjectAnimator")
     value_class = find_class("android.animation.ValueAnimator")
     animator = animator_class.ofFloat(view, prop, float(start), float(finish))
@@ -5938,13 +6036,12 @@ def _header_float(view, prop: str, start: float, finish: float, duration: int, d
     except Exception:
         pass
     animator.start()
-    _ANIM_COLLECT.append(animator)
+    animators.append(animator)
 
 
-def _build_snow(context, width: int, height: int, provider=None, light=None):
-    """60.0.0: падающий снег на фоне шапки: снежинки разного размера падают с разной скоростью и покачиваются.
-    60.1.0: на светлом фоне снег голубой и плотнее (полупрозрачный голубой на светлом фоне выглядел серым),
-    на тёмном - белый."""
+def _build_snow(context, width: int, height: int, provider=None, light=None, animators: Optional[List[Any]] = None):
+    if animators is None:
+        animators = []
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     frame_class = find_class("android.widget.FrameLayout")
     params_class = find_class("android.widget.FrameLayout$LayoutParams")
@@ -5965,9 +6062,9 @@ def _build_snow(context, width: int, height: int, provider=None, light=None):
         fall = rng.randint(5200, 11000)
         delay = rng.randint(0, fall)
         try:
-            _header_float(flake, "translationY", -size - dp(4), height + dp(4), fall, delay, False)
+            _header_float(flake, "translationY", -size - dp(4), height + dp(4), fall, delay, False, animators)
             sway = rng.uniform(dp(6), dp(16))
-            _header_float(flake, "translationX", x - sway / 2.0, x + sway / 2.0, rng.randint(1600, 3200), rng.randint(0, 1500), True)
+            _header_float(flake, "translationX", x - sway / 2.0, x + sway / 2.0, rng.randint(1600, 3200), rng.randint(0, 1500), True, animators)
         except Exception:
             flake.setTranslationY(float(rng.uniform(0, height)))
     return frame
@@ -5977,8 +6074,6 @@ _HEADER_ICON_RETRIES = [0]
 
 
 def _header_icon_document(account):
-    """Стикер из __icon__ («набор/номер»). Набор берётся из кэша клиента; если его там нет, клиент начинает
-    загрузку, а шапка перерисовывается чуть позже (не больше трёх раз)."""
     name, _sep, index = as_text(__icon__).rpartition("/")
     if not name or not index.isdigit():
         return None, None
@@ -6015,8 +6110,6 @@ def _header_icon_document(account):
 
 
 def _header_icon(context, account, size: int):
-    """Иконка плагина между гирляндой и названием - тот же стикер, что в списке плагинов. Углы скругляются, как у
-    иконок приложений: у сплошной квадратной иконки они станут круглыми, у прозрачного стикера это незаметно."""
     try:
         document, sticker_set = _header_icon_document(account)
         if document is None:
@@ -6047,7 +6140,6 @@ _TEXT_CARD_TITLES: Dict[str, str] = {}
 
 
 def _text_card_content(slot: str, provider=None):
-    """Текст плашки; если у плашки есть заголовок - он внутри неё, первой строкой, цветом темы и жирным."""
     text = _TEXT_CARDS.get(slot, "")
     title = _TEXT_CARD_TITLES.get(slot)
     if not title:
@@ -6072,8 +6164,6 @@ _TEXT_CARD_FACTORIES: Dict[str, Any] = {}
 
 
 def _text_card_factory(slot: str):
-    """60.0.0: многострочный текст в плашке, как у обычных пунктов (строка настроек обрезает текст до одной
-    строки). Текст берётся из _TEXT_CARDS[slot] при создании и при каждой привязке вида."""
     if SimpleSettingFactory is None:
         return None
     if slot in _TEXT_CARD_FACTORIES:
@@ -6134,7 +6224,6 @@ _HEADER_ON_IMAGE = {
 
 
 def _header_color(role: str, mode, provider=None) -> int:
-    """Цвет текста шапки: на картинке - по её яркости (светлый текст на тёмной и наоборот), без картинки - тема."""
     if mode in _HEADER_ON_IMAGE:
         return _signed_argb(_HEADER_ON_IMAGE[mode][role])
     if role == "primary":
@@ -6155,10 +6244,6 @@ def _header_shadow(view, mode):
 
 
 def _header_fit_image(root, image, pad: int, fade=None):
-    """Высота шапки - только по её содержимому: картинка в измерении не участвует. После раскладки картинка
-    получает высоту шапки плюс зону под панелью сверху и заканчивается ровно по нижнему краю шапки, а полоса
-    растворения в фон (около 5% высоты) лежит внутри шапки у нижнего края. Ниже шапки ничего не выступает,
-    поэтому уведомления и разделы под ней не перекрываются."""
     try:
         from java import dynamic_proxy
         listener_class = find_class("android.view.View$OnLayoutChangeListener")
@@ -6202,7 +6287,6 @@ HEADER_DARK_DIM = 0.80
 
 
 def _theme_is_dark() -> bool:
-    """Тёмный режим Telegram (ночная тема или тёмная тема как текущая)."""
     try:
         theme = find_class("org.telegram.ui.ActionBar.Theme")
         try:
@@ -6214,7 +6298,6 @@ def _theme_is_dark() -> bool:
 
 
 def _header_fade_drawable(provider):
-    """Растворение низа картинки в текущий цвет фона темы."""
     background = _theme_int(("key_windowBackgroundWhite", "key_windowBackgroundGray"), provider, 0xFFFFFFFF)
     colors = [_with_alpha(background, 0x00), _with_alpha(background, 0x99), _signed_argb(background)]
     try:
@@ -6227,7 +6310,6 @@ def _header_fade_drawable(provider):
 
 
 def _header_dim(image, dim) -> None:
-    """В тёмном режиме фон шапки на 20% темнее исходного: умножение на серый 80%."""
     try:
         if dim:
             level = int(round(255 * HEADER_DARK_DIM))
@@ -6247,9 +6329,6 @@ def _header_unfit(root, fit):
 
 
 def _header_background(context, root, list_view, provider):
-    """60.1.0: фоновая картинка шапки. Поднимается под прозрачную панель экрана на высоту верхнего отступа списка,
-    заканчивается по нижнему краю шапки и в последних ~5% растворяется в цвет фона темы.
-    Возвращает режим текста или None."""
     mode = _HEADER_TEXT.get("image_mode")
     if mode not in _HEADER_ON_IMAGE:
         return None
@@ -6297,8 +6376,6 @@ RELEASE_MONTHS = {
 
 
 def format_release_date(raw: str, language: str) -> str:
-    """61.0.0: дата выпуска из номера сборки (20261207) по-человечески: «7 декабря 2026 г.», «December 7, 2026»,
-    «2026年12月7日», «2026년 12월 7일», «7 décembre 2026». Не дата - как есть."""
     try:
         moment = datetime.strptime(as_text(raw), "%Y%m%d")
     except ValueError:
@@ -6316,7 +6393,6 @@ def format_release_date(raw: str, language: str) -> str:
 
 
 def default_config_names() -> frozenset:
-    """Название общей конфигурации по умолчанию на всех языках интерфейса."""
     names = set()
     for table in getattr(LocalizationManager, "STRINGS", {}).values():
         value = table.get("config_default_name") if isinstance(table, dict) else None
@@ -6326,8 +6402,6 @@ def default_config_names() -> frozenset:
 
 
 def setup_busy(plugin) -> bool:
-    """60.4.0: идёт финальная проверка после начальной настройки - любые нажатия и импорты молча игнорируются.
-    При любой ошибке чтения флага считается, что проверка идёт (закрыто)."""
     try:
         return bool(getattr(plugin, "_setup_busy", False))
     except Exception:
@@ -6335,7 +6409,6 @@ def setup_busy(plugin) -> bool:
 
 
 def _header_bg_key():
-    """60.4.0: какой фон сейчас должен быть в шапке: метка файла готового фона или None (фона нет)."""
     if _HEADER_TEXT.get("image_mode") not in _HEADER_ON_IMAGE:
         return None
     if header_background_bitmap() is None:
@@ -6344,8 +6417,6 @@ def _header_bg_key():
 
 
 def _create_header_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
-    """Шапка главной страницы: фоновая картинка (если есть), снег, гирлянда, иконка, «Prefixfy», «Версия X.Y.Z •
-    канал» и статус проверки. Гирлянда и снег включаются флагами функций header_garland и header_snow."""
     try:
         root = find_class("android.widget.FrameLayout")(context)
         root.setClipChildren(True)
@@ -6359,8 +6430,6 @@ def _create_header_view(context, list_view=None, current_account=None, class_gui
 
 
 def _refill_header(root, found, list_view=None) -> bool:
-    """60.4.0: фон скачался, сменился или удалён, а шапка уже на экране (вид переиспользуется) - её содержимое
-    собирается заново на месте, чтобы новый фон появился сразу, без повторного открытия настроек."""
     key = int(root.hashCode())
     try:
         _header_forget(found)
@@ -6386,85 +6455,88 @@ def _refill_header(root, found, list_view=None) -> bool:
 
 
 def _fill_header(root, context, list_view, current_account, resources_provider):
-    """Содержимое шапки внутри root (при создании вида и при пересборке после смены фона)."""
-    del _ANIM_COLLECT[:]
-    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
-    linear_class = find_class("android.widget.LinearLayout")
-    lparams = find_class("android.widget.LinearLayout$LayoutParams")
-    fparams = find_class("android.widget.FrameLayout$LayoutParams")
-    full_width = int(context.getResources().getDisplayMetrics().widthPixels)
-    mode = None
+    animators: List[Any] = []
     try:
-        mode = _header_background(context, root, list_view, resources_provider)
-    except Exception:
+        dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+        linear_class = find_class("android.widget.LinearLayout")
+        lparams = find_class("android.widget.LinearLayout$LayoutParams")
+        fparams = find_class("android.widget.FrameLayout$LayoutParams")
+        full_width = int(context.getResources().getDisplayMetrics().widthPixels)
         mode = None
-    if FEATURES.on("header_snow"):
         try:
-            snow_light = None if mode is None else mode == "light"
-            root.addView(_build_snow(context, full_width, dp(200 if mode else 172), resources_provider, snow_light),
-                         fparams(-1, -1))
+            mode = _header_background(context, root, list_view, resources_provider)
         except Exception:
-            pass
-    header = linear_class(context)
-    header.setOrientation(linear_class.VERTICAL)
-    header.setPadding(dp(16), dp(6), dp(16), dp(18))
-    header.setClipChildren(False)
-    root.addView(header, fparams(-1, -2))
-    if FEATURES.on("header_garland"):
-        try:
-            header.addView(_build_garland(context, full_width - dp(32), resources_provider), lparams(-1, dp(56)))
-        except Exception:
-            pass
-    else:
-        header.setPadding(dp(16), dp(16), dp(16), dp(18))
-    icon = _header_icon(context, current_account, 84)
-    if icon is not None:
-        icon_params = lparams(dp(84), dp(84))
-        icon_params.gravity = find_class("android.view.Gravity").CENTER_HORIZONTAL
-        icon_params.topMargin = dp(4)
-        icon_params.bottomMargin = dp(8)
-        header.addView(icon, icon_params)
-    title = _header_label(context, _HEADER_TEXT["title"], 26.0, _header_color("primary", mode, resources_provider), bold=True)
-    version = _header_label(context, _HEADER_TEXT["version"], 15.0, _header_color("secondary", mode, resources_provider))
-    status_color = _header_color(_HEADER_TEXT["tone"], mode, resources_provider)
-    shown = _HEADER_SHOWN.get("text")
-    on_screen = _header_on_screen()
-    age = time.monotonic() - _HEADER_SHOWN.get("at", 0.0)
-    if not on_screen and age > HEADER_STATUS_FRESH_SEC:
-        shown = None
-    trace_action("header_status", step="create", shown=shown or "-", target=_HEADER_TEXT["status"],
-                 on_screen=on_screen, age=round(age, 2))
-    status = _header_label(context, shown or _HEADER_TEXT["status"], 15.0,
-                           _HEADER_SHOWN.get("color") if shown else status_color)
-    for label in (title, version, status):
-        _header_shadow(label, mode)
-    header.addView(title, lparams(-1, -2))
-    spaced = lparams(-1, -2)
-    spaced.topMargin = dp(6)
-    header.addView(version, spaced)
-    tight = lparams(-1, -2)
-    tight.topMargin = dp(2)
-    header.addView(status, tight)
-    if shown and shown != _HEADER_TEXT["status"]:
-        _header_status_set(status, _HEADER_TEXT["status"], status_color)
-    else:
-        _HEADER_SHOWN.update(text=_HEADER_TEXT["status"], color=status_color, at=time.monotonic())
-    animators = list(_ANIM_COLLECT)
-    del _ANIM_COLLECT[:]
-    watch = _header_pause_on_detach(root, animators)
-    key = int(root.hashCode())
-    previous = _HEADER_VIEWS.pop(key, None)
-    if previous is not None:
-        _header_forget(previous)
-    _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode, title,
-                          _header_bg_key(), current_account, list_view)
-    while len(_HEADER_VIEWS) > _HEADER_KEEP:
-        _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
+            mode = None
+        if FEATURES.on("header_snow"):
+            try:
+                snow_light = None if mode is None else mode == "light"
+                root.addView(_build_snow(context, full_width, dp(200 if mode else 172), resources_provider, snow_light, animators),
+                             fparams(-1, -1))
+            except Exception:
+                pass
+        header = linear_class(context)
+        header.setOrientation(linear_class.VERTICAL)
+        header.setPadding(dp(16), dp(6), dp(16), dp(18))
+        header.setClipChildren(False)
+        root.addView(header, fparams(-1, -2))
+        if FEATURES.on("header_garland"):
+            try:
+                header.addView(_build_garland(context, full_width - dp(32), resources_provider, animators), lparams(-1, dp(56)))
+            except Exception:
+                pass
+        else:
+            header.setPadding(dp(16), dp(16), dp(16), dp(18))
+        icon = _header_icon(context, current_account, 84)
+        if icon is not None:
+            icon_params = lparams(dp(84), dp(84))
+            icon_params.gravity = find_class("android.view.Gravity").CENTER_HORIZONTAL
+            icon_params.topMargin = dp(4)
+            icon_params.bottomMargin = dp(8)
+            header.addView(icon, icon_params)
+        title = _header_label(context, _HEADER_TEXT["title"], 26.0, _header_color("primary", mode, resources_provider), bold=True)
+        version = _header_label(context, _HEADER_TEXT["version"], 15.0, _header_color("secondary", mode, resources_provider))
+        status_color = _header_color(_HEADER_TEXT["tone"], mode, resources_provider)
+        shown = _HEADER_SHOWN.get("text")
+        on_screen = _header_on_screen()
+        age = time.monotonic() - _HEADER_SHOWN.get("at", 0.0)
+        if not on_screen and age > HEADER_STATUS_FRESH_SEC:
+            shown = None
+        trace_action("header_status", step="create", shown=shown or "-", target=_HEADER_TEXT["status"],
+                     on_screen=on_screen, age=round(age, 2))
+        status = _header_label(context, shown or _HEADER_TEXT["status"], 15.0,
+                               _HEADER_SHOWN.get("color") if shown else status_color)
+        for label in (title, version, status):
+            _header_shadow(label, mode)
+        header.addView(title, lparams(-1, -2))
+        spaced = lparams(-1, -2)
+        spaced.topMargin = dp(6)
+        header.addView(version, spaced)
+        tight = lparams(-1, -2)
+        tight.topMargin = dp(2)
+        header.addView(status, tight)
+        if shown and shown != _HEADER_TEXT["status"]:
+            _header_status_set(status, _HEADER_TEXT["status"], status_color)
+        else:
+            _HEADER_SHOWN.update(text=_HEADER_TEXT["status"], color=status_color, at=time.monotonic())
+        watch = _header_pause_on_detach(root, animators)
+        key = int(root.hashCode())
+        previous = _HEADER_VIEWS.pop(key, None)
+        if previous is not None:
+            _header_forget(previous)
+        _HEADER_VIEWS[key] = (version, status, resources_provider, animators, watch, mode, title,
+                              _header_bg_key(), current_account, list_view)
+        while len(_HEADER_VIEWS) > _HEADER_KEEP:
+            _header_forget(_HEADER_VIEWS.popitem(last=False)[1])
+    except BaseException:
+        for animator in animators:
+            try:
+                animator.cancel()
+            except Exception:
+                pass
+        raise
 
 
 def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=None):
-    """Вид шапки может переиспользоваться: тексты, цвета текста на фоне, затемнение и переход в цвет темы берутся
-    заново при каждой привязке (смена дня и ночи при открытых настройках)."""
     try:
         view.setBackground(None)
     except Exception:
@@ -6512,7 +6584,6 @@ _HEADER_SHOWN: Dict[str, Any] = {"text": None, "color": None, "at": 0.0}
 
 
 def _header_status_ghost(status):
-    """Копия статуса со старым текстом поверх шапки (в оверлее родителя): она уходит, пока новый текст приходит."""
     text_view = find_class("android.widget.TextView")
     ghost = text_view(status.getContext())
     ghost.setText(status.getText())
@@ -6540,14 +6611,10 @@ def _header_status_ghost(status):
 
 
 def _header_status_set(status, text: str, color):
-    """60.5.0: смена статуса в шапке как у статуса в профиле Telegram («был(а) недавно» → «в сети»): старый текст
-    поднимается и гаснет, а новый одновременно поднимается снизу на его место и проявляется. Без окна
-    (вид не на экране) или при любой ошибке - мгновенно."""
     _header_status_go(status, text, color, HEADER_STATUS_WAIT_TRIES)
 
 
 def _header_on_screen() -> bool:
-    """Какая-то из уже созданных шапок сейчас в окне: страница открыта и просто обновляется."""
     for found in list(_HEADER_VIEWS.values()):
         try:
             status = found[1]
@@ -6634,15 +6701,10 @@ _HEADER_FACTORY = None
 
 
 def _always_changed(first=None, second=None) -> bool:
-    """Сравнение содержимого для своих видов: по умолчанию Telegram считает пункт неизменным (та же фабрика,
-    те же поля) и не перепривязывает вид, поэтому после смены языка или статуса шапка оставалась со старым
-    текстом. «Всегда изменилось» - привязка лишь ставит текст заново."""
     return False
 
 
 def _make_factory(create, bind, **options):
-    """Фабрика своего вида с перепривязкой при каждом обновлении. Если в SDK нет content_equals или других
-    параметров - без них."""
     attempts = (dict(options, content_equals=_always_changed), dict(options), {})
     for kwargs in attempts:
         try:
@@ -6669,7 +6731,6 @@ PILL_SPACER_DP = 120
 PILL_SCROLL_SLOP_DP = 6
 PILL_KEEP = 3
 PILL_TAG = "prefixfy_update_button"
-PILL_SPACER_TAG = "prefixfy_update_spacer"
 PILL_HIDE_DELAY_MS = 160
 
 
@@ -6734,8 +6795,6 @@ def _pill_button(context, provider):
 
 
 def _pill_show(entry):
-    """Надпись и видимость кнопки: скрыта, пока идёт проверка или скачивание, и пока список прокручивают вниз.
-    Появляется и исчезает из своей середины: растёт из центра и сжимается в центр."""
     button = entry["button"]
     text = _PILL.get("text") or ""
     want = bool(_PILL.get("visible")) and not entry.get("scrolled_away")
@@ -6797,87 +6856,40 @@ def _pill_show(entry):
         run_on_ui_thread(gone, 220)
 
 
-def _pill_covering(list_view) -> bool:
-    """Под кнопкой сейчас есть содержимое списка (кроме пустого места под ней и теней между разделами)."""
-    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
-    parent = list_view.getParent()
-    height = int(parent.getHeight())
-    if height <= 0:
-        return False
-    bottom = height - dp(PILL_BOTTOM_DP) - int(list_view.getTop())
-    top = bottom - dp(PILL_HEIGHT_DP)
-    for index in range(int(list_view.getChildCount())):
-        child = list_view.getChildAt(index)
-        if child is None or child.getVisibility() != 0:
-            continue
-        if as_text(child.getTag()) == PILL_SPACER_TAG:
-            continue
-        if "shadow" in as_text(child.getClass().getSimpleName()).lower():
-            continue
-        if int(child.getBottom()) > top and int(child.getTop()) < bottom:
-            return True
-    return False
-
-
 def _pill_watch_scroll(entry, list_view):
-    """Если под кнопкой содержимое списка, она скрыта. Прокрутка вверх возвращает её, прокрутка вниз снова
-    прячет, пока под ней что-то есть. Когда под кнопкой только пустое место в конце списка, она видна."""
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     slop = dp(PILL_SCROLL_SLOP_DP)
     from java import dynamic_proxy
-    scroll_class = find_class("android.view.View$OnScrollChangeListener")
-    layout_class = find_class("android.view.ViewTreeObserver$OnGlobalLayoutListener")
+    listener_class = find_class("android.view.View$OnScrollChangeListener")
 
-    def update(direction=None):
-        covering = _pill_covering(list_view)
-        if direction == "up":
-            entry["revealed"] = True
-        elif direction == "down":
-            entry["revealed"] = False
-        away = covering and not entry.get("revealed", False)
-        if away != entry.get("scrolled_away", False):
-            entry["scrolled_away"] = away
-            _pill_show(entry)
-
-    class _Scroll(dynamic_proxy(scroll_class)):
+    class _Scroll(dynamic_proxy(listener_class)):
         def onScrollChange(self, view, x, y, old_x, old_y):
             try:
                 offset = int(list_view.computeVerticalScrollOffset())
+                scrollable = int(list_view.computeVerticalScrollRange()) > int(list_view.computeVerticalScrollExtent())
                 last = entry.get("offset", offset)
-                direction = None
-                if offset - last > slop:
-                    direction = "down"
+                away = entry.get("scrolled_away", False)
+                if not scrollable or offset <= 0:
+                    away = False
+                elif offset - last > slop:
+                    away = True
                 elif last - offset > slop:
-                    direction = "up"
-                if direction is not None:
-                    entry["offset"] = offset
-                update(direction)
+                    away = False
+                else:
+                    return
+                entry["offset"] = offset
+                if away != entry.get("scrolled_away", False):
+                    entry["scrolled_away"] = away
+                    _pill_show(entry)
             except Exception:
                 pass
 
-    class _Layout(dynamic_proxy(layout_class)):
-        def onGlobalLayout(self):
-            try:
-                update()
-            except Exception:
-                pass
-
-    watcher, layout = _Scroll(), _Layout()
+    watcher = _Scroll()
     list_view.setOnScrollChangeListener(watcher)
-    try:
-        old = entry.get("layout")
-        if old is not None and entry.get("layout_view") is not None:
-            entry["layout_view"].getViewTreeObserver().removeOnGlobalLayoutListener(old)
-    except Exception:
-        pass
-    list_view.getViewTreeObserver().addOnGlobalLayoutListener(layout)
-    entry["scroll"], entry["layout"], entry["layout_view"] = watcher, layout, list_view
-    entry["revealed"] = False
-    run_on_ui_thread(lambda: update(), 60)
+    entry["scroll"], entry["layout_view"] = watcher, list_view
 
 
 def _pill_release(entry):
-    """Кнопка старого экрана убирается вместе со слежением за его списком, чтобы ничего не держало экран."""
     try:
         entry["parent"].removeView(entry["button"])
     except Exception:
@@ -6894,7 +6906,6 @@ def _pill_release(entry):
 
 
 def _pill_owner(entry):
-    """Экран (фрагмент) главной страницы, на которой кнопка: верхний экран, чей вид содержит контейнер кнопки."""
     if entry.get("fragment") is not None:
         return
     try:
@@ -6911,8 +6922,6 @@ def _pill_owner(entry):
 
 
 def _pill_attach(list_view, provider):
-    """Кнопка кладётся поверх списка - в тот же контейнер экрана, что и сам список, у нижнего края по центру.
-    Один раз на экран; при каждой перепривязке обновляются надпись и видимость."""
     if list_view is None:
         return False
     parent = list_view.getParent()
@@ -6971,15 +6980,9 @@ def _pill_attach(list_view, provider):
 
 
 def _create_pill_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
-    """Пункт списка - только пустое место внизу, чтобы закреплённая кнопка не закрывала последние разделы.
-    Сама кнопка - отдельный слой поверх списка (_pill_attach)."""
     dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     spacer = find_class("android.widget.FrameLayout")(context)
     spacer.setMinimumHeight(dp(PILL_SPACER_DP))
-    try:
-        spacer.setTag(PILL_SPACER_TAG)
-    except Exception:
-        pass
     try:
         _pill_attach(list_view, resources_provider)
     except Exception:
@@ -7014,6 +7017,23 @@ def _pill_hide_all():
     run_on_ui_thread(hide)
 
 
+def pill_release():
+    _PILL.update(text="", action=None, visible=False, shown_global=False)
+    if not _PILL["overlays"]:
+        return
+    entries = list(_PILL["overlays"].values())
+    _PILL["overlays"].clear()
+
+    def drop():
+        for entry in entries:
+            _pill_release(entry)
+
+    try:
+        run_on_ui_thread(drop)
+    except Exception:
+        drop()
+
+
 def pill_factory():
     global _PILL_FACTORY
     if _PILL_FACTORY is None and SimpleSettingFactory is not None:
@@ -7044,10 +7064,6 @@ def _signed_color(value: int) -> int:
 
 
 def compose_header_background(source: str, target: str) -> float:
-    """60.1.0: фон шапки один раз при скачивании: картинка не шире 1440 px, а нижняя часть размывается всё
-    сильнее к краю - три копии с нарастающим размытием (уменьшение и обратное увеличение с фильтрацией,
-    работает на всех версиях Android), каждая проявляется своей маской-градиентом. Возвращает яркость зоны
-    текста (0..1), по ней шапка выбирает светлый или тёмный текст."""
     factory = find_class("android.graphics.BitmapFactory")
     bitmap_class = find_class("android.graphics.Bitmap")
     config = find_class("android.graphics.Bitmap$Config").ARGB_8888
@@ -7068,60 +7084,82 @@ def compose_header_background(source: str, target: str) -> float:
     while bounds.outWidth // (sample * 2) >= 1080:
         sample *= 2
     options.inSampleSize = sample
-    decoded = factory.decodeFile(source, options)
-    if decoded is None:
+    raw_decoded = factory.decodeFile(source, options)
+    if raw_decoded is None:
         raise ValueError("header image cannot be decoded")
-    width, height = int(decoded.getWidth()), int(decoded.getHeight())
-    if width > 1440:
-        height = max(1, int(height * 1440 / width))
-        width = 1440
-        decoded = bitmap_class.createScaledBitmap(decoded, width, height, True)
-    result = decoded.copy(config, True)
-    canvas = canvas_class(result)
-    for factor, start in ((6, 0.90), (14, 0.93), (28, 0.96)):
-        small = bitmap_class.createScaledBitmap(decoded, max(1, width // factor), max(1, height // factor), True)
-        blurred = bitmap_class.createScaledBitmap(small, width, height, True)
-        layer = bitmap_class.createBitmap(width, height, config)
-        layer_canvas = canvas_class(layer)
-        layer_canvas.drawBitmap(blurred, 0.0, 0.0, None)
-        mask = paint_class()
-        mask.setShader(gradient_class(0.0, float(height * start), 0.0, float(height * min(1.0, start + 0.04)),
-                                      _signed_color(0x00000000), _signed_color(0xFF000000), tile))
-        mask.setXfermode(xfer(mode.DST_IN))
-        layer_canvas.drawRect(0.0, 0.0, float(width), float(height), mask)
-        canvas.drawBitmap(layer, 0.0, 0.0, None)
-        for temporary in (small, blurred, layer):
-            try:
-                temporary.recycle()
-            except Exception:
-                pass
-    tiny = bitmap_class.createScaledBitmap(result, 12, 16, True)
-    total = count = 0.0
-    for y in range(3, 12):
-        for x in range(12):
-            color = int(tiny.getPixel(x, y)) & 0xFFFFFF
-            total += (0.299 * ((color >> 16) & 0xFF) + 0.587 * ((color >> 8) & 0xFF) + 0.114 * (color & 0xFF)) / 255.0
-            count += 1
-    stream = find_class("java.io.FileOutputStream")(target + ".tmp")
+    decoded = raw_decoded
+    result = tiny = None
+    temp_target = unique_temp(target)
     try:
-        result.compress(find_class("android.graphics.Bitmap$CompressFormat").JPEG, 90, stream)
-        stream.flush()
-    finally:
-        stream.close()
-    os.replace(target + ".tmp", target)
-    for temporary in (tiny, result, decoded):
+        width, height = int(decoded.getWidth()), int(decoded.getHeight())
+        if width > 1440:
+            height = max(1, int(height * 1440 / width))
+            width = 1440
+            scaled = bitmap_class.createScaledBitmap(decoded, width, height, True)
+            if scaled is not None and scaled is not raw_decoded and not raw_decoded.equals(scaled):
+                decoded = scaled
+                try:
+                    raw_decoded.recycle()
+                except Exception:
+                    pass
+                raw_decoded = None
+        result = decoded.copy(config, True)
+        if result is None:
+            raise ValueError("header image copy failed")
+        canvas = canvas_class(result)
+        for factor, start in ((6, 0.90), (14, 0.93), (28, 0.96)):
+            small = blurred = layer = None
+            try:
+                small = bitmap_class.createScaledBitmap(decoded, max(1, width // factor), max(1, height // factor), True)
+                blurred = bitmap_class.createScaledBitmap(small, width, height, True)
+                layer = bitmap_class.createBitmap(width, height, config)
+                layer_canvas = canvas_class(layer)
+                layer_canvas.drawBitmap(blurred, 0.0, 0.0, None)
+                mask = paint_class()
+                mask.setShader(gradient_class(0.0, float(height * start), 0.0, float(height * min(1.0, start + 0.04)),
+                                              _signed_color(0x00000000), _signed_color(0xFF000000), tile))
+                mask.setXfermode(xfer(mode.DST_IN))
+                layer_canvas.drawRect(0.0, 0.0, float(width), float(height), mask)
+                canvas.drawBitmap(layer, 0.0, 0.0, None)
+            finally:
+                for temporary in (layer, blurred, small):
+                    if temporary is not None and temporary is not decoded and not decoded.equals(temporary):
+                        try:
+                            temporary.recycle()
+                        except Exception:
+                            pass
+        tiny = bitmap_class.createScaledBitmap(result, 12, 16, True)
+        total = count = 0.0
+        for y in range(3, 12):
+            for x in range(12):
+                color = int(tiny.getPixel(x, y)) & 0xFFFFFF
+                total += (0.299 * ((color >> 16) & 0xFF) + 0.587 * ((color >> 8) & 0xFF) + 0.114 * (color & 0xFF)) / 255.0
+                count += 1
+        stream = find_class("java.io.FileOutputStream")(temp_target)
         try:
-            temporary.recycle()
-        except Exception:
-            pass
-    return total / count if count else 0.5
+            if not result.compress(find_class("android.graphics.Bitmap$CompressFormat").JPEG, 90, stream):
+                raise IOError("header image compression failed")
+            stream.flush()
+        finally:
+            stream.close()
+        os.replace(temp_target, target)
+        return total / count if count else 0.5
+    finally:
+        discard_file(temp_target)
+        seen_bitmaps: List[Any] = []
+        for temporary in (tiny, result, decoded, raw_decoded):
+            if temporary is not None and not any(temporary is item or item.equals(temporary) for item in seen_bitmaps):
+                seen_bitmaps.append(temporary)
+                try:
+                    temporary.recycle()
+                except Exception:
+                    pass
 
 
 _HEADER_BG_CACHE: Dict[str, Any] = {}
 
 
 def header_background_bitmap():
-    """Готовый фон шапки (декодируется один раз, пока файл не сменился). None - картинки нет."""
     path = _plugins_path(HEADER_CACHE_BG)
     try:
         stamp = os.path.getmtime(path)
@@ -7138,7 +7176,6 @@ def header_background_bitmap():
 
 
 def _guard_hook(handler, name: str, log=None):
-    """Обработчик перехвата метода клиента: его ошибка пишется в журнал и не уходит в перехваченный метод."""
     def guarded(param):
         try:
             return handler(param)
@@ -7179,8 +7216,6 @@ _LABEL_KEYS: Dict[str, str] = {}
 
 
 def label_string_key(label) -> str:
-    """Ключ строки интерфейса по её тексту на любом из языков: у кнопок нет ключа настройки, а ссылке нужно
-    имя, не зависящее от языка."""
     if not _LABEL_KEYS:
         for table in getattr(LocalizationManager, "STRINGS", {}).values():
             if not isinstance(table, dict):
@@ -7217,15 +7252,12 @@ def Text(*args, **kwargs):
 
 
 def setting_link_alias(key) -> str:
-    """61.0.0: ссылка на параметр (t.me/exteraSettings?p=...&s=prefixfy_<ключ>) - из ключа настройки."""
     text = re.sub(r"[^a-z0-9_]+", "_", as_text(key).lower()).strip("_")
     text = re.sub(r"^prefixfy_+", "", text)
     return "prefixfy_" + text if text else ""
 
 
 def _with_link(factory, args, kwargs):
-    """Параметр с ключом получает свою ссылку на настройку (как разделы главной страницы). SDK без ссылок -
-    без неё."""
     if "link_alias" in kwargs:
         try:
             return factory(*args, **kwargs)
@@ -7346,14 +7378,12 @@ class AutoFlags:
         return draw is None or now - draw[1] >= AUTO_INTERVAL or draw[1] > now + 60.0
 
     def _roll(self, name: str, now: float) -> Tuple[bool, bool]:
-        """Новый бросок. Возвращает (старое значение или None, новое значение)."""
         old = self._draws.get(name)
         value = self._rng.random() < AUTO_PROBABILITY
         self._draws[name] = (value, now)
         return (old[0] if old else None, value)
 
     def sync(self, names) -> None:
-        """Набор auto-флагов изменился: у новых монетка бросается сразу, у ушедших решение забывается."""
         names = set(names)
         with self._lock:
             self._load()
@@ -7378,7 +7408,6 @@ class AutoFlags:
             return self._draws[name][0]
 
     def tick(self, names) -> bool:
-        """Перебросить монетку у тех, чей срок вышел. True, если хоть одно решение изменилось."""
         names = list(names)
         if not names:
             return False
@@ -7427,12 +7456,9 @@ class FeatureFlags:
 
     @property
     def verified(self) -> bool:
-        """Значения получены из проверенного подписанного файла (из сети или из кэша), а не только по умолчанию."""
         return self._verified
 
     def any_account(self, name: str) -> bool:
-        """59.0.0: флаг включён хотя бы у одного аккаунта на устройстве (а не у всех, как в _compose).
-        Мягкая блокировка не учитывается, auto считается выключенным."""
         with self._lock:
             base = self._global.get(name, self._defaults.get(name, False)) is True
             if not self._ids:
@@ -7465,7 +7491,6 @@ class FeatureFlags:
         return self._values.get(name, True)
 
     def enabled(self, name: str) -> bool:
-        """Значение флага без учёта «мягкой» блокировки (для OTA: это аварийный выключатель)."""
         return bool(self._values.get(name, True))
 
     def _compose(self) -> Dict[str, bool]:
@@ -7480,14 +7505,12 @@ class FeatureFlags:
         return merged
 
     def auto_tick(self) -> bool:
-        """Раз в AUTO_INTERVAL: перебросить монетки auto-флагов. True, если итоговые значения изменились."""
         with self._lock:
             if not self._auto_names or not self._auto.tick(self._auto_names):
                 return False
             return self._swap()
 
     def auto_wait(self) -> Optional[float]:
-        """Через сколько секунд нужен следующий бросок; None, если auto-флагов нет и модуль спит."""
         return self._auto.next_wait(self._auto_names) if self._auto_names else None
 
     def _swap(self) -> bool:
@@ -7561,14 +7584,23 @@ def filter_tags_hint(text: str) -> str:
     if not tokens:
         return text
     kept = [token.group(0) for token in tokens if _hint_tag_on(token)]
+    head_sep = "、" if "、" in head else ", "
     ending = head.rstrip()[-1:] if head.rstrip()[-1:] in (".", "。") else ""
-    new_head = head[:tokens[0].start()] + ", ".join(kept) + ending if kept else ""
+    new_head = head[:tokens[0].start()] + head_sep.join(kept) + ending if kept else ""
+    if " ; " in more:
+        more_sep, raw_clauses = " ; ", more.split(" ; ")
+    elif "; " in more:
+        more_sep, raw_clauses = "; ", more.split("; ")
+    elif "、[" in more:
+        more_sep, raw_clauses = "、", re.split(r"、(?=\[)", more)
+    else:
+        more_sep, raw_clauses = ", ", re.split(r",\s+(?=\[)", more)
     clauses = [
-        clause for clause in more.split("; ")
+        clause.rstrip(".。 ") for clause in raw_clauses
         if clause and (not _HINT_TAG_RE.search(clause) or any(_hint_tag_on(m) for m in _HINT_TAG_RE.finditer(clause)))
     ]
-    more_ending = "." if more.rstrip().endswith((".", "。")) else ""
-    new_more = "; ".join(clause.rstrip(".。 ") for clause in clauses) + more_ending if clauses else ""
+    more_ending = more.rstrip()[-1:] if more.rstrip()[-1:] in (".", "。") else ""
+    new_more = more_sep.join(clauses) + more_ending if clauses else ""
     return "\n".join(part for part in (new_head, new_more) if part)
 
 
@@ -7602,7 +7634,6 @@ def enabled_language_indices() -> List[int]:
 
 
 def language_index_value(value) -> int:
-    """Индекс языка из настроек. Вне списка — это автоопределение."""
     index = clamp_int(value, 0, -(2 ** 31), 2 ** 31)
     return index if 0 <= index < len(LANGUAGE_MODES) else 0
 
@@ -7706,13 +7737,10 @@ CUTE_SIGNATURES = tuple(sorted(
 
 
 def cute_already_applied(text: str) -> bool:
-    """49.2.0: в тексте уже есть каомодзи, «*действие*» или другая метка милых эффектов. Используется при
-    правке: иначе каждое редактирование добавляло ещё по каомодзи и действию в каждое предложение."""
     return any(signature in text for signature in CUTE_SIGNATURES)
 
 
 class CuteOptions:
-    """Настройки «милых» эффектов, разобранные один раз при сборке RuntimeSettings."""
     __slots__ = ("enabled", "active", "sentence_p", "word_p", "stretch_max", "language") + tuple(k[5:] for k in CUTE_BOOL_KEYS)
 
     def __init__(self, get, language: Optional[str] = None):
@@ -7737,7 +7765,7 @@ class RuntimeSettings:
         "media_enabled", "media_path", "media_name", "media_mime", "raw",
     )
 
-    def __init__(self, raw: Dict[str, Any]):
+    def __init__(self, raw: Dict[str, Any], resolved_language: Optional[str] = None):
         self.raw = dict(raw)
 
         def get(key):
@@ -7794,7 +7822,7 @@ class RuntimeSettings:
         spaces_on = FEATURES.on("separator_spaces")
         self.separator_spaces = bool(get("separator_spaces")) if spaces_on else True
         self.separator_space_mode = clamp_int(get("separator_space_mode"), 0, 0, 2) if spaces_on else 0
-        self.cute = CuteOptions(get, LANGUAGE_MODES[self.language])
+        self.cute = CuteOptions(get, LANGUAGE_MODES[self.language] or resolved_language)
         self.exceptions = parse_lines(get("exceptions"))
         self.ignore_kinds = frozenset(
             kind for kind, key in zip(IGNORE_KINDS, IGNORE_KEYS) if bool(raw.get(key, SETTING_DEFAULTS[key]))
@@ -7829,9 +7857,6 @@ def _internal_seal_keys() -> Tuple[str, ...]:
 
 
 def internal_seal_digest(plugin) -> Optional[str]:
-    """57.2.0: HMAC (ключ текущего хранилища, меняется при сбросе) от чувствительных служебных значений, которые SDK
-    хранит открыто в общем файле настроек: подложенные, восстановленные из старого или оставшиеся от прошлой установки
-    значения не сойдутся с подписью."""
     key = VAULT.subkey(b"internal-settings/v1")
     if not key:
         return None
@@ -7853,8 +7878,6 @@ def reseal_internal(plugin):
 
 
 def internal_seal_state(plugin) -> str:
-    """"ok" — подпись сошлась; "new" — подписи ещё не было (первый запуск после обновления или сброса);
-    "bad" — значения изменены извне или подпись удалена; "off" — хранилище ключей недоступно."""
     digest = internal_seal_digest(plugin)
     if digest is None:
         return "off"
@@ -7867,7 +7890,6 @@ def internal_seal_state(plugin) -> str:
 
 
 def bulk_set_settings(plugin, values: Dict[str, Any]) -> bool:
-    """Пакетная запись настроек; если среди них служебные подписанные значения — подпись обновляется."""
     result = _bulk_set_settings(plugin, values)
     if values and any(name in values for name in _internal_seal_keys()):
         reseal_internal(plugin)
@@ -7875,12 +7897,6 @@ def bulk_set_settings(plugin, values: Dict[str, Any]) -> bool:
 
 
 def _bulk_set_settings(plugin, values: Dict[str, Any]) -> bool:
-    """52.0.0: записать много настроек одной операцией.
-
-    plugin_settings.set_setting на каждый ключ заново сериализует и записывает с fsync общий файл настроек ВСЕХ
-    плагинов. Смена конфигурации (~70 ключей), импорт и сброс делали так десятки полных перезаписей подряд.
-    Здесь чтение, слияние и запись идут под замком хранилища SDK, чтобы параллельный set_setting не потерялся.
-    Если пакетная запись не прошла (проверка по прочитанным значениям), ключи пишутся по одному, как раньше."""
     if not values:
         return True
     lock = getattr(_settings_store, "_lock", None)
@@ -7899,7 +7915,7 @@ def _bulk_set_settings(plugin, values: Dict[str, Any]) -> bool:
     ok = True
     for key, value in values.items():
         try:
-            plugin.set_setting(key, value)
+            BasePlugin.set_setting(plugin, key, value, reload_settings=False)
         except Exception as exc:
             ok = False
             plugin.log(f"Prefixfy: setting {key} was not stored: {exc}")
@@ -7943,7 +7959,6 @@ class PrefixfySettings:
 
     @contextmanager
     def batch(self):
-        """52.0.0: все set() внутри пишутся на диск одной операцией при выходе из внешнего batch()."""
         with self._batch_lock:
             self._batch_depth += 1
         try:
@@ -7966,7 +7981,11 @@ class PrefixfySettings:
         return {key: sanitize_text(value) if isinstance(value, str) else value for key, value in values.items()}
 
     def snapshot(self) -> RuntimeSettings:
-        return RuntimeSettings(self.raw())
+        try:
+            resolved = self.plugin.localization.language()
+        except Exception:
+            resolved = None
+        return RuntimeSettings(self.raw(), resolved)
 
     def language_index(self) -> int:
         return language_index_value(self.get("language"))
@@ -7990,8 +8009,6 @@ class PrefixfySettings:
 
 
 class _SnapshotSettings:
-    """46.0.0: значения сохранённой (не активной) конфигурации только для чтения: те же методы, что у PrefixfySettings."""
-
     def __init__(self, values):
         self._values = dict(SETTING_DEFAULTS)
         if isinstance(values, dict):
@@ -8081,11 +8098,13 @@ class MaskTransformation(Transformation):
 
     def transform(self, text: str) -> str:
         has_left = bool(self.left_plain) and text.startswith(self.left_plain)
-        has_right = bool(self.right_plain) and text.endswith(self.right_plain)
+        has_right = bool(self.right_plain) and text.endswith(self.right_plain) and (
+            not has_left or len(text) >= len(self.left_plain) + len(self.right_plain)
+        )
         prefix = "" if has_left else self.left
         suffix = "" if has_right else self.right
         head = self.left_plain if has_left else ""
-        tail = self.right_plain if has_right and len(text) >= len(head) + len(self.right_plain) else ""
+        tail = self.right_plain if has_right else ""
         middle = text[len(head):len(text) - len(tail)] if (head or tail) else text
         if self.text_style_enabled:
             middle = apply_text_style(middle, self.text_style, self.text_style_translit, self.style_only)
@@ -8123,8 +8142,6 @@ class SeparatorTransformation(Transformation):
         return _MD_SENTINEL_RE.sub("", token) in self._marks
 
     def _beside_mark(self, before: str, after: str) -> bool:
-        """49.2.0: промежуток рядом с уже стоящим разделителем не трогаем. Так повторная обработка (правка,
-        пересылка своего же сообщения) не удваивает разделители, а обычное тире «Москва — столица» не обрастает ими."""
         if self._is_mark(before) or self._is_mark(after):
             return True
         clean_before, clean_after = _MD_SENTINEL_RE.sub("", before), _MD_SENTINEL_RE.sub("", after)
@@ -8234,15 +8251,6 @@ _PLACEHOLDER_RE = re.compile("\uE000(\\d+)\uE001")
 
 
 class CuteTransformation(Transformation):
-    """«Милые» эффекты из cutemessages: каомодзи, спарклы, пунктуация, UwU, действия, заикание и т.д.
-
-    Работает по предложениям и словам исходного текста и стоит в конвейере ПЕРЕД маской: префикс и суффикс маски
-    не считаются предложениями, а стиль шрифта применяется уже к готовому тексту. Ссылки, @упоминания, #теги,
-    команды и код защищены: либо заменены маркерами (_PLACEHOLDER_RE), либо пропускаются по _SKIP_RE.
-
-    36.2.0: сокращения («т.е.», «см.», «Dr. Smith»), инициалы и маркеры списка («1.») не считаются концом предложения;
-    после ссылки эффекты ставятся через пробел, чтобы не склеиться с ней.
-    """
     _SPLIT_RE = re.compile(r"([.!?…]+(?:[ \t]+|$))")
     _WORD_RE = re.compile(r"\w")
     _TOKEN_RE = re.compile(r"(\s+)")
@@ -8579,12 +8587,12 @@ class TransformationPipeline:
     def _prepare_uncached(self, text: str) -> Optional[Tuple[str, List[str]]]:
         if self.filter.skips(text):
             return None
+        if has_marker_chars(text) or TAG_GAP in text:
+            return None
         if not self.protect_special:
             return text, []
         leading = _leading_special_re(self.ignore_kinds)
         if leading is not None and leading.match(text):
-            return None
-        if has_marker_chars(text):
             return None
         protected, spans = protect_special(text, self.ignore_kinds)
         if spans and not _PLACEHOLDER_RE.sub("", protected).strip():
@@ -8981,19 +8989,29 @@ def _diff_map(opcodes, index: int, at_end: bool) -> Optional[int]:
 
 def _realign_entities(kept, original: str, final_text: str, start: int):
     result = []
-    cursor = _utf16_index(final_text, start) if start else 0
+    base_cursor = _utf16_index(final_text, start) if start else 0
+    placed: List[Tuple[int, int, int, int]] = []
     opcodes = None
-    for entity in sorted(kept, key=lambda item: int(item.offset)):
+    for entity in sorted(kept, key=lambda item: (int(item.offset), -int(item.length))):
         try:
             offset, length = int(entity.offset), int(entity.length)
             first, last = _utf16_index(original, offset), _utf16_index(original, offset + length)
             piece = original[first:last]
             if not piece:
                 continue
+            exact = next(((nb, nf) for of, ol, nb, nf in reversed(placed) if of == first and ol == last), None)
+            if exact is not None:
+                begin, finish = exact
+                entity.offset = utf16_length(final_text[:begin])
+                entity.length = utf16_length(final_text[begin:finish])
+                result.append(entity)
+                continue
+            cursor = max([base_cursor] + [nb if first < ol else nf for of, ol, nb, nf in placed if of <= first])
             found = final_text.find(piece, cursor)
             if found >= 0:
-                entity.offset = utf16_length(final_text[:found])
-                cursor = found + len(piece)
+                begin, finish = found, found + len(piece)
+                entity.offset = utf16_length(final_text[:begin])
+                placed.append((first, last, begin, finish))
                 result.append(entity)
                 continue
             if opcodes is None:
@@ -9010,7 +9028,7 @@ def _realign_entities(kept, original: str, final_text: str, start: int):
                     continue
             entity.offset = utf16_length(final_text[:begin])
             entity.length = utf16_length(final_text[begin:finish])
-            cursor = finish
+            placed.append((first, last, begin, finish))
             result.append(entity)
         except Exception:
             continue
@@ -9321,14 +9339,13 @@ class Runtime:
         self.settings = settings
         self.config_id = config_id
         self.logger = logger
+        self._resolved_language = settings.cute.language
         self.pipeline = TransformationPipeline(settings, logger)
         self._message_runtimes: "OrderedDict[Tuple[str, int], Runtime]" = OrderedDict()
         self._message_lock = threading.Lock()
         self._caption_runtime: Optional["Runtime"] = None
 
     def for_caption(self) -> "Runtime":
-        """42.1.0: игнор сообщений только из эмодзи действует в обычных сообщениях, но не в подписях к медиа.
-        Для подписи берётся такой же рантайм с выключенным «только эмодзи»; он строится один раз и переиспользуется."""
         if not self.settings.ignore_emoji_only:
             return self
         with self._message_lock:
@@ -9337,7 +9354,7 @@ class Runtime:
             return found
         raw = dict(self.settings.raw)
         raw["ignore_emoji_only"] = False
-        built = Runtime(RuntimeSettings(raw), self.config_id, self.logger)
+        built = Runtime(RuntimeSettings(raw, self._resolved_language), self.config_id, self.logger)
         with self._message_lock:
             if self._caption_runtime is None:
                 self._caption_runtime = built
@@ -9354,7 +9371,7 @@ class Runtime:
         raw = dict(self.settings.raw)
         raw["mask"] = mask
         raw["text_style"] = style
-        built = Runtime(RuntimeSettings(raw), self.config_id, self.logger)
+        built = Runtime(RuntimeSettings(raw, self._resolved_language), self.config_id, self.logger)
         if not cache:
             return built
         with self._message_lock:
@@ -9440,8 +9457,6 @@ LEGACY_SETTING_KEYS = (LEGACY_FLAT_CONFIGS_KEY, LEGACY_FLAT_ACTIVE_KEY)
 
 
 def legacy_language_index(value, layout: int) -> int:
-    """Индекс языка из раскладки layout (1 или 2) в текущую. Немецкий становится английским, исчезнувшие языки —
-    автоопределением (0). Не целое и отрицательное возвращается как есть: такое отвергает проверка конфигурации."""
     if not isinstance(value, int) or isinstance(value, bool) or value < 0:
         return value
     table = LEGACY_LANGUAGE_LAYOUTS.get(layout)
@@ -9454,8 +9469,6 @@ def legacy_language_index(value, layout: int) -> int:
 
 
 def legacy_fill_ignore_keys(source):
-    """45.6.0: «ignore_special» разбит на шесть тумблеров. В старых наборах новых ключей нет, и они наследуют старое
-    значение; сам «ignore_special» убирается. Набор без него возвращается тем же объектом."""
     if not isinstance(source, dict) or LEGACY_IGNORE_KEY not in source:
         return source
     result = dict(source)
@@ -9467,8 +9480,6 @@ def legacy_fill_ignore_keys(source):
 
 
 def legacy_upgrade_section(data: dict, component: str, section):
-    """Раздел импортируемого файла приводится к текущей схеме. Языка в файлах версии ниже 15 — раскладка 1, в остальных —
-    раскладка 2 (там «de» = 6)."""
     if component == "language" and isinstance(section, dict):
         value = section.get("value")
         version = data.get("version")
@@ -9481,8 +9492,6 @@ def legacy_upgrade_section(data: dict, component: str, section):
 
 
 class LegacyMigration:
-    """Единый мигратор данных версий ниже 50. Создаётся один раз на запуск; если данные уже новые, все методы ничего не делают."""
-
     def __init__(self, plugin):
         self.plugin = plugin
         self.schema = clamp_int(self._get(SCHEMA_KEY, 0), 0, 0, 1_000_000)
@@ -9493,7 +9502,6 @@ class LegacyMigration:
 
     @staticmethod
     def preexisting_install(plugin) -> bool:
-        """Плагин уже стоял до этого запуска (для мастера первой настройки): у любой установки есть версия схемы или раскладка языка."""
         try:
             return plugin.get_setting(SCHEMA_KEY, None) is not None or plugin.get_setting(LEGACY_LANGUAGE_LAYOUT_KEY, None) is not None
         except Exception:
@@ -9666,9 +9674,6 @@ class LegacyMigration:
         return True
 
     def migrate_languages(self, manager):
-        """Раскладка 1 -> текущая переводит каждый набор ровно один раз (метка пишется сразу после записи, поэтому сбой
-        посередине не приводит к повторному пересчёту: индексы не идемпотентны). Раскладка 2 -> текущая («de» -> английский)
-        безопасна для повторов."""
         if not self.pending:
             return
         records = manager._all_records()
@@ -9694,7 +9699,6 @@ class LegacyMigration:
                         self.ok = False
 
     def finish(self):
-        """Все шаги прошли: фиксируем версию схемы. Иначе ничего не пишем, и всё повторится при следующем запуске."""
         if not self.pending:
             return
         if not self.ok:
@@ -9757,7 +9761,7 @@ def _section_from_flat_settings(settings, component):
             "count": settings.get("emoji_count", 1),
         }
     flat_exception_keys = ("exceptions", "disabled_chats", "chat_scope_enabled", "chat_scope", "ignore_emoji_only",
-                           *IGNORE_KEYS)
+                           *IGNORE_KEYS, *SCOPE_RESET_KEYS)
     if component == "exceptions" and any(k in settings for k in flat_exception_keys):
         return {
             "values": settings.get("exceptions", ""),
@@ -9766,6 +9770,7 @@ def _section_from_flat_settings(settings, component):
             "chat_scope": settings.get("chat_scope"),
             "ignore_emoji_only": settings.get("ignore_emoji_only", SETTING_DEFAULTS["ignore_emoji_only"]),
             **{key: settings.get(key, SETTING_DEFAULTS[key]) for key in IGNORE_KEYS},
+            **{key: settings[key] for key in SCOPE_RESET_KEYS if key in settings},
         }
     return None
 
@@ -9885,7 +9890,7 @@ def validate_component(component: str, section: dict) -> bool:
             return False
         if "chat_type_rules" in section and not isinstance(section["chat_type_rules"], str):
             return False
-        if any(key in section and not isinstance(section[key], bool) for key in IGNORE_KEYS):
+        if any(key in section and not isinstance(section[key], bool) for key in IGNORE_KEYS + SCOPE_RESET_KEYS):
             return False
         if scope is None:
             return True
@@ -9913,7 +9918,7 @@ def validate_component(component: str, section: dict) -> bool:
 
 
 LINK_SCAN_COMPONENTS = ("mask", "separator", "cute")
-_IMPORT_URL_RE = re.compile(r"(?:https?|tg|ton)://[^\s\[\]<>\"']+", re.IGNORECASE)
+_IMPORT_URL_RE = re.compile(_LINK_PATTERN + r"|(?<![\w@])@[A-Za-z][A-Za-z0-9_]{3,31}(?![\w])", re.IGNORECASE)
 
 
 def _iter_strings(value):
@@ -9927,9 +9932,16 @@ def _iter_strings(value):
             yield from _iter_strings(item)
 
 
+def _normalize_import_candidate(raw: str) -> str:
+    cleaned = raw.rstrip(".,;:!?)")
+    if not cleaned:
+        return ""
+    if not cleaned.startswith("@") and "://" not in cleaned and ":" not in cleaned and "@" in cleaned:
+        return normalize_link("mailto:" + cleaned) or ""
+    return normalize_link(cleaned) or ""
+
+
 def collect_import_links(data: dict, components) -> List[str]:
-    """49.3.0: ссылки из выбранных частей конфигурации: «[text: ссылка]» и голые адреса в тексте масок.
-    Ссылки, которые normalize_link отклоняет (javascript:, data: и т. п.), не показываются: плагин их всё равно не использует."""
     found: List[str] = []
     seen = set()
 
@@ -9946,10 +9958,10 @@ def collect_import_links(data: dict, components) -> List[str]:
         for text in _iter_strings(section):
             for token in MASK_TOKEN_RE.finditer(text):
                 if token.group(1):
-                    add(normalize_link(token.group(1)) or "")
+                    add(_normalize_import_candidate(token.group(1)))
             rest = MASK_TOKEN_RE.sub(" ", text)
             for match in _IMPORT_URL_RE.finditer(rest):
-                add(normalize_link(match.group(0).rstrip(".,;:!?)")) or "")
+                add(_normalize_import_candidate(match.group(0)))
     return found
 
 
@@ -9963,7 +9975,6 @@ def detect_components(data: dict) -> Tuple[str, ...]:
 
 
 def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
-    """50.1.0: какие настройки импорт этой части записал бы (без побочных действий). Зеркало apply_components."""
     values: Dict[str, Any] = {}
     if component == "language":
         values["language"] = section.get("value")
@@ -9984,9 +9995,11 @@ def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
         if isinstance(styling, dict):
             values["text_style_enabled"], values["text_style"] = styling.get("enabled"), styling.get("value")
         for key in ("text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode",
-                    "conditional_masks", "text_style_translit", "style_words", "tag_lines"):
+                    "text_style_translit", "style_words", "tag_lines"):
             if key in section:
                 values[key] = section[key]
+        if "conditional_masks" in section:
+            values["conditional_masks"] = clean_conditional_masks(section["conditional_masks"])
     elif component == "separator":
         values.update({
             "separator_enabled": section.get("enabled", False),
@@ -10009,6 +10022,9 @@ def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
         values.update({"exceptions": section.get("values", ""), "disabled_chats": chats, "chat_scope_enabled": scope_enabled})
         for key in ("ignore_emoji_only", *IGNORE_KEYS):
             values[key] = section.get(key, SETTING_DEFAULTS[key])
+        for key in SCOPE_RESET_KEYS:
+            if key in section:
+                values[key] = section[key]
         if "regex_exceptions" in section:
             values["regex_exceptions"] = clean_regex_exceptions(section["regex_exceptions"])
         if "chat_type_rules" in section:
@@ -10020,8 +10036,6 @@ IMPORT_USEFUL, IMPORT_DEFAULT, IMPORT_ABSENT = "useful", "default", "absent"
 
 
 def classify_component(data: dict, component: str) -> str:
-    """50.1.0: даёт ли часть конфига что-то при импорте. absent — в файле нет (или она некорректна), default — есть,
-    но все значения совпадают со стандартными плагина, useful — есть значения, отличающиеся от стандартных."""
     try:
         section = extract_component(data, component)
         if section is None or not validate_component(component, section):
@@ -10061,11 +10075,11 @@ PASSWORD_MAX_LENGTH = 256
 
 
 class ContainerLockedError(ConfigurationError):
-    """Файл зашифрован паролем, а пароль не передан."""
+    pass
 
 
 class ContainerPasswordError(ConfigurationError):
-    """Неверный пароль или файл повреждён (по шифртексту это не различить)."""
+    pass
 
 
 def _locked_keys(password: str, salt: bytes, iterations: int) -> Tuple[bytes, bytes]:
@@ -10090,7 +10104,6 @@ def is_locked_container(path: str) -> bool:
 
 def lock_container(source: str, target: str, password: str, iterations: int = LOCKED_ITERATIONS,
                    limit: int = LOCKED_MAX_PLAIN):
-    """Зашифровать готовый контейнер source в target."""
     password = as_text(password)
     if not PASSWORD_MIN_LENGTH <= len(password) <= PASSWORD_MAX_LENGTH:
         raise ValueError("password length is out of range")
@@ -10143,7 +10156,6 @@ def _locked_header(handle, file_size: int, limit: int = LOCKED_MAX_PLAIN):
 
 
 def unlock_container(source: str, target: str, password: str, limit: int = LOCKED_MAX_PLAIN):
-    """Проверить и расшифровать source в target. Ничего не пишет, пока тег не сошёлся."""
     file_size = os.path.getsize(source)
     with open(source, "rb") as src:
         header, iterations, salt, nonce, size = _locked_header(src, file_size, limit)
@@ -10207,8 +10219,6 @@ TAGGED_HEADER = BACKUP_HEADER
 
 def _write_tagged(target: str, magic: bytes, manifest: Dict[str, Any], parts: List[Tuple[Dict[str, Any], str]],
                   limit: int, manifest_limit: int):
-    """57.0.0: общий писатель PFXBAK01/PFXPACK1. Устройство: заголовок (метка, версия, флаги, резерв, длина описи) |
-    опись JSON (parts: размер и SHA-256 каждой части) | данные частей по порядку | SHA-256 всего, что выше."""
     entries, total = [], 0
     for meta, path in parts:
         size = os.path.getsize(path)
@@ -10248,7 +10258,6 @@ def _write_tagged(target: str, magic: bytes, manifest: Dict[str, Any], parts: Li
 
 def _read_tagged(path: str, magic: bytes, limit: int, manifest_limit: int, max_parts: int, valid_part,
                  error=ConfigurationError) -> Tuple[Dict[str, Any], List[Tuple[Dict[str, Any], int]]]:
-    """57.0.0: проверить файл целиком (метка, версия, размеры, SHA-256) и вернуть опись и смещения частей."""
     file_size = os.path.getsize(path)
     if file_size > limit:
         raise error("file is too large")
@@ -10340,7 +10349,6 @@ def _tagged_extract(path: str, entry: Dict[str, Any], offset: int, target: str, 
 
 def write_backup_archive(target: str, parts: List[Tuple[Dict[str, Any], str]], created: Optional[int] = None,
                          purpose: str = "backup"):
-    """56.0.0: файл PFXBAK01: полная резервная копия (purpose="backup") или набор конфигураций ("export")."""
     if not parts or len(parts) > BACKUP_MAX_PARTS:
         raise ValueError("bad number of backup parts")
     _write_tagged(target, EXPORT_MAGIC if purpose == "export" else BACKUP_MAGIC, {
@@ -10386,7 +10394,6 @@ def _valid_backup_part(entry) -> bool:
 
 
 def read_backup_manifest(path: str) -> Tuple[Dict[str, Any], List[Tuple[Dict[str, Any], int]]]:
-    """Проверить файл PFXBAK01 (.pfx_backup) или PFXEXP01 (.pfx_export) целиком и вернуть сведения и смещения частей."""
     try:
         with open(path, "rb") as handle:
             magic = handle.read(len(BACKUP_MAGIC))
@@ -10447,7 +10454,6 @@ def is_pack_container(path: str) -> bool:
 
 
 def write_config_pack(target: str, config: Dict[str, Any], media_path: Optional[str] = None, name: str = ""):
-    """57.0.0: конфигурация в собственном контейнере PFXPACK1: опись | config.json (zlib) | медиа | SHA-256."""
     payload = json.dumps(config, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     if len(payload) > MAX_CONFIG_JSON_BYTES:
         raise ValueError("configuration is too large to export")
@@ -10465,7 +10471,6 @@ def write_config_pack(target: str, config: Dict[str, Any], media_path: Optional[
 
 
 def read_config_pack(path: str, media_target_dir: str) -> Tuple[Dict[str, Any], Optional[str]]:
-    """57.0.0: прочитать PFXPACK1. Возвращает разобранный config.json и путь к извлечённому медиа (или None)."""
     _manifest, layout = _read_tagged(path, PACK_MAGIC, LOCKED_MAX_PLAIN, PACK_MAX_MANIFEST, 2, _valid_pack_part)
     parts = {entry["id"]: (entry, offset) for entry, offset in layout}
     if "config" not in parts:
@@ -10514,7 +10519,6 @@ def is_sealed_media(path: str) -> bool:
 
 
 def seal_media_file(source: str, target: str) -> bool:
-    """Записать source в target зашифрованным (атомарно). False - хранилище недоступно, записана открытая копия."""
     keys = _media_keys()
     size = os.path.getsize(source)
     if size > MAX_MEDIA_BYTES:
@@ -10552,8 +10556,6 @@ def seal_media_file(source: str, target: str) -> bool:
 
 
 def read_media_plain(path: str, write):
-    """Отдать содержимое медиа кусками в write(). Зашифрованное сначала целиком проверяется (тег), и только потом
-    расшифровывается: подменённый или повреждённый файл не отдаёт ни байта. Открытое (старое) - как есть."""
     with open(path, "rb") as src:
         head = src.read(MEDIA_SEAL_HEADER.size)
         if not head.startswith(MEDIA_SEAL_MAGIC):
@@ -10592,9 +10594,6 @@ def read_media_plain(path: str, write):
 
 
 def media_plain_copy(path: str, name: str) -> str:
-    """Путь к открытой копии медиа для отправки. Telegram загружает файл по пути и асинхронно, поэтому копия живёт в
-    закрытой папке плагина до MEDIA_OUTBOX_TTL (на случай медленной загрузки и повторной отправки) и переиспользуется
-    для того же файла. Открытое (старое) медиа отправляется напрямую."""
     if not is_sealed_media(path):
         return path
     outbox = os.path.join(get_plugins_dir(), MEDIA_OUTBOX_DIR)
@@ -10623,8 +10622,6 @@ def clear_media_outbox():
 
 
 def seal_legacy_media(log) -> int:
-    """Однократно: открытые медиафайлы в папках медиа плагина шифруются на месте (путь и имя не меняются).
-    Файлы прямо в папке плагинов не трогаем: это могут быть чужие файлы."""
     if _media_keys() is None:
         return 0
     sealed = 0
@@ -10650,33 +10647,50 @@ def seal_legacy_media(log) -> int:
 def _zip_entry_count_ok(path: str) -> bool:
     try:
         size = os.path.getsize(path)
+        if size < 22:
+            return False
         with open(path, "rb") as handle:
             handle.seek(max(0, size - (65535 + 22 + 20)))
             tail = handle.read()
     except OSError:
         return False
+    end = len(tail)
     position = tail.rfind(b"PK\x05\x06")
-    if position < 0 or position + 22 > len(tail):
+    while position >= 0:
+        if position + 22 <= end:
+            comment_len = int.from_bytes(tail[position + 20:position + 22], "little")
+            if position + 22 + comment_len == end:
+                break
+        position = tail.rfind(b"PK\x05\x06", 0, position + 3) if position > 0 else -1
+    if position < 0:
         return False
     if position >= 20 and tail[position - 20:position - 16] == b"PK\x06\x07":
         return False
-    total = int.from_bytes(tail[position + 10:position + 12], "little")
+    disk = int.from_bytes(tail[position + 4:position + 6], "little")
+    cd_disk = int.from_bytes(tail[position + 6:position + 8], "little")
     this_disk = int.from_bytes(tail[position + 8:position + 10], "little")
-    return total == this_disk and 0 < total <= MAX_CONTAINER_ENTRIES
+    total = int.from_bytes(tail[position + 10:position + 12], "little")
+    cd_size = int.from_bytes(tail[position + 12:position + 16], "little")
+    cd_offset = int.from_bytes(tail[position + 16:position + 20], "little")
+    if 0xFFFF in (disk, cd_disk, this_disk, total) or 0xFFFFFFFF in (cd_size, cd_offset):
+        return False
+    return (
+        disk == 0 and cd_disk == 0 and total == this_disk
+        and 0 < total <= MAX_CONTAINER_ENTRIES
+        and 0 < cd_size <= 64 * 1024
+    )
 
 
 def _check_zip_member(info: zipfile.ZipInfo, limit: int):
-    """Запись контейнера: не каталог, без пароля, только stored/deflate (без bz2/lzma), размер в пределах."""
     if info.is_dir() or info.flag_bits & 0x1:
         raise ConfigurationError("invalid container entry")
     if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
         raise ConfigurationError("unsupported compression")
-    if info.file_size > limit:
+    if info.file_size > limit or info.compress_size > limit + 65536:
         raise ConfigurationError("container entry is too large")
 
 
 def _container_media_section(data):
-    """Раздел media ровно в том виде, как его выберет extract_component: первый из алиасов, если это объект."""
     for alias in COMPONENT_ALIASES["media"]:
         if alias in data:
             return data[alias] if isinstance(data[alias], dict) else None
@@ -10842,9 +10856,6 @@ class ConfigTransfer:
         return True
 
     def _import_locked(self, fragment=None, setup_restore: bool = False, quiet: bool = False) -> bool:
-        """Импорт конфигураций закрыт, пока не завершена начальная настройка. При любой ошибке проверки: закрыто.
-        57.0.0: на шаге «Начало» открыто восстановление резервной копии (setup_restore).
-        60.4.0: во время финальной проверки после «Завершить настройку» закрыто всё, включая восстановление."""
         if getattr(self.plugin, "_setup_busy", False):
             return True
         try:
@@ -11044,8 +11055,6 @@ class ConfigTransfer:
         threading.Thread(target=work, name="PrefixfyBackupImport", daemon=True).start()
 
     def read_container(self, path: str, password: Optional[str] = None) -> dict:
-        """53.0.0: зашифрованный паролем файл сначала проверяется и расшифровывается во временный файл, который
-        удаляется сразу после разбора. Без пароля - ContainerLockedError, неверный пароль - ContainerPasswordError."""
         if not is_locked_container(path):
             return self._read_plain_container(path)
         if password is None:
@@ -11200,7 +11209,6 @@ class ConfigTransfer:
         self._open_container(path, fragment, lambda data: self._offer_opened_parts(data, fragment))
 
     def _offer_opened_parts(self, data, fragment):
-        """Части предлагаются только после чтения файла: в списке ровно то, что в нём есть."""
         handed_over = False
         try:
             visible = self.visible_components()
@@ -11222,9 +11230,6 @@ class ConfigTransfer:
                 self.discard_container_media(data)
 
     def _open_container(self, path: str, fragment, on_data, on_finish=None, password: Optional[str] = None):
-        """Прочитать контейнер в фоне. Зашифрованный - спросить пароль (снова, если он неверный). on_data(data)
-        вызывается в фоновом потоке после успешного чтения; on_finish() - когда исходный файл больше не нужен
-        (прочитан, ошибка или отказ от ввода пароля)."""
         def finish():
             if on_finish is not None:
                 try:
@@ -11327,7 +11332,6 @@ class ConfigTransfer:
         return text if len(text) <= limit else text[:max(1, limit - 1)].rstrip() + "…"
 
     def _confirm_import_links(self, links, data, fragment, components, as_new) -> bool:
-        """49.3.0: перед импортом показываем ссылки из выбранных частей. Без ответа импорт не начинается."""
         activity = self.plugin._dialog_activity(fragment)
         if not activity:
             return False
@@ -11401,7 +11405,6 @@ class ConfigTransfer:
         self._finish_import(data, components, False, None, fragment)
 
     def _imported_name_base(self, data) -> str:
-        """46.3.0: имя из файла (если оно есть) подставляется в диалог имени; изменить его по-прежнему можно."""
         raw = data.get("name") if isinstance(data, dict) else None
         name = ConfigurationsManager.normalize_name(raw) if isinstance(raw, str) else ""
         return name[:MAX_CONFIG_NAME_LENGTH - 4].strip() or self._tr("config_imported_name")
@@ -11480,8 +11483,6 @@ class ConfigTransfer:
         return name[:MAX_CONFIG_NAME_LENGTH - 4].strip()
 
     def _import_rename_plan(self, data, target):
-        """48.1.0: импорт в существующую конфигурацию. Если в файле есть имя, отличное от текущего, спрашиваем,
-        брать ли его (48.2.0: до импорта, сам импорт выполняется только после ответа). Для «во все аккаунты» вопроса нет: целей несколько."""
         imported = self._file_config_name(data)
         if not imported:
             return None
@@ -11504,8 +11505,6 @@ class ConfigTransfer:
         return uid, config_id, imported, current
 
     def _offer_import_rename(self, plan, on_answer, fragment=None) -> bool:
-        """48.2.0: вопрос задаётся до импорта. on_answer(take_name) вызывается после нажатия кнопки, и только тогда
-        выполняется импорт. Возвращает False, если окно показать не удалось."""
         uid, config_id, imported, current = plan
         activity = self.plugin._dialog_activity(fragment)
         if not activity:
@@ -11667,6 +11666,9 @@ class ConfigTransfer:
                     self.settings.set("ignore_emoji_only", section.get("ignore_emoji_only", SETTING_DEFAULTS["ignore_emoji_only"]))
                     for key in IGNORE_KEYS:
                         self.settings.set(key, section.get(key, SETTING_DEFAULTS[key]))
+                    for key in SCOPE_RESET_KEYS:
+                        if key in section:
+                            self.settings.set(key, section[key])
                     if "regex_exceptions" in section:
                         self.settings.set("regex_exceptions", clean_regex_exceptions(section["regex_exceptions"]))
                     if "chat_type_rules" in section:
@@ -11698,19 +11700,19 @@ class ConfigTransfer:
             params["text_style_enabled"], params["text_style"] = style["enabled"], style["value"]
         for key in ("mask", "markdown_style", "markdown_enabled", "text_style_enabled", "text_style"):
             self.settings.set(key, params[key])
-        for key in ("text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines"):
+        for key in ("text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines"):
             if key in section:
                 self.settings.set(key, section[key])
+        if "conditional_masks" in section:
+            self.settings.set("conditional_masks", clean_conditional_masks(section["conditional_masks"]))
 
     def _export_candidates(self) -> List[Tuple[Optional[str], str]]:
-        """Конфигурации открытой области (общий набор или пресеты аккаунта): [(id, имя)]."""
         configurations = self.plugin.configurations
         with configurations._lock:
             found = [(cid, configurations.selector_label(cid) or cid) for cid in configurations.selector_ids()]
         return found or [(None, "")]
 
     def _show_export_selection(self):
-        """46.0.0: 1) выбор конфигов (до EXPORT_MAX_CONFIGS), 2) отдельный выбор частей для каждого конфига по очереди."""
         fragment, _ = self._activity()
         available = self.visible_components()
         if not available:
@@ -11823,8 +11825,6 @@ class ConfigTransfer:
         )
 
     def _export_deliver(self, items):
-        """Один конфиг: спрашиваем, куда сохранить. Несколько: принудительно в Избранное активного аккаунта.
-        items: [(config_id, имя, части, пароль или None)] - пароль у каждого конфига свой."""
         fragment, _ = self._activity()
         if not items or self._blocked(fragment, export=True):
             return
@@ -11835,7 +11835,6 @@ class ConfigTransfer:
             self._ask_destination(items[: self.EXPORT_MAX_CONFIGS], device=False)
 
     def _export_deliver_bundle(self, items, password: Optional[str]):
-        """Несколько конфигураций одним файлом .pfx_export (PFXEXP01)."""
         _, activity = self._activity()
         if not items or not activity or self._blocked(export=True):
             return
@@ -11893,11 +11892,14 @@ class ConfigTransfer:
             self._toast("config_export_encrypting", fragment)
 
         def work():
+            path = None
             try:
                 path = self.build_bundle_file(items, password, temp_dir("exports"))
                 send_document(dialog_id, path, caption="", account=account)
                 self._toast("config_export_done_bundle", fragment, n=len(items))
             except Exception as exc:
+                if path:
+                    discard_file(path)
                 self.plugin.log(f"Bundle export failed: {exc}")
                 self._toast("config_export_failed", fragment)
 
@@ -11955,7 +11957,6 @@ class ConfigTransfer:
             self._request_export_to_device(components, config_id, name, password)
 
     def pick_chat(self, on_pick):
-        """55.0.0: окно выбора чата Telegram (как при пересылке). on_pick(account, dialog_id, title)."""
         fragment, _ = self._activity()
         account = get_selected_account()
         if fragment is None or account is None:
@@ -12051,6 +12052,9 @@ class ConfigTransfer:
         if not activity:
             discard_file(path)
             return
+        old = getattr(self, "pending_debug_path", None)
+        if old and old != path:
+            discard_file(old)
         self.pending_debug_path = path
         intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
         intent.addCategory(Intent.CATEGORY_OPENABLE)
@@ -12081,11 +12085,13 @@ class ConfigTransfer:
         threading.Thread(target=work, name="PrefixfyDebugExport", daemon=True).start()
 
     def request_backup_export(self, path: str):
-        """59.2.0: ручная резервная копия в память устройства: готовый файл записывается туда, куда укажет человек."""
         _, activity = self._activity()
         if not activity:
             discard_file(path)
             return
+        old = getattr(self, "pending_backup_export", None)
+        if old and old != path:
+            discard_file(old)
         self.pending_backup_export = path
         intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
         intent.addCategory(Intent.CATEGORY_OPENABLE)
@@ -12142,12 +12148,15 @@ class ConfigTransfer:
         def work():
             sent = 0
             for config_id, name, components, password in items:
+                path = None
                 try:
                     path = self.build_config_file(components, temp_dir("exports"), config_id=config_id, name=name,
                                                   password=password)
                     send_document(user_id, path, caption="", account=account)
                     sent += 1
                 except Exception as exc:
+                    if path:
+                        discard_file(path)
                     self.plugin.log(f"Chat export of {config_id} failed: {exc}")
             if single:
                 self._toast("config_export_done" if sent else "config_export_failed", fragment)
@@ -12161,7 +12170,6 @@ class ConfigTransfer:
         threading.Thread(target=work, name="PrefixfyExport", daemon=True).start()
 
     def _export_source(self, config_id):
-        """None — живые настройки (активный конфиг), иначе сохранённые значения выбранного конфига."""
         configurations = self.plugin.configurations
         if not config_id or config_id == configurations.scope_active_id():
             return None
@@ -12222,6 +12230,7 @@ class ConfigTransfer:
                 "chat_scope": {"mode": "exceptions" if scope_enabled else "included", "chats": chats},
                 "ignore_emoji_only": bool(s.get("ignore_emoji_only")),
                 **{key: bool(s.get(key)) for key in IGNORE_KEYS},
+                **{key: bool(s.get(key)) for key in SCOPE_RESET_KEYS},
                 "regex_exceptions": as_text(s.get("regex_exceptions")),
                 "chat_type_rules": dump_chat_type_rules(parse_chat_type_rules(s.get("chat_type_rules"))),
             }
@@ -12500,7 +12509,6 @@ class ConfigurationsManager:
 
     @staticmethod
     def _owner_of(config_id) -> Optional[int]:
-        """uid аккаунта, которому принадлежит пресет с таким идентификатором; None — конфигурация общего набора."""
         match = _PRESET_ID_RE.fullmatch(config_id) if isinstance(config_id, str) else None
         if match is None:
             return None
@@ -12522,7 +12530,6 @@ class ConfigurationsManager:
         return os.path.join(self._root_of(config_id), config_id)
 
     def _bucket(self, config_id, create: bool = False) -> Dict[str, dict]:
-        """Словарь, в котором лежит (или должна лежать) запись: общий набор или пресеты её аккаунта."""
         owner = self._owner_of(config_id)
         if owner is None:
             return self.configurations
@@ -12534,7 +12541,6 @@ class ConfigurationsManager:
         return self._bucket(config_id).get(config_id)
 
     def _bump(self, config_id: str):
-        """Запись изменилась: кэши рантаймов, собранные по старому содержимому, больше не годятся."""
         if self._owner_of(config_id) is None:
             self.generation += 1
         else:
@@ -12544,11 +12550,9 @@ class ConfigurationsManager:
         return list(self.configurations.items()) + self.accounts.all_records()
 
     def scope_records(self) -> Dict[str, dict]:
-        """Список конфигураций открытой области: общий набор либо пресеты открытого аккаунта."""
         return self.configurations if self.edit_uid is None else self.accounts.bucket(self.edit_uid)
 
     def scope_active_id(self) -> Optional[str]:
-        """Активная конфигурация открытой области. У аккаунта без своих пресетов её нет: он идёт за общим набором."""
         if self.edit_uid is None:
             return self.active_id
         return self.accounts.pin(self.edit_uid) or self.accounts.active_id(self.edit_uid)
@@ -12599,7 +12603,6 @@ class ConfigurationsManager:
 
     @staticmethod
     def _clean_stale_temp(root: str):
-        """При старте никто ещё не пишет: оставшиеся от прошлого сбоя .tmp-файлы можно убрать."""
         try:
             for folder, _dirs, files in os.walk(root):
                 for entry in files:
@@ -12610,7 +12613,6 @@ class ConfigurationsManager:
 
     @staticmethod
     def _index_text(path: str) -> Optional[str]:
-        """Текст индекса, если файл читается и действительно устроен как индекс (а не просто валидный json)."""
         try:
             raw = store_read_text(path)
             data = json.loads(raw)
@@ -12619,7 +12621,6 @@ class ConfigurationsManager:
             return None
 
     def seal_files(self) -> bool:
-        """Запечатывает файлы хранилища (общие и аккаунтов), оставшиеся от версий без шифрования."""
         complete = True
         for root in (self.store_dir, self.accounts.directory):
             for folder, _dirs, files in os.walk(root):
@@ -12691,7 +12692,6 @@ class ConfigurationsManager:
         return {"name": name if name_ok and isinstance(name, str) else "", "current": current, "baseline": baseline, "origin": origin}
 
     def _load_records(self, root: str, owner: Optional[int]) -> Tuple[Dict[str, dict], str]:
-        """Записи из папки хранилища: общего набора (owner=None) или пресетов одного аккаунта. Возвращает (записи, активная)."""
         index = self._read_index(root)
         ids: List[str] = []
         if index:
@@ -12764,7 +12764,11 @@ class ConfigurationsManager:
         if not record:
             return None
         try:
-            runtime = Runtime(RuntimeSettings(dict(record.get("current", {}))), config_id, self.plugin.log)
+            try:
+                resolved = self.plugin.localization.language()
+            except Exception:
+                resolved = None
+            runtime = Runtime(RuntimeSettings(dict(record.get("current", {})), resolved), config_id, self.plugin.log)
         except Exception as exc:
             self.plugin.log(f"Prefixfy runtime for configuration failed: {exc}")
             return None
@@ -12793,7 +12797,6 @@ class ConfigurationsManager:
             return False
 
     def _store_record(self, config_id: str, record: dict) -> bool:
-        """True только если записано всё. name.json пишется последним: он же признак целой записи."""
         origin = record.get("origin", self.ORIGIN_CREATED)
         with self.accounts._lock:
             self._bucket(config_id, True)[config_id] = {"name": as_text(record["name"]), "current": {}, "baseline": {}, "origin": origin}
@@ -12809,7 +12812,6 @@ class ConfigurationsManager:
         return self._write_name(config_id)
 
     def _discard_record(self, config_id: str):
-        """Откат записи, которая не легла на диск целиком."""
         with self.accounts._lock:
             record = self._bucket(config_id).pop(config_id, None)
         self._failed_writes = {m for m in self._failed_writes if m[0] != config_id}
@@ -12979,7 +12981,6 @@ class ConfigurationsManager:
             return saved
 
     def _save_account(self, uid: int) -> bool:
-        """Живые настройки — в активный пресет аккаунта. Пока пресетов нет и настройки совпадают с общими, ничего не пишем."""
         pinned = self.accounts.pin(uid)
         if pinned:
             if self._same_as_shared(self._snapshot(), pinned):
@@ -12993,8 +12994,6 @@ class ConfigurationsManager:
         return self._sync_params(config_id, "current", self._snapshot_with_media(config_id, "current"))
 
     def _fork_account(self, uid: int, avoid=()) -> Optional[str]:
-        """Первый собственный пресет аккаунта: копия живых настроек. Baseline — как у активной общей конфигурации,
-        чтобы «сброс» возвращал то, что аккаунт получил от общего набора. avoid — имена, которые нельзя занять."""
         pinned = self.accounts.pin(uid)
         config_id = self._new_id(uid)
         taken = list(avoid) + [as_text(item.get("name")) for item in list(self.accounts.bucket(uid).values())]
@@ -13119,7 +13118,6 @@ class ConfigurationsManager:
         return keys.index(active) if active in keys else 0
 
     def selector_ids(self) -> List[str]:
-        """46.5.0: что показывает выбор конфигурации. В общем наборе — он сам, у аккаунта — общие конфигурации и его пресеты."""
         shared = list(self.configurations)
         if self.edit_uid is None:
             return shared
@@ -13135,7 +13133,6 @@ class ConfigurationsManager:
         return [self.selector_label(config_id) for config_id in self.selector_ids()]
 
     def effective_selected_id(self) -> str:
-        """Что выбрано в списке: у аккаунта без своих пресетов и выбора — активная общая конфигурация."""
         if self.edit_uid is None:
             return self.active_id
         return self.accounts.pin(self.edit_uid) or self.accounts.active_id(self.edit_uid) or self.active_id
@@ -13184,7 +13181,6 @@ class ConfigurationsManager:
                 self._activate(target)
 
     def _pin_shared(self, uid: int, config_id: str):
-        """46.5.0: аккаунт переходит на общую конфигурацию по ссылке; первая его правка сделает собственную копию."""
         previous_pin = self.accounts.pin(uid)
         self._autosave_dirty = False
         self.accounts.set_pin(uid, config_id)
@@ -13209,7 +13205,6 @@ class ConfigurationsManager:
         return " ".join(sanitize_text(as_text(name)).split())[:MAX_CONFIG_NAME_LENGTH].strip()
 
     def is_name_taken(self, name, ignore_id=None) -> bool:
-        """Имена уникальны в пределах области: общего набора или пресетов одного аккаунта."""
         key = self.normalize_name(name).casefold()
         owner = self._owner_of(ignore_id) if ignore_id else self.edit_uid
         records = self.configurations if owner is None else self.accounts.bucket(owner)
@@ -13254,7 +13249,6 @@ class ConfigurationsManager:
             self._activate(config_id)
 
     def _ensure_account_preset(self, uid: Optional[int], avoid=()):
-        """Перед добавлением новой конфигурации аккаунту без своих пресетов нужен первый: то, что он использует сейчас."""
         if uid is None:
             return
         if self.accounts.active_id(uid) is None or self.accounts.pin(uid):
@@ -13360,8 +13354,6 @@ class ConfigurationsManager:
         return True
 
     def rename_imported(self, uid, config_id, name) -> bool:
-        """48.1.0: переименование импортированной конфигурации в её области (None — общий набор, иначе uid аккаунта).
-        Если имя занято другой конфигурацией области, добавляется номер."""
         with self._lock:
             origin = self.edit_uid
             self.edit_uid = uid
@@ -13438,15 +13430,20 @@ class ConfigurationsManager:
                             current[key] = baseline[key]
                 if "media" in components:
                     baseline_media = as_text(baseline.get("attached_media_path"))
-                    if baseline.get("attached_media_enabled", False) and os.path.isfile(baseline_media):
+                    if os.path.isfile(baseline_media) and is_media_store_file(baseline_media):
                         current["attached_media_path"] = self._clone_with_media(
                             {"attached_media_path": baseline_media}, config_id, "current"
                         ).get("attached_media_path", "")
-                    elif not baseline.get("attached_media_enabled", False):
+                    else:
                         current["attached_media_path"] = ""
+                        current["attached_media_name"] = ""
+                        current["attached_media_mime"] = ""
+                        current["attached_media_enabled"] = False
                 if not self._sync_params(config_id, "current", current):
                     self._retry_later()
                 self._load_snapshot(current)
+                if "media" in components:
+                    self._collect_orphan_media()
         if failed:
             self.plugin._toast("config_save_failed")
             return
@@ -13485,7 +13482,6 @@ class ConfigurationsManager:
             self.plugin.log(f"Prefixfy account marker failed: {exc}")
 
     def _target_snapshot(self) -> dict:
-        """Что должно лежать в живых настройках: активный пресет открытого аккаунта, а без него — активная общая конфигурация."""
         if self.edit_uid is not None:
             pinned = self.accounts.pin(self.edit_uid)
             if pinned:
@@ -13496,18 +13492,21 @@ class ConfigurationsManager:
         return self._current(self.active_id)
 
     def _params_signature(self, params) -> tuple:
-        """Параметры конфигурации для сравнения. Путь к медиа у каждой конфигурации свой (копия файла), поэтому
-        сравнивается только наличие вложения, а не путь."""
         params = params if isinstance(params, dict) else {}
         signature = []
         for key in self.CONFIG_KEYS:
             value = self._coerce(key, params.get(key, SETTING_DEFAULTS[key]))
-            signature.append(bool(value) if key == "attached_media_path" else value)
+            if key == "attached_media_path":
+                try:
+                    size = os.path.getsize(value) if value and os.path.isfile(value) else -1
+                except OSError:
+                    size = -1
+                signature.append((bool(value), size))
+            else:
+                signature.append(value)
         return tuple(signature)
 
     def account_differs(self, uid) -> bool:
-        """True, если у аккаунта есть свои конфигурации и они отличаются от общего набора: числом, порядком, именами,
-        параметрами или выбранной активной конфигурацией. Без своих конфигураций аккаунт идёт за общим набором: False."""
         if uid is None:
             return False
         with self._lock:
@@ -13534,7 +13533,6 @@ class ConfigurationsManager:
             return own_ids.index(own_active) != shared_ids.index(shared_active)
 
     def account_reset_available(self, uid) -> bool:
-        """Показывать ли пункт «Сбросить к общим настройкам». При сбое сравнения пункт показывается: сброс безопасен."""
         try:
             available = self.account_differs(uid)
         except Exception as exc:
@@ -13608,7 +13606,6 @@ class ConfigurationsManager:
             self.plugin.log("Prefixfy import applied but not yet saved: retry scheduled")
 
     def import_to_accounts(self, data, components, target):
-        """target: ACCT_ALL (общий набор + все свои наборы), ACCT_COMMON или user_id аккаунта."""
         if not self._setup_finished():
             raise ConfigurationError("initial setup is not finished")
         remote = getattr(self.plugin, "remote", None)
@@ -13644,7 +13641,6 @@ class ConfigurationsManager:
         self.plugin.refresh_chat_menu_item()
 
     def scope_names(self, uid) -> List[str]:
-        """Названия конфигураций набора аккаунта uid (None — общий набор), не переключая живые настройки."""
         with self._lock:
             origin = self.edit_uid
             self.edit_uid = uid
@@ -13663,7 +13659,6 @@ class ConfigurationsManager:
                 self.edit_uid = origin
 
     def import_new_to_account(self, data, components, name, target):
-        """Импорт как новая конфигурация в наборе target: user_id аккаунта или ACCT_COMMON (общий набор)."""
         if not self._setup_finished():
             raise ConfigurationError("initial setup is not finished")
         remote = getattr(self.plugin, "remote", None)
@@ -13865,8 +13860,6 @@ _BUILD_PREFIX_RE = re.compile(r"(RELEASE|BETA)-(.*)", re.S)
 
 
 def split_build(value) -> Tuple[str, str]:
-    """Метка сборки с префиксом канала (RELEASE-/BETA-) или без него: (канал, метка без префикса).
-    Метка без префикса - стабильный канал."""
     text = as_text(value).strip()
     match = _BUILD_PREFIX_RE.fullmatch(text)
     if match is None:
@@ -13882,8 +13875,6 @@ BUILD_CHANNEL_BETA = "beta"
 
 
 def build_key(version, channel) -> Tuple[int, ...]:
-    """Порядок сборок разных каналов: по номеру версии, при равном номере релиз новее беты,
-    затем дата и номер сборки за день, затем серийник."""
     parts = tuple(version)
     return parts[:3] + ((1 if channel == BUILD_CHANNEL_RELEASE else 0),) + parts[3:]
 
@@ -13897,9 +13888,6 @@ def state_key(state: Dict[str, Any]) -> Tuple[int, ...]:
 
 
 def display_version(label) -> str:
-    """Версия для текста окон и уведомлений: полная метка сборки - одно длинное слово, которое Android рвёт
-    посреди букв. Стабильная показывается как 59.1.0, бета - как 59.2.0 Beta · 20261205.2 (дата и номер сборки
-    различают беты одной версии). Строки, которые не похожи на полную метку, не меняются."""
     text = as_text(label).strip()
     parts = parse_version(text)
     if len(parts) != 6:
@@ -14008,7 +13996,6 @@ _CHANGELOG_DEFAULT_KEYS = frozenset(("", "default", "all", "*"))
 
 
 def _changelog_lines(value) -> Tuple[str, ...]:
-    """Строка (по строке на пункт) или список строк -> очищенные пункты. Всё, что не строка, молча пропускается."""
     if isinstance(value, str):
         items = value.splitlines()
     elif isinstance(value, (list, tuple)):
@@ -14033,9 +14020,6 @@ def _changelog_lines(value) -> Tuple[str, ...]:
 
 
 def parse_changelog(value) -> Dict[str, Tuple[str, ...]]:
-    """Поле "changelog" манифеста -> {код языка: пункты}; "" — общий список для всех языков.
-    Принимает строку, список строк или словарь {язык: строка или список}. Никогда не бросает исключений:
-    непонятное содержимое даёт пустой результат, а манифест остаётся годным."""
     try:
         if isinstance(value, dict):
             result: Dict[str, Tuple[str, ...]] = {}
@@ -14058,7 +14042,6 @@ def parse_changelog(value) -> Dict[str, Tuple[str, ...]]:
 
 
 def changelog_for_language(changelog, language) -> Tuple[str, ...]:
-    """Пункты на языке плагина; если такого нет, то общий список, затем английский, русский и любой другой."""
     try:
         if not isinstance(changelog, dict) or not changelog:
             return ()
@@ -14183,8 +14166,6 @@ def verify_manifest(raw: bytes, expected: str = BUILD_CHANNEL_RELEASE) -> Dict[s
 
 
 def verify_header(raw: bytes) -> Dict[str, Any]:
-    """60.1.0: подписанное описание фоновой картинки шапки (header.json): имя файла, размер, sha256 и свой
-    счётчик. Отдельно от манифеста, чтобы менять картинку без выпуска новой сборки."""
     signed, body = _verify_signed(raw, HEADER_DOMAIN, "header")
     if _manifest_int(body, "format") != HEADER_FORMAT:
         raise ValueError("unsupported header format")
@@ -14199,7 +14180,7 @@ def verify_header(raw: bytes) -> Dict[str, Any]:
     sha256 = as_text(body.get("sha256")).lower()
     if not re.fullmatch(r"[0-9a-f]{64}", sha256):
         raise ValueError("header: bad sha256")
-    digest = hashlib.sha256(json.dumps(signed, sort_keys=True, ensure_ascii=True).encode("utf-8")).hexdigest()
+    digest = _body_digest(body)
     return {"serial": serial, "file": name, "size": size, "sha256": sha256, "digest": digest, "signed": signed}
 
 
@@ -14261,7 +14242,7 @@ def _decrypt_blacklist_ids(blob: str) -> List[Any]:
     packed = (int.from_bytes(cipher, "big") ^ int.from_bytes(stream, "big")).to_bytes(len(cipher), "big")
     unpacker = zlib.decompressobj()
     plain = unpacker.decompress(packed, BLACKLIST_MAX_BYTES)
-    if unpacker.unconsumed_tail or not unpacker.eof:
+    if unpacker.unconsumed_tail or unpacker.unused_data or not unpacker.eof:
         raise ValueError("blacklist: payload too large or truncated")
     try:
         values = json.loads(plain.decode("utf-8"))
@@ -14304,14 +14285,11 @@ def verify_blacklist(raw: bytes) -> Dict[str, Any]:
 
 
 def _scan_device_accounts(logger=None) -> Optional[Dict[int, int]]:
-    """{слот: user_id} активных аккаунтов. None — список получить не удалось (это не то же самое, что «аккаунтов нет»)."""
     found, complete = _scan_device_accounts_ex(logger)
     return found if complete else None
 
 
 def device_account_scan(logger=None) -> Tuple[Optional[frozenset], bool]:
-    """48.2.0: (id найденных аккаунтов, полный ли список). Неполный список тоже полезен: если хоть один найденный
-    аккаунт в ЧС, это известно наверняка, а раньше сбой одного слота прятал все аккаунты устройства."""
     found, complete = _scan_device_accounts_ex(logger)
     return (None if found is None else frozenset(found.values())), complete
 
@@ -14346,21 +14324,10 @@ def _scan_device_accounts_ex(logger=None) -> Tuple[Optional[Dict[int, int]], boo
 
 
 def device_account_map(logger=None) -> Optional[Dict[int, int]]:
-    """{индекс_слота: user_id} для активных аккаунтов этого устройства; None, если узнать не удалось."""
     return _scan_device_accounts(logger)
 
 
 class AccountProfiles:
-    """Пресеты настроек отдельных аккаунтов («Настройки по аккаунтам»).
-
-    У аккаунта может быть несколько пресетов (конфигураций), один из них активен. Каждый пресет лежит так же, как
-    конфигурация общего набора: папка <uid>/<id пресета>/ с отдельными файлами параметров и индекс <uid>/index.json.
-    Пока у аккаунта нет ни одного пресета, он использует активную общую конфигурацию (то, что было до появления режима);
-    первый пресет появляется лениво — при первой правке настроек этого аккаунта или при добавлении конфигурации.
-    Профили прежних версий (<uid>.json) при запуске превращаются в первый пресет аккаунта.
-    Менять данные должен ConfigurationsManager (под своим замком), здесь — хранение, поиск и рантаймы для отправки.
-    """
-
     def __init__(self, manager):
         self.manager = manager
         self.directory = os.path.join(get_plugins_dir(), ACCT_DIR_NAME)
@@ -14418,7 +14385,6 @@ class AccountProfiles:
         self._load_pins()
 
     def _load_pins(self):
-        """46.5.0: общие конфигурации, выбранные аккаунтами (ссылкой, без копирования)."""
         manager = self.manager
         try:
             raw = as_text(manager.plugin.get_setting(ACCT_PINS_KEY, "")).strip()
@@ -14443,7 +14409,6 @@ class AccountProfiles:
             self.manager.plugin.log(f"Prefixfy accounts: pins save failed: {exc}")
 
     def pin(self, uid) -> Optional[str]:
-        """Общая конфигурация, которую использует аккаунт. None — не выбрана или уже удалена."""
         if uid is None:
             return None
         with self._lock:
@@ -14478,7 +14443,6 @@ class AccountProfiles:
             return bool(self._presets.get(int(uid)))
 
     def bucket(self, uid, create: bool = False) -> Dict[str, dict]:
-        """Пресеты аккаунта (живой словарь). Если их нет и create=False — пустой словарь, который никуда не привязан."""
         uid = int(uid)
         with self._lock:
             found = self._presets.get(uid)
@@ -14522,7 +14486,6 @@ class AccountProfiles:
             return [(config_id, record) for bucket in self._presets.values() for config_id, record in bucket.items()]
 
     def delete(self, uid) -> bool:
-        """Удаляет все пресеты аккаунта: дальше он снова использует общий набор."""
         uid = int(uid)
         manager = self.manager
         root = manager._account_root(uid)
@@ -14566,7 +14529,11 @@ class AccountProfiles:
             if record is None:
                 return None
             try:
-                runtime = Runtime(RuntimeSettings(dict(record.get("current") or {})), config_id, self.manager.plugin.log)
+                try:
+                    resolved = self.manager.plugin.localization.language()
+                except Exception:
+                    resolved = None
+                runtime = Runtime(RuntimeSettings(dict(record.get("current") or {}), resolved), config_id, self.manager.plugin.log)
             except Exception as exc:
                 self.manager.plugin.log(f"Prefixfy account runtime failed ({uid}): {exc}")
                 return None
@@ -14574,7 +14541,6 @@ class AccountProfiles:
             return runtime
 
     def runtime_for_preset(self, uid, config_id) -> Optional["Runtime"]:
-        """Рантайм любого пресета аккаунта (не только активного): для конфигураций отдельных чатов."""
         if uid is None or not config_id:
             return None
         uid = int(uid)
@@ -14586,7 +14552,11 @@ class AccountProfiles:
             if record is None:
                 return None
             try:
-                runtime = Runtime(RuntimeSettings(dict(record.get("current") or {})), config_id, self.manager.plugin.log)
+                try:
+                    resolved = self.manager.plugin.localization.language()
+                except Exception:
+                    resolved = None
+                runtime = Runtime(RuntimeSettings(dict(record.get("current") or {}), resolved), config_id, self.manager.plugin.log)
             except Exception as exc:
                 self.manager.plugin.log(f"Prefixfy account preset runtime failed ({uid}): {exc}")
                 return None
@@ -14629,7 +14599,7 @@ class WeatherCache:
             self._items.clear()
 
     def get(self, city: str) -> str:
-        key = as_text(city).strip().casefold()[:40]
+        key = as_text(city).strip(" .").casefold()[:40]
         now = time.monotonic()
         with self._lock:
             entry = self._items.get(key)
@@ -14719,7 +14689,6 @@ def _ota_write(data: Dict[str, Any], log=None):
 
 
 def _ota_boots(data: Dict[str, Any]) -> int:
-    """49.0.0: счётчик запусков из файла состояния OTA; мусор в файле не роняет сторож отката."""
     value = data.get("boots") if isinstance(data, dict) else None
     return value if isinstance(value, int) and not isinstance(value, bool) and 0 <= value < 1000 else 0
 
@@ -14735,9 +14704,6 @@ def _ota_bad_builds() -> List[str]:
 
 
 def _ota_is_bad(state: Dict[str, Any]) -> bool:
-    """59.1.0: сборка, которая не запустилась и была откачена. Помечается полной меткой: бета не повышает серийник,
-    поэтому по серийнику откат беты заблокировал бы и стабильную сборку, на которой она основана.
-    Старый список серийников (до 59.1.0) учитывается только для стабильных сборок."""
     label = as_text(state.get("label")) or format_version(state["version"])
     if any(same_build(label, item) for item in _ota_bad_builds()):
         return True
@@ -14755,7 +14721,10 @@ def _write_file_atomic(path: str, data: bytes):
         with open(temp, "wb") as handle:
             handle.write(data)
             handle.flush()
-            os.fsync(handle.fileno())
+            try:
+                os.fsync(handle.fileno())
+            except OSError:
+                pass
         os.replace(temp, path)
     finally:
         try:
@@ -14765,7 +14734,6 @@ def _write_file_atomic(path: str, data: bytes):
 
 
 def _ota_own_path(data: Dict[str, Any]) -> str:
-    """Файл, который можно перезаписывать при откате: только сам плагин, а не путь из файла состояния."""
     own = globals().get("__file__")
     if own:
         return os.path.realpath(own)
@@ -14806,14 +14774,12 @@ def _slot_exists() -> bool:
 
 
 def _slot_clear(log=None):
-    """Очистить неактивный раздел целиком."""
     shutil.rmtree(_slot_dir(), ignore_errors=True)
     if log is not None and _slot_exists():
         log("Prefixfy: the inactive slot could not be fully cleared")
 
 
 def _slot_store(data: bytes, meta: Dict[str, Any]):
-    """Записать содержимое неактивного раздела. Описание пишется последним: пока его нет, раздел считается пустым."""
     os.makedirs(_slot_dir(), exist_ok=True)
     try:
         os.remove(_slot_meta_path())
@@ -14828,7 +14794,6 @@ _SLOT_VERIFY_LOCK = threading.Lock()
 
 
 def _slot_stamp(meta: Dict[str, Any]):
-    """Отпечаток раздела для кэша проверки: размер и время изменения файла раздела и описания, хеш из описания."""
     try:
         slot, info = os.stat(_slot_file()), os.stat(_slot_meta_path())
     except OSError:
@@ -14855,7 +14820,6 @@ def _slot_staged_verified(meta: Dict[str, Any], fresh: bool = False) -> bool:
 
 
 def _slot_verified_bytes(meta: Dict[str, Any], role: str) -> bytes:
-    """Содержимое неактивного раздела, если оно цело и является плагином с нужным id."""
     if meta.get("role") != role:
         raise ValueError(f"inactive slot is not {role}")
     with open(_slot_file(), "rb") as handle:
@@ -14885,8 +14849,6 @@ def _slot_verified_bytes(meta: Dict[str, Any], role: str) -> bytes:
 
 
 def _slot_swap(log, heal: bool = False) -> Dict[str, Any]:
-    """Сменить активный раздел: новая версия из неактивного раздела становится основным файлом,
-    а прежний основной файл остаётся в неактивном разделе как «прошлая версия»."""
     data0 = _ota_read()
     path = _ota_own_path(data0)
     if not path:
@@ -14919,7 +14881,6 @@ def _slot_swap(log, heal: bool = False) -> Dict[str, Any]:
 
 
 def _slot_housekeeping(log):
-    """Начало запуска: достроить прерванную смену разделов и убрать повреждённое содержимое неактивного раздела."""
     if not _slot_exists():
         return
     try:
@@ -14959,8 +14920,6 @@ def _slot_housekeeping(log):
 
 
 def _ota_rollback(reason: str, log) -> bool:
-    """Автоматический откат: прошлая версия из неактивного раздела возвращается в активный,
-    неудачная сборка выбрасывается, её серия запоминается как «плохая»."""
     data = _ota_read()
     path = _ota_own_path(data)
     if not path:
@@ -15004,13 +14963,6 @@ def _on_plugins_queue_thread() -> bool:
 
 
 def _host_set_plugin_enabled(enabled: bool, log, wait: bool = True) -> bool:
-    """Единственное место, привязанное к API хоста: включить или выключить этот плагин.
-
-    52.0.0: PluginsController.setPluginEnabled(id, enabled, Callback<String>) выполняется асинхронно в pluginsQueue и
-    сообщает результат в callback (null или текст ошибки). Раньше результат не ждали: выключение и включение
-    разделяла пауза в 1.5 с, а ошибка включения новой сборки терялась. Теперь ждём ответа (кроме вызова из самой
-    pluginsQueue - там ожидание заблокировало бы очередь) и возвращаем False при ошибке.
-    """
     try:
         from java import dynamic_proxy
         from org.telegram.messenger import Utilities
@@ -15090,7 +15042,6 @@ def _plugins_path(name: str) -> str:
 
 
 def _own_fingerprint() -> Optional[List[int]]:
-    """Отпечаток именно этой копии файла плагина. Переустановка даёт новый inode/ctime, поэтому отпечаток меняется."""
     path = globals().get("__file__")
     if not path:
         return None
@@ -15142,7 +15093,6 @@ def clear_wipe_marker():
 
 
 def write_wipe_final_marker() -> bool:
-    """Данные стёрты, плагин перезапускается второй раз: метка нужна, чтобы после него показать «Данные очищены»."""
     try:
         _write_file_atomic(_plugins_path(WIPE_FINAL_FILE), json.dumps({"ts": time.time()}).encode("utf-8"))
         return True
@@ -15180,7 +15130,6 @@ def clear_dormant_marker():
 
 
 def dormant_active() -> bool:
-    """True, если отказ от использования действует для ЭТОЙ копии файла. Для другой копии (переустановка) метка стирается."""
     path = _plugins_path(DORMANT_FILE)
     try:
         with open(path, "r", encoding="utf-8") as handle:
@@ -15244,11 +15193,6 @@ def _wipe_settings(plugin, opt_out: bool):
 
 
 def wipe_blacklist_data(plugin):
-    """Вход в режим ЧС: всё стирается как при отказе от использования, но подписанные ЧС и манифест остаются.
-
-    Они лежат запечатанными ключом Keystore, а ключ при отказе уничтожается, поэтому перед удалением их расшифровывают
-    и кладут обратно открытым текстом (время изменения сохраняется: возраст кэша не «молодеет»). При следующем запуске
-    плагин запечатает их уже новым ключом. Плагин остаётся включённым и заблокированным, доступна «Проверить сейчас»."""
     _wipe_debug_recording(plugin)
     VAULT.attach(plugin.log)
     kept: List[Tuple[str, bytes, Tuple[float, float]]] = []
@@ -15280,8 +15224,6 @@ def blacklist_guard_exists() -> bool:
 
 
 def _wipe_debug_recording(plugin):
-    """60.5.0: запись отладки, продолженная при запуске, останавливается и удаляется до очистки папок, иначе
-    открытый журнал продолжал бы писаться после удаления."""
     try:
         recorder = plugin.__dict__.get("_debug")
         if recorder is not None:
@@ -15291,9 +15233,6 @@ def _wipe_debug_recording(plugin):
 
 
 def wipe_plugin_data(plugin, opt_out: bool):
-    """Всегда глубокий сброс: все файлы (включая служебные), ключи хранилища и все настройки.
-    opt_out влияет только на то, что делает вызывающий код дальше: усыпляет плагин или оставляет его работать
-    (тогда он запускается как после первой установки). Обновление до последней сборки происходит ДО сброса (_start_wipe)."""
     _wipe_debug_recording(plugin)
     _wipe_files(True, plugin.log)
     discard_file(_plugins_path(AUTO_RESET_MARKER_FILE))
@@ -15324,7 +15263,6 @@ def _plain_json_bad(path: str) -> bool:
 
 
 def integrity_scan(plugin) -> Tuple[List[str], bool]:
-    """(список повреждённого, нужно ли пересоздавать ключ хранилища)."""
     problems: List[str] = []
     key_bad = False
     base = get_plugins_dir()
@@ -15388,7 +15326,6 @@ def integrity_scan(plugin) -> Tuple[List[str], bool]:
 
 
 def _auto_reset_history() -> List[float]:
-    """58.0.0: время недавних автосбросов (за сутки). Метку сам автосброс не стирает, ручной сброс — стирает."""
     try:
         with open(_plugins_path(AUTO_RESET_MARKER_FILE), "r", encoding="utf-8") as handle:
             data = json.load(handle)
@@ -15413,7 +15350,6 @@ def _auto_reset_recent() -> bool:
 
 
 def _auto_reset_loop_notice_due() -> bool:
-    """Уведомление о защите от цикла — не чаще раза в сутки."""
     path = _plugins_path(AUTO_RESET_MARKER_FILE)
     try:
         with open(path, "r", encoding="utf-8") as handle:
@@ -15432,13 +15368,10 @@ def _auto_reset_loop_notice_due() -> bool:
 
 
 def _auto_reset_looping() -> bool:
-    """58.0.0: автосброс уже срабатывал AUTO_RESET_LOOP_LIMIT раз за сутки — дальше он только навредит."""
     return len(_auto_reset_history()) >= AUTO_RESET_LOOP_LIMIT
 
 
 def auto_reset_plugin(plugin, problems: List[str], key_bad: bool):
-    """Полный сброс: данные пользователя, кэши, конфигурации, настройки. Подписанные служебные файлы защиты
-    (серийные номера, известные сборки, состояние OTA, охранная метка ЧС) остаются, пока сами не повреждены."""
     history = _auto_reset_history()
     guard_path = _plugins_path(BLACKLIST_GUARD_FILE)
     try:
@@ -15471,7 +15404,7 @@ def auto_reset_plugin(plugin, problems: List[str], key_bad: bool):
 
 
 class _NotModified(Exception):
-    """Сервер ответил 304: сохранённая копия файла актуальна, тело не передавалось."""
+    pass
 
 
 class RemoteControl:
@@ -15545,11 +15478,9 @@ class RemoteControl:
         self._reselect(quiet=True)
 
     def max_age(self) -> float:
-        """Сколько живёт проверенное состояние. С 42.0.0 это константа, а не настройка."""
         return REMOTE_MAX_AGE
 
     def _needs_data(self) -> bool:
-        """Данных нет или они старше REMOTE_FRESH_TTL (паузу после ошибки не учитывает)."""
         with self._lock:
             has_state = self._state is not None
         if not has_state or not self._bl_known:
@@ -15557,7 +15488,6 @@ class RemoteControl:
         return time.monotonic() - min(self._last_ok, self._bl_last_ok) >= REMOTE_FRESH_TTL
 
     def due(self) -> bool:
-        """Нужно ли сейчас идти на сервер: данные устарели и пауза после прошлой ошибки закончилась."""
         return time.monotonic() >= self._next_try and self._needs_data()
 
     def _note_failure(self):
@@ -15570,7 +15500,6 @@ class RemoteControl:
         self._next_try = float("-inf")
 
     def start(self):
-        """Запускает поток запланированных событий. Периодического опроса в нём нет."""
         if not self.enabled:
             self.plugin.log("Prefixfy is blocked: no update public key in this build")
             return
@@ -15588,15 +15517,17 @@ class RemoteControl:
                 setattr(self, name, None)
 
     def _schedule(self) -> List[Tuple[float, bool]]:
-        """Ближайшие запланированные события: (через сколько секунд, нужна ли сеть). Только будущее, без «прямо сейчас»."""
         now = time.monotonic()
         items: List[Tuple[float, bool]] = []
         if self._fail_count and self._needs_data():
             items.append((self._next_try - now, True))
         auto, mode, _when = self._ota_cfg()
         extra = self._ota_next_wait()
-        if extra is not None and extra > 0:
-            items.append((extra, True))
+        if extra is not None:
+            if extra > 0:
+                items.append((extra, True))
+            elif extra == 0.0:
+                items.append((max(0.0, self._next_try - now) if self._fail_count else 0.0, True))
         if auto and mode == 0 and self._ota_retry_at > now and self.mismatch_reason() == "outdated":
             items.append((self._ota_retry_at - now, True))
         if self._force_retry_at > now and self._force_needed():
@@ -15607,7 +15538,6 @@ class RemoteControl:
         return items
 
     def _cycle(self, fetched: bool):
-        """Всё, что нужно сделать после проверки: мягкая блокировка, OTA, принудительная установка, auto-флаги."""
         self.soft()
         self.ota_auto_step(fetched)
         if self._force_needed():
@@ -15620,7 +15550,6 @@ class RemoteControl:
         return fetched
 
     def _event_sync(self):
-        """Проверка по событию (сообщение, открытие настроек): после неё расписание событий пересчитывается."""
         try:
             self._sync()
         finally:
@@ -15628,7 +15557,7 @@ class RemoteControl:
                 self.start()
 
     def _run(self, stop):
-        if self.due():
+        if self.due() or self._ota_next_wait() == 0.0:
             self._sync()
         elif self._force_needed():
             self.ota_force_step(True)
@@ -15643,7 +15572,6 @@ class RemoteControl:
                 self._auto_step()
 
     def _auto_step(self):
-        """Режим auto: перебросить монетки, у кого срок вышел, и молча обновить функции."""
         try:
             if FEATURES.auto_tick():
                 self.plugin._on_features_changed()
@@ -15663,7 +15591,6 @@ class RemoteControl:
         threading.Thread(target=self._event_sync, name="PrefixfyRemoteNow", daemon=True).start()
 
     def ensure_fresh(self):
-        """Событие (сообщение, настройки): на сервер только если данные устарели."""
         if self.due():
             self.request_refresh()
         elif self._force_needed() and time.monotonic() >= self._force_retry_at and not self._force_lock.locked():
@@ -15719,15 +15646,12 @@ class RemoteControl:
 
     @staticmethod
     def _transient(exc: BaseException) -> bool:
-        """Сбой, который имеет смысл повторить: сеть, таймаут, обрыв, перегрузка сервера. 404/304 и ошибки
-        проверки содержимого не повторяются."""
         if isinstance(exc, urllib.error.HTTPError):
             return exc.code in (408, 425, 429) or exc.code >= 500
         return isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError, OSError))
 
     @staticmethod
     def _sources(channel: str):
-        """59.0.0: адреса ветки канала. Стабильный канал - main, бета - ветка beta (в ней только плагин и манифест)."""
         branch = UPDATE_BRANCHES.get(channel, "main")
         if branch == "main":
             return UPDATE_BASE_URL, UPDATE_MIRRORS
@@ -15739,11 +15663,6 @@ class RemoteControl:
     def _download(cls, name: str, limit: int = REMOTE_MAX_BYTES, etag: str = "", bust: bool = True,
                   meta: Optional[Dict[str, str]] = None, total_timeout: float = REMOTE_TOTAL_TIMEOUT,
                   stop: Optional[threading.Event] = None, channel: str = BUILD_CHANNEL_RELEASE) -> bytes:
-        """bust=True - адрес с меткой и запрет кэша (принудительная проверка, файлы OTA).
-        bust=False - обычный адрес с If-None-Match: если файл не менялся, сервер отвечает 304 без тела (_NotModified).
-
-        49.1.0: временные сбои повторяются (до REMOTE_ATTEMPTS раз с растущей паузой), после чего файл берётся с
-        зеркала. 404 и 304 основного сервера возвращаются сразу: это ответ, а не сбой."""
         last: Optional[BaseException] = None
         pause = REMOTE_RETRY_PAUSE
         primary, mirrors = cls._sources(channel)
@@ -15780,7 +15699,6 @@ class RemoteControl:
         raise last
 
     def _touch(self, path: str):
-        """Файл кэша подтверждён сервером (304): обновляем время, от него считается свежесть после перезапуска."""
         try:
             os.utime(path, None)
         except OSError:
@@ -15875,7 +15793,6 @@ class RemoteControl:
         return self.blocked(), self.latest_version()
 
     def _fetch_manifest(self, channel: str, bust: bool) -> Tuple[Dict[str, Any], Optional[bytes], Dict[str, str], bool]:
-        """Скачать и проверить манифест канала. Возвращает (манифест, сырые байты или None при 304, метаданные, bust)."""
         tag = "m" if channel == BUILD_CHANNEL_RELEASE else "mb"
         meta: Dict[str, str] = {}
         raw: Optional[bytes] = None
@@ -15975,8 +15892,6 @@ class RemoteControl:
         return True
 
     def _refresh_beta(self, bust: bool = False):
-        """Манифест ветки beta нужен, только если выбран бета-канал или сейчас стоит бета-сборка. Его сбой не ломает
-        проверку: остаётся прошлый проверенный манифест беты."""
         if not self._beta_wanted():
             return
         try:
@@ -15987,9 +15902,6 @@ class RemoteControl:
         self._store_manifest(state, raw, meta)
 
     def _check_manifest_order(self, state: Dict[str, Any], strict: bool = False):
-        """Защита от отката. Стабильный канал: серийник растёт. Бета: серийник не падает, а при том же серийнике
-        растут дата и номер сборки. Одинаковая сборка с другим содержимым - подмена.
-        strict=True добавляет проверку, что номер стабильной версии не пошёл назад."""
         beta = state["channel"] == BUILD_CHANNEL_BETA
         with self._lock:
             known = (self._beta if beta else self._stable) or self._manifest_floor("mb" if beta else "m")
@@ -16013,8 +15925,6 @@ class RemoteControl:
             )
 
     def channel_wanted(self) -> str:
-        """Положение переключателя «Получать бета-обновления». Пока оно не выбрано (первый запуск, после сброса) -
-        по каналу установленной сборки: на бете включено, на стабильной выключено."""
         try:
             value = self.plugin.get_setting(UPDATE_CHANNEL_KEY, UPDATE_CHANNEL_AUTO)
         except Exception:
@@ -16026,8 +15936,6 @@ class RemoteControl:
         return build_channel(__build__)
 
     def _settle_channel_default(self):
-        """Переключатель хранится явным true/false (виджет настроек читает именно сохранённое значение): если выбора
-        ещё нет, записывается положение по каналу сборки."""
         try:
             value = self.plugin.get_setting(UPDATE_CHANNEL_KEY, UPDATE_CHANNEL_AUTO)
             if not isinstance(value, bool):
@@ -16037,8 +15945,6 @@ class RemoteControl:
             self.plugin.log(f"Prefixfy channel default not saved: {exc}")
 
     def wipe_target(self) -> Optional[Dict[str, Any]]:
-        """Сборка для установки перед сбросом. Бета-обновления включены и доступ есть - последняя сборка бета-канала
-        (бета или стабильная, если она новее). Выключены - стабильная, в том числе откат с беты."""
         if not self.enabled or self._cache_stale:
             return None
         with self._lock:
@@ -16049,8 +15955,6 @@ class RemoteControl:
         return stable
 
     def beta_allowed(self) -> Optional[bool]:
-        """Флаг beta_channel хотя бы у одного аккаунта. None - решить пока нельзя: нет проверенного файла флагов
-        или список аккаунтов на устройстве ещё не известен."""
         if not FEATURES.verified or not self._dev_known:
             return None
         return FEATURES.any_account(BETA_FLAG)
@@ -16065,17 +15969,12 @@ class RemoteControl:
         return allowed is True or (allowed is None and self.channel_wanted() == BUILD_CHANNEL_BETA)
 
     def beta_revoked(self) -> bool:
-        """Стоит бета-сборка, а флага beta_channel нет ни у одного аккаунта (по проверенному файлу флагов)."""
         return build_channel(__build__) == BUILD_CHANNEL_BETA and self.beta_allowed() is False
 
     def _beta_wanted(self) -> bool:
         return self.channel() == BUILD_CHANNEL_BETA or build_channel(__build__) == BUILD_CHANNEL_BETA
 
     def _select(self) -> Optional[Dict[str, Any]]:
-        """Манифест, с которым сравнивается установленная сборка и который даёт обновление.
-        Бета-канал: самая новая из стабильной и беты. Стабильный канал: стабильная; если стоит бета и
-        стабильная не новее неё - манифест этой самой беты (ожидание стабильной сборки, бета-обновления не приходят).
-        Флаг отозван: стабильная (самолечение)."""
         with self._lock:
             stable, beta, pin = self._stable, self._beta, self._pin
         if self.beta_revoked():
@@ -16123,7 +16022,6 @@ class RemoteControl:
         return changed
 
     def _save_pin(self):
-        """Подписанный манифест установленной беты: нужен, чтобы ждать стабильную сборку, когда беты уже ушли вперёд."""
         with self._lock:
             beta, pin = self._beta, self._pin
         if build_channel(__build__) != BUILD_CHANNEL_BETA or beta is None or not self._self_hash:
@@ -16141,8 +16039,6 @@ class RemoteControl:
             self._pin = beta
 
     def channel_changed(self):
-        """Канал переключили в настройках: скачанная бета при уходе со стабильного канала больше не ставится,
-        манифест беты подтягивается при переходе на бету."""
         self._drop_staged_beta()
         self._ota_fails = 0
         self._ota_retry_at = 0.0
@@ -16151,8 +16047,6 @@ class RemoteControl:
             self.request_refresh(force=True)
 
     def _drop_staged_beta(self):
-        """Бета-канал недоступен (переключатель выключен или флаг beta_channel отозван): уже скачанная бета
-        в неактивном разделе удаляется, чтобы её нельзя было поставить."""
         if self.channel() == BUILD_CHANNEL_BETA:
             return
         try:
@@ -16170,8 +16064,6 @@ class RemoteControl:
             self.plugin.log(f"Prefixfy staged beta cleanup failed: {exc}")
 
     def stable_return_state(self) -> Optional[Dict[str, Any]]:
-        """Кнопка «Вернуться на стабильную версию сейчас»: выбран стабильный канал, стоит бета, флаг есть,
-        а стабильная сборка не новее беты (иначе это обычное обновление)."""
         if not self.enabled or self._cache_stale or build_channel(__build__) != BUILD_CHANNEL_BETA:
             return None
         if self.channel() != BUILD_CHANNEL_RELEASE or self.beta_revoked():
@@ -16241,12 +16133,9 @@ class RemoteControl:
         self.plugin._on_features_changed()
 
     def _header_channel(self) -> str:
-        """60.1.0: фон шапки берётся из ветки своего канала - тестировщики видят картинку из beta раньше всех."""
         return BUILD_CHANNEL_BETA if self._beta_wanted() else BUILD_CHANNEL_RELEASE
 
     def _refresh_header(self, bust: bool = False):
-        """header.json и картинка: подпись, счётчик против отката, размер и sha256 картинки. Картинка скачивается
-        и обрабатывается, только когда сменилась. Файла header.json нет (404) - картинка убирается."""
         if not FEATURES.on("header_image"):
             return
         channel = self._header_channel()
@@ -16278,14 +16167,13 @@ class RemoteControl:
             if len(data) != state["size"] or hashlib.sha256(data).hexdigest() != state["sha256"]:
                 raise ValueError("header image does not match header.json")
             source = _plugins_path(HEADER_CACHE_IMAGE)
-            with open(source + ".tmp", "wb") as handle:
-                handle.write(data)
-            os.replace(source + ".tmp", source)
+            _write_file_atomic(source, data)
             brightness = compose_header_background(source, _plugins_path(HEADER_CACHE_BG))
-            with open(_plugins_path(HEADER_CACHE_META) + ".tmp", "w", encoding="utf-8") as handle:
-                json.dump({"sha256": state["sha256"], "serial": state["serial"], "brightness": round(brightness, 4),
-                           "file": state["file"], "channel": channel}, handle)
-            os.replace(_plugins_path(HEADER_CACHE_META) + ".tmp", _plugins_path(HEADER_CACHE_META))
+            _write_file_atomic(
+                _plugins_path(HEADER_CACHE_META),
+                json.dumps({"sha256": state["sha256"], "serial": state["serial"], "brightness": round(brightness, 4),
+                            "file": state["file"], "channel": channel}).encode("utf-8"),
+            )
             self.plugin.log(f"Prefixfy header image updated ({state['file']}, serial {state['serial']})")
             self._header_changed()
         if meta.get("etag"):
@@ -16306,7 +16194,6 @@ class RemoteControl:
         return bool(ids and self._bl_ids and not ids.isdisjoint(self._bl_ids))
 
     def blacklist_guard(self):
-        """Вход в режим ЧС запускает стирание данных (один раз); метка снимается, когда аккаунта в ЧС больше нет."""
         if self._unloaded.is_set():
             return
         try:
@@ -16335,7 +16222,6 @@ class RemoteControl:
         return self._dev_known
 
     def blacklist_confirmed_since(self, moment: float) -> bool:
-        """48.2.0: ЧС подтверждён сервером после moment (time.monotonic()). Кэш с диска не считается."""
         return self._bl_known and self._bl_net_ok >= moment
 
     def _poll_devices(self, notify: bool = True, force: bool = False):
@@ -16483,7 +16369,10 @@ class RemoteControl:
             self._cache_stale = True
             self._stale_grace_until = time.monotonic() + REMOTE_TOTAL_TIMEOUT * 3
             return
-        self._last_ok = self._anchor(self._cache_path)
+        anchor_path = (self._pin_path if self._state is self._pin
+                       else self._beta_cache_path if self._state is self._beta
+                       else self._cache_path)
+        self._last_ok = self._anchor(anchor_path)
 
 
     def _field(self, key: str, default=None):
@@ -16504,16 +16393,23 @@ class RemoteControl:
     def _integrity_unknown(self) -> bool:
         return bool(self._field("sha256", "")) and not self._self_hash
 
+    def _known_hash(self, build_parts, channel: str) -> Optional[str]:
+        ver = format_version(build_parts)
+        if not ver:
+            return None
+        scoped = self._known.get(f"{channel}:{ver}")
+        if scoped is not None:
+            return scoped
+        return self._known.get(ver) if channel == BUILD_CHANNEL_RELEASE else None
+
     def _waiting_ok(self) -> bool:
-        """Выбран стабильный канал, стоит бета, а беты ушли вперёд: установленная бета не считается устаревшей,
-        если на этом устройстве она уже была подтверждена как официальная (обновление придёт со стабильной сборкой)."""
         if build_channel(__build__) != BUILD_CHANNEL_BETA or self.channel() != BUILD_CHANNEL_RELEASE or self.beta_revoked():
             return False
         with self._lock:
             state = self._state
         if state is None or state.get("channel") != BUILD_CHANNEL_BETA or not state_key(state) > own_build_key():
             return False
-        return bool(self._self_hash) and self._known.get(format_version(parse_version(__build__))) == self._self_hash
+        return bool(self._self_hash) and self._known_hash(parse_version(__build__), BUILD_CHANNEL_BETA) == self._self_hash
 
     def mismatched(self) -> bool:
         latest = self._field("version", ())
@@ -16543,7 +16439,7 @@ class RemoteControl:
             return "channel"
         own, latest = own_build_key(), state_key(state)
         if build and own < latest:
-            known = self._known.get(format_version(build))
+            known = self._known_hash(build, build_channel(__build__))
             if known and self._self_hash and known != self._self_hash:
                 return "modified"
             return "outdated"
@@ -16552,7 +16448,6 @@ class RemoteControl:
         return "modified"
 
     def _load_known(self) -> Dict[str, str]:
-        """Контрольные суммы сборок, которые уже были подтверждены как официальные на этом устройстве."""
         try:
             raw = vault_read_json(self._known_path, MAX_STORE_JSON_BYTES)
         except (OSError, ValueError, RecursionError):
@@ -16562,15 +16457,18 @@ class RemoteControl:
         return {str(key): value for key, value in raw.items() if isinstance(value, str) and _HEX64_RE.fullmatch(value)}
 
     def _remember_known(self):
-        """Файл совпал с подписанным манифестом: запоминаем его сумму, чтобы позже отличить старую сборку от изменённой."""
         if self._cache_stale or not self._self_hash or not self._field("version", ()) or self.mismatched():
             return
         label = format_version(parse_version(__build__))
-        if not label or self._known.get(label) == self._self_hash:
+        channel = build_channel(__build__)
+        key = f"{channel}:{label}" if label else ""
+        if not key or self._known.get(key) == self._self_hash:
             return
         known = dict(self._known)
-        known.pop(label, None)
-        known[label] = self._self_hash
+        if channel == BUILD_CHANNEL_RELEASE:
+            known.pop(label, None)
+        known.pop(key, None)
+        known[key] = self._self_hash
         known = dict(list(known.items())[-8:])
         try:
             vault_write_json(self._known_path, known)
@@ -16646,8 +16544,6 @@ class RemoteControl:
         return not blocked
 
     def export_open(self) -> bool:
-        """46.0.0: экспорт конфигураций доступен и при «Требуется обновление», и при «Изменённая сборка».
-        Закрыт, если аккаунт в чёрном списке, ключа нет, список ЧС ещё не получен или блок вызван чем-то иным."""
         try:
             if not self.enabled or not self._bl_known or self.blacklisted():
                 return False
@@ -16677,18 +16573,14 @@ class RemoteControl:
         )
 
     def _ota_apply_wanted(self) -> bool:
-        """42.0.0: в режиме «по мере выхода» выбрано «загрузка и установка» (по умолчанию) или только «загрузка».
-        60.6.0: с автоперезагрузкой - всегда сразу установка и перезапуск."""
         settings = self.plugin.settings
         return clamp_int(settings.get("ota_action"), 1, 0, 1) == 1 or self._ota_restart_on()
 
     def _ota_restart_on(self) -> bool:
-        """Автоперезагрузка действует, только пока автообновление выключено (60.7.0)."""
         settings = self.plugin.settings
         return bool(settings.get("ota_restart")) and not settings.get("ota_auto")
 
     def ota_candidate(self) -> Optional[Dict[str, Any]]:
-        """Подписанный манифест новой версии, если её можно поставить по воздуху."""
         if not self.enabled or self._cache_stale:
             return None
         with self._lock:
@@ -16704,8 +16596,6 @@ class RemoteControl:
         return state
 
     def release_notes(self) -> Optional[Dict[str, Tuple[str, ...]]]:
-        """50.4.0: список изменений текущей сборки из проверенного подписанного манифеста.
-        None, если манифеста именно этой сборки нет (нет сети, кэш устарел, проверки выключены)."""
         try:
             with self._lock:
                 state = self._state
@@ -16717,15 +16607,12 @@ class RemoteControl:
             return None
 
     def reinstall_state(self) -> Optional[Dict[str, Any]]:
-        """Проверенный подписанный манифест для переустановки текущей сборки без обновления (перед сбросом данных).
-        Не зависит от того, есть ли новая версия, от списка плохих серий и от прошлых установок."""
         if not self.enabled or self._cache_stale:
             return None
         with self._lock:
             return self._state or None
 
     def _force_needed(self) -> bool:
-        """Принудительная установка: изменённая/неофициальная сборка, а для аккаунта из ЧС - любое несовпадение с официальной."""
         reason = self.mismatch_reason()
         if reason in ("modified", "unreleased", "channel"):
             return True
@@ -16772,7 +16659,6 @@ class RemoteControl:
         return data
 
     def _ota_stage(self, data: bytes, state: Dict[str, Any], heal: bool):
-        """Скачанная и проверенная версия кладётся в неактивный раздел. Активный раздел не меняется."""
         path = globals().get("__file__")
         if not path:
             raise OSError("plugin path is unknown")
@@ -16789,11 +16675,6 @@ class RemoteControl:
         })
 
     def staged_ready(self, fresh: bool = False) -> Optional[Dict[str, Any]]:
-        """Описание версии, которая уже скачана в неактивный раздел и ждёт только смены разделов. Иначе None.
-        60.5.0: полная проверка раздела (две хеш-суммы и подпись манифеста по всему файлу) занимает заметное время,
-        а страница настроек спрашивает об этом несколько раз за каждую перерисовку - экран лагал. Итог проверки
-        запоминается, пока не изменились файл раздела и его описание. fresh=True (смена разделов) - всегда
-        полная проверка."""
         meta = _slot_meta_read()
         if meta.get("role") != SLOT_STAGED:
             return None
@@ -16812,7 +16693,6 @@ class RemoteControl:
         return meta
 
     def _ota_switch(self) -> str:
-        """Смена активного раздела. Вызывается только под _ota_lock и только по команде, но не при включении плагина."""
         meta = self.staged_ready(fresh=True)
         if meta is None:
             raise ValueError("no downloaded update")
@@ -16823,8 +16703,6 @@ class RemoteControl:
 
     def ota_install(self, state: Dict[str, Any], apply: bool = True, reinstall: bool = False,
                     before_apply=None) -> Tuple[str, Dict[str, Any]]:
-        """Скачать и проверить версию в неактивный раздел. apply=True - сразу сменить раздел и перезапустить плагин
-        (автообновление, самолечение, удаление данных); apply=False - остановиться на «почти готово»."""
         version = self.latest_version_of(state)
         force = self._force_needed() or reinstall
         if not self._ota_lock.acquire(blocking=False):
@@ -16871,14 +16749,12 @@ class RemoteControl:
     _ota_downloading = False
 
     def _ota_status_changed(self):
-        """60.5.0: шапка показывает «Загрузка и установка…», пока идёт скачивание."""
         try:
             self.plugin.reload_settings_ui()
         except Exception as exc:
             self.plugin.log(f"Prefixfy settings refresh failed: {exc}")
 
     def ota_reload(self) -> Tuple[str, Dict[str, Any]]:
-        """Кнопка «Перезагрузить»: без вопросов сменить активный раздел и перезапустить плагин."""
         if not self._ota_lock.acquire(blocking=False):
             return "ota_busy", {}
         try:
@@ -16892,7 +16768,6 @@ class RemoteControl:
         return "ota_installed", {"version": version}
 
     def _ota_apply(self):
-        """Перезапуск плагина и наблюдение: если новая версия не загрузилась, прошлая возвращается автоматически."""
         log = self.plugin.log
         self.plugin._restart_pending = True
         if not _host_set_plugin_enabled(False, log):
@@ -16917,7 +16792,6 @@ class RemoteControl:
             _host_restart_plugin(log)
 
     def ota_loaded(self):
-        """Вызывается новой сборкой после успешной загрузки: считает запуски и подтверждает рабочую версию."""
         self._slot_cleanup_arm()
         data = _ota_read()
         if data.get("state") != "pending" or not same_build(data.get("to"), __build__):
@@ -16938,7 +16812,6 @@ class RemoteControl:
         timer.start()
 
     def _slot_cleanup_arm(self, delay: float = OTA_SLOT_TTL, attempt: int = 0):
-        """42.0.0: через OTA_SLOT_TTL секунд после успешной загрузки неактивный раздел с прошлой версией удаляется."""
         if self._unloaded.is_set():
             return
         old = self._slot_timer
@@ -16987,7 +16860,6 @@ class RemoteControl:
         return (target + timedelta(days=1) - now).total_seconds()
 
     def ota_reschedule(self):
-        """После смены режима или времени: ближайший запуск должен быть в будущем, а не сразу."""
         _, mode, when = self._ota_cfg()
         now = datetime.now()
         self._ota_day = now.date() if mode == 1 and when and (now.hour, now.minute) >= when else None
@@ -16995,13 +16867,11 @@ class RemoteControl:
             self.start()
 
     def _kick_force(self):
-        """Файл признан изменённым: сразу запускаем принудительную установку, не дожидаясь очередного опроса."""
         if self._unloaded.is_set() or not self._force_needed():
             return
         threading.Thread(target=self.ota_force_step, args=(True,), name="PrefixfyOTAForce", daemon=True).start()
 
     def ota_force_step(self, fetched: bool = True) -> bool:
-        """Принудительное OTA для изменённой сборки: настройки автообновления и расписание не учитываются."""
         if not self._force_lock.acquire(blocking=False):
             return True
         try:
@@ -17079,7 +16949,6 @@ class RemoteControl:
             self.plugin.log(f"Prefixfy OTA step failed: {exc}")
 
     def _ota_backoff(self, result: Tuple[str, Dict[str, Any]]):
-        """Неудачная установка не повторяется каждую минуту: 5 минут, затем вдвое дольше, не больше 6 часов."""
         kind, info = result
         if kind in ("ota_installed", "ota_staged"):
             self._ota_fails = 0
@@ -17092,7 +16961,6 @@ class RemoteControl:
         self._ota_retry_at = time.monotonic() + delay
 
     def ota_kick(self):
-        """Автообновление только что включили: не ждать следующего опроса."""
         def work():
             try:
                 self._ota_fails = 0
@@ -17103,7 +16971,6 @@ class RemoteControl:
         threading.Thread(target=work, name="PrefixfyOTAKick", daemon=True).start()
 
     def ota_manual(self, refreshed: bool, apply: bool = False) -> Optional[Tuple[str, Dict[str, Any]]]:
-        """Кнопка «Скачать и установить». None, если ставить нечего. В режиме автообновления «по мере выхода» сюда попадает и «Проверить сейчас»."""
         state = self.ota_candidate()
         if state is None:
             return None
@@ -17164,7 +17031,6 @@ _ARTICLE_MAX_BLOCKS = 300
 
 
 def _article_items(value) -> list:
-    """Java List / Python list / tuple -> list, иначе []."""
     if value is None or isinstance(value, (str, bytes, int, float, bool)):
         return []
     if isinstance(value, (list, tuple)):
@@ -17183,7 +17049,6 @@ def article_block_kind(block) -> str:
 
 
 def article_blocks(params) -> list:
-    """Список верхнеуровневых блоков статьи из параметров отправки или []."""
     for field in _ARTICLE_FIELDS:
         value = getattr(params, field, None)
         if value is None:
@@ -17200,7 +17065,6 @@ def article_blocks(params) -> list:
 
 
 def article_text_blocks(blocks, depth: int = 0, seen=None) -> list:
-    """Находит все текстовые блоки, спускаясь в списки/раскрывающиеся блоки. Порядок - как в статье."""
     if seen is None:
         seen = set()
     found = []
@@ -17220,9 +17084,6 @@ def article_text_blocks(blocks, depth: int = 0, seen=None) -> list:
 
 
 def article_text_leaf(block):
-    """(holder, field, text, parent) для блока с ОДНИМ простым текстом, иначе None.
-    parent - объект, в чьём поле text лежит holder (None, если текст лежит прямо в блоке).
-    Блоки со смешанным форматированием (несколько кусков) пропускаем: их разметку не ломаем."""
     node, parent = block, None
     for _ in range(_ARTICLE_MAX_DEPTH):
         value = getattr(node, "text", None)
@@ -17238,7 +17099,6 @@ def article_text_leaf(block):
 
 
 def article_holder_supports_entities(holder) -> bool:
-    """40.1.0: у узла текста есть поле entities (как у TL_textWithEntities): в него можно положить Premium Emoji и Markdown."""
     try:
         return hasattr(holder, "entities")
     except Exception:
@@ -17251,7 +17111,6 @@ _ARTICLE_EMOJI_IMAGE_SIZE = 20
 
 
 def _iv_new(name: str):
-    """Новый экземпляр узла TL_iv$<name> (textPlain, textConcat, textImage...)."""
     full = _IV_PACKAGE + name
     try:
         from java import jclass
@@ -17261,7 +17120,6 @@ def _iv_new(name: str):
 
 
 def _article_emoji_kinds() -> list:
-    """Имена узлов TL_iv, которыми статья может нести Premium Emoji: сначала «эмодзи», затем textImage."""
     names: list = []
     try:
         from java import jclass
@@ -17278,7 +17136,6 @@ def _article_emoji_kinds() -> list:
 
 
 def article_emoji_kind() -> Optional[str]:
-    """Имя подходящего узла (есть поле document_id) или None. Результат запоминается."""
     state = _ARTICLE_EMOJI
     if state["state"] is not None:
         return state["state"] or None
@@ -17333,14 +17190,11 @@ _FRAME_NOISE_RE = re.compile("[\u200b-\u200d\u2060\ufeff\u00ad\ufe0e\ufe0f]")
 
 
 def frame_key(text) -> str:
-    """46.6.0: вид текста для сравнения префикса/суффикса. Без невидимых символов и служебных меток разметки,
-    в NFC, а пробелы и переводы строк схлопнуты в один пробел: редактор статей мог обрезать или поменять пробелы."""
     cleaned = _FRAME_NOISE_RE.sub("", _MD_SENTINEL_RE.sub("", as_text(text)))
     return " ".join(unicodedata.normalize("NFC", cleaned).split())
 
 
 def frame_has_head(key: str, head: str) -> bool:
-    """Блок начинается с префикса маски. Граница слова учитывается: префикс «A» не найдётся в слове «Apple»."""
     if not head or not key.startswith(head):
         return False
     if len(key) == len(head):
@@ -17349,7 +17203,6 @@ def frame_has_head(key: str, head: str) -> bool:
 
 
 def frame_has_tail(key: str, tail: str) -> bool:
-    """Блок заканчивается суффиксом маски (с той же границей слова)."""
     if not tail or not key.endswith(tail):
         return False
     if len(key) == len(tail):
@@ -17358,13 +17211,6 @@ def frame_has_tail(key: str, tail: str) -> bool:
 
 
 def article_frame_plan(texts, left: str, right: str) -> List[bool]:
-    """46.6.0: какие текстовые блоки статьи уже оформлены маской и трогать их не нужно (True = оставить как есть).
-    left/right — то, что маска ставит над [text] и под [text]. texts — тексты блоков по порядку (None — блок, который
-    не разобрать). Готовым считается блок, если:
-      1) он сам и есть префикс или суффикс (блок-обрамление над или под текстом);
-      2) внутри него стоит префикс в начале или суффикс в конце: хотя бы одна из сторон, остальное не дописывается;
-      3) прямо над ним блок-префикс или прямо под ним блок-суффикс.
-    Найденное считается целостным: ничего не дополняется, даже если маска задаёт обе стороны, а найдена одна."""
     count = len(texts)
     keep = [False] * count
     head, tail = frame_key(left), frame_key(right)
@@ -17409,8 +17255,6 @@ def _fallback_skippable(char: str) -> bool:
 
 
 def mask_side_units(side: str, table) -> List[Tuple[str, int]]:
-    """46.7.0: сторона скомпилированной маски как список кусков [(видимый текст, document_id)].
-    document_id == 0 — обычный текст, иначе запасной эмодзи Premium Emoji."""
     units: List[Tuple[str, int]] = []
     plain: List[str] = []
     emoji: List[str] = []
@@ -17445,11 +17289,6 @@ def mask_side_units(side: str, table) -> List[Tuple[str, int]]:
 
 
 def fallback_side_spans(side: str, table, text: str, from_end: bool = False) -> Optional[List[Tuple[int, int, int]]]:
-    """46.7.0: распознаёт сторону маски, которая лежит в тексте запасными эмодзи (Premium Emoji потерялись:
-    правка, повторная отправка, пересланный или вставленный текст). Возвращает [(начало, конец, document_id)]
-    по индексам строки text или None, если сторона не найдена целиком.
-    Сравнение терпимо к пробелам и переводам строк (их может не быть или быть больше), к селекторам вариантов
-    эмодзи (U+FE0E/FE0F) и невидимым символам. from_end=True — сторона должна стоять в конце текста."""
     units = mask_side_units(side, table)
     if not any(document for _, document in units):
         return None
@@ -17496,13 +17335,6 @@ def fallback_emoji_entities(text: str, spans) -> List[Tuple[str, int, int, str]]
 
 
 class DismissGuard:
-    """50.2.0: замечает, что диалог закрыт не его кнопкой, а «назад» или касанием за окном.
-
-    Кнопки диалога вызывают mark() до dismiss(); если окно закрылось, а mark() не звали, вызывается on_unanswered.
-    Срабатывает не больше одного раза. Слушатель закрытия ставится через builder до show(), поэтому событие приходит
-    при любом закрытии, а флаг отличает ответ пользователя от отмены.
-    """
-
     def __init__(self, on_unanswered=None):
         self.on_unanswered = on_unanswered
         self.answered = False
@@ -17523,8 +17355,6 @@ class DismissGuard:
             log(f"Prefixfy: dialog dismissal handler failed: {exc}")
 
     def attach(self, builder, log) -> bool:
-        """Ставит слушатель закрытия на builder. 52.0.0: вызывается ДО show() - AlertDialog.Builder передаёт
-        слушатель диалогу при create(), а SDK сам оборачивает Python-функцию в OnDismissListener."""
         try:
             builder.set_on_dismiss_listener(lambda _bld: run_on_ui_thread(lambda: self._dismissed(log)))
             return True
@@ -17534,7 +17364,6 @@ class DismissGuard:
 
 
 def _show_info_unbound(text: str, log):
-    """Плашка в главном потоке без привязки к жизненному циклу плагина (для сообщений после самовыключения)."""
     try:
         from java import dynamic_proxy
         from java.lang import Runnable as JavaRunnable
@@ -17554,8 +17383,6 @@ def _show_info_unbound(text: str, log):
 
 
 class BackupManager:
-    """55.0.0: периодическое резервирование конфигураций в выбранный чат."""
-
     def __init__(self, plugin):
         self.plugin = plugin
         self._serial = 0
@@ -17611,12 +17438,9 @@ class BackupManager:
         self._set(BACKUP_CONFIGS_KEY, "" if ids is None else json.dumps(list(ids)))
 
     def part_keys(self) -> Tuple[str, ...]:
-        """60.0.0: части резервной копии - части конфигурации (как при экспорте) и служебные части сохранения."""
         return tuple(ConfigTransfer.visible_components()) + BACKUP_STATE_PARTS
 
     def parts(self) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
-        """(части конфигураций, служебные части). Хранятся выключенные части, поэтому новые части, которые появятся
-        в следующих версиях, попадают в копию сами."""
         raw = as_text(self.plugin.get_setting(BACKUP_PARTS_OFF_KEY, "")).strip()
         off = {item for item in raw.split(",") if item}
         components = tuple(c for c in ConfigTransfer.visible_components() if c not in off)
@@ -17806,7 +17630,11 @@ class BackupManager:
         sweep_old_files(directory, EXPORT_TEMP_TTL)
         if self.mode() == BACKUP_MODE_FULL:
             path = self.build_full(selected, components, directory, password, states)
-            send_document(target["dialog"], path, caption="", account=target["account"])
+            try:
+                send_document(target["dialog"], path, caption="", account=target["account"])
+            except BaseException:
+                discard_file(path)
+                raise
             return "ok"
         sent = 0
         for config_id, name in selected:
@@ -17816,8 +17644,11 @@ class BackupManager:
                 path = transfer.build_config_file(components, directory, config_id=config_id, name=record_name,
                                                   password=password)
                 send_document(target["dialog"], path, caption="", account=target["account"])
+                path = None
                 sent += 1
             except Exception as exc:
+                if path:
+                    discard_file(path)
                 self.plugin.log(f"Prefixfy backup of {config_id} failed: {exc}")
         return "ok" if sent == len(selected) else ("partial" if sent else "failed")
 
@@ -17853,7 +17684,6 @@ class BackupManager:
 
     def build_full(self, selected, components, directory: str, password: Optional[str],
                    states: Optional[Tuple[str, ...]] = None) -> str:
-        """56.0.0: всё состояние плагина одним файлом .pfx_backup (PFXBAK01, по желанию под PFXLOCK1)."""
         transfer, configurations = self.plugin.transfer, self.plugin.configurations
         active = self._active_ids()
         temps: List[str] = []
@@ -17886,8 +17716,6 @@ class BackupManager:
 
 
 class BackupRestore:
-    """Открытие файлов .pfx_backup и .pfx_export и выборочное восстановление их частей."""
-
     LINKS_SHOWN = 10
 
     def __init__(self, plugin):
@@ -17928,14 +17756,12 @@ class BackupRestore:
                 self.plugin.log(f"Prefixfy {ext} file handler unregistration failed: {exc}")
 
     def setup_window(self) -> bool:
-        """57.0.0: на первом шаге мастера («Начало») открыто только восстановление .pfx_backup."""
         try:
             return self.plugin._setup_stage() == SETUP_START
         except Exception:
             return False
 
     def update_waiver(self) -> bool:
-        """57.0.1: на шаге «Начало» новая версия не мешает восстановлению: мастер сам обновит плагин в конце."""
         try:
             return self.setup_window() and self.plugin._setup_update_deferred()
         except Exception:
@@ -18137,17 +17963,12 @@ class BackupRestore:
             self._discard(configs)
 
     def _account_sets_on(self) -> bool:
-        """57.2.0: конфигурация аккаунта уходит в его набор, только если наборы по аккаунтам сейчас работают
-        (от двух аккаунтов и режим включён). Иначе — в общий набор: например, если на устройстве единственный аккаунт
-        и он же владелец конфигурации, она импортируется в общие и сразу доступна."""
         try:
             return bool(self.plugin._acct_on())
         except Exception:
             return False
 
     def _confirm_target(self, pending, fragment):
-        """Чат для автоматических копий из файла (не «Избранное») ставится только после явного согласия:
-        иначе подделанная копия могла бы незаметно отправлять ваши конфигурации в чужой чат."""
         account, dialog, title = pending
         activity = self.plugin._dialog_activity(fragment)
         if not activity:
@@ -18180,9 +18001,6 @@ class BackupRestore:
     _default_imports: List[Tuple[str, str]] = []
 
     def _drop_fresh_default(self):
-        """60.7.0: настройка завершена восстановлением, и в копии был свой общий «Конфигурация по умолчанию» -
-        созданный при установке пустой общий конфиг удаляется, а импортированный получает его имя без номера:
-        двух одинаковых конфигураций по умолчанию не остаётся."""
         configurations = self.plugin.configurations
         imports, self._default_imports = self._default_imports, []
         try:
@@ -18368,6 +18186,7 @@ class BackupRestore:
                 if any(key not in off for key in ConfigTransfer.visible_components()):
                     plugin.set_setting(BACKUP_PARTS_OFF_KEY, ",".join(off), reload_settings=False)
             target = value.get("target")
+            target_set = False
             if isinstance(target, dict):
                 owner = target.get("owner")
                 account = next((slot for slot, uid in plugin._accounts().items() if uid == owner), None) \
@@ -18375,10 +18194,12 @@ class BackupRestore:
                 dialog = target.get("dialog")
                 if account is not None and isinstance(dialog, int) and not isinstance(dialog, bool) and dialog:
                     if dialog == owner:
-                        backup.set_target(account, dialog, self._tr("backup_target_saved_messages"))
+                        target_set = backup.set_target(account, dialog, self._tr("backup_target_saved_messages"))
                     else:
                         title = " ".join(sanitize_text(as_text(target.get("title"))).split())[:64]
                         self._pending_target = (account, dialog, title)
+            if not target_set:
+                plugin.set_setting(BACKUP_TARGET_KEY, "", reload_settings=False)
             encrypted = value.get("encrypted")
             if encrypted is True and not backup.encrypted():
                 plugin.set_setting(BACKUP_ENCRYPT_KEY, True, reload_settings=False)
@@ -18392,9 +18213,6 @@ class BackupRestore:
 
 
 class DebugRecorder:
-    """Журнал отладки: строки self.log() с отметкой времени, в файл в закрытой папке плагина.
-    Запись переживает перезапуск плагина (OTA), размер ограничен DEBUG_MAX_BYTES."""
-
     def __init__(self, directory: str):
         self.directory = directory
         self.path = os.path.join(directory, DEBUG_LOG_NAME)
@@ -18470,7 +18288,6 @@ class DebugRecorder:
 
 
 class _EntityCarrier:
-    """Заменитель SendMessageParams для сборки сущностей подписи к прикреплённому медиа."""
     __slots__ = ("entities",)
 
     def __init__(self):
@@ -18585,8 +18402,6 @@ class PrefixfyPlugin(BasePlugin):
     _wipe_halt = False
 
     def _enter_wipe_halt(self):
-        """Между первым и вторым перезапуском плагин ничего не делает, кроме стирания, которое уже выполнено:
-        ни настроек, ни хуков, ни удалённого модуля, ни OTA. Единственное действие - второй перезапуск."""
         self._wipe_halt = True
         self._prefixfy_hooks = []
         self.settings = PrefixfySettings(self)
@@ -18595,8 +18410,6 @@ class PrefixfyPlugin(BasePlugin):
         threading.Thread(target=self._wipe_second_restart, name="PrefixfyWipeRestart", daemon=True).start()
 
     def _wipe_second_restart(self):
-        """Второй перезапуск после очистки. Метка остаётся: если перезапуск не удался и плагин включат вручную,
-        он загрузится чистым и покажет сообщение."""
         try:
             time.sleep(1.0)
             if _host_restart_plugin(self.log):
@@ -18610,7 +18423,6 @@ class PrefixfyPlugin(BasePlugin):
                      icon=self._icon("msg_retry", "msg_info"), on_click=lambda *_: None)]
 
     def _startup_gate(self) -> bool:
-        """Отложенное удаление данных и режим отказа. True — плагин спит и остальное не загружается."""
         self._dormant = False
         self._wipe_halt = False
         self._wiped_clean = False
@@ -18665,8 +18477,6 @@ class PrefixfyPlugin(BasePlugin):
         return result
 
     def _auto_reset_check(self):
-        """40.0.0: повреждённые данные или служебные файлы -> автоматический полный сброс.
-        57.2.0: и служебные значения, изменённые в обход плагина (подпись не сошлась)."""
         try:
             problems, key_bad = integrity_scan(self)
             if not key_bad and VAULT.usable:
@@ -18716,7 +18526,6 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy media encryption failed: {exc}")
 
     def _request_blacklist_wipe(self):
-        """Аккаунт устройства в ЧС: кладём метку и перезапускаем плагин, стирание выполнится в начале запуска."""
         if self._dormant or self._wipe_halt or self._wipe_running or blacklist_guard_exists():
             return
         self._wipe_running = True
@@ -18764,8 +18573,9 @@ class PrefixfyPlugin(BasePlugin):
             run_on_queue(self._seal_legacy_media, PLUGINS_QUEUE, 1500)
         except Exception as exc:
             self.log(f"Prefixfy media encryption scheduling failed: {exc}")
-        self._internal_sends: Dict[Tuple[Any, str], float] = {}
+        self._internal_sends: Dict[Tuple[Any, Any, str], List[float]] = {}
         self._internal_lock = threading.Lock()
+        self._cache_lock = threading.Lock()
         self._dialog_kinds: Dict[int, str] = {}
         self._chat_titles: Dict[Tuple[int, int], Tuple[float, str]] = {}
         self._skip_once = None
@@ -18851,10 +18661,18 @@ class PrefixfyPlugin(BasePlugin):
         self._skip_once = None
         self._bindings_cache = None
         self._schedule_cache = None
-        for cache_name in ("_dialog_kinds", "_chat_titles"):
-            cache = getattr(self, cache_name, None)
-            if cache is not None:
-                cache.clear()
+        cache_lock = getattr(self, "_cache_lock", None)
+        if cache_lock is not None:
+            with cache_lock:
+                for cache_name in ("_dialog_kinds", "_chat_titles"):
+                    cache = getattr(self, cache_name, None)
+                    if cache is not None:
+                        cache.clear()
+        else:
+            for cache_name in ("_dialog_kinds", "_chat_titles"):
+                cache = getattr(self, cache_name, None)
+                if cache is not None:
+                    cache.clear()
         self._remove_chat_menu_item()
         lock = getattr(self, "_internal_lock", None)
         if lock is not None:
@@ -18868,7 +18686,6 @@ class PrefixfyPlugin(BasePlugin):
         bulk_set_settings(self, changed)
 
     def _seal_vault(self):
-        """Один раз запечатывает всё, что осталось открытым текстом, и только после этого включает строгий режим."""
         if not VAULT.usable or VAULT.strict:
             return
         complete = self.configurations.seal_files()
@@ -18886,8 +18703,6 @@ class PrefixfyPlugin(BasePlugin):
 
     @staticmethod
     def _hookable_class(name: str):
-        """52.0.0: java.lang.Class по имени через hook_utils.java_class (загрузчик приложения, вложенные классы
-        через $). Раньше здесь перебирались find_class, .class_ и Class.forName по очереди."""
         if java_class is not None:
             try:
                 found = java_class(name)
@@ -18908,7 +18723,6 @@ class PrefixfyPlugin(BasePlugin):
             return None
 
     def _hook_all(self, hook_class, method_name: str, before=None, after=None):
-        """Ошибка в обработчике перехвата не уходит в метод клиента: она пишется в журнал, а метод работает дальше."""
         log = getattr(self, "log", None)
         before = _guard_hook(before, method_name, log) if before is not None else None
         after = _guard_hook(after, method_name, log) if after is not None else None
@@ -19019,8 +18833,6 @@ class PrefixfyPlugin(BasePlugin):
     _switch_at = 0.0
 
     def _smooth_switches(self, items: List[Any]) -> List[Any]:
-        """61.0.0: перерисовка страницы сразу после нажатия на переключатель обрывала его анимацию - он
-        переключался рывками. Нажатие запоминается, и перерисовка ждёт, пока анимация переключателя закончится."""
         for item in items or []:
             try:
                 if type(item).__name__ != "Switch":
@@ -19078,7 +18890,6 @@ class PrefixfyPlugin(BasePlugin):
 
     @staticmethod
     def _java_member(obj, name: str):
-        """Открытое поле Java-объекта, а если оно закрытое - то же поле через отражение."""
         try:
             value = getattr(obj, name)
             if value is not None:
@@ -19096,9 +18907,6 @@ class PrefixfyPlugin(BasePlugin):
         return None
 
     def _refresh_visible_page(self):
-        """60.0.0: перерисовать открытую страницу настроек плагина, в том числе подстраницу. Перезагрузка из SDK
-        обновляет не все страницы, и подписи у пунктов оставались старыми до повторного открытия. Список
-        собирается заново - строки сразу показывают новые значения. Только на экранах настроек плагинов."""
         try:
             fragment = get_last_fragment()
             if fragment is None:
@@ -19121,7 +18929,6 @@ class PrefixfyPlugin(BasePlugin):
     _open_pages: "OrderedDict[int, Tuple[Any, str]]" = None
 
     def _mark_open_page(self, alias: str):
-        """Запомнить экран страницы, которая остаётся доступной при обязательном обновлении («О плагине», «Отладка»)."""
         try:
             top = get_last_fragment()
             if top is None:
@@ -19144,9 +18951,6 @@ class PrefixfyPlugin(BasePlugin):
         return True
 
     def _update_found_check(self):
-        """61.0.0: найдено новое обязательное обновление - подстраницы, которые из-за него станут недоступны,
-        закрываются до главной страницы, где видны статус и кнопка «Скачать и установить». «О плагине» и «Отладка»
-        остаются (они доступны и при обновлении). Срабатывает один раз на каждую новую найденную версию."""
         remote = getattr(self, "remote", None)
         if remote is None:
             return
@@ -19163,8 +18967,6 @@ class PrefixfyPlugin(BasePlugin):
         run_on_ui_thread(lambda: self._close_to_main(PAGES_CLOSE_MAX))
 
     def _close_to_main(self, budget: int):
-        """Закрывать верхние страницы настроек плагина, пока сверху не окажется главная страница Prefixfy
-        (экран, на котором висит кнопка обновлений). Главная должна быть ещё открыта (в стеке) - иначе ничего."""
         if budget <= 0:
             return
         main = None
@@ -19194,12 +18996,6 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy close to main page failed: {exc}")
 
     def _close_plugin_pages(self, keep_main: bool, wait: bool = False):
-        """60.5.0: закрыть открытые страницы настроек Prefixfy. keep_main=True - со страницы отладки вернуться на
-        главную страницу настроек (после «Скрыть отладку»); False - закрыть и главную, к списку плагинов (после
-        удаления данных). Стек экранов клиента плагину недоступен (журнал беты 6: виден только верхний экран),
-        поэтому экраны закрываются по одному сверху: верхний - если это экран настроек плагина, затем, когда
-        он закроется, следующий того же класса. Список плагинов - другой класс, на нём закрытие останавливается.
-        wait=True - дождаться (до 3 секунд), пока экраны закроются."""
         done = threading.Event()
         state = {"kind": None, "closed": 0, "seen": set()}
         limit = 1 if keep_main else PAGES_CLOSE_MAX
@@ -19261,8 +19057,6 @@ class PrefixfyPlugin(BasePlugin):
             if caller in ("show_text_dialog", "show_checklist", "show_password_dialog"):
                 caller = f"{caller}<-{sys._getframe(2).f_code.co_name}"
             trace_action("dialog", by=caller)
-        """52.0.0: всё, что AlertDialogBuilder применяет при создании (красные кнопки, слушатель закрытия), ставится
-        до show(); то, что SDK меняет только у готового диалога (cancelable), - после."""
         try:
             for kind in red:
                 builder.make_button_red(self._BUTTON_CODES[kind])
@@ -19334,8 +19128,6 @@ class PrefixfyPlugin(BasePlugin):
 
     def show_password_dialog(self, title, message, on_password, *, confirm: bool, positive=None, fragment=None,
                              on_cancel=None, allow_empty: bool = False) -> bool:
-        """53.0.0: ввод пароля (скрытый текст). confirm=True - второе поле «Повторите пароль».
-        61.0.0: allow_empty=True - пустое поле допустимо и значит «без пароля» (on_password получает "")."""
         activity = self._dialog_activity(fragment)
         if not activity:
             return False
@@ -19488,8 +19280,6 @@ class PrefixfyPlugin(BasePlugin):
                         "_skip_message_menu_id")
 
     def _update_blocked(self, context=None) -> bool:
-        """Пункты контекстного меню закрыты так же, как импорт: требуется обновление, аккаунт в ЧС, изменённая сборка
-        или не пройден мастер настройки. При ошибке проверки мастера - закрыто."""
         fragment = context.get("fragment") if isinstance(context, dict) else None
         remote = getattr(self, "remote", None)
         if remote is not None and not remote.allows():
@@ -19506,8 +19296,6 @@ class PrefixfyPlugin(BasePlugin):
         return False
 
     def _chat_menu_allowed(self) -> bool:
-        """Пункты меню чата показываются, только когда ими можно пользоваться: обновление не требуется, аккаунт не в ЧС,
-        сборка официальная и мастер настройки пройден. Иначе пункты скрыты (а не заблокированы)."""
         if self._setup_busy:
             return False
         remote = getattr(self, "remote", None)
@@ -19530,8 +19318,6 @@ class PrefixfyPlugin(BasePlugin):
     _menu_lock = threading.RLock()
 
     def refresh_chat_menu_item(self):
-        """Пункты меню чата пересоздаются под замком: обновление идёт и из UI-потока, и из фоновых проверок,
-        а два одновременных вызова добавили бы пункты дважды."""
         with self._menu_lock:
             self._refresh_chat_menu_locked()
 
@@ -19573,9 +19359,9 @@ class PrefixfyPlugin(BasePlugin):
         if dialog_id is None or account is None:
             return
         armed = self._capture_armed
-        enable = not (armed is not None and armed[0] == dialog_id and time.monotonic() <= armed[2])
+        enable = not (armed is not None and armed[0] == dialog_id and armed[1] == int(account) and time.monotonic() <= armed[2])
         self._capture_armed = (dialog_id, int(account), time.monotonic() + self.CAPTURE_TTL) if enable else None
-        BulletinHelper.show_info(self._tr("capture_custom_emoji_enabled" if enable else "capture_custom_emoji_disabled"), fragment)
+        self._toast("capture_custom_emoji_enabled" if enable else "capture_custom_emoji_disabled", fragment)
 
     def _chat_bindings(self) -> Dict[str, str]:
         raw = as_text(self.get_setting(CHAT_CONFIGS_KEY, "{}"))
@@ -19627,7 +19413,6 @@ class PrefixfyPlugin(BasePlugin):
         return {"source": as_text(active.get("name")), "chats": chats, "rules": as_text(self.get_setting(SCHEDULE_KEY, ""))}
 
     def reset_schedule_section(self):
-        """Сброс привязок чатов и расписания; привязки, заданные для отдельных аккаунтов, остаются."""
         kept = {chat: cid for chat, cid in self._chat_bindings().items() if ":" in chat}
         self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(kept))
         self.set_setting(SCHEDULE_KEY, "")
@@ -19701,7 +19486,6 @@ class PrefixfyPlugin(BasePlugin):
         return text
 
     def _base_runtime(self, account) -> Optional["Runtime"]:
-        """Базовый рантайм для аккаунта: свой набор, иначе общий. Без режима — как в 32.x."""
         live = self.runtime_manager.runtime
         configs = getattr(self, "configurations", None)
         if configs is None or live is None:
@@ -19726,7 +19510,6 @@ class PrefixfyPlugin(BasePlugin):
 
     @staticmethod
     def _section_body(items: List[Any]) -> List[Any]:
-        """Содержимое раздела без его собственного заголовка: для объединения нескольких разделов под одним."""
         return items[1:] if items and isinstance(items[0], Header) else items
 
 
@@ -19821,7 +19604,6 @@ class PrefixfyPlugin(BasePlugin):
         self._show_builder(builder)
 
     def _chat_account_uid(self, account) -> Optional[int]:
-        """uid аккаунта, чьи пресеты управляют чатами, — только при включённом режиме «Настройки по аккаунтам»."""
         if account is None or not self._acct_on():
             return None
         try:
@@ -19834,7 +19616,6 @@ class PrefixfyPlugin(BasePlugin):
         return str(dialog_id) if uid is None else f"{uid}:{dialog_id}"
 
     def _binding_allowed(self, uid: Optional[int], config_id) -> bool:
-        """Можно ли чату этого аккаунта указывать на такую конфигурацию. Аккаунт со своими пресетами берёт только их."""
         configs = getattr(self, "configurations", None)
         if configs is None or not isinstance(config_id, str):
             return False
@@ -19867,7 +19648,6 @@ class PrefixfyPlugin(BasePlugin):
         return configs.accounts.runtime_for_preset(owner, config_id) or runtime
 
     def _schedule_chat_info(self, account, dialog_id):
-        """Для условий расписания: (вид чата, id чата, id аккаунта). Неизвестное остаётся None."""
         kind = chat_id = uid = None
         try:
             if _is_int(dialog_id):
@@ -19953,14 +19733,17 @@ class PrefixfyPlugin(BasePlugin):
         dialog_id = self._menu_dialog_id(context)
         if dialog_id is None:
             return
+        account = self._current_account_slot()
         fragment = context.get("fragment") if isinstance(context, dict) else None
         with self._skip_lock:
             pending = self._skip_once
-            disarm = pending is not None and pending[0] == dialog_id and pending[1] > time.monotonic()
+            disarm = (pending is not None and pending[0] == dialog_id
+                      and (pending[1] is None or account is None or pending[1] == account)
+                      and pending[2] > time.monotonic())
             if disarm:
                 self._skip_once = None
             else:
-                armed = (dialog_id, time.monotonic() + SKIP_ONCE_TTL)
+                armed = (dialog_id, account, time.monotonic() + SKIP_ONCE_TTL)
                 self._skip_once = armed
         if disarm:
             self._toast("skip_once_off", fragment)
@@ -19989,15 +19772,16 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy skip expiry scheduling failed: {exc}")
 
-    def _consume_skip_once(self, dialog_id) -> bool:
+    def _consume_skip_once(self, dialog_id, account=None) -> bool:
+        acct = None if account is None else int(account)
         with self._skip_lock:
             pending = self._skip_once
             if pending is None:
                 return False
-            if pending[1] <= time.monotonic():
+            if pending[2] <= time.monotonic():
                 self._skip_once = None
                 return False
-            if pending[0] != dialog_id:
+            if pending[0] != dialog_id or (pending[1] is not None and acct is not None and pending[1] != acct):
                 return False
             self._skip_once = None
             return True
@@ -20032,7 +19816,7 @@ class PrefixfyPlugin(BasePlugin):
                     message = "exceptions_chat_now_on" if allowed else "exceptions_chat_now_off"
         except Exception as exc:
             self.log(f"Prefixfy chat toggle state check failed: {exc}")
-        BulletinHelper.show_info(self._tr(message), fragment)
+        self._toast(message, fragment)
 
     MARKDOWN_PICK_KEY = "Prefixfy_markdown_style_pick"
     STYLE_PICK_KEY = "Prefixfy_text_style_pick"
@@ -20069,10 +19853,13 @@ class PrefixfyPlugin(BasePlugin):
             return
         before = self.localization.language()
         self.set_setting("language", index)
+        self.localization.refresh()
         configurations = getattr(self, "configurations", None)
         if configurations is not None:
+            configurations.generation += 1
+            configurations.accounts.invalidate()
             configurations.schedule_autosave()
-        self.localization.refresh()
+        self.runtime_manager.on_setting_changed()
         if self.localization.language() != before:
             self._schedule_menu_refresh(self.LANGUAGE_RELOAD_DELAY_MS + 250)
         self.reload_settings_ui(delay_ms=self.LANGUAGE_RELOAD_DELAY_MS)
@@ -20111,7 +19898,6 @@ class PrefixfyPlugin(BasePlugin):
         self.settings.set("attached_media_enabled", enabled, reload_settings=True)
 
     def _delete_imported_media(self, view=None):
-        """46.2.0: удаление импортированного медиа только после подтверждения."""
         activity = self._dialog_activity()
         if not activity:
             return
@@ -20193,7 +19979,7 @@ class PrefixfyPlugin(BasePlugin):
         )
 
     def _masks_list_subtext(self) -> str:
-        count = len(RuntimeSettings(self.settings.raw()).masks_list)
+        count = len(self.settings.snapshot().masks_list)
         return self._tr("masks_list_count", n=count) if count else self._tr("masks_list_empty")
 
     def _on_rotation_mode_change(self, index):
@@ -20330,7 +20116,7 @@ class PrefixfyPlugin(BasePlugin):
         markdown = self.settings.markdown_enabled()
         sample = self._tr("mask_preview_sample")
         if self.settings.get("text_style_enabled"):
-            preview_settings = RuntimeSettings(self.settings.raw())
+            preview_settings = self.settings.snapshot()
             sample = apply_text_style(
                 sample, clamp_int(self.settings.get("text_style"), 0, 0, TEXT_STYLE_COUNT - 1),
                 preview_settings.text_style_translit, preview_settings.style_only,
@@ -20623,8 +20409,6 @@ class PrefixfyPlugin(BasePlugin):
         self.reload_settings_ui()
 
     def _build_label_tap(self, *_):
-        """60.2.0: отладка открывается семью нажатиями на «Номер сборки» в «О плагине», между нажатиями не больше
-        DEBUG_TAP_GAP секунды. Работает и когда требуется обновление."""
         if not self._debug_allowed():
             self._debug_taps = 0
             return
@@ -20795,8 +20579,6 @@ class PrefixfyPlugin(BasePlugin):
         self.show_checklist(self._tr("backup_parts"), rows, save, message=self._tr("backup_parts_hint"))
 
     def _backup_manual_click(self, *_):
-        """59.2.0: копия по кнопке даже при выключенном автокопировании. 60.0.0: как при экспорте - сначала какие
-        конфигурации (если их несколько), затем какие части, затем куда отправить или сохранить."""
         if not self._backup_allowed():
             self._toast("backup_err_blocked")
             return
@@ -20843,7 +20625,6 @@ class PrefixfyPlugin(BasePlugin):
                             positive=self._tr("action_next"))
 
     def _backup_manual_password(self, selected, components, states):
-        """61.0.0: пароль для этой копии. Пусто - копия без пароля."""
         def chosen(password):
             self._later(lambda: self._backup_manual_destination(selected, components, states, password))
 
@@ -20887,8 +20668,6 @@ class PrefixfyPlugin(BasePlugin):
         self._show_builder(builder)
 
     def _backup_manual_run(self, target, selected=None, components=None, states=None, password=None):
-        """target: (аккаунт, чат) для отправки или None - сохранить в память устройства. Без выбора - всё.
-        61.0.0: password - пароль, заданный для этой копии (пусто/None - без пароля)."""
         backup = self.backup
         password = password or None
         if not backup._busy.acquire(blocking=False):
@@ -21092,12 +20871,16 @@ class PrefixfyPlugin(BasePlugin):
         recorder = self.__dict__.get("_debug")
 
         def work():
+            path = None
             try:
                 account, user_id = target if target is not None else self.transfer._saved_messages_target()
                 path = recorder.export_copy(temp_dir("exports"))
                 send_document(user_id, path, caption="", account=account)
+                path = None
                 self._toast("debug_exported")
             except Exception as exc:
+                if path:
+                    discard_file(path)
                 self.log(f"Prefixfy debug export failed: {exc}")
                 self._toast("debug_failed")
 
@@ -21284,12 +21067,9 @@ class PrefixfyPlugin(BasePlugin):
         return items
 
     def _next_language_ui_revision(self) -> int:
-        """48.0.0: ключи виджетов языка не повторяются между запусками. Раньше счётчик после перезапуска (а сброс данных
-        перезапускает плагин) шёл с единицы и брал уже занятые ключи, где оставалось прежнее «выключено»."""
         return max(int(time.time()), getattr(self, "_language_ui_revision", 0) + 1)
 
     def _write_language_widgets(self, auto_key: str, auto_value: bool, select_key: str, position: int) -> bool:
-        """Пишет состояние виджетов языка и сразу проверяет, что оно прочиталось. False — не совпало."""
         verified = True
         for key, value in ((auto_key, auto_value), (select_key, position)):
             try:
@@ -21303,7 +21083,6 @@ class PrefixfyPlugin(BasePlugin):
         return verified
 
     def _language_ui_invalidate(self):
-        """47.1.0: следующая отрисовка раздела языка берёт новые ключи виджетов (сброс, смена этапа мастера, флаги)."""
         self._language_ui_index = None
 
     def _on_features_changed(self):
@@ -21342,9 +21121,6 @@ class PrefixfyPlugin(BasePlugin):
 
 
     def _pill_items(self) -> List[Any]:
-        """60.6.0: кнопка обновлений, закреплённая внизу экрана поверх списка. Надпись и действие по состоянию:
-        «Проверить обновления» → (найдено) «Скачать и установить» → (скачано) «Перезапустить». Пока идёт проверка
-        или скачивание, кнопка скрыта. Нажатия - без диалогов подтверждения. В списке - только пустое место под ней."""
         remote = getattr(self, "remote", None)
         if remote is None:
             return []
@@ -21379,8 +21155,6 @@ class PrefixfyPlugin(BasePlugin):
     _restart_pending = False
 
     def _update_changelog_items(self) -> List[Any]:
-        """61.0.0: доступно обновление - его список изменений на главной странице, в плашке с заголовком внутри
-        (как «Что нового» в «О плагине»). Пока обновление скачано и ждёт перезапуска - тоже."""
         remote = getattr(self, "remote", None)
         if remote is None:
             return []
@@ -21402,7 +21176,6 @@ class PrefixfyPlugin(BasePlugin):
         self._run_check()
 
     def _pill_install(self, *_):
-        """«Скачать и установить»: сначала заново проверить обновления, потом скачать (_run_check с install)."""
         trace_action("tap", item="pill_install")
         self._show_ota_download_dialog()
 
@@ -21418,7 +21191,6 @@ class PrefixfyPlugin(BasePlugin):
 
 
     def _bypass_note(self) -> str:
-        """Пояснение про блокировку: только если плагин остановлен из-за аккаунта в чёрном списке."""
         remote = getattr(self, "remote", None)
         try:
             if remote is not None and remote.enabled and remote.blacklisted():
@@ -21428,7 +21200,6 @@ class PrefixfyPlugin(BasePlugin):
         return ""
 
     def _show_wipe_dialog(self, *_):
-        """Диалог 1: пояснение и чекбокс «Отказаться от использования» (по умолчанию снят). Кнопка «Далее» красная и WIPE_COOLDOWN_SEC секунд неактивна."""
         tr = self._tr
 
         def next_step(selected, opt_out):
@@ -21443,9 +21214,6 @@ class PrefixfyPlugin(BasePlugin):
         )
 
     def _show_wipe_confirm(self, opt_out: bool):
-        """Диалог 2: подтверждение. Кнопка «Очистить» красная и WIPE_COOLDOWN_SEC секунд неактивна; кулдаун проверяется и в обработчике.
-        60.3.0: при сбросе без отказа от использования - чекбокс «Создать резервную копию в «Избранное»» (по умолчанию
-        отмечен), если резервные копии сейчас доступны."""
         activity = self._dialog_activity()
         if not activity:
             return
@@ -21512,8 +21280,17 @@ class PrefixfyPlugin(BasePlugin):
                 left = WIPE_COOLDOWN_SEC - (time.monotonic() - shown_at)
                 if self.stop_event is not None and self.stop_event.is_set():
                     return
+                try:
+                    dialog = builder.get_dialog()
+                    if dialog is None or not dialog.isShowing():
+                        return
+                except Exception:
+                    pass
                 if button is None:
-                    button = builder.get_button(AlertDialogBuilder.BUTTON_POSITIVE)
+                    try:
+                        button = builder.get_button(AlertDialogBuilder.BUTTON_POSITIVE)
+                    except Exception:
+                        button = None
                 if button is not None:
                     text = label if left <= 0 else f"{label} ({int(math.ceil(left))})"
                     run_on_ui_thread(lambda b=button, t=text, e=left <= 0: self._style_button(b, t, e))
@@ -21525,8 +21302,6 @@ class PrefixfyPlugin(BasePlugin):
 
     @staticmethod
     def _wipe_is_blacklisted(remote) -> bool:
-        """57.2.0: сброс в ЧС сразу делается как сброс ЧС (метка и подписанный список остаются). Иначе обычный сброс
-        стирал метку, плагин заново узнавал о ЧС и запускал второй, автоматический сброс."""
         try:
             if blacklist_guard_exists():
                 return True
@@ -21535,7 +21310,6 @@ class PrefixfyPlugin(BasePlugin):
             return False
 
     def _wipe_backup_available(self) -> bool:
-        """Резервную копию перед сбросом можно сделать так же, как по кнопке «Создать резервную копию»."""
         try:
             return bool(FEATURES.enabled("backup") and FEATURES.enabled("backup_full") and self._backup_allowed()
                         and self.backup.candidates())
@@ -21544,8 +21318,6 @@ class PrefixfyPlugin(BasePlugin):
             return False
 
     def _wipe_backup_to_saved(self, password=None) -> bool:
-        """60.3.0: полная копия (все конфигурации, все части) в «Избранное» текущего аккаунта перед сбросом.
-        Файл лежит вне папок, которые стирает сброс, чтобы Telegram успел его отправить. False - копия не создана."""
         backup = self.backup
         password = password or None
         if not backup._busy.acquire(timeout=60):
@@ -21682,7 +21454,8 @@ class PrefixfyPlugin(BasePlugin):
         self._show_builder(builder)
 
     def _resume_now(self):
-        """Выход из сна без перезапуска: метка стирается, плагин загружается заново, как при первой установке."""
+        if not self._dormant:
+            return
         clear_dormant_marker()
         self._dormant = False
         try:
@@ -21740,13 +21513,10 @@ class PrefixfyPlugin(BasePlugin):
         return value.replace(".", ",") if self.localization.language() in ("ru", "fr") else value
 
     def _changelog_block(self, changelog) -> str:
-        """Блок «Что нового» с пунктами на языке плагина, либо с пометкой, что разработчик ничего не указал."""
         lines = changelog_for_language(changelog, self.localization.language())
         return self._tr("ota_dl_changelog") + ":\n" + self._changelog_with_footer(lines)
 
     def _changelog_with_footer(self, lines) -> str:
-        """60.4.0: после пунктов списка изменений - одна пустая строка и общий абзац «Среди прочего…».
-        Без пунктов остаётся только этот абзац."""
         footer = self._tr("changelog_footer")
         lines = [as_text(line) for line in (lines or ()) if as_text(line).strip()]
         return "\n".join(lines) + "\n\n" + footer if lines else footer
@@ -21774,8 +21544,6 @@ class PrefixfyPlugin(BasePlugin):
         return "\n".join(lines) + "\n\n" + tr("ota_dl_warning")
 
     def _show_ota_download_dialog(self, *_):
-        """60.6.0: окно со сведениями об обновлении перед «Скачать и установить» на кнопке обновлений. После
-        подтверждения - заново проверка обновлений и скачивание."""
         if self._staged_block():
             return
         remote = getattr(self, "remote", None)
@@ -21821,7 +21589,6 @@ class PrefixfyPlugin(BasePlugin):
     _update_failed_until = 0.0
 
     def _note_update_failed(self):
-        """61.0.0: обновление не удалось - в шапке на UPDATE_FAILED_SHOW_SEC секунды красный статус."""
         self._update_failed_until = time.monotonic() + UPDATE_FAILED_SHOW_SEC
         self.reload_settings_ui()
         ref = weakref.ref(self)
@@ -21841,8 +21608,6 @@ class PrefixfyPlugin(BasePlugin):
         return format_release_date(raw, language)
 
     def _staged_block(self) -> bool:
-        """60.4.0: обновление уже скачано - проверка и скачивание закрыты до «Перезапустить». Вместо них
-        напоминание и обновление страницы, чтобы была видна кнопка «Перезапустить». True - действие отменено."""
         remote = getattr(self, "remote", None)
         try:
             staged = remote.staged_ready() if remote is not None else None
@@ -21861,7 +21626,6 @@ class PrefixfyPlugin(BasePlugin):
     _reload_running = False
 
     def _ota_reload_now(self, *_):
-        """«Перезагрузить»: без диалога сменить активный раздел и перезапустить плагин."""
         remote = getattr(self, "remote", None)
         if remote is None or self._reload_running:
             return
@@ -21890,8 +21654,6 @@ class PrefixfyPlugin(BasePlugin):
 
 
     def _channel_items(self, compact: bool = False) -> List[Any]:
-        """59.0.0: канал обновлений виден только с флагом beta_channel; кнопка возврата - когда выбран стабильный
-        канал, а стоит бета, которую стабильная сборка ещё не обогнала."""
         remote = getattr(self, "remote", None)
         if remote is None:
             return []
@@ -21918,7 +21680,6 @@ class PrefixfyPlugin(BasePlugin):
         return items
 
     def _on_channel_change_main(self, enabled):
-        """Тот же переключатель на главной странице (при доступном обновлении): закрывать там нечего."""
         self._on_channel_change(enabled, close_page=False)
 
     def _on_channel_change(self, enabled, close_page: bool = True):
@@ -21941,9 +21702,6 @@ class PrefixfyPlugin(BasePlugin):
         self.reload_settings_ui(250)
 
     def _close_page_when_beta(self, remote, page):
-        """60.5.0: бета-обновления включили, и бета доступна - страница «Основные» закрывается, как страница отладки
-        после «Скрыть отладку»: на главной сразу видно обновление. Ждёт проверку до CHANNEL_BETA_WAIT_SEC;
-        закрывается только та же страница, на которой переключали, и только если она всё ещё сверху."""
         deadline = time.monotonic() + CHANNEL_BETA_WAIT_SEC
         while time.monotonic() < deadline:
             try:
@@ -22022,8 +21780,6 @@ class PrefixfyPlugin(BasePlugin):
         threading.Thread(target=work, name="PrefixfyChannelReturn", daemon=True).start()
 
     def _channel_backup(self) -> Optional[str]:
-        """Перед возвратом с беты на стабильную версию: полное сохранение (.pfx_backup) в папку плагина и в «Избранное»
-        текущего аккаунта. Ошибка не мешает возврату."""
         path = None
         try:
             directory = os.path.join(get_plugins_dir(), CHANNEL_BACKUP_DIR)
@@ -22161,11 +21917,6 @@ class PrefixfyPlugin(BasePlugin):
         return not isinstance(raw, bool) and isinstance(raw, int) and SETUP_START <= raw <= SETUP_DONE
 
     def _setup_init(self):
-        """Первичное состояние мастера.
-
-        «Старой установкой» (мастера ещё не было, сразу «завершено») считается только та, у которой нет метки
-        SETUP_SEEN_KEY: версия схемы переписывается при каждой загрузке и сама по себе ничего не доказывает.
-        Если этап потерян (сброс настроек хоста, порча), а метка есть, это не старая установка: мастер начинается заново."""
         try:
             raw = self.get_setting(SETUP_STAGE_KEY, None)
             seen = self.get_setting(SETUP_SEEN_KEY, None) is not None
@@ -22183,8 +21934,6 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy setup state init failed: {exc}")
 
     def _setup_stage(self) -> int:
-        """Этап мастера. Отсутствующее или битое значение (системный сброс настроек хоста стирает ключи) — это этап 1,
-        а не «завершено»: иначе кнопка сброса в шапке настроек позволяет обойти мастер и проверку аккаунта."""
         try:
             raw = self.get_setting(SETUP_STAGE_KEY, None)
         except Exception as exc:
@@ -22201,7 +21950,6 @@ class PrefixfyPlugin(BasePlugin):
         return raw
 
     def _setup_set_stage(self, stage: int, reload_settings: bool = True):
-        """Этапы 1..SETUP_STAGE_COUNT. «Завершено» пишет только _setup_complete после проверки аккаунта."""
         stage = clamp_int(stage, SETUP_START, SETUP_START, SETUP_STAGE_COUNT)
         self.set_setting(SETUP_STAGE_KEY, stage, reload_settings=reload_settings)
 
@@ -22250,12 +21998,6 @@ class PrefixfyPlugin(BasePlugin):
 
 
     def _updated_arm(self):
-        """50.4.0: включает плашку «Обновление завершено», если эту сборку поставил модуль OTA со старой версии.
-        Признак: файл состояния OTA, который пишет установщик (старая версия) при смене разделов: state=pending,
-        to равен нашей сборке, prev старше её, это не самолечение (heal). Повторные загрузки той же сборки плашку не включают.
-        59.1.0: плашки нет после установки через Core и пока мастер настройки не пройден.
-        Откат или переустановка (возврат с беты, самолечение) запоминают текущую сборку, чтобы повторный переход
-        на ту же бету снова показал плашку."""
         try:
             data = _ota_read()
             build = parse_version(__build__)
@@ -22297,7 +22039,6 @@ class PrefixfyPlugin(BasePlugin):
 
 
     def _welcome_items(self) -> List[Any]:
-        """Кнопка-благодарность в самом верху настроек: WELCOME_SECONDS (4 часа) после успешного завершения мастера или до нажатия «Понятно»."""
         try:
             until = float(self.get_setting(WELCOME_UNTIL_KEY, 0) or 0)
         except Exception:
@@ -22335,7 +22076,6 @@ class PrefixfyPlugin(BasePlugin):
         self._show_builder(builder)
 
     def _updated_items(self) -> List[Any]:
-        """Плашка «Обновление завершено» вверху настроек: те же правила, что у плашки-благодарности."""
         try:
             until = float(self.get_setting(UPDATED_UNTIL_KEY, 0) or 0)
         except Exception:
@@ -22369,7 +22109,6 @@ class PrefixfyPlugin(BasePlugin):
         return "\n".join(lines) + ("\n\n" if lines else "") + self._changelog_block(self._updated_notes())
 
     def _updated_notes(self) -> Dict[str, Tuple[str, ...]]:
-        """Список изменений установленной сборки: сохранённый при обновлении, иначе из манифеста."""
         notes: Dict[str, Tuple[str, ...]] = {}
         try:
             raw = self.get_setting(UPDATED_NOTES_KEY, "")
@@ -22432,7 +22171,6 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy setup stage change failed: {exc}")
 
     def _setup_update_deferred(self) -> bool:
-        """Мастер не прерывается: единственная причина блокировки - вышла новая версия."""
         remote = getattr(self, "remote", None)
         try:
             return bool(remote is not None and remote.enabled and not remote.blacklisted()
@@ -22442,7 +22180,6 @@ class PrefixfyPlugin(BasePlugin):
             return False
 
     def _setup_pending_update(self) -> Optional[str]:
-        """Версия, которую «Завершить настройку» поставит после проверки, или None."""
         if not self._setup_update_deferred():
             return None
         try:
@@ -22452,9 +22189,6 @@ class PrefixfyPlugin(BasePlugin):
         return RemoteControl.latest_version_of(state) if state else None
 
     def _setup_finish(self, *_, restored: bool = False):
-        """restored=True - настройка завершается восстановлением резервной копии: это не новый пользователь,
-        плашки «Спасибо за установку» нет (60.4.0). Флаг проверки ставится под замком: два быстрых нажатия
-        или нажатие одновременно с восстановлением не запустят две проверки."""
         with self._setup_finish_lock:
             if self._setup_busy or (self._setup_restoring and not restored):
                 return
@@ -22536,7 +22270,6 @@ class PrefixfyPlugin(BasePlugin):
     _header_override = None
 
     def _setup_header(self, status: str, tone: str = "accent") -> List[Any]:
-        """61.0.0: в мастере настройки тоже есть шапка; шаг мастера или проверка аккаунта - её статус."""
         self._header_override = (status, tone)
         try:
             return self._header_items()
@@ -22594,8 +22327,6 @@ class PrefixfyPlugin(BasePlugin):
         return items
 
     def _guard_setup_items(self, items: List[Any]) -> List[Any]:
-        """60.5.0: каждое нажатие в мастере, уже стоящее в очереди к моменту начала финальной проверки, молча
-        игнорируется - не только у кнопок мастера и переключателей обновлений."""
         for item in items:
             for name in ("on_click", "on_long_click"):
                 try:
@@ -22607,7 +22338,6 @@ class PrefixfyPlugin(BasePlugin):
         return items
 
     def _unless_setup_busy(self, handler):
-        """60.4.0: во время финальной проверки начальной настройки нажатие молча игнорируется."""
         def guarded(*args, **kwargs):
             if setup_busy(self) or self._setup_restoring:
                 return None
@@ -22616,8 +22346,6 @@ class PrefixfyPlugin(BasePlugin):
         return guarded
 
     def _setup_busy_revert(self, key: str) -> bool:
-        """60.4.0: переключатель или поле во время финальной проверки: значение возвращается к сохранённому,
-        как будто нажатия не было. True - изменение отброшено."""
         if not self._setup_busy:
             return False
         try:
@@ -22628,7 +22356,6 @@ class PrefixfyPlugin(BasePlugin):
         return True
 
     def _settings_setup_start(self, language_choice: bool) -> List[Any]:
-        """57.0.0: шаг 1 из 4 — начать с нуля или восстановить резервную копию .pfx_backup."""
         tr = self._tr
         first = 1 if language_choice else 2
         items: List[Any] = self._setup_header(tr("setup_step_0")) + [
@@ -22647,8 +22374,6 @@ class PrefixfyPlugin(BasePlugin):
         return items
 
     def create_settings(self) -> List[Any]:
-        """60.6.0: если на странице нет кнопки обновлений (мастер, сон, блокировка, финальная проверка), уже
-        висящая поверх списка кнопка скрывается."""
         self._pill_included = False
         self._header_override = None
         items = self._smooth_switches(self._create_settings_items())
@@ -22659,9 +22384,6 @@ class PrefixfyPlugin(BasePlugin):
     _pill_included = False
 
     def _create_settings_items(self) -> List[Any]:
-        """60.0.0: главная страница с шапкой и разделы на отдельных страницах. Сон, остановка после сброса и мастер
-        настройки остаются одной страницей без украшений. 60.0.1: конфигурация синхронизируется до шапки - язык
-        плагина хранится в конфигурации, и шапка иначе бралась с языком прежней конфигурации."""
         if self._wipe_halt:
             return self._settings_wipe_halt()
         if self._dormant:
@@ -22707,7 +22429,6 @@ class PrefixfyPlugin(BasePlugin):
         return items + [Divider()] + rows + self._pill_items()
 
     def _header_state(self) -> Tuple[str, str, str]:
-        """(строка версии, статус, тон статуса) для шапки."""
         tr = self._tr
         parts = parse_version(__build__)
         number = f"{parts[0]}.{parts[1]}.{parts[2]}" if len(parts) >= 3 else tr("about_unknown")
@@ -22770,14 +22491,11 @@ class PrefixfyPlugin(BasePlugin):
         return [Header(text="Prefixfy"), Text(text=version, subtext=status, icon=self._icon("msg_info"))]
 
     def _footer_items(self, blacklisted: bool = False) -> List[Any]:
-        """60.2.0: безымянный раздел внизу при блокировке: «Отладка» (если открыта) и под ней «О плагине» (там же
-        «Проверить обновления»), как в обычном списке разделов. В чёрном списке - только «О плагине»."""
         names = ("about",) if blacklisted else ("debug", "about")
         specs = [spec for spec in (self._page_spec(name) for name in names) if spec]
         return [Divider()] + self._page_rows(specs)
 
     def _page_spec(self, name: str):
-        """(название, подпись, значок, построитель страницы, имя для ссылки) или None, если раздела сейчас нет."""
         tr = self._tr
         try:
             if name == "appearance":
@@ -22799,8 +22517,6 @@ class PrefixfyPlugin(BasePlugin):
         return None
 
     def _page_rows(self, specs) -> List[Any]:
-        """Пункты, открывающие страницы. Если в этой сборке SDK нет подстраниц, раздел встраивается целиком,
-        как было до 60.0.0."""
         rows: List[Any] = []
         for spec in specs:
             if not spec:
@@ -22832,8 +22548,6 @@ class PrefixfyPlugin(BasePlugin):
         return build
 
     def _page_items(self, builder, alias: str) -> List[Any]:
-        """Страница строится заново при каждом открытии и перерисовке. Если за это время плагин заблокировался
-        или ушёл в мастер настройки, вместо раздела - пояснение (кроме «О плагине», а при обязательном обновлении и «Отладки»)."""
         tr = self._tr
         try:
             if alias != "about":
@@ -22853,8 +22567,6 @@ class PrefixfyPlugin(BasePlugin):
 
 
     def _page_work(self) -> List[Any]:
-        """«Конфигурации и чаты»: конфигурации и расписание, аккаунты (если их несколько), затем где работает плагин -
-        режим чёрного списка чатов, области обработки, типы чатов и исключения."""
         items: List[Any] = list(self._settings_configurations())
         if self._acct_available():
             items += self._settings_accounts()
@@ -22866,14 +22578,11 @@ class PrefixfyPlugin(BasePlugin):
         return items + scope
 
     def _page_updates(self, compact: bool = False) -> List[Any]:
-        """60.3.0: compact=True - на главном экране, пока доступно обновление: безымянный разделитель вместо заголовка
-        и тумблеры без подписей. В «Основных» заголовок и подписи есть."""
         head = Divider() if compact else Header(text=self._tr("section_updates"))
         return ([head] + self._ota_auto_items(compact=compact)
                 + self._channel_items(compact=compact))
 
     def _page_general(self) -> List[Any]:
-        """«Основные»: сначала настройки обновлений (автообновление, бета-канал), затем резервное копирование и язык."""
         items: List[Any] = self._page_updates()
         if FEATURES.enabled("backup"):
             items += self._settings_backup()
@@ -22882,7 +22591,6 @@ class PrefixfyPlugin(BasePlugin):
         return items
 
     def _page_about(self) -> List[Any]:
-        """60.2.0: «Проверить обновления» в самом верху, затем сведения о сборке, «Что нового» и «Удалить данные»."""
         tr = self._tr
         unknown = tr("about_unknown")
         parts = parse_version(__build__)
@@ -22927,8 +22635,6 @@ class PrefixfyPlugin(BasePlugin):
         return items
 
     def _text_card(self, slot: str, text: str, title: str = ""):
-        """Многострочный текст в плашке; без поддержки своих видов в SDK - обычная подпись под блоком.
-        61.0.0: title - заголовок внутри плашки (а не отдельной строкой над ней)."""
         _TEXT_CARDS[slot] = text
         _TEXT_CARD_TITLES[slot] = title
         factory = _text_card_factory(slot) if Custom is not None else None
@@ -22940,7 +22646,6 @@ class PrefixfyPlugin(BasePlugin):
         return Divider(text=(title + "\n\n" + text) if title else text)
 
     def _status_reason(self, status_key: str) -> str:
-        """Причина непройденной проверки: суть из строки статуса и пояснение, что с этим делать."""
         tr = self._tr
         raw = tr(status_key)
         reason = raw.split(": ", 1)[1] if ": " in raw else raw
@@ -23043,23 +22748,58 @@ class PrefixfyPlugin(BasePlugin):
             pass
         return options
 
-    def _remember_internal_send(self, dialog_id, caption: str):
+    def _remember_internal_send(self, dialog_id, caption: str, account=None):
         now = time.time()
+        acct = None if account is None else int(account)
+        key = (acct, dialog_id, caption)
         with self._internal_lock:
-            sends = {key: expiry for key, expiry in self._internal_sends.items() if expiry > now}
-            sends[(dialog_id, caption)] = now + INTERNAL_SEND_TTL
-            while len(sends) > self.INTERNAL_SENDS_MAX:
-                sends.pop(next(iter(sends)))
+            sends: Dict[Tuple[Any, Any, str], List[float]] = {}
+            total = 0
+            for k, items in self._internal_sends.items():
+                alive = [exp for exp in items if exp > now]
+                if alive:
+                    sends[k] = alive
+                    total += len(alive)
+            sends.setdefault(key, []).append(now + INTERNAL_SEND_TTL)
+            total += 1
+            while total > self.INTERNAL_SENDS_MAX and sends:
+                first_key = next(iter(sends))
+                bucket = sends[first_key]
+                bucket.pop(0)
+                total -= 1
+                if not bucket:
+                    sends.pop(first_key, None)
             self._internal_sends = sends
 
-    def _forget_internal_send(self, dialog_id, caption: str):
+    def _forget_internal_send(self, dialog_id, caption: str, account=None):
+        acct = None if account is None else int(account)
+        key = (acct, dialog_id, caption)
         with self._internal_lock:
-            self._internal_sends.pop((dialog_id, caption), None)
+            bucket = self._internal_sends.get(key)
+            if bucket:
+                bucket.pop()
+                if not bucket:
+                    self._internal_sends.pop(key, None)
 
-    def _is_internal_send(self, dialog_id, caption: str) -> bool:
+    def _is_internal_send(self, dialog_id, caption: str, account=None) -> bool:
+        now = time.time()
+        acct = None if account is None else int(account)
         with self._internal_lock:
-            expiry = self._internal_sends.pop((dialog_id, caption), 0)
-        return expiry > time.time()
+            for key in ((acct, dialog_id, caption), (None, dialog_id, caption)):
+                bucket = self._internal_sends.get(key)
+                if not bucket:
+                    continue
+                alive = [exp for exp in bucket if exp > now]
+                if not alive:
+                    self._internal_sends.pop(key, None)
+                    continue
+                alive.pop(0)
+                if alive:
+                    self._internal_sends[key] = alive
+                else:
+                    self._internal_sends.pop(key, None)
+                return True
+        return False
 
     @staticmethod
     def _pick_media_sender(name: str, mime: str):
@@ -23096,20 +22836,20 @@ class PrefixfyPlugin(BasePlugin):
         path, name, mime = media
         options = dict(options or {})
         if caption:
-            self._remember_internal_send(dialog_id, caption)
+            self._remember_internal_send(dialog_id, caption, account)
         try:
             path = media_plain_copy(path, name)
             self._call_sender(self._pick_media_sender(name, mime), dialog_id, path, caption, account, options)
         except Exception as exc:
             self.log(f"Prefixfy attached media send failed: {exc}")
             if caption:
-                self._forget_internal_send(dialog_id, caption)
+                self._forget_internal_send(dialog_id, caption, account)
             self._send_plain_fallback(dialog_id, caption, account, options)
 
     def _send_plain_fallback(self, dialog_id, text: str, account: int, options: Optional[Dict[str, Any]] = None):
         if not text:
             return
-        self._remember_internal_send(dialog_id, text)
+        self._remember_internal_send(dialog_id, text, account)
         attempts = []
         if options:
             attempts.append({"peer": dialog_id, "message": text, **options})
@@ -23119,7 +22859,7 @@ class PrefixfyPlugin(BasePlugin):
         attempts.append(base)
         if _send_message is None:
             self.log("Prefixfy plain fallback send is not available in this SDK")
-            self._forget_internal_send(dialog_id, text)
+            self._forget_internal_send(dialog_id, text, account)
             return
         for index, payload in enumerate(attempts):
             try:
@@ -23127,7 +22867,7 @@ class PrefixfyPlugin(BasePlugin):
                 return
             except Exception as exc:
                 self.log(f"Prefixfy plain fallback send failed (attempt {index + 1}): {exc}")
-        self._forget_internal_send(dialog_id, text)
+        self._forget_internal_send(dialog_id, text, account)
 
     def on_send_message_hook(self, account: int, params: Any) -> HookResult:
         tracing, started, before = False, 0.0, ""
@@ -23192,8 +22932,6 @@ class PrefixfyPlugin(BasePlugin):
     _capture_armed = None
 
     def _capture_active(self, dialog_id, account) -> bool:
-        """58.0.0: захват кода включается только для чата, где его включили, и сам гаснет через 5 минут.
-        Раньше флаг хранился навсегда и срабатывал в любом чате, а коды уходили сообщением в тот же чат."""
         armed = self._capture_armed
         if armed is None:
             return False
@@ -23311,7 +23049,7 @@ class PrefixfyPlugin(BasePlugin):
     def _finalize_entities(self, account: int, params, entities, body_offset):
         if not entities:
             return entities
-        reserved = self._existing_entity_count(params) if body_offset is not None else 0
+        reserved = self._existing_entity_count(params)
         if any(item[0] == "CustomEmoji" for item in entities):
             if not FEATURES.on("premium_emoji") or not self._account_is_premium(account):
                 entities = [item for item in entities if item[0] != "CustomEmoji"]
@@ -23392,11 +23130,10 @@ class PrefixfyPlugin(BasePlugin):
                 pass
 
     def _dialog_kind(self, account: int, dialog_id) -> Optional[str]:
-        """private / bot / group / channel. Личный чат с ботом определяется по флагу bot у пользователя."""
         if dialog_id is None or not _is_int(dialog_id):
             return None
-        kinds = self._dialog_kinds
-        cached = kinds.get(dialog_id)
+        with self._cache_lock:
+            cached = self._dialog_kinds.get(dialog_id)
         if cached is not None:
             return cached
         if account is None:
@@ -23417,12 +23154,11 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy chat kind lookup failed: {exc}")
             return None
-        try:
+        with self._cache_lock:
+            kinds = self._dialog_kinds
             while len(kinds) >= DIALOG_KINDS_MAX:
                 kinds.pop(next(iter(kinds)), None)
-        except (RuntimeError, StopIteration):
-            kinds.clear()
-        kinds[dialog_id] = kind
+            kinds[dialog_id] = kind
         return kind
 
     def _chat_type_allowed(self, account: int, dialog_id, kinds) -> bool:
@@ -23440,18 +23176,17 @@ class PrefixfyPlugin(BasePlugin):
             return ""
         key = (account, dialog_id)
         now = time.monotonic()
-        cached = self._chat_titles.get(key)
+        with self._cache_lock:
+            cached = self._chat_titles.get(key)
         if cached is not None and cached[0] > now:
             return cached[1]
         title = self._lookup_chat_title(account, dialog_id)
         if title:
-            titles = self._chat_titles
-            try:
+            with self._cache_lock:
+                titles = self._chat_titles
                 while len(titles) >= CHAT_TITLE_CACHE_MAX:
                     titles.pop(next(iter(titles)), None)
-            except (RuntimeError, StopIteration):
-                titles.clear()
-            titles[key] = (now + CHAT_TITLE_TTL, title)
+                titles[key] = (now + CHAT_TITLE_TTL, title)
         return title
 
     def _lookup_chat_title(self, account: int, dialog_id) -> str:
@@ -23502,7 +23237,6 @@ class PrefixfyPlugin(BasePlugin):
     _counter_flush_armed = False
 
     def _counter_data(self) -> Dict[str, Any]:
-        """Вызывать под _counter_lock."""
         state = self._counter_state
         if state is None:
             try:
@@ -23808,8 +23542,8 @@ class PrefixfyPlugin(BasePlugin):
         caption = getattr(params, "caption", None)
         has_media = self._params_have_media(params)
 
-        already_styled = caption if has_media else message
-        if isinstance(already_styled, str) and already_styled and self._is_internal_send(dialog_id, already_styled):
+        already_styled = (caption if isinstance(caption, str) and caption else message) if has_media else message
+        if isinstance(already_styled, str) and already_styled and self._is_internal_send(dialog_id, already_styled, account):
             return HookResult()
         if FEATURES.on("premium_emoji") and self._capture_active(dialog_id, account) \
                 and self._capture_custom_emoji(params, account):
@@ -23826,11 +23560,18 @@ class PrefixfyPlugin(BasePlugin):
         if not settings.is_chat_allowed(dialog_id):
             return HookResult()
 
-        if self._skip_once is not None and self._is_article(params) and self._consume_skip_once(dialog_id):
-            return HookResult()
-        article = self._decorate_article(runtime, params, account)
-        if article is not None:
-            return article
+        if self._is_article(params):
+            if self._skip_once is not None and self._consume_skip_once(dialog_id, account):
+                return HookResult()
+            art_runtime, art_next = self._runtime_for_message(runtime, account, dialog_id, "", params)
+            article = self._decorate_article(art_runtime, params, account)
+            if article is not None:
+                if article.strategy == HookStrategy.MODIFY:
+                    self._advance_rotation(art_next)
+                else:
+                    self._count_used = False
+                    self._chat_count_key = None
+                return article
 
         field, text = self._select_field(settings, message, caption, has_media)
         if field is None:
@@ -23841,7 +23582,7 @@ class PrefixfyPlugin(BasePlugin):
         resent = self._handle_resend(runtime, account, params, text)
         if resent is not None:
             return resent
-        if self._skip_once is not None and not runtime.pipeline.ignores(text) and self._consume_skip_once(dialog_id):
+        if self._skip_once is not None and not runtime.pipeline.ignores(text) and self._consume_skip_once(dialog_id, account):
             return HookResult()
         runtime, rotation_next = self._runtime_for_message(runtime, account, dialog_id, text, params)
         if field == "message" and self._try_attach_media(runtime, dialog_id, params, message, has_media, account):
@@ -23850,6 +23591,8 @@ class PrefixfyPlugin(BasePlugin):
 
         transformed = self._decorate_text(runtime, account, params, text, field == "caption", rotation_next)
         if transformed is None:
+            self._count_used = False
+            self._chat_count_key = None
             return HookResult()
         setattr(params, field, transformed)
         return HookResult(strategy=HookStrategy.MODIFY, params=params)
@@ -23862,10 +23605,6 @@ class PrefixfyPlugin(BasePlugin):
             return False
 
     def _decorate_article(self, runtime: Runtime, params, account: int = 0, editing: bool = False) -> Optional[HookResult]:
-        """40.0.0: оформление текстовых блоков статьи. None - это не статья (обычный путь).
-        40.1.0: если у узла текста есть поле entities, маска ставится так же, как в обычном сообщении:
-        Premium Emoji (и Markdown маски) уходят сущностями. Иначе остаётся прежний путь: обычный текст,
-        а Premium Emoji заменяются своими обычными эмодзи."""
         if not FEATURES.on("articles"):
             return None
         blocks = article_blocks(params)
@@ -23948,7 +23687,6 @@ class PrefixfyPlugin(BasePlugin):
         return True
 
     def _decorate_article_emoji(self, runtime: Runtime, account: int, parent, text: str) -> bool:
-        """Заменяет parent.text на textConcat: обычный текст + узлы Premium Emoji. False - обычный путь."""
         try:
             transformed, entities, body_offset = self._transform_text(runtime, text)
             entities = self._finalize_entities(account, parent, entities, body_offset)
@@ -23962,7 +23700,6 @@ class PrefixfyPlugin(BasePlugin):
             return False
 
     def _article_emoji_concat(self, parent, text: str, spans) -> bool:
-        """parent.text = textConcat: обычный текст + узлы Premium Emoji по spans [(CustomEmoji, смещение, длина, id)]."""
         kind = article_emoji_kind()
         if kind is None:
             if not _ARTICLE_EMOJI["warned"]:
@@ -23993,9 +23730,13 @@ class PrefixfyPlugin(BasePlugin):
         transformed, entities, body_offset = self._transform_text(runtime, text)
         entities = self._finalize_entities(account, params, entities, body_offset)
         if transformed == text and not entities:
+            self._count_used = False
+            self._chat_count_key = None
             return None
         limit = self._caption_limit(account) if is_caption else MESSAGE_LIMIT
         if utf16_length(transformed) > limit:
+            self._count_used = False
+            self._chat_count_key = None
             return None
         original_entities = getattr(params, "entities", None)
         snapshot = self._snapshot_entities(original_entities)
@@ -24006,6 +23747,8 @@ class PrefixfyPlugin(BasePlugin):
                 params.entities = original_entities
             except Exception:
                 pass
+            self._count_used = False
+            self._chat_count_key = None
             return None
         self._advance_rotation(rotation_next)
         return transformed
@@ -24036,9 +23779,6 @@ class PrefixfyPlugin(BasePlugin):
         return found
 
     def _resend_mask_match(self, runtime: Runtime, text: str):
-        """46.7.0: маска с Premium Emoji уже стоит в тексте запасными эмодзи. Возвращает описания Premium Emoji
-        [(CustomEmoji, смещение, длина, document_id)] для найденных сторон или None, если маски в тексте нет.
-        Найденная сторона считается целостной: вторая сторона не дописывается."""
         settings = runtime.settings
         masks = [settings.mask]
         if settings.mask_rotation_enabled:
@@ -24076,7 +23816,6 @@ class PrefixfyPlugin(BasePlugin):
         return have
 
     def _missing_mask_emoji(self, account: int, params, wanted) -> list:
-        """Какие Premium Emoji маски ещё нужно добавить (пусто, если Premium недоступен или всё уже на месте)."""
         if not wanted or not FEATURES.on("premium_emoji") or not self._account_is_premium(account):
             return []
         have = self._custom_emoji_have(getattr(params, "entities", None))
@@ -24084,8 +23823,6 @@ class PrefixfyPlugin(BasePlugin):
         return limit_custom_emoji(missing, self._existing_entity_count(params)) if missing else []
 
     def _handle_resend(self, runtime: Runtime, account: int, params, text: str) -> Optional[HookResult]:
-        """Маска уже нанесена (повторная отправка, вставленный или пересланный текст с запасными эмодзи):
-        второй раз её не добавляем, а запасные эмодзи маски превращаем в Premium Emoji."""
         wanted = self._resend_mask_match(runtime, text)
         if wanted is None:
             return None
@@ -24100,7 +23837,6 @@ class PrefixfyPlugin(BasePlugin):
         return HookResult(strategy=HookStrategy.MODIFY, params=params)
 
     def _edit_restore_mask_emoji(self, runtime: Runtime, account: int, request, text: str) -> bool:
-        """46.7.0: при правке запасные эмодзи маски возвращаются в Premium Emoji. True — маска уже в тексте."""
         try:
             wanted = self._resend_mask_match(runtime, text)
         except Exception as exc:
@@ -24118,7 +23854,6 @@ class PrefixfyPlugin(BasePlugin):
         return True
 
     def _article_restore_emoji(self, runtime: Runtime, account: int, leaf) -> None:
-        """46.7.0: в готовом блоке статьи запасные эмодзи маски становятся Premium Emoji."""
         holder, field, text, parent = leaf
         wanted = self._resend_mask_match(runtime, text)
         if not wanted or not FEATURES.on("premium_emoji") or not self._account_is_premium(account):
@@ -24153,8 +23888,8 @@ class PrefixfyPlugin(BasePlugin):
                 if mask_part.has_mask(text):
                     return True
                 continue
-            left = mask_side_matcher(mask_part.left_plain, False)
-            right = mask_side_matcher(mask_part.right_plain, True)
+            left = mask_side_matcher(_MD_SENTINEL_RE.sub("", mask_part.left), False)
+            right = mask_side_matcher(_MD_SENTINEL_RE.sub("", mask_part.right), True)
             if (left is not None and left(text)) or (right is not None and right(text)):
                 return True
         return False
@@ -24188,8 +23923,6 @@ class PrefixfyPlugin(BasePlugin):
             return None
 
     def _edit_is_own(self, request, account, dialog_id) -> bool:
-        """58.0.0: оформляется только правка своего сообщения. Администратор канала может править чужие посты —
-        раньше в них добавлялась его маска. Если сообщение не найдено: чужие правят только в каналах."""
         message_id = java_int(getattr(request, "id", None))
         message = self._find_message_object(account, message_id, dialog_id) if message_id is not None else None
         if message is not None:
@@ -24266,11 +23999,15 @@ class PrefixfyPlugin(BasePlugin):
                 return
             if not self._chat_type_allowed(account, dialog_id, settings.chat_type_rules) or not settings.is_chat_allowed(dialog_id):
                 return
-            if settings.skip_once_on_edit and self._skip_once is not None and self._consume_skip_once(dialog_id):
+            if settings.skip_once_on_edit and self._skip_once is not None and self._consume_skip_once(dialog_id, account):
                 return
-            runtime, rotation_next = self._runtime_for_message(runtime, account, dialog_id, text)
-            if self._decorate_article(runtime, request, account, editing=True) is not None:
+            runtime, rotation_next = self._runtime_for_message(runtime, account, dialog_id, text, request)
+            art_res = self._decorate_article(runtime, request, account, editing=True)
+            if art_res is not None and art_res.strategy == HookStrategy.MODIFY:
                 self._advance_rotation(rotation_next)
+            else:
+                self._count_used = False
+                self._chat_count_key = None
             return
         caption = self._edit_is_caption(request, account)
         if caption is None:
@@ -24287,9 +24024,9 @@ class PrefixfyPlugin(BasePlugin):
             return
         if runtime.pipeline.ignores(text) or self._edit_is_decorated(runtime, text):
             return
-        if settings.skip_once_on_edit and self._skip_once is not None and self._consume_skip_once(dialog_id):
+        if settings.skip_once_on_edit and self._skip_once is not None and self._consume_skip_once(dialog_id, account):
             return
-        runtime, rotation_next = self._runtime_for_message(runtime, account, dialog_id, text)
+        runtime, rotation_next = self._runtime_for_message(runtime, account, dialog_id, text, request)
         holder = types.SimpleNamespace(entities=getattr(request, "entities", None))
         transformed = self._decorate_text(runtime, account, holder, text, bool(caption), rotation_next)
         if transformed is None:
@@ -24299,7 +24036,7 @@ class PrefixfyPlugin(BasePlugin):
             return
         try:
             request.entities = holder.entities
-            if int(holder.entities.size()) > 0:
+            if len(_iter_entities(holder.entities)) > 0:
                 request.flags = int(request.flags) | self.EDIT_FLAG_ENTITIES
         except Exception as exc:
             self.log(f"Prefixfy edit: entities were not applied: {exc}")
