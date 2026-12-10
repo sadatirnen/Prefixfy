@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-62.0.0"
-__build__ = "BETA-62.0.0_20261208.1_135"
+__version__ = "BETA-62.1.0"
+__build__ = "BETA-62.1.0_20261211.1_136"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -206,6 +206,8 @@ OTA_MAX_BOOTS = 3
 OTA_BAD_LIMIT = 20
 OTA_TIME_RE = re.compile(r"\s*([01]?[0-9]|2[0-3])\s*:\s*([0-5][0-9])\s*")
 MASK_PLACEHOLDER = "[text]"
+SANDBOX_SAMPLE_KEY = "Prefixfy_sandbox_sample"
+SANDBOX_REPLY_KEY = "Prefixfy_sandbox_reply"
 IGNORE_KINDS = ("code", "commands", "mentions", "links", "hashtags", "cashtags")
 IGNORE_KEYS = tuple(f"ignore_{kind}" for kind in IGNORE_KINDS)
 DEFAULT_SEPARATORS = "•, ·, —, ~, |"
@@ -1038,6 +1040,23 @@ class LocalizationManager:
             "restore_target_deny": "Не отправлять",
             "import_kind_export": "Набор конфигураций (.pfx_export)",
             "backup_target_saved_messages": "Избранное",
+            "sandbox_title": "Предпросмотр в чате",
+            "sandbox_subtext": "Живой скриншот сообщения с текущими настройками",
+            "sandbox_incoming": "Значит договорились в 15:00. Ждём тебя в парке!",
+            "sandbox_default_sample": "Идёт, обязательно возьму с собой фотоаппарат чтобы пофоткаться!",
+            "sandbox_reply_name": "Собеседник",
+            "sandbox_edit_sample": "Тестовое сообщение",
+            "sandbox_edit_hint": "Введите текст для проверки маски, тегов, стилей и исключений.",
+            "sandbox_reply_mode": "Имитировать ответ (reply)",
+            "sandbox_reply_mode_subtext": "Показывает шапку ответа и раскрывает теги [reply] и [quote].",
+            "sandbox_reroll": "Обновить случайные эффекты",
+            "sandbox_reroll_subtext": "Перебросить милые эффекты, ротацию масок и случайные теги",
+            "sandbox_send_png": "Отправить скриншот превью",
+            "sandbox_send_png_subtext": "Сохранить карточку чата как PNG и отправить в чат",
+            "sandbox_png_sent": "Скриншот превью отправлен",
+            "sandbox_png_failed": "Не удалось сделать скриншот превью",
+            "sandbox_status": "UTF-16: {chars}/{limit} · Сущности: {entities}/{max_entities} · Нажмите на чат, чтобы изменить текст",
+            "sandbox_status_ignored": "Сообщение пропущено исключениями · UTF-16: {chars}/{limit}",
         },
         "en": {
             "action_save": "Save",
@@ -1627,6 +1646,23 @@ class LocalizationManager:
             "restore_target_deny": "Don't send",
             "import_kind_export": "A set of configurations (.pfx_export)",
             "backup_target_saved_messages": "Saved Messages",
+            "sandbox_title": "Chat preview",
+            "sandbox_subtext": "Live chat bubble screenshot with current settings",
+            "sandbox_incoming": "So we're meeting at 15:00. We'll be waiting for you at the park!",
+            "sandbox_default_sample": "Deal, I'll definitely bring my camera so we can take some photos!",
+            "sandbox_reply_name": "Friend",
+            "sandbox_edit_sample": "Test message",
+            "sandbox_edit_hint": "Enter any text to test mask, tags, styles and exceptions.",
+            "sandbox_reply_mode": "Simulate reply",
+            "sandbox_reply_mode_subtext": "Shows a reply header and expands [reply] and [quote] tags.",
+            "sandbox_reroll": "Reroll random effects",
+            "sandbox_reroll_subtext": "Refresh cute effects, mask rotation and random tags",
+            "sandbox_send_png": "Send preview screenshot",
+            "sandbox_send_png_subtext": "Render the chat preview as PNG and send it to a chat",
+            "sandbox_png_sent": "Preview screenshot sent",
+            "sandbox_png_failed": "Could not capture preview screenshot",
+            "sandbox_status": "UTF-16: {chars}/{limit} · Entities: {entities}/{max_entities} · Tap the chat to edit text",
+            "sandbox_status_ignored": "Skipped by exceptions · UTF-16: {chars}/{limit}",
         },
         "ja": {
             "action_save": "保存",
@@ -2216,6 +2252,23 @@ class LocalizationManager:
             "restore_target_deny": "送信しない",
             "import_kind_export": "設定セットのまとめ（.pfx_export）",
             "backup_target_saved_messages": "保存済みメッセージ",
+            "sandbox_title": "チャットプレビュー",
+            "sandbox_subtext": "現在の設定でのライブチャット表示",
+            "sandbox_incoming": "じゃあ15時に待ち合わせね。公園で待ってるよ！",
+            "sandbox_default_sample": "了解、写真を撮るために絶対にカメラを持っていくよ！",
+            "sandbox_reply_name": "相手",
+            "sandbox_edit_sample": "テストメッセージ",
+            "sandbox_edit_hint": "マスク、タグ、スタイル、除外ルールを確認するテキストを入力してください。",
+            "sandbox_reply_mode": "返信をシミュレート",
+            "sandbox_reply_mode_subtext": "返信ヘッダーを表示し、[reply] と [quote] タグを展開します。",
+            "sandbox_reroll": "ランダム効果を再生成",
+            "sandbox_reroll_subtext": "かわいい効果、マスク切り替え、ランダムタグを更新",
+            "sandbox_send_png": "プレビュー画像を送信",
+            "sandbox_send_png_subtext": "チャットプレビューを PNG 画像としてチャットに送信",
+            "sandbox_png_sent": "プレビュー画像を送信しました",
+            "sandbox_png_failed": "プレビュー画像を作成できませんでした",
+            "sandbox_status": "UTF-16: {chars}/{limit} · エンティティ: {entities}/{max_entities} · タップしてテキストを編集",
+            "sandbox_status_ignored": "除外ルールによりスキップ · UTF-16: {chars}/{limit}",
         },
         "ko": {
             "action_save": "저장",
@@ -2805,6 +2858,23 @@ class LocalizationManager:
             "restore_target_deny": "보내지 않기",
             "import_kind_export": "구성 묶음(.pfx_export)",
             "backup_target_saved_messages": "저장한 메시지",
+            "sandbox_title": "채팅 미리보기",
+            "sandbox_subtext": "현재 설정의 실시간 채팅 말풍선 미리보기",
+            "sandbox_incoming": "그럼 15시에 만나기로 한 거야. 공원에서 기다릴게!",
+            "sandbox_default_sample": "좋아, 사진 찍으려고 카메라 꼭 챙겨 갈게!",
+            "sandbox_reply_name": "상대방",
+            "sandbox_edit_sample": "테스트 메시지",
+            "sandbox_edit_hint": "마스크, 태그, 스타일, 예외 규칙을 확인할 텍스트를 입력하세요.",
+            "sandbox_reply_mode": "답장 시뮬레이션",
+            "sandbox_reply_mode_subtext": "답장 헤더를 표시하고 [reply] 및 [quote] 태그를 적용합니다.",
+            "sandbox_reroll": "무작위 효과 새로고침",
+            "sandbox_reroll_subtext": "귀여운 효과, 마스크 순환, 무작위 태그 다시 뽑기",
+            "sandbox_send_png": "미리보기 스크린샷 보내기",
+            "sandbox_send_png_subtext": "채팅 미리보기를 PNG 이미지로 채팅에 전송",
+            "sandbox_png_sent": "미리보기 스크린샷을 보냈습니다",
+            "sandbox_png_failed": "미리보기 스크린샷을 만들지 못했습니다",
+            "sandbox_status": "UTF-16: {chars}/{limit} · 엔티티: {entities}/{max_entities} · 탭하여 텍스트 편집",
+            "sandbox_status_ignored": "예외 규칙으로 건너뜀 · UTF-16: {chars}/{limit}",
         },
         "fr": {
             "action_save": "Enregistrer",
@@ -3394,6 +3464,23 @@ class LocalizationManager:
             "restore_target_deny": "Ne pas envoyer",
             "import_kind_export": "Un lot de configurations (.pfx_export)",
             "backup_target_saved_messages": "Messages enregistrés",
+            "sandbox_title": "Aperçu dans le chat",
+            "sandbox_subtext": "Capture en direct d’un message avec les réglages actuels",
+            "sandbox_incoming": "Alors c’est entendu pour 15 h 00. On t’attend au parc !",
+            "sandbox_default_sample": "Ça marche, je prends absolument mon appareil photo pour faire des photos !",
+            "sandbox_reply_name": "Contact",
+            "sandbox_edit_sample": "Message de test",
+            "sandbox_edit_hint": "Saisissez un texte pour tester le masque, les balises, les styles et les exceptions.",
+            "sandbox_reply_mode": "Simuler une réponse",
+            "sandbox_reply_mode_subtext": "Affiche un en-tête de réponse et remplit les balises [reply] et [quote].",
+            "sandbox_reroll": "Relancer les effets aléatoires",
+            "sandbox_reroll_subtext": "Actualiser les effets mignons, la rotation et les balises aléatoires",
+            "sandbox_send_png": "Envoyer la capture d’aperçu",
+            "sandbox_send_png_subtext": "Enregistrer la carte de chat en PNG et l’envoyer dans un chat",
+            "sandbox_png_sent": "Capture d’aperçu envoyée",
+            "sandbox_png_failed": "Impossible de créer la capture d’aperçu",
+            "sandbox_status": "UTF-16 : {chars}/{limit} · Entités : {entities}/{max_entities} · Touchez le chat pour modifier",
+            "sandbox_status_ignored": "Ignoré par les exceptions · UTF-16 : {chars}/{limit}",
         },
     }
 
@@ -5871,6 +5958,7 @@ def header_release():
     _HEADER_BG_CACHE.clear()
     _TEXT_CARD_VIEWS.clear()
     pill_release()
+    sandbox_release()
 
 
 def _header_pause_on_detach(root, animators):
@@ -7039,6 +7127,321 @@ def pill_factory():
     if _PILL_FACTORY is None and SimpleSettingFactory is not None:
         _PILL_FACTORY = _make_factory(_create_pill_view, _bind_pill_view, is_clickable=False, is_shadow=True)
     return _PILL_FACTORY
+
+
+_SANDBOX_STATE: Dict[str, Any] = {
+    "incoming": "",
+    "outgoing": "",
+    "entities": [],
+    "reply": False,
+    "reply_name": "",
+    "status": "",
+    "action": None,
+}
+_SANDBOX_VIEWS: "OrderedDict[int, Dict[str, Any]]" = OrderedDict()
+_SANDBOX_FACTORY = None
+_SANDBOX_KEEP = 3
+
+
+def sandbox_release():
+    _SANDBOX_STATE["action"] = None
+    _SANDBOX_VIEWS.clear()
+
+
+def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, msg_id: int,
+                        reply_obj=None, reply_name: str = ""):
+    tl_msg = find_class("org.telegram.tgnet.TLRPC$TL_message")()
+    tl_msg.message = as_text(text)
+    tl_msg.date = int(time.time()) - (60 if not outgoing else 0)
+    tl_msg.dialog_id = 1
+    tl_msg.flags = 259
+    tl_msg.id = int(msg_id)
+    tl_msg.media = find_class("org.telegram.tgnet.TLRPC$TL_messageMediaEmpty")()
+    tl_msg.out = bool(outgoing)
+    peer_cls = find_class("org.telegram.tgnet.TLRPC$TL_peerUser")
+    try:
+        own_id = int(get_user_config(int(account)).getClientUserId()) or 1
+    except Exception:
+        own_id = 1
+    other_id = 2 if own_id != 2 else 3
+    tl_msg.from_id = peer_cls()
+    tl_msg.from_id.user_id = own_id if outgoing else other_id
+    tl_msg.peer_id = peer_cls()
+    tl_msg.peer_id.user_id = other_id if outgoing else own_id
+    if reply_obj is not None:
+        tl_msg.flags |= 8
+        reply_header = find_class("org.telegram.tgnet.TLRPC$TL_messageReplyHeader")()
+        reply_header.flags |= 16
+        reply_header.reply_to_msg_id = 1
+        tl_msg.reply_to = reply_header
+    if entities_spec:
+        try:
+            built = _make_tg_entities(entities_spec, None, 0)
+            added = 0
+            for entity in _iter_entities(built):
+                tl_msg.entities.add(entity)
+                added += 1
+            if added:
+                tl_msg.flags |= 128
+        except Exception:
+            pass
+    msg_obj = find_class("org.telegram.messenger.MessageObject")(int(account), tl_msg, True, False)
+    msg_obj.eventId = 1
+    if reply_obj is not None:
+        msg_obj.replyMessageObject = reply_obj
+        if reply_name:
+            msg_obj.customReplyName = as_text(reply_name)
+    msg_obj.resetLayout()
+    return msg_obj
+
+
+def _sandbox_apply_native(entry: Dict[str, Any]):
+    preview = entry.get("preview")
+    if preview is None:
+        return
+    account = entry.get("account", 0)
+    incoming = as_text(_SANDBOX_STATE.get("incoming"))
+    outgoing = as_text(_SANDBOX_STATE.get("outgoing"))
+    entities = list(_SANDBOX_STATE.get("entities") or ())
+    reply_on = bool(_SANDBOX_STATE.get("reply"))
+    reply_name = as_text(_SANDBOX_STATE.get("reply_name"))
+    msg_in = _sandbox_tl_message(account, incoming, [], False, 1)
+    msg_out = _sandbox_tl_message(account, outgoing, entities, True, 2, msg_in if reply_on else None, reply_name)
+    cells = preview.getCells()
+    if cells is not None and len(cells) >= 2:
+        if cells[0] is not None:
+            cells[0].setMessageObject(msg_in, None, False, False, False)
+            cells[0].requestLayout()
+        if cells[1] is not None:
+            cells[1].setMessageObject(msg_out, None, False, False, False)
+            cells[1].requestLayout()
+    preview.requestLayout()
+    preview.invalidate()
+
+
+def _sandbox_apply_fallback(entry: Dict[str, Any]):
+    in_view = entry.get("fallback_in")
+    out_view = entry.get("fallback_out")
+    reply_view = entry.get("fallback_reply")
+    if in_view is not None:
+        in_view.setText(as_text(_SANDBOX_STATE.get("incoming")))
+    if reply_view is not None:
+        reply_on = bool(_SANDBOX_STATE.get("reply"))
+        reply_view.setVisibility(0 if reply_on else 8)
+        if reply_on:
+            reply_name = as_text(_SANDBOX_STATE.get("reply_name"))
+            incoming = as_text(_SANDBOX_STATE.get("incoming"))
+            reply_view.setText(f"{reply_name}\n{incoming}" if reply_name else incoming)
+    if out_view is not None:
+        out_view.setText(as_text(_SANDBOX_STATE.get("outgoing")))
+
+
+def _build_sandbox_fallback(context, provider):
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    gravity = find_class("android.view.Gravity")
+    linear_cls = find_class("android.widget.LinearLayout")
+    lparams = find_class("android.widget.LinearLayout$LayoutParams")
+    text_cls = find_class("android.widget.TextView")
+    shape_cls = find_class("android.graphics.drawable.GradientDrawable")
+
+    box = linear_cls(context)
+    box.setOrientation(linear_cls.VERTICAL)
+    box.setPadding(dp(12), dp(14), dp(12), dp(14))
+    bg = shape_cls()
+    bg.setColor(_theme_int(("key_chat_wallpaper", "key_windowBackgroundGray"), provider, 0xFF1E2630))
+    box.setBackground(bg)
+
+    in_bubble = text_cls(context)
+    in_bubble.setTextSize(1, 15.0)
+    in_bubble.setTextColor(_theme_int(("key_chat_messageTextIn", "key_windowBackgroundWhiteBlackText"), provider, 0xFF111111))
+    in_bubble.setPadding(dp(12), dp(8), dp(12), dp(8))
+    in_bg = shape_cls()
+    in_bg.setCornerRadius(float(dp(14)))
+    in_bg.setColor(_theme_int(("key_chat_inBubble", "key_windowBackgroundWhite"), provider, 0xFFFFFFFF))
+    in_bubble.setBackground(in_bg)
+    in_lp = lparams(-2, -2)
+    in_lp.gravity = gravity.LEFT
+    in_lp.bottomMargin = dp(8)
+    in_lp.rightMargin = dp(48)
+    box.addView(in_bubble, in_lp)
+
+    out_wrap = linear_cls(context)
+    out_wrap.setOrientation(linear_cls.VERTICAL)
+    out_wrap.setPadding(dp(12), dp(8), dp(12), dp(8))
+    out_bg = shape_cls()
+    out_bg.setCornerRadius(float(dp(14)))
+    out_bg.setColor(_theme_int(("key_chat_outBubble", "key_featuredStickers_addButton"), provider, 0xFF4C8BF5))
+    out_wrap.setBackground(out_bg)
+
+    reply_view = text_cls(context)
+    reply_view.setTextSize(1, 12.0)
+    reply_view.setMaxLines(2)
+    reply_view.setTextColor(_theme_int(("key_chat_outReplyMessageText", "key_chat_messageTextOut"), provider, 0xFFE0E0E0))
+    reply_view.setPadding(dp(6), 0, 0, dp(4))
+    reply_view.setVisibility(8)
+    out_wrap.addView(reply_view, lparams(-2, -2))
+
+    out_bubble = text_cls(context)
+    out_bubble.setTextSize(1, 15.0)
+    out_bubble.setTextColor(_theme_int(("key_chat_messageTextOut", "key_windowBackgroundWhiteBlackText"), provider, 0xFF111111))
+    out_wrap.addView(out_bubble, lparams(-2, -2))
+
+    out_lp = lparams(-2, -2)
+    out_lp.gravity = gravity.RIGHT
+    out_lp.leftMargin = dp(48)
+    box.addView(out_wrap, out_lp)
+    return box, in_bubble, out_bubble, reply_view
+
+
+def _create_sandbox_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    linear_cls = find_class("android.widget.LinearLayout")
+    lparams = find_class("android.widget.LinearLayout$LayoutParams")
+    frame_cls = find_class("android.widget.FrameLayout")
+    fparams = find_class("android.widget.FrameLayout$LayoutParams")
+    text_cls = find_class("android.widget.TextView")
+
+    root = linear_cls(context)
+    root.setOrientation(linear_cls.VERTICAL)
+    root.setLayoutParams(lparams(-1, -2))
+
+    card = frame_cls(context)
+    account = int(current_account) if _is_int(current_account) else (int(get_selected_account() or 0))
+    preview = None
+    native = False
+    fallback_in = fallback_out = fallback_reply = None
+    try:
+        top = get_last_fragment()
+        parent_layout = top.getParentLayout() if top is not None else None
+        cell_cls = find_class("org.telegram.ui.Cells.ThemePreviewMessagesCell")
+        preview = cell_cls(context, parent_layout, 1, 0, resources_provider)
+        preview.customAnimation = True
+        native = True
+    except Exception:
+        preview, fallback_in, fallback_out, fallback_reply = _build_sandbox_fallback(context, resources_provider)
+
+    card.addView(preview, fparams(-1, -2))
+    click_listener = None
+    try:
+        from java import dynamic_proxy
+        listener_cls = find_class("android.view.View$OnClickListener")
+
+        class _SandboxTap(dynamic_proxy(listener_cls)):
+            def onClick(self, v):
+                action = _SANDBOX_STATE.get("action")
+                if callable(action):
+                    try:
+                        action()
+                    except Exception:
+                        pass
+
+        click_listener = _SandboxTap()
+        card.setOnClickListener(click_listener)
+        card.setClickable(True)
+    except Exception:
+        pass
+
+    root.addView(card, lparams(-1, -2))
+
+    status = text_cls(context)
+    status.setTextSize(1, 12.5)
+    status.setTextColor(_theme_int(("key_windowBackgroundWhiteGrayText4", "key_windowBackgroundWhiteGrayText"), resources_provider, 0xFF8A8A8A))
+    status.setPadding(dp(20), dp(8), dp(20), dp(10))
+    root.addView(status, lparams(-1, -2))
+
+    entry = {
+        "root": root,
+        "preview": preview,
+        "native": native,
+        "fallback_in": fallback_in,
+        "fallback_out": fallback_out,
+        "fallback_reply": fallback_reply,
+        "status": status,
+        "account": account,
+        "listener": click_listener,
+    }
+    _SANDBOX_VIEWS[int(root.hashCode())] = entry
+    while len(_SANDBOX_VIEWS) > _SANDBOX_KEEP:
+        _SANDBOX_VIEWS.popitem(last=False)
+    _bind_sandbox_view(root)
+    try:
+        run_on_ui_thread(lambda r=root: _bind_sandbox_view(r), 60)
+    except Exception:
+        pass
+    return root
+
+
+def _bind_sandbox_view(view, item=None, divider=False, list_adapter=None, list_view=None):
+    try:
+        entry = _SANDBOX_VIEWS.get(int(view.hashCode()))
+        if entry is None:
+            return
+        if entry.get("native"):
+            try:
+                _sandbox_apply_native(entry)
+            except Exception:
+                pass
+        else:
+            _sandbox_apply_fallback(entry)
+        status = entry.get("status")
+        if status is not None:
+            status.setText(as_text(_SANDBOX_STATE.get("status")))
+    except Exception:
+        pass
+
+
+def sandbox_refresh_views():
+    for entry in list(_SANDBOX_VIEWS.values()):
+        root = entry.get("root")
+        if root is not None:
+            _bind_sandbox_view(root)
+
+
+def sandbox_capture_png(directory: str) -> Optional[str]:
+    target_view = None
+    for entry in reversed(list(_SANDBOX_VIEWS.values())):
+        preview = entry.get("preview")
+        if preview is None:
+            continue
+        try:
+            if int(preview.getWidth()) > 0 and int(preview.getHeight()) > 0:
+                target_view = preview
+                break
+        except Exception:
+            continue
+    if target_view is None:
+        return None
+    bitmap_cls = find_class("android.graphics.Bitmap")
+    config_cls = find_class("android.graphics.Bitmap$Config")
+    canvas_cls = find_class("android.graphics.Canvas")
+    compress_cls = find_class("android.graphics.Bitmap$CompressFormat")
+    stream_cls = find_class("java.io.ByteArrayOutputStream")
+    width = max(1, int(target_view.getWidth()))
+    height = max(1, int(target_view.getHeight()))
+    bitmap = bitmap_cls.createBitmap(width, height, config_cls.ARGB_8888)
+    try:
+        canvas = canvas_cls(bitmap)
+        target_view.draw(canvas)
+        out = stream_cls()
+        if not bitmap.compress(compress_cls.PNG, 100, out):
+            return None
+        data = bytes(out.toByteArray())
+    finally:
+        try:
+            bitmap.recycle()
+        except Exception:
+            pass
+    ensure_dir_exists(directory)
+    path = os.path.join(directory, time.strftime("Prefixfy_preview_%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:4] + ".png")
+    _write_file_atomic(path, data)
+    return path
+
+
+def sandbox_factory():
+    global _SANDBOX_FACTORY
+    if _SANDBOX_FACTORY is None and SimpleSettingFactory is not None:
+        _SANDBOX_FACTORY = _make_factory(_create_sandbox_view, _bind_sandbox_view, is_clickable=False, is_shadow=True)
+    return _SANDBOX_FACTORY
 
 
 def header_image_meta() -> Dict[str, Any]:
@@ -15033,6 +15436,7 @@ _WIPE_INTERNAL_KEYS = {
     BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "", UPDATE_CHANNEL_KEY: UPDATE_CHANNEL_AUTO,
     "Prefixfy_markdown_style_pick": 0, "Prefixfy_text_style_pick": 0,
     CHAT_CONFIGS_KEY: "{}", SCHEDULE_KEY: "", ACCT_MODE_KEY: False, ACCT_TARGET_KEY: ACCT_AUTO, ACCT_LIVE_KEY: "", ACCT_PINS_KEY: "",
+    SANDBOX_SAMPLE_KEY: "", SANDBOX_REPLY_KEY: False,
     **{key: "" for key in LEGACY_SETTING_KEYS},
 }
 
@@ -18802,6 +19206,12 @@ class PrefixfyPlugin(BasePlugin):
         if key in TRANSIENT_SETTING_DEFAULTS or key in OTA_SETTING_DEFAULTS:
             return
         self.runtime_manager.on_setting_changed()
+        if _SANDBOX_VIEWS:
+            try:
+                self._sandbox_compute()
+                run_on_ui_thread(sandbox_refresh_views)
+            except Exception:
+                pass
         configurations = getattr(self, "configurations", None)
         if configurations is not None and key in ConfigurationsManager.CONFIG_KEYS:
             configurations.schedule_autosave()
@@ -19513,8 +19923,22 @@ class PrefixfyPlugin(BasePlugin):
         return items[1:] if items and isinstance(items[0], Header) else items
 
 
+    def _sandbox_preview_items(self) -> List[Any]:
+        outgoing, _entities, status = self._sandbox_compute()
+        factory = sandbox_factory() if Custom is not None else None
+        if factory is not None:
+            try:
+                return [Custom(factory=factory.instance.java)]
+            except Exception as exc:
+                self.log(f"Prefixfy sandbox view unavailable: {exc}")
+        return [Divider(text=f"{outgoing}\n\n{status}")]
+
     def _settings_appearance(self) -> List[Any]:
-        items: List[Any] = [Header(text=self._tr("section_appearance"))]
+        tr = self._tr
+        items: List[Any] = list(self._sandbox_preview_items())
+        items += self._page_rows([(tr("sandbox_title"), tr("sandbox_subtext"), self._icon("msg_photo", "msg_edit"),
+                                   self._sandbox_items, "sandbox")])
+        items.append(Header(text=tr("section_appearance")))
         for part in (
             self._settings_mask, self._settings_separator, self._settings_style,
             self._settings_cute, self._settings_media,
@@ -19524,6 +19948,184 @@ class PrefixfyPlugin(BasePlugin):
                 continue
             items += body
         return items
+
+    def _sandbox_sample_text(self) -> str:
+        stored = as_text(self.get_setting(SANDBOX_SAMPLE_KEY, "")).strip()
+        return stored if stored else self._tr("sandbox_default_sample")
+
+    def _sandbox_reply_enabled(self) -> bool:
+        return bool(self.get_setting(SANDBOX_REPLY_KEY, False))
+
+    def _sandbox_compute(self) -> Tuple[str, List[Any], str]:
+        sample = self._sandbox_sample_text()
+        reply_on = self._sandbox_reply_enabled()
+        incoming = self._tr("sandbox_incoming")
+        reply_name = self._tr("sandbox_reply_name")
+        account = self._current_account_slot()
+        if account is None:
+            account = 0
+        runtime = self.runtime_manager.runtime
+        if runtime is None:
+            runtime = Runtime(self.settings.snapshot(), logger=self.log)
+        settings = runtime.settings
+        mask = settings.mask
+        matched = None
+        if sample and settings.conditional_rules:
+            probe_text = sample[:REGEX_TEXT_LIMIT]
+            matched = next((candidate for pattern, candidate in settings.conditional_rules if pattern.search(probe_text)), None)
+        if matched is not None:
+            mask = matched
+        elif settings.mask_rotation_enabled and settings.masks_list:
+            mask = random.choice(settings.masks_list)
+        fake_params = None
+        if reply_on:
+            fake_params = types.SimpleNamespace(
+                replyToMsg=types.SimpleNamespace(messageOwner=types.SimpleNamespace(message=incoming, from_id=None, peer_id=None))
+            )
+        expanded = self._expand_mask_tags(mask, account, None, preview=True, params=fake_params)
+        if reply_on:
+            expanded = re.sub(r"\bName\b", sanitize_tag_value(reply_name) or "Name", expanded) if "[reply]" in mask.lower() else expanded
+            if "[quote]" in mask.lower():
+                quote_val = sanitize_tag_value(incoming[:REPLY_QUOTE_LIMIT])
+                expanded = expanded.replace("…", quote_val, 1) if quote_val else expanded
+        style = settings.text_style
+        if settings.text_style_enabled and settings.text_style_random:
+            pool = random_style_pool()
+            if pool:
+                style = random.choice(pool)
+        msg_runtime = runtime
+        if expanded != settings.mask or style != settings.text_style:
+            try:
+                msg_runtime = runtime.derived(expanded, style, cache=False)
+            except Exception as exc:
+                self.log(f"Prefixfy sandbox runtime failed: {exc}")
+                msg_runtime = runtime
+        self._count_used = False
+        self._chat_count_key = None
+        ignored = msg_runtime.pipeline.ignores(sample)
+        if ignored:
+            outgoing, entities = sample, []
+            status = self._tr("sandbox_status_ignored", chars=utf16_length(outgoing), limit=MESSAGE_LIMIT)
+        else:
+            outgoing, entities, body_offset = self._transform_text(msg_runtime, sample)
+            if entities:
+                if any(item[0] == "CustomEmoji" for item in entities):
+                    entities = limit_custom_emoji(entities, 0)
+                entities = entities[:MAX_MESSAGE_ENTITIES]
+            status = self._tr(
+                "sandbox_status",
+                chars=utf16_length(outgoing),
+                limit=MESSAGE_LIMIT,
+                entities=len(entities),
+                max_entities=MAX_MESSAGE_ENTITIES,
+            )
+        _SANDBOX_STATE.update(
+            incoming=incoming,
+            outgoing=outgoing,
+            entities=list(entities),
+            reply=reply_on,
+            reply_name=reply_name,
+            status=status,
+            action=self._sandbox_edit_sample,
+        )
+        return outgoing, list(entities), status
+
+    def _sandbox_items(self) -> List[Any]:
+        tr = self._tr
+        items: List[Any] = [Header(text=tr("sandbox_title"))] + list(self._sandbox_preview_items())
+        items += [
+            Text(text=tr("sandbox_edit_sample"), subtext=self._sandbox_sample_text(),
+                 icon="msg_edit", on_click=self._sandbox_edit_sample),
+            Switch(key=SANDBOX_REPLY_KEY, text=tr("sandbox_reply_mode"), default=False,
+                   subtext=tr("sandbox_reply_mode_subtext"), icon=self._icon("msg_reply", "msg_edit"),
+                   on_change=self._sandbox_toggle_reply),
+            Text(text=tr("sandbox_reroll"), subtext=tr("sandbox_reroll_subtext"),
+                 icon=self._icon("msg_retry", "msg_palette"), on_click=self._sandbox_reroll),
+            Text(text=tr("sandbox_send_png"), subtext=tr("sandbox_send_png_subtext"),
+                 icon=self._icon("msg_photo", "msg_share"), on_click=self._sandbox_send_screenshot),
+        ]
+        return items
+
+    def _sandbox_edit_sample(self, view=None):
+        def save(value, editor):
+            cleaned = value.strip()
+            self.set_setting(SANDBOX_SAMPLE_KEY, cleaned, reload_settings=False)
+            self._sandbox_compute()
+            run_on_ui_thread(sandbox_refresh_views)
+            self.reload_settings_ui()
+
+        self.show_text_dialog(
+            self._tr("sandbox_edit_sample"), save,
+            message=self._tr("sandbox_edit_hint"),
+            text=self._sandbox_sample_text(),
+            multiline=True,
+        )
+
+    def _sandbox_toggle_reply(self, enabled):
+        self.set_setting(SANDBOX_REPLY_KEY, bool(enabled), reload_settings=False)
+        self._sandbox_compute()
+        run_on_ui_thread(sandbox_refresh_views)
+
+    def _sandbox_reroll(self, view=None):
+        self._sandbox_compute()
+        run_on_ui_thread(sandbox_refresh_views)
+
+    def _sandbox_send_screenshot(self, view=None):
+        def send_to(account, dialog_id):
+            def capture_and_send():
+                try:
+                    directory = temp_dir("exports")
+                    sweep_old_files(directory, EXPORT_TEMP_TTL)
+                    path = sandbox_capture_png(directory)
+                except Exception as exc:
+                    self.log(f"Prefixfy sandbox PNG capture failed: {exc}")
+                    path = None
+                if not path:
+                    self._toast("sandbox_png_failed")
+                    return
+
+                def upload():
+                    try:
+                        send_photo(dialog_id, path, caption="", account=account)
+                        self._toast("sandbox_png_sent")
+                    except Exception as exc:
+                        discard_file(path)
+                        self.log(f"Prefixfy sandbox PNG send failed: {exc}")
+                        self._toast("sandbox_png_failed")
+
+                threading.Thread(target=upload, name="PrefixfySandboxShot", daemon=True).start()
+
+            run_on_ui_thread(capture_and_send)
+
+        def to_saved():
+            try:
+                account, user_id = self.transfer._saved_messages_target()
+            except Exception as exc:
+                self.log(f"Prefixfy sandbox Saved Messages target failed: {exc}")
+                self._toast("chat_pick_failed")
+                return
+            send_to(account, user_id)
+
+        if not FEATURES.enabled("export_any_chat"):
+            to_saved()
+            return
+        activity = self._dialog_activity(None)
+        if not activity:
+            to_saved()
+            return
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("sandbox_send_png"))
+
+        def chosen(bld, which):
+            bld.dismiss()
+            if which == 0:
+                to_saved()
+            elif which == 1:
+                self.transfer.pick_chat(lambda account, dialog_id, _title: send_to(account, dialog_id))
+
+        builder.set_items([self._tr("config_export_to_saved"), self._tr("config_export_to_chat")], chosen)
+        builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
+        self._show_builder(builder)
 
     def _settings_accounts(self) -> List[Any]:
         if not self._acct_available():
