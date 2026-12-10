@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-62.1.0"
-__build__ = "BETA-62.1.0_20261211.7_136"
+__build__ = "BETA-62.1.0_20261211.8_136"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -7132,7 +7132,9 @@ def sandbox_release():
 def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, msg_id: int):
     tl_msg = find_class("org.telegram.tgnet.TLRPC$TL_message")()
     tl_msg.message = as_text(text)
-    tl_msg.date = int(time.time()) - (60 if not outgoing else 0)
+    # 0x7FFFFFFE + scheduled = «отправить, когда будет в сети»: ChatMessageCell
+    # сам считает строку времени пустой и не резервирует под неё место в пузыре.
+    tl_msg.date = 0x7FFFFFFE
     tl_msg.dialog_id = 1
     tl_msg.flags = 259
     tl_msg.id = int(msg_id)
@@ -7161,6 +7163,10 @@ def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, 
             pass
     msg_obj = find_class("org.telegram.messenger.MessageObject")(int(account), tl_msg, True, False)
     msg_obj.eventId = 1
+    try:
+        msg_obj.scheduled = True
+    except Exception:
+        pass
     msg_obj.resetLayout()
     return msg_obj
 
