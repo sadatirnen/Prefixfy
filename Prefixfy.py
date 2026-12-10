@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-62.0.0"
-__build__ = "RELEASE-62.0.0_20261208.2_136"
+__version__ = "RELEASE-62.1.0"
+__build__ = "RELEASE-62.1.0_20261211.1_137"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -373,6 +373,7 @@ SETTING_DEFAULTS = {
     "mask": MASK_PLACEHOLDER,
     "markdown_enabled": True,
     "markdown_style": 0,
+    "kaomoji_enabled": False,
     "separator_enabled": False,
     "custom_emojis": DEFAULT_SEPARATORS,
     "emoji_count": 1,
@@ -532,6 +533,8 @@ class LocalizationManager:
             "mask_text": "Текст маски",
             "markdown_style": "Стиль Markdown",
             "markdown_style_subtext": "Маркеры внутри маски или единый стиль для всей маски.",
+            "kaomoji_enabled": "Каомодзи",
+            "kaomoji_enabled_subtext": "Заменяет команды вроде /shrug, /cat, /hug на каомодзи в маске и чате.",
             "markdown_style_pick": "Стиль",
             "md_manual": "Маркеры вручную",
             "md_bold": "Вся маска жирным",
@@ -1038,6 +1041,8 @@ class LocalizationManager:
             "restore_target_deny": "Не отправлять",
             "import_kind_export": "Набор конфигураций (.pfx_export)",
             "backup_target_saved_messages": "Избранное",
+            "sandbox_incoming": "Значит договорились в 15:00. Ждём тебя в парке!",
+            "sandbox_default_sample": "Идёт, обязательно возьму с собой фотоаппарат чтобы пофоткаться!",
         },
         "en": {
             "action_save": "Save",
@@ -1121,6 +1126,8 @@ class LocalizationManager:
             "mask_text": "Mask text",
             "markdown_style": "Markdown style",
             "markdown_style_subtext": "Markers inside the mask or one style for the whole mask.",
+            "kaomoji_enabled": "Kaomoji",
+            "kaomoji_enabled_subtext": "Replaces commands like /shrug, /cat, /hug with kaomoji in masks and chat.",
             "markdown_style_pick": "Style",
             "md_manual": "Manual markers",
             "md_bold": "Whole mask bold",
@@ -1627,6 +1634,8 @@ class LocalizationManager:
             "restore_target_deny": "Don't send",
             "import_kind_export": "A set of configurations (.pfx_export)",
             "backup_target_saved_messages": "Saved Messages",
+            "sandbox_incoming": "So we're meeting at 15:00. We'll be waiting for you at the park!",
+            "sandbox_default_sample": "Deal, I'll definitely bring my camera so we can take some photos!",
         },
         "ja": {
             "action_save": "保存",
@@ -1710,6 +1719,8 @@ class LocalizationManager:
             "mask_text": "マスクのテキスト",
             "markdown_style": "Markdown のスタイル",
             "markdown_style_subtext": "マスク内のマーカーを使うか、マスク全体に 1 つのスタイルを付けます。",
+            "kaomoji_enabled": "顔文字",
+            "kaomoji_enabled_subtext": "/shrug、/cat、/hug などのコマンドをマスクやチャットで顔文字に変換します。",
             "markdown_style_pick": "スタイル",
             "md_manual": "手動マーカー",
             "md_bold": "マスク全体を太字",
@@ -2216,6 +2227,8 @@ class LocalizationManager:
             "restore_target_deny": "送信しない",
             "import_kind_export": "設定セットのまとめ（.pfx_export）",
             "backup_target_saved_messages": "保存済みメッセージ",
+            "sandbox_incoming": "じゃあ15時に待ち合わせね。公園で待ってるよ！",
+            "sandbox_default_sample": "了解、写真を撮るために絶対にカメラを持っていくよ！",
         },
         "ko": {
             "action_save": "저장",
@@ -2299,6 +2312,8 @@ class LocalizationManager:
             "mask_text": "마스크 텍스트",
             "markdown_style": "Markdown 스타일",
             "markdown_style_subtext": "마스크 안의 마커를 쓰거나 마스크 전체에 한 가지 스타일을 적용합니다.",
+            "kaomoji_enabled": "카오모지",
+            "kaomoji_enabled_subtext": "/shrug, /cat, /hug 같은 명령어를 마스크와 채팅에서 카오모지로 바꿉니다.",
             "markdown_style_pick": "스타일",
             "md_manual": "직접 마커 입력",
             "md_bold": "마스크 전체 굵게",
@@ -2805,6 +2820,8 @@ class LocalizationManager:
             "restore_target_deny": "보내지 않기",
             "import_kind_export": "구성 묶음(.pfx_export)",
             "backup_target_saved_messages": "저장한 메시지",
+            "sandbox_incoming": "그럼 15시에 만나기로 한 거야. 공원에서 기다릴게!",
+            "sandbox_default_sample": "좋아, 사진 찍으려고 카메라 꼭 챙겨 갈게!",
         },
         "fr": {
             "action_save": "Enregistrer",
@@ -2888,6 +2905,8 @@ class LocalizationManager:
             "mask_text": "Texte du masque",
             "markdown_style": "Style Markdown",
             "markdown_style_subtext": "Marqueurs dans le masque ou un seul style pour tout le masque.",
+            "kaomoji_enabled": "Kaomoji",
+            "kaomoji_enabled_subtext": "Remplace les commandes comme /shrug, /cat, /hug par des kaomoji dans le masque et le chat.",
             "markdown_style_pick": "Style",
             "md_manual": "Marqueurs manuels",
             "md_bold": "Tout le masque en gras",
@@ -3394,6 +3413,8 @@ class LocalizationManager:
             "restore_target_deny": "Ne pas envoyer",
             "import_kind_export": "Un lot de configurations (.pfx_export)",
             "backup_target_saved_messages": "Messages enregistrés",
+            "sandbox_incoming": "Alors c’est entendu pour 15 h 00. On t’attend au parc !",
+            "sandbox_default_sample": "Ça marche, je prends absolument mon appareil photo pour faire des photos !",
         },
     }
 
@@ -4231,6 +4252,19 @@ def parse_chat_ids(raw) -> frozenset:
         number = int(token)
         if abs(number) < 2 ** 63 and number != 0:
             result.add(normalize_dialog_id(number))
+    return frozenset(result)
+
+
+def parse_topic_ids(raw) -> frozenset:
+    result = set()
+    for token in re.split(r"[\s,;]+", as_text(raw)):
+        match = re.fullmatch(r"(-?[0-9]{1,19})#([0-9]{1,12})", token)
+        if not match:
+            continue
+        dialog = int(match.group(1))
+        topic = int(match.group(2))
+        if abs(dialog) < 2 ** 63 and dialog != 0 and 0 < topic < 2 ** 31:
+            result.add((normalize_dialog_id(dialog), topic))
     return frozenset(result)
 
 
@@ -5080,14 +5114,23 @@ def parse_schedule_expression(text: str):
     return tree, tier, parser.needs_chat, tuple(parser.wrapped)
 
 
-_CHAT_BIND_KEY_RE = re.compile(r"(?:[0-9]{1,16}:)?-?[0-9]{1,20}")
+_CHAT_BIND_KEY_RE = re.compile(r"(?:[0-9]{1,16}:)?-?[0-9]{1,20}(?:#[0-9]{1,12})?")
 
 
 def _normalize_chat_bind_key(raw_key, allow_account: bool = True) -> Optional[str]:
     text = str(raw_key)
     if not _CHAT_BIND_KEY_RE.fullmatch(text):
         return None
-    prefix, sep, raw_id = text.rpartition(":")
+    chat_part, has_topic, raw_topic = text.partition("#")
+    topic_id = None
+    if has_topic:
+        try:
+            topic_id = int(raw_topic)
+        except ValueError:
+            return None
+        if not (0 < topic_id < 2 ** 31 and str(topic_id) == raw_topic):
+            return None
+    prefix, sep, raw_id = chat_part.rpartition(":")
     if sep:
         if not allow_account:
             return None
@@ -5104,7 +5147,8 @@ def _normalize_chat_bind_key(raw_key, allow_account: bool = True) -> Optional[st
     if number == 0 or abs(number) >= 2 ** 63:
         return None
     normalized = normalize_dialog_id(number)
-    return f"{prefix}:{normalized}" if sep else str(normalized)
+    base = f"{prefix}:{normalized}" if sep else str(normalized)
+    return f"{base}#{topic_id}" if topic_id is not None else base
 
 
 def parse_chat_configs(raw) -> Dict[str, str]:
@@ -5871,6 +5915,7 @@ def header_release():
     _HEADER_BG_CACHE.clear()
     _TEXT_CARD_VIEWS.clear()
     pill_release()
+    sandbox_release()
 
 
 def _header_pause_on_detach(root, animators):
@@ -6572,6 +6617,10 @@ def _bind_header_view(view, item=None, divider=None, adapter=None, list_view=Non
         except Exception:
             pass
         _header_status_set(status, _HEADER_TEXT["status"], _header_color(_HEADER_TEXT["tone"], mode, provider))
+        if _PILL.get("visible"):
+            target_list = list_view if list_view is not None else (found[9] if len(found) > 9 else None)
+            if target_list is not None:
+                _pill_attach(target_list, provider)
     except Exception:
         pass
 
@@ -6800,7 +6849,9 @@ def _pill_show(entry):
     want = bool(_PILL.get("visible")) and not entry.get("scrolled_away")
     _PILL["shown_global"] = want
     if entry.get("hide_due"):
-        return
+        if not want:
+            return
+        entry["hide_due"] = False
     if not want and entry.get("shown") and not entry.pop("hide_now", False):
         entry["hide_due"] = True
 
@@ -7002,6 +7053,29 @@ def _bind_pill_view(view, item=None, divider=False, list_adapter=None, list_view
             pass
 
 
+def _pill_sync_all():
+    def sync():
+        if not _PILL["overlays"] and _PILL.get("visible"):
+            for found in reversed(list(_HEADER_VIEWS.values())):
+                target_list = found[9] if len(found) > 9 else None
+                if target_list is not None:
+                    try:
+                        if _pill_attach(target_list, found[2]):
+                            break
+                    except Exception:
+                        pass
+        for entry in list(_PILL["overlays"].values()):
+            try:
+                lv = entry.get("list")
+                if lv is not None and int(lv.computeVerticalScrollOffset()) <= 0:
+                    entry["scrolled_away"] = False
+                _pill_show(entry)
+            except Exception:
+                pass
+
+    run_on_ui_thread(sync)
+
+
 def _pill_hide_all():
     if not _PILL["overlays"]:
         return
@@ -7039,6 +7113,340 @@ def pill_factory():
     if _PILL_FACTORY is None and SimpleSettingFactory is not None:
         _PILL_FACTORY = _make_factory(_create_pill_view, _bind_pill_view, is_clickable=False, is_shadow=True)
     return _PILL_FACTORY
+
+
+_SANDBOX_STATE: Dict[str, Any] = {
+    "incoming": "",
+    "outgoing": "",
+    "entities": [],
+}
+_SANDBOX_VIEWS: "OrderedDict[int, Dict[str, Any]]" = OrderedDict()
+_SANDBOX_FACTORY = None
+_SANDBOX_KEEP = 3
+
+
+def sandbox_release():
+    _SANDBOX_VIEWS.clear()
+    guards = list(_SANDBOX_TIME_GUARDS.values())
+    _SANDBOX_TIME_GUARDS.clear()
+
+    def drop():
+        for cell, guard in guards:
+            try:
+                cell.removeOnLayoutChangeListener(guard)
+            except Exception:
+                pass
+
+    try:
+        run_on_ui_thread(drop)
+    except Exception:
+        drop()
+
+
+def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, msg_id: int):
+    tl_msg = find_class("org.telegram.tgnet.TLRPC$TL_message")()
+    tl_msg.message = as_text(text)
+    # 0x7FFFFFFE + scheduled = «отправить, когда будет в сети»: ChatMessageCell
+    # сам считает строку времени пустой и не резервирует под неё место в пузыре.
+    tl_msg.date = 0x7FFFFFFE
+    tl_msg.dialog_id = 1
+    tl_msg.flags = 259
+    tl_msg.id = int(msg_id)
+    tl_msg.media = find_class("org.telegram.tgnet.TLRPC$TL_messageMediaEmpty")()
+    tl_msg.out = bool(outgoing)
+    peer_cls = find_class("org.telegram.tgnet.TLRPC$TL_peerUser")
+    try:
+        own_id = int(get_user_config(int(account)).getClientUserId()) or 1
+    except Exception:
+        own_id = 1
+    other_id = 2 if own_id != 2 else 3
+    tl_msg.from_id = peer_cls()
+    tl_msg.from_id.user_id = own_id if outgoing else other_id
+    tl_msg.peer_id = peer_cls()
+    tl_msg.peer_id.user_id = other_id if outgoing else own_id
+    if entities_spec:
+        try:
+            built = _make_tg_entities(entities_spec, None, 0)
+            added = 0
+            for entity in _iter_entities(built):
+                tl_msg.entities.add(entity)
+                added += 1
+            if added:
+                tl_msg.flags |= 128
+        except Exception:
+            pass
+    msg_obj = find_class("org.telegram.messenger.MessageObject")(int(account), tl_msg, True, False)
+    msg_obj.eventId = 1
+    try:
+        msg_obj.scheduled = True
+    except Exception:
+        pass
+    msg_obj.resetLayout()
+    return msg_obj
+
+
+def _sandbox_set_field(obj, name: str, value):
+    try:
+        cls = obj.getClass()
+    except Exception:
+        return
+    while cls is not None:
+        try:
+            field = cls.getDeclaredField(name)
+            field.setAccessible(True)
+            if isinstance(value, bool):
+                field.setBoolean(obj, value)
+            elif isinstance(value, int):
+                field.setInt(obj, value)
+            else:
+                field.set(obj, value)
+            return
+        except Exception:
+            try:
+                cls = cls.getSuperclass()
+            except Exception:
+                return
+
+
+def _sandbox_hide_time(cell):
+    if cell is None:
+        return
+    _sandbox_set_field(cell, "timeLayout", None)
+    _sandbox_set_field(cell, "currentTimeString", "")
+    _sandbox_set_field(cell, "timeTextWidth", 0)
+    _sandbox_set_field(cell, "timeWidth", 0)
+    _sandbox_set_field(cell, "drawTime", False)
+    _sandbox_set_field(cell, "timeAlpha", 0.0)
+    try:
+        cell.setTimeAlpha(0.0)
+    except Exception:
+        pass
+
+
+_SANDBOX_TIME_GUARDS: Dict[int, Any] = {}
+
+
+def _sandbox_guard_time(cell):
+    # ChatMessageCell пересобирает timeLayout при каждом measure/layout,
+    # поэтому время прибиваем после каждой раскладки, а не один раз.
+    if cell is None:
+        return
+    try:
+        key = int(cell.hashCode())
+    except Exception:
+        return
+    if key in _SANDBOX_TIME_GUARDS:
+        return
+    try:
+        from java import dynamic_proxy
+        listener_class = find_class("android.view.View$OnLayoutChangeListener")
+
+        class _NoTime(dynamic_proxy(listener_class)):
+            def onLayoutChange(self, v, *args):
+                try:
+                    _sandbox_hide_time(v)
+                    v.invalidate()
+                except Exception:
+                    pass
+
+        guard = _NoTime()
+        cell.addOnLayoutChangeListener(guard)
+        _SANDBOX_TIME_GUARDS[key] = (cell, guard)
+        while len(_SANDBOX_TIME_GUARDS) > _SANDBOX_KEEP * 2:
+            old_cell, old_guard = _SANDBOX_TIME_GUARDS.pop(next(iter(_SANDBOX_TIME_GUARDS)))
+            try:
+                old_cell.removeOnLayoutChangeListener(old_guard)
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
+def _sandbox_apply_native(entry: Dict[str, Any]):
+    preview = entry.get("preview")
+    if preview is None:
+        return
+    account = entry.get("account", 0)
+    incoming = as_text(_SANDBOX_STATE.get("incoming"))
+    outgoing = as_text(_SANDBOX_STATE.get("outgoing"))
+    entities = list(_SANDBOX_STATE.get("entities") or ())
+    sig = (incoming, outgoing, tuple(entities))
+    if entry.get("sig") == sig:
+        return
+    entry["sig"] = sig
+    msg_in = _sandbox_tl_message(account, incoming, [], False, 1)
+    msg_out = _sandbox_tl_message(account, outgoing, entities, True, 2)
+    cells = preview.getCells()
+    if cells is not None and len(cells) >= 2:
+        if cells[0] is not None:
+            cells[0].setMessageObject(msg_in, None, False, False, False)
+            _sandbox_hide_time(cells[0])
+            _sandbox_guard_time(cells[0])
+            cells[0].requestLayout()
+            cells[0].invalidate()
+        if cells[1] is not None:
+            cells[1].setMessageObject(msg_out, None, False, False, False)
+            _sandbox_hide_time(cells[1])
+            _sandbox_guard_time(cells[1])
+            cells[1].requestLayout()
+            cells[1].invalidate()
+    preview.requestLayout()
+    preview.invalidate()
+    try:
+        def _late_hide(cs=cells):
+            for c in (cs or ()):
+                if c is not None:
+                    _sandbox_hide_time(c)
+                    c.invalidate()
+        run_on_ui_thread(_late_hide, 50)
+    except Exception:
+        pass
+
+
+def _sandbox_apply_fallback(entry: Dict[str, Any]):
+    in_view = entry.get("fallback_in")
+    out_view = entry.get("fallback_out")
+    if in_view is not None:
+        in_view.setText(as_text(_SANDBOX_STATE.get("incoming")))
+    if out_view is not None:
+        out_view.setText(as_text(_SANDBOX_STATE.get("outgoing")))
+
+
+def _build_sandbox_fallback(context, provider):
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    gravity = find_class("android.view.Gravity")
+    linear_cls = find_class("android.widget.LinearLayout")
+    lparams = find_class("android.widget.LinearLayout$LayoutParams")
+    text_cls = find_class("android.widget.TextView")
+    shape_cls = find_class("android.graphics.drawable.GradientDrawable")
+
+    box = linear_cls(context)
+    box.setOrientation(linear_cls.VERTICAL)
+    box.setPadding(dp(10), dp(10), dp(10), dp(10))
+    bg = shape_cls()
+    bg.setColor(_theme_int(("key_chat_wallpaper", "key_windowBackgroundGray"), provider, 0xFF1E2630))
+    box.setBackground(bg)
+
+    in_bubble = text_cls(context)
+    in_bubble.setTextSize(1, 14.5)
+    in_bubble.setTextColor(_theme_int(("key_chat_messageTextIn", "key_windowBackgroundWhiteBlackText"), provider, 0xFF111111))
+    in_bubble.setPadding(dp(11), dp(7), dp(11), dp(7))
+    in_bg = shape_cls()
+    in_bg.setCornerRadius(float(dp(14)))
+    in_bg.setColor(_theme_int(("key_chat_inBubble", "key_windowBackgroundWhite"), provider, 0xFFFFFFFF))
+    in_bubble.setBackground(in_bg)
+    in_lp = lparams(-2, -2)
+    in_lp.gravity = gravity.LEFT
+    in_lp.bottomMargin = dp(7)
+    in_lp.rightMargin = dp(40)
+    box.addView(in_bubble, in_lp)
+
+    out_bubble = text_cls(context)
+    out_bubble.setTextSize(1, 14.5)
+    out_bubble.setTextColor(_theme_int(("key_chat_messageTextOut", "key_windowBackgroundWhiteBlackText"), provider, 0xFF111111))
+    out_bubble.setPadding(dp(11), dp(7), dp(11), dp(7))
+    out_bg = shape_cls()
+    out_bg.setCornerRadius(float(dp(14)))
+    out_bg.setColor(_theme_int(("key_chat_outBubble", "key_featuredStickers_addButton"), provider, 0xFF4C8BF5))
+    out_bubble.setBackground(out_bg)
+    out_lp = lparams(-2, -2)
+    out_lp.gravity = gravity.RIGHT
+    out_lp.leftMargin = dp(40)
+    box.addView(out_bubble, out_lp)
+    return box, in_bubble, out_bubble
+
+
+def _create_sandbox_view(context, list_view=None, current_account=None, class_guid=None, resources_provider=None):
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    frame_cls = find_class("android.widget.FrameLayout")
+    fparams = find_class("android.widget.FrameLayout$LayoutParams")
+    shape_cls = find_class("android.graphics.drawable.GradientDrawable")
+
+    root = frame_cls(context)
+    root.setLayoutParams(fparams(-1, -2))
+    root.setPadding(dp(18), dp(12), dp(18), dp(8))
+    root.setClipToPadding(False)
+
+    card = frame_cls(context)
+    clip_bg = shape_cls()
+    clip_bg.setCornerRadius(float(dp(18)))
+    clip_bg.setColor(_theme_int(("key_chat_wallpaper", "key_windowBackgroundGray"), resources_provider, 0xFF1E2630))
+    card.setBackground(clip_bg)
+    try:
+        card.setOutlineProvider(find_class("android.view.ViewOutlineProvider").BACKGROUND)
+        card.setClipToOutline(True)
+    except Exception:
+        pass
+    try:
+        card.setElevation(float(dp(2)))
+    except Exception:
+        pass
+
+    account = int(current_account) if _is_int(current_account) else (int(get_selected_account() or 0))
+    preview = None
+    native = False
+    fallback_in = fallback_out = None
+    try:
+        top = get_last_fragment()
+        parent_layout = top.getParentLayout() if top is not None else None
+        cell_cls = find_class("org.telegram.ui.Cells.ThemePreviewMessagesCell")
+        preview = cell_cls(context, parent_layout, 1, 0, resources_provider)
+        preview.customAnimation = True
+        preview.setPadding(0, dp(6), 0, dp(6))
+        native = True
+    except Exception:
+        preview, fallback_in, fallback_out = _build_sandbox_fallback(context, resources_provider)
+
+    card.addView(preview, fparams(-1, -2))
+    root.addView(card, fparams(-1, -2))
+
+    entry = {
+        "root": root,
+        "preview": preview,
+        "native": native,
+        "fallback_in": fallback_in,
+        "fallback_out": fallback_out,
+        "account": account,
+    }
+    _SANDBOX_VIEWS[int(root.hashCode())] = entry
+    while len(_SANDBOX_VIEWS) > _SANDBOX_KEEP:
+        _SANDBOX_VIEWS.popitem(last=False)
+    _bind_sandbox_view(root)
+    try:
+        run_on_ui_thread(lambda r=root: _bind_sandbox_view(r), 60)
+    except Exception:
+        pass
+    return root
+
+
+def _bind_sandbox_view(view, item=None, divider=False, list_adapter=None, list_view=None):
+    try:
+        entry = _SANDBOX_VIEWS.get(int(view.hashCode()))
+        if entry is None:
+            return
+        if entry.get("native"):
+            try:
+                _sandbox_apply_native(entry)
+            except Exception:
+                pass
+        else:
+            _sandbox_apply_fallback(entry)
+    except Exception:
+        pass
+
+
+def sandbox_refresh_views():
+    for entry in list(_SANDBOX_VIEWS.values()):
+        root = entry.get("root")
+        if root is not None:
+            _bind_sandbox_view(root)
+
+
+def sandbox_factory():
+    global _SANDBOX_FACTORY
+    if _SANDBOX_FACTORY is None and SimpleSettingFactory is not None:
+        _SANDBOX_FACTORY = _make_factory(_create_sandbox_view, _bind_sandbox_view, is_clickable=False, is_shadow=True)
+    return _SANDBOX_FACTORY
 
 
 def header_image_meta() -> Dict[str, Any]:
@@ -7758,10 +8166,10 @@ class RuntimeSettings:
     __slots__ = (
         "language", "chat_scope_enabled", "process_message", "process_media", "process_article", "process_edit",
         "process_edit_message", "process_edit_media", "process_edit_article", "skip_once_on_edit",
-        "mask", "mask_parts", "mask_link", "markdown_enabled", "markdown_style", "markdown_wrap", "text_style_enabled", "text_style",
+        "mask", "mask_parts", "mask_link", "markdown_enabled", "markdown_style", "markdown_wrap", "kaomoji_enabled", "text_style_enabled", "text_style",
         "text_style_random", "text_style_translit", "style_only", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "regex_exceptions", "conditional_rules", "chat_type_rules",
         "separator_enabled", "separators", "separator_count", "separator_chance", "separator_spaces", "separator_space_mode", "cute",
-        "exceptions", "ignore_kinds", "ignore_emoji_only", "disabled_chats",
+        "exceptions", "ignore_kinds", "ignore_emoji_only", "disabled_chats", "disabled_topics",
         "media_enabled", "media_path", "media_name", "media_mime", "raw",
     )
 
@@ -7787,6 +8195,7 @@ class RuntimeSettings:
         self.markdown_style = 0 if style == 1 else style
         wrap_kind = MARKDOWN_WRAP_KINDS.get(self.markdown_style) if self.markdown_enabled else None
         self.markdown_wrap = wrap_kind if wrap_kind and md_kind_enabled(wrap_kind) else None
+        self.kaomoji_enabled = bool(get("kaomoji_enabled"))
         self.mask = as_text(get("mask"))
         self.text_style = clamp_int(get("text_style"), 0, 0, TEXT_STYLE_COUNT - 1)
         self.text_style_random = bool(get("text_style_random"))
@@ -7829,15 +8238,17 @@ class RuntimeSettings:
         )
         self.ignore_emoji_only = bool(get("ignore_emoji_only"))
         self.disabled_chats = parse_chat_ids(get("disabled_chats"))
+        self.disabled_topics = parse_topic_ids(get("disabled_chats"))
         self.media_enabled = bool(get("attached_media_enabled")) and FEATURES.on("attached_media")
         self.media_path = as_text(get("attached_media_path"))
         self.media_name = as_text(get("attached_media_name"))
         self.media_mime = as_text(get("attached_media_mime"))
 
-    def is_chat_allowed(self, dialog_id: Optional[int]) -> bool:
+    def is_chat_allowed(self, dialog_id: Optional[int], topic_id: Optional[int] = None) -> bool:
         if not dialog_id:
             return self.chat_scope_enabled
-        listed = dialog_id in self.disabled_chats
+        dialog_id = normalize_dialog_id(dialog_id)
+        listed = dialog_id in self.disabled_chats or (topic_id is not None and (dialog_id, topic_id) in self.disabled_topics)
         return not listed if self.chat_scope_enabled else listed
 
     @property
@@ -8003,9 +8414,14 @@ class PrefixfySettings:
     def disabled_chat_ids(self) -> set:
         return set(parse_chat_ids(self.get("disabled_chats")))
 
-    def set_disabled_chat_ids(self, ids):
-        ordered = sorted({int(chat_id) for chat_id in ids})
-        self.set("disabled_chats", "\n".join(str(chat_id) for chat_id in ordered))
+    def disabled_topic_ids(self) -> set:
+        return set(parse_topic_ids(self.get("disabled_chats")))
+
+    def set_disabled_chat_ids(self, ids, topics=None):
+        ordered = [str(chat_id) for chat_id in sorted({int(chat_id) for chat_id in ids})]
+        topic_set = self.disabled_topic_ids() if topics is None else topics
+        ordered += [f"{int(d)}#{int(t)}" for d, t in sorted({(int(d), int(t)) for d, t in topic_set})]
+        self.set("disabled_chats", "\n".join(ordered))
 
 
 class _SnapshotSettings:
@@ -8070,7 +8486,7 @@ class MaskTransformation(Transformation):
         self.text_style_translit = settings.text_style_translit
         self.style_only = settings.style_only
         self.wrap_id: Optional[int] = None
-        compiled = compile_mask_markdown(settings.mask, parse_markdown=settings.markdown_enabled)
+        compiled = compile_mask_markdown(settings.mask, parse_markdown=settings.markdown_enabled, expand_kaomoji=settings.kaomoji_enabled)
         if compiled is not None:
             self.left, self.right, self.table, self.link_id = compiled
             wrap_kind = settings.markdown_wrap
@@ -8471,14 +8887,17 @@ def has_marker_chars(text: str) -> bool:
     return "\uE000" in text or "\uE001" in text or _MD_SENTINEL_RE.search(text) is not None
 
 
-def protect_special(text: str, kinds: frozenset) -> Tuple[str, List[str]]:
+def protect_special(text: str, kinds: frozenset, allow_kaomoji: bool = False) -> Tuple[str, List[str]]:
     pattern = _protected_re(kinds)
     if pattern is None or has_marker_chars(text):
         return text, []
     spans: List[str] = []
 
     def stash(match):
-        spans.append(match.group(0))
+        token = match.group(0)
+        if allow_kaomoji and _is_kaomoji_command(token):
+            return token
+        spans.append(token)
         return f"\uE000{len(spans) - 1}\uE001"
 
     return pattern.sub(stash, text), spans
@@ -8497,6 +8916,7 @@ class TransformationPipeline:
         self.filter = TextFilter(settings)
         self.ignore_kinds = settings.ignore_kinds
         self.protect_special = bool(self.ignore_kinds)
+        self.kaomoji_enabled = settings.kaomoji_enabled
         self.logger = logger
         self.transformations: List[Transformation] = []
         self.markdown_table: List[Tuple[str, str]] = []
@@ -8589,13 +9009,27 @@ class TransformationPipeline:
             return None
         if has_marker_chars(text) or TAG_GAP in text:
             return None
-        if not self.protect_special:
-            return text, []
-        leading = _leading_special_re(self.ignore_kinds)
-        if leading is not None and leading.match(text):
-            return None
-        protected, spans = protect_special(text, self.ignore_kinds)
-        if spans and not _PLACEHOLDER_RE.sub("", protected).strip():
+        if self.protect_special:
+            leading = _leading_special_re(self.ignore_kinds)
+            if leading is not None:
+                lead_match = leading.match(text)
+                if lead_match is not None and not (self.kaomoji_enabled and _is_kaomoji_command(lead_match.group(0).strip())):
+                    return None
+            protected, spans = protect_special(text, self.ignore_kinds, self.kaomoji_enabled)
+        else:
+            protected, spans = text, []
+        kaomoji_count = 0
+        if self.kaomoji_enabled and "/" in protected:
+            def stash_kaomoji(match):
+                nonlocal kaomoji_count
+                name = match.group(1)
+                if name is None:
+                    return match.group(0)
+                kaomoji_count += 1
+                spans.append(KAOMOJI_MACROS[name.lower()])
+                return f"\uE000{len(spans) - 1}\uE001"
+            protected = _KAOMOJI_SCAN_RE.sub(stash_kaomoji, protected)
+        if self.protect_special and spans and not kaomoji_count and not _PLACEHOLDER_RE.sub("", protected).strip():
             return None
         return protected, spans
 
@@ -8603,13 +9037,15 @@ class TransformationPipeline:
         if not self.protect_special:
             return False
         prepared = self._prepare(text)
-        return prepared is not None and any(not span.startswith(("#", "$")) for span in prepared[1])
+        return prepared is not None and any(
+            not span.startswith(("#", "$")) and span not in _KAOMOJI_VALUES for span in prepared[1]
+        )
 
     def ignores(self, text: str) -> bool:
         return self._prepare(text) is None
 
     def _apply(self, text: str) -> str:
-        if not self.transformations:
+        if not self.transformations and not self.kaomoji_enabled:
             return text
         prepared = self._prepare(text)
         if prepared is None:
@@ -8875,7 +9311,91 @@ def inject_custom_emoji(text: str, table: List[Tuple[str, str]]) -> str:
     return "".join(out)
 
 
-def compile_mask_markdown(mask: str, parse_markdown: bool = True):
+KAOMOJI_MACROS = {
+    "shrug": "¯\\_(ツ)_/¯",
+    "lenny": "( ͡° ͜ʖ ͡°)",
+    "tableflip": "(╯°□°）╯︵ ┻━┻",
+    "flip": "(╯°□°）╯︵ ┻━┻",
+    "unflip": "┬─┬ノ( º _ ºノ)",
+    "disapprove": "ಠ_ಠ",
+    "lod": "ಠ_ಠ",
+    "uwu": "(ᵘʷᵘ)",
+    "owo": "(ᵒʷᵒ)",
+    "cute": "(｡•̀ᴗ-)✧",
+    "happy": "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧",
+    "joy": "(*^▽^*)",
+    "sad": "(╥﹏╥)",
+    "cry": "(ಥ﹏ಥ)",
+    "angry": "(╬ಠ益ಠ)",
+    "mad": "(ง'̀-'́)ง",
+    "love": "(♡˙︶˙♡)",
+    "heart": "(´｡• ᵕ •｡`) ♡",
+    "hug": "(づ｡◕‿‿◕｡)づ",
+    "kiss": "( ˘ ³˘)♥",
+    "blush": "(⁄ ⁄•⁄ω⁄•⁄ ⁄)",
+    "wink": "(^_~)",
+    "wave": "(・∀・)ノ",
+    "cat": "(=^･ω･^=)",
+    "nyan": "(=^･ｪ･^=)",
+    "bear": "ʕ•ᴥ•ʔ",
+    "dog": "Uo･ｪ･oU",
+    "sleep": "(－_－) zzZ",
+    "tired": "(-_-;)",
+    "confused": "(・_・;)",
+    "dead": "(×_×)",
+    "sparkle": "(ﾉ´ヮ`)ﾉ*: ･ﾟ",
+    "magic": "(∩^o^)⊃━☆ﾟ.*･｡ﾟ",
+    "dance": "♪┏(・o･)┛♪",
+    "run": "ε=ε=ε=┌(;*´Д`)ﾉ",
+    "fight": "(ง •̀_•́)ง",
+    "star": "(★^O^★)",
+    "flower": "(✿◠‿◠)",
+    "smile": "(◕‿◕)",
+    "cool": "(⌐■_■)",
+    "sus": "(¬_¬)",
+    "hmm": "(￣ヘ￣)",
+    "yay": "\\(^o^)/",
+    "ok": "(b ᵔ▽ᵔ)b",
+    "bye": "( ^_^)/",
+    "hi": "( ´ ▽ ` )ﾉ",
+    "sorry": "m(_ _)m",
+    "pray": "(人 •͈ᴗ•͈)",
+}
+_KAOMOJI_VALUES = frozenset(KAOMOJI_MACROS.values())
+_KAOMOJI_SCAN_RE = re.compile(
+    r"(?<![\w/:-])/(" + "|".join(sorted(KAOMOJI_MACROS, key=len, reverse=True)) + r")(?![\w])|[\uE100-\uE17F]",
+    re.IGNORECASE,
+)
+
+
+def _is_kaomoji_command(token: str) -> bool:
+    return len(token) > 1 and token[0] == "/" and token[1:].lower() in KAOMOJI_MACROS
+
+
+def expand_mask_kaomoji(text: str, table: Optional[List[Tuple[str, str]]] = None) -> str:
+    if "/" not in text:
+        return text
+    out: List[str] = []
+    position = 0
+    in_code = False
+    for match in _KAOMOJI_SCAN_RE.finditer(text):
+        out.append(text[position:match.start()])
+        position = match.end()
+        token = match.group(0)
+        name = match.group(1)
+        if name is None:
+            out.append(token)
+            if table is not None:
+                entity_id, closing = divmod(ord(token) - _MD_BASE, 2)
+                if entity_id < len(table) and table[entity_id][0] in _MD_CODE_KINDS:
+                    in_code = not closing
+            continue
+        out.append(token if in_code else KAOMOJI_MACROS[name.lower()])
+    out.append(text[position:])
+    return "".join(out)
+
+
+def compile_mask_markdown(mask: str, parse_markdown: bool = True, expand_kaomoji: bool = True):
     mask = _MD_SENTINEL_RE.sub("", mask) if isinstance(mask, str) else mask
     tokens = mask_tokens(mask)
     if len(tokens) != 1:
@@ -8887,6 +9407,8 @@ def compile_mask_markdown(mask: str, parse_markdown: bool = True):
     else:
         compiled, table = source, []
     compiled = inject_custom_emoji(compiled, table)
+    if expand_kaomoji:
+        compiled = expand_mask_kaomoji(compiled, table)
     if compiled.count(_MD_TEXT_SLOT) != 1:
         return None
     left, right = compiled.split(_MD_TEXT_SLOT, 1)
@@ -9734,7 +10256,7 @@ SCOPE_RESET_KEYS = ("process_message", "process_media", "process_article", "proc
                     "process_edit_media", "process_edit_article", "skip_once_on_edit")
 COMPONENT_KEYS = {
     "language": ("language",),
-    "mask": ("mask", "markdown_enabled", "markdown_style", "text_style_enabled", "text_style", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines"),
+    "mask": ("mask", "markdown_enabled", "markdown_style", "kaomoji_enabled", "text_style_enabled", "text_style", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines"),
     "separator": ("separator_enabled", "custom_emojis", "emoji_count", "separator_frequency", "separator_spaces", "separator_space_mode"),
     "cute": CUTE_KEYS,
     "exceptions": ("exceptions", *SCOPE_RESET_KEYS, *IGNORE_KEYS, "ignore_emoji_only", "disabled_chats", "chat_scope_enabled", "regex_exceptions", "chat_type_rules"),
@@ -9831,6 +10353,8 @@ def validate_component(component: str, section: dict) -> bool:
         if "markdown" in section and not isinstance(section["markdown"], bool):
             return False
         if "markdown_enabled" in section and not isinstance(section["markdown_enabled"], bool):
+            return False
+        if "kaomoji_enabled" in section and not isinstance(section["kaomoji_enabled"], bool):
             return False
         if "markdown_style" in section and (not _is_int(section["markdown_style"]) or not 0 <= section["markdown_style"] < MARKDOWN_STYLE_COUNT):
             return False
@@ -9994,7 +10518,7 @@ def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
         styling = section.get("style")
         if isinstance(styling, dict):
             values["text_style_enabled"], values["text_style"] = styling.get("enabled"), styling.get("value")
-        for key in ("text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode",
+        for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode",
                     "text_style_translit", "style_words", "tag_lines"):
             if key in section:
                 values[key] = section[key]
@@ -11700,7 +12224,7 @@ class ConfigTransfer:
             params["text_style_enabled"], params["text_style"] = style["enabled"], style["value"]
         for key in ("mask", "markdown_style", "markdown_enabled", "text_style_enabled", "text_style"):
             self.settings.set(key, params[key])
-        for key in ("text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines"):
+        for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines"):
             if key in section:
                 self.settings.set(key, section[key])
         if "conditional_masks" in section:
@@ -12193,6 +12717,7 @@ class ConfigTransfer:
                 "markdown": s.markdown_enabled(),
                 "markdown_enabled": s.markdown_enabled(),
                 "markdown_style": s.markdown_style_value(),
+                "kaomoji_enabled": bool(s.get("kaomoji_enabled")),
                 "style": {
                     "enabled": bool(s.get("text_style_enabled")),
                     "value": clamp_int(s.get("text_style"), 0, 0, TEXT_STYLE_COUNT - 1),
@@ -18802,6 +19327,12 @@ class PrefixfyPlugin(BasePlugin):
         if key in TRANSIENT_SETTING_DEFAULTS or key in OTA_SETTING_DEFAULTS:
             return
         self.runtime_manager.on_setting_changed()
+        if _SANDBOX_VIEWS:
+            try:
+                self._sandbox_compute()
+                run_on_ui_thread(sandbox_refresh_views)
+            except Exception:
+                pass
         configurations = getattr(self, "configurations", None)
         if configurations is not None and key in ConfigurationsManager.CONFIG_KEYS:
             configurations.schedule_autosave()
@@ -19276,6 +19807,108 @@ class PrefixfyPlugin(BasePlugin):
                     return found
         return self._current_dialog_id()
 
+    @staticmethod
+    def _clean_topic_id(value) -> Optional[int]:
+        number = java_int(value)
+        return number if number is not None and 0 < number < 2 ** 31 else None
+
+    def _current_topic_id(self, fragment=None) -> Optional[int]:
+        target = fragment if fragment is not None else get_last_fragment()
+        if target is None:
+            return None
+        for name in ("getTopicId", "getThreadId"):
+            try:
+                method = getattr(target, name, None)
+                if callable(method):
+                    found = self._clean_topic_id(method())
+                    if found is not None:
+                        return found
+            except Exception:
+                continue
+        for attr in ("topic_id", "topicId", "thread_id", "threadId"):
+            try:
+                found = self._clean_topic_id(getattr(target, attr, None))
+                if found is not None:
+                    return found
+            except Exception:
+                continue
+        return None
+
+    def _menu_topic_id(self, context) -> Optional[int]:
+        fragment = None
+        if isinstance(context, dict):
+            fragment = context.get("fragment")
+            for key in ("topic_id", "topicId", "thread_id", "threadId", "top_msg_id"):
+                found = self._clean_topic_id(context.get(key))
+                if found is not None:
+                    return found
+        return self._current_topic_id(fragment)
+
+    @classmethod
+    def _topic_id_from_message_obj(cls, message) -> Optional[int]:
+        if message is None:
+            return None
+        try:
+            getter = getattr(message, "getTopicId", None)
+            if callable(getter):
+                found = cls._clean_topic_id(getter())
+                if found is not None:
+                    return found
+        except Exception:
+            pass
+        try:
+            owner = getattr(message, "messageOwner", None)
+            reply_to = getattr(owner, "reply_to", None) if owner is not None else None
+            if reply_to is not None:
+                top_id = cls._clean_topic_id(getattr(reply_to, "reply_to_top_id", None))
+                if top_id is not None:
+                    return top_id
+                if bool(getattr(reply_to, "forum_topic", False)):
+                    msg_id = cls._clean_topic_id(getattr(reply_to, "reply_to_msg_id", None))
+                    if msg_id is not None:
+                        return msg_id
+        except Exception:
+            pass
+        return None
+
+    def _topic_id_from_params(self, params, dialog_id=None) -> Optional[int]:
+        try:
+            top_msg = getattr(params, "replyToTopMsg", None)
+            if top_msg is not None:
+                getter = getattr(top_msg, "getId", None)
+                found = self._clean_topic_id(getter() if callable(getter) else getattr(getattr(top_msg, "messageOwner", None), "id", None))
+                if found is not None:
+                    return found
+        except Exception:
+            pass
+        for attr in ("top_msg_id", "topicId", "threadId"):
+            try:
+                found = self._clean_topic_id(getattr(params, attr, None))
+                if found is not None:
+                    return found
+            except Exception:
+                continue
+        found = self._topic_id_from_message_obj(getattr(params, "replyToMsg", None))
+        if found is not None:
+            return found
+        if dialog_id is not None:
+            current = self._current_dialog_id()
+            if current is not None and normalize_dialog_id(current) == normalize_dialog_id(dialog_id):
+                return self._current_topic_id()
+        return None
+
+    def _topic_id_from_edit(self, request, account, dialog_id) -> Optional[int]:
+        message_id = java_int(getattr(request, "id", None))
+        message = self._find_message_object(account, message_id, dialog_id) if message_id is not None else None
+        found = self._topic_id_from_message_obj(message)
+        if found is not None:
+            return found
+        if dialog_id is not None:
+            current = self._current_dialog_id()
+            if current is not None and normalize_dialog_id(current) == normalize_dialog_id(dialog_id):
+                return self._current_topic_id()
+        return None
+
     _CHAT_MENU_ATTRS = ("_chat_toggle_menu_id", "_capture_menu_id", "_chat_config_menu_id",
                         "_skip_message_menu_id")
 
@@ -19425,13 +20058,14 @@ class PrefixfyPlugin(BasePlugin):
         mapping = dict(self._chat_bindings())
         chats = section.get("chats")
         for dialog, name in (list(chats.items())[:MAX_IMPORTED_CHAT_BINDINGS] if isinstance(chats, dict) else ()):
-            if not _CHAT_BIND_KEY_RE.fullmatch(str(dialog)) or ":" in str(dialog):
+            norm = _normalize_chat_bind_key(str(dialog))
+            if norm is None or ":" in norm:
                 continue
             name = as_text(name).strip()
             target = new_name if new_name and source and name.casefold() == source.casefold() else name
             config_id = configs.find_id_by_name(target)
             if config_id:
-                mapping[str(dialog)] = config_id
+                mapping[norm] = config_id
         self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(mapping))
         rules = as_text(section.get("rules", ""))
         if new_name and source:
@@ -19513,8 +20147,19 @@ class PrefixfyPlugin(BasePlugin):
         return items[1:] if items and isinstance(items[0], Header) else items
 
 
+    def _sandbox_preview_items(self) -> List[Any]:
+        outgoing, _entities = self._sandbox_compute()
+        factory = sandbox_factory() if Custom is not None else None
+        if factory is not None:
+            try:
+                return [Custom(factory=factory.instance.java)]
+            except Exception as exc:
+                self.log(f"Prefixfy sandbox view unavailable: {exc}")
+        return [Divider(text=outgoing)]
+
     def _settings_appearance(self) -> List[Any]:
-        items: List[Any] = [Header(text=self._tr("section_appearance"))]
+        items: List[Any] = list(self._sandbox_preview_items())
+        items.append(Divider())
         for part in (
             self._settings_mask, self._settings_separator, self._settings_style,
             self._settings_cute, self._settings_media,
@@ -19524,6 +20169,57 @@ class PrefixfyPlugin(BasePlugin):
                 continue
             items += body
         return items
+
+    def _sandbox_compute(self) -> Tuple[str, List[Any]]:
+        incoming = self._tr("sandbox_incoming")
+        sample = self._tr("sandbox_default_sample")
+        account = self._current_account_slot()
+        if account is None:
+            account = 0
+        runtime = self.runtime_manager.runtime
+        if runtime is None:
+            configurations = getattr(self, "configurations", None)
+            config_id = configurations.live_config_id() if configurations is not None else "default"
+            runtime = Runtime(self.settings.snapshot(), config_id, logger=self.log)
+        settings = runtime.settings
+        mask = settings.mask
+        matched = None
+        if sample and settings.conditional_rules:
+            probe_text = sample[:REGEX_TEXT_LIMIT]
+            matched = next((candidate for pattern, candidate in settings.conditional_rules if pattern.search(probe_text)), None)
+        if matched is not None:
+            mask = matched
+        elif settings.mask_rotation_enabled and settings.masks_list:
+            mask = random.choice(settings.masks_list)
+        expanded = self._expand_mask_tags(mask, account, None, preview=True)
+        style = settings.text_style
+        if settings.text_style_enabled and settings.text_style_random:
+            pool = random_style_pool()
+            if pool:
+                style = random.choice(pool)
+        msg_runtime = runtime
+        if expanded != settings.mask or style != settings.text_style:
+            try:
+                msg_runtime = runtime.derived(expanded, style, cache=False)
+            except Exception as exc:
+                self.log(f"Prefixfy sandbox runtime failed: {exc}")
+                msg_runtime = runtime
+        self._count_used = False
+        self._chat_count_key = None
+        if msg_runtime.pipeline.ignores(sample):
+            outgoing, entities = sample, []
+        else:
+            outgoing, entities, _body_offset = self._transform_text(msg_runtime, sample)
+            if entities:
+                if any(item[0] == "CustomEmoji" for item in entities):
+                    entities = limit_custom_emoji(entities, 0)
+                entities = entities[:MAX_MESSAGE_ENTITIES]
+        _SANDBOX_STATE.update(
+            incoming=incoming,
+            outgoing=outgoing,
+            entities=list(entities),
+        )
+        return outgoing, list(entities)
 
     def _settings_accounts(self) -> List[Any]:
         if not self._acct_available():
@@ -19612,8 +20308,11 @@ class PrefixfyPlugin(BasePlugin):
             return None
 
     @staticmethod
-    def _chat_binding_key(uid: Optional[int], dialog_id) -> str:
-        return str(dialog_id) if uid is None else f"{uid}:{dialog_id}"
+    def _chat_binding_key(uid: Optional[int], dialog_id, topic_id: Optional[int] = None) -> str:
+        if isinstance(dialog_id, int):
+            dialog_id = normalize_dialog_id(dialog_id)
+        base = str(dialog_id) if uid is None else f"{uid}:{dialog_id}"
+        return f"{base}#{topic_id}" if topic_id else base
 
     def _binding_allowed(self, uid: Optional[int], config_id) -> bool:
         configs = getattr(self, "configurations", None)
@@ -19626,16 +20325,21 @@ class PrefixfyPlugin(BasePlugin):
             return uid is None or not configs.accounts.has(uid)
         return uid is not None and owner == uid and config_id in configs.accounts.bucket(uid)
 
-    def _bound_config_id(self, uid: Optional[int], dialog_id) -> Optional[str]:
-        config_id = self._chat_bindings().get(self._chat_binding_key(uid, dialog_id))
+    def _bound_config_id(self, uid: Optional[int], dialog_id, topic_id: Optional[int] = None) -> Optional[str]:
+        bindings = self._chat_bindings()
+        if topic_id is not None:
+            topic_cfg = bindings.get(self._chat_binding_key(uid, dialog_id, topic_id))
+            if topic_cfg is not None and self._binding_allowed(uid, topic_cfg):
+                return topic_cfg
+        config_id = bindings.get(self._chat_binding_key(uid, dialog_id))
         return config_id if config_id is not None and self._binding_allowed(uid, config_id) else None
 
-    def _runtime_for_chat(self, runtime, dialog_id, account=None):
+    def _runtime_for_chat(self, runtime, dialog_id, account=None, topic_id: Optional[int] = None):
         configs = getattr(self, "configurations", None)
         if configs is None:
             return runtime
         uid = self._chat_account_uid(account)
-        config_id = self._bound_config_id(uid, dialog_id) if dialog_id is not None and FEATURES.on("chat_configs") else None
+        config_id = self._bound_config_id(uid, dialog_id, topic_id) if dialog_id is not None and FEATURES.on("chat_configs") else None
         if config_id is None:
             rules = self._schedule_rules() if FEATURES.on("schedule") else None
             if rules:
@@ -19673,9 +20377,11 @@ class PrefixfyPlugin(BasePlugin):
             return
         uid = self._chat_account_uid(self._current_account_slot())
         records = configs.accounts.bucket(uid) if uid is not None and configs.accounts.has(uid) else configs.configurations
-        key = self._chat_binding_key(uid, dialog_id)
+        topic_id = self._menu_topic_id(context)
+        key = self._chat_binding_key(uid, dialog_id, topic_id)
         ids = list(records)
-        bound = self._bound_config_id(uid, dialog_id)
+        exact = self._chat_bindings().get(key)
+        bound = exact if exact is not None and self._binding_allowed(uid, exact) else None
         items = [("✓ " if bound not in ids else "") + self._tr("chat_config_auto")]
         items += [("✓ " if config_id == bound else "") + as_text(records[config_id].get("name", config_id)) for config_id in ids]
         builder = AlertDialogBuilder(activity)
@@ -19733,17 +20439,20 @@ class PrefixfyPlugin(BasePlugin):
         dialog_id = self._menu_dialog_id(context)
         if dialog_id is None:
             return
+        dialog_id = normalize_dialog_id(dialog_id)
+        topic_id = self._menu_topic_id(context)
         account = self._current_account_slot()
         fragment = context.get("fragment") if isinstance(context, dict) else None
         with self._skip_lock:
             pending = self._skip_once
             disarm = (pending is not None and pending[0] == dialog_id
                       and (pending[1] is None or account is None or pending[1] == account)
+                      and pending[3] == topic_id
                       and pending[2] > time.monotonic())
             if disarm:
                 self._skip_once = None
             else:
-                armed = (dialog_id, account, time.monotonic() + SKIP_ONCE_TTL)
+                armed = (dialog_id, account, time.monotonic() + SKIP_ONCE_TTL, topic_id)
                 self._skip_once = armed
         if disarm:
             self._toast("skip_once_off", fragment)
@@ -19772,7 +20481,9 @@ class PrefixfyPlugin(BasePlugin):
         except Exception as exc:
             self.log(f"Prefixfy skip expiry scheduling failed: {exc}")
 
-    def _consume_skip_once(self, dialog_id, account=None) -> bool:
+    def _consume_skip_once(self, dialog_id, account=None, topic_id: Optional[int] = None) -> bool:
+        if dialog_id is not None:
+            dialog_id = normalize_dialog_id(dialog_id)
         acct = None if account is None else int(account)
         with self._skip_lock:
             pending = self._skip_once
@@ -19782,6 +20493,8 @@ class PrefixfyPlugin(BasePlugin):
                 self._skip_once = None
                 return False
             if pending[0] != dialog_id or (pending[1] is not None and acct is not None and pending[1] != acct):
+                return False
+            if pending[3] is not None and pending[3] != topic_id:
                 return False
             self._skip_once = None
             return True
@@ -19793,22 +20506,35 @@ class PrefixfyPlugin(BasePlugin):
         if dialog_id is None:
             self.log(f"Cannot toggle chat: no dialog_id in context {context}")
             return
+        dialog_id = normalize_dialog_id(dialog_id)
+        topic_id = self._menu_topic_id(context)
         fragment = context.get("fragment") if isinstance(context, dict) else None
         ids = self.settings.disabled_chat_ids()
-        if dialog_id in ids:
-            ids.discard(dialog_id)
-            message = "exceptions_chat_removed"
+        topics = self.settings.disabled_topic_ids()
+        if topic_id is not None:
+            pair = (dialog_id, topic_id)
+            if pair in topics:
+                topics.discard(pair)
+                message = "exceptions_chat_removed"
+            else:
+                topics.add(pair)
+                message = "exceptions_chat_added"
+            self.settings.set_disabled_chat_ids(ids, topics)
         else:
-            ids.add(dialog_id)
-            message = "exceptions_chat_added"
-        self.settings.set_disabled_chat_ids(ids)
+            if dialog_id in ids:
+                ids.discard(dialog_id)
+                message = "exceptions_chat_removed"
+            else:
+                ids.add(dialog_id)
+                message = "exceptions_chat_added"
+            self.settings.set_disabled_chat_ids(ids, topics)
         try:
             account = self._current_account_slot()
             base = self._base_runtime(account)
             live = self.runtime_manager.runtime
             if base is not None and live is not None:
-                governing = self._runtime_for_chat(base, dialog_id, account)
-                allowed = (governing.settings.is_chat_allowed(dialog_id)
+                governing = self._runtime_for_chat(base, dialog_id, account, topic_id)
+                allowed = (governing.settings.is_chat_allowed(dialog_id, topic_id)
                            and self._chat_type_allowed(account, dialog_id, governing.settings.chat_type_rules))
                 if governing.config_id != live.config_id:
                     message = "exceptions_chat_other_config"
@@ -20125,7 +20851,7 @@ class PrefixfyPlugin(BasePlugin):
         if parts is None:
             return self._tr("mask_preview_invalid")
         left, right = parts
-        compiled = compile_mask_markdown(mask, parse_markdown=markdown)
+        compiled = compile_mask_markdown(mask, parse_markdown=markdown, expand_kaomoji=bool(self.settings.get("kaomoji_enabled")))
         if compiled is not None:
             left, right = (_MD_SENTINEL_RE.sub("", side) for side in compiled[:2])
         return f"{left}{sample}{right}"
@@ -20157,7 +20883,7 @@ class PrefixfyPlugin(BasePlugin):
 
     def _exceptions_subtext(self) -> str:
         values = len(parse_lines(self.settings.get("exceptions")))
-        chats = len(self.settings.disabled_chat_ids())
+        chats = len(self.settings.disabled_chat_ids()) + len(self.settings.disabled_topic_ids())
         if values == 0 and chats == 0:
             return self._tr("exceptions_hint")
         return self._tr("exceptions_count", n=values, m=chats)
@@ -20328,6 +21054,7 @@ class PrefixfyPlugin(BasePlugin):
                 items=[tr(key) for _, key in picks],
                 icon="msg_text", on_change=self._on_markdown_style_change,
             ))
+        items.append(self._switch("kaomoji_enabled", tr("kaomoji_enabled"), tr("kaomoji_enabled_subtext"), self._icon("msg_emoji_smiles", "msg_text"), True))
         rotation_on = FEATURES.on("mask_rotation")
         if rotation_on:
             items.append(self._switch("mask_rotation_enabled", tr("mask_rotation"), tr("mask_rotation_subtext"), "msg_edit", True))
@@ -21142,6 +21869,7 @@ class PrefixfyPlugin(BasePlugin):
         label = self._tr(key)
         _PILL.update(text=label, action=action, visible=visible)
         self._pill_included = True
+        _pill_sync_all()
         factory = pill_factory() if Custom is not None else None
         if factory is not None:
             try:
@@ -21878,6 +22606,10 @@ class PrefixfyPlugin(BasePlugin):
                         outcome = ("ota_staged", {"version": as_text(staged.get("version"))})
                     elif found is not None:
                         outcome = ("check_update_found", {"version": RemoteControl.latest_version_of(found)})
+                # Флаги снимаем ДО перестройки меню: иначе changelog уже виден,
+                # а шапка/кнопка ещё рисуются как «проверка» и догоняют позже.
+                self._check_running = False
+                self._install_running = False
                 if outcome is not None:
                     self._toast(outcome[0], **outcome[1])
                 elif remote.blocked():
@@ -21887,14 +22619,9 @@ class PrefixfyPlugin(BasePlugin):
                     self._toast("check_failed")
                 else:
                     self._toast("check_ok")
-                self.reload_settings_ui()
             except Exception as exc:
                 self.log(f"Prefixfy manual check failed: {exc}")
                 self._toast("check_failed")
-                try:
-                    self.reload_settings_ui()
-                except Exception:
-                    pass
             finally:
                 self._check_running = False
                 self._install_running = False
@@ -23538,6 +24265,7 @@ class PrefixfyPlugin(BasePlugin):
         if not self.remote.allows():
             return HookResult()
         dialog_id = self._dialog_id_from_params(params, account)
+        topic_id = self._topic_id_from_params(params, dialog_id)
         message = getattr(params, "message", None)
         caption = getattr(params, "caption", None)
         has_media = self._params_have_media(params)
@@ -23553,15 +24281,15 @@ class PrefixfyPlugin(BasePlugin):
         if runtime is None:
             return HookResult()
 
-        runtime = self._runtime_for_chat(runtime, dialog_id, account)
+        runtime = self._runtime_for_chat(runtime, dialog_id, account, topic_id)
         settings = runtime.settings
         if not self._chat_type_allowed(account, dialog_id, settings.chat_type_rules):
             return HookResult()
-        if not settings.is_chat_allowed(dialog_id):
+        if not settings.is_chat_allowed(dialog_id, topic_id):
             return HookResult()
 
         if self._is_article(params):
-            if self._skip_once is not None and self._consume_skip_once(dialog_id, account):
+            if self._skip_once is not None and self._consume_skip_once(dialog_id, account, topic_id):
                 return HookResult()
             art_runtime, art_next = self._runtime_for_message(runtime, account, dialog_id, "", params)
             article = self._decorate_article(art_runtime, params, account)
@@ -23582,7 +24310,7 @@ class PrefixfyPlugin(BasePlugin):
         resent = self._handle_resend(runtime, account, params, text)
         if resent is not None:
             return resent
-        if self._skip_once is not None and not runtime.pipeline.ignores(text) and self._consume_skip_once(dialog_id, account):
+        if self._skip_once is not None and not runtime.pipeline.ignores(text) and self._consume_skip_once(dialog_id, account, topic_id):
             return HookResult()
         runtime, rotation_next = self._runtime_for_message(runtime, account, dialog_id, text, params)
         if field == "message" and self._try_attach_media(runtime, dialog_id, params, message, has_media, account):
@@ -23979,11 +24707,12 @@ class PrefixfyPlugin(BasePlugin):
             if account is None:
                 account = get_selected_account()
         dialog_id = self._dialog_id_from_params(request, account)
+        topic_id = self._topic_id_from_edit(request, account, dialog_id)
 
         if not self.remote.allows():
             return
         runtime = self._base_runtime(account) or runtime
-        runtime = self._runtime_for_chat(runtime, dialog_id, account)
+        runtime = self._runtime_for_chat(runtime, dialog_id, account, topic_id)
         settings = runtime.settings
         if not settings.process_edit:
             return
@@ -23997,9 +24726,9 @@ class PrefixfyPlugin(BasePlugin):
         if is_article:
             if not settings.process_edit_article:
                 return
-            if not self._chat_type_allowed(account, dialog_id, settings.chat_type_rules) or not settings.is_chat_allowed(dialog_id):
+            if not self._chat_type_allowed(account, dialog_id, settings.chat_type_rules) or not settings.is_chat_allowed(dialog_id, topic_id):
                 return
-            if settings.skip_once_on_edit and self._skip_once is not None and self._consume_skip_once(dialog_id, account):
+            if settings.skip_once_on_edit and self._skip_once is not None and self._consume_skip_once(dialog_id, account, topic_id):
                 return
             runtime, rotation_next = self._runtime_for_message(runtime, account, dialog_id, text, request)
             art_res = self._decorate_article(runtime, request, account, editing=True)
@@ -24015,7 +24744,7 @@ class PrefixfyPlugin(BasePlugin):
                 return
         elif not (settings.process_edit_media if caption else settings.process_edit_message):
             return
-        if not self._chat_type_allowed(account, dialog_id, settings.chat_type_rules) or not settings.is_chat_allowed(dialog_id):
+        if not self._chat_type_allowed(account, dialog_id, settings.chat_type_rules) or not settings.is_chat_allowed(dialog_id, topic_id):
             return
         if caption:
             runtime = runtime.for_caption()
@@ -24024,7 +24753,7 @@ class PrefixfyPlugin(BasePlugin):
             return
         if runtime.pipeline.ignores(text) or self._edit_is_decorated(runtime, text):
             return
-        if settings.skip_once_on_edit and self._skip_once is not None and self._consume_skip_once(dialog_id, account):
+        if settings.skip_once_on_edit and self._skip_once is not None and self._consume_skip_once(dialog_id, account, topic_id):
             return
         runtime, rotation_next = self._runtime_for_message(runtime, account, dialog_id, text, request)
         holder = types.SimpleNamespace(entities=getattr(request, "entities", None))
