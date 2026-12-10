@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-62.1.0"
-__build__ = "BETA-62.1.0_20261211.3_136"
+__build__ = "BETA-62.1.0_20261211.4_136"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -279,6 +279,7 @@ MAX_STYLE_WORDS = 100
 MAX_TAG_LINES = 50
 MAX_CHAT_COUNTS = 2000
 CHAT_COUNTS_KEY = "Prefixfy_chat_counts"
+CHAT_STREAKS_KEY = "Prefixfy_chat_streaks"
 MAX_REGEX_EXCEPTIONS = 20
 MAX_REGEX_LENGTH = 200
 REGEX_TEXT_LIMIT = 1024
@@ -300,6 +301,7 @@ RANDOM_EMOJI = ("😀", "😎", "✨", "🌟", "💜", "🔥", "🍀", "🦋", "
 MASK_TAG_RE = re.compile(
     r"\[(date|time|datetime|time12|chat|id|weekday|weekday_short|year|year_short|month|monthname|day|week|yearday|"
     r"hour|minute|second|ampm|daypart|timestamp|tz|chattype|username|count|dice|random_emoji|emoji|reply|chatcount|battery|moon|line|quote|"
+    r"track|words|chars|streak|rand:-?\d{1,9}(?:--?\d{1,9})?|pick:[^\[\]\r\n]{1,300}|"
     r"weather(?::[\w .\-]{1,40})?|(?:since|until):\d{4}-\d{2}-\d{2}|countdown:\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?)\]",
     re.IGNORECASE,
 )
@@ -550,7 +552,7 @@ class LocalizationManager:
             "masks_list_hint": "По одной маске в строке, в каждой ровно один [text].",
             "masks_list_invalid": "В каждой маске должен быть ровно один [text]",
             "masks_list_limit": "Не больше {n} масок",
-            "mask_tags_hint": "Теги: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — имя того, кому вы отвечаете; [chatcount] — номер вашего сообщения в этом чате; [battery] — заряд батареи; [moon] — фаза луны; [line] — случайная строка из списка; [since:2026-12-31] / [until:2026-12-31] — сколько дней прошло / осталось; [quote] — начало сообщения, на которое вы отвечаете; [countdown:2026-12-31 18:00] — сколько осталось до момента; [weather] / [weather:Париж] — температура с wttr.in (нужен интернет).",
+            "mask_tags_hint": "Теги: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice], [words], [chars].\n[reply] — имя того, кому вы отвечаете; [chatcount] — номер вашего сообщения в этом чате; [streak] — сколько дней подряд вы пишете в этот чат; [track] — текущий играющий трек; [rand:1-100] — случайное число в диапазоне; [pick:a|b|c] — случайный вариант из перечисленных; [battery] — заряд батареи; [moon] — фаза луны; [line] — случайная строка из списка; [since:2026-12-31] / [until:2026-12-31] — сколько дней прошло / осталось; [quote] — начало сообщения, на которое вы отвечаете; [countdown:2026-12-31 18:00] — сколько осталось до момента; [weather] / [weather:Париж] — температура с wttr.in (нужен интернет).",
             "mask_rotation_mode": "Порядок ротации",
             "mask_rotation_mode_random": "Случайно",
             "mask_rotation_mode_sequential": "По очереди",
@@ -1143,7 +1145,7 @@ class LocalizationManager:
             "masks_list_hint": "One mask per line, each with exactly one [text].",
             "masks_list_invalid": "Each mask needs exactly one [text]",
             "masks_list_limit": "No more than {n} masks",
-            "mask_tags_hint": "Tags: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — name of the person you reply to; [chatcount] — number of your message in this chat; [battery] — battery level; [moon] — moon phase; [line] — a random line from your list; [since:2026-12-31] / [until:2026-12-31] — days passed / left; [quote] — start of the message you reply to; [countdown:2026-12-31 18:00] — time left until a moment; [weather] / [weather:Paris] — temperature from wttr.in (needs internet).",
+            "mask_tags_hint": "Tags: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice], [words], [chars].\n[reply] — name of the person you reply to; [chatcount] — number of your message in this chat; [streak] — consecutive days you wrote in this chat; [track] — currently playing track; [rand:1-100] — random number in range; [pick:a|b|c] — random choice from options; [battery] — battery level; [moon] — moon phase; [line] — a random line from your list; [since:2026-12-31] / [until:2026-12-31] — days passed / left; [quote] — start of the message you reply to; [countdown:2026-12-31 18:00] — time left until a moment; [weather] / [weather:Paris] — temperature from wttr.in (needs internet).",
             "mask_rotation_mode": "Rotation order",
             "mask_rotation_mode_random": "Random",
             "mask_rotation_mode_sequential": "In turn",
@@ -1736,7 +1738,7 @@ class LocalizationManager:
             "masks_list_hint": "1 行に 1 つのマスク。どれにも [text] をちょうど 1 つ入れてください。",
             "masks_list_invalid": "各マスクには [text] がちょうど 1 つ必要です",
             "masks_list_limit": "マスクは {n} 個まで",
-            "mask_tags_hint": "タグ：[date]、[time]、[datetime]、[chat]、[id]、[weekday]、[year]、[month]、[day]、[username]、[count]、[random_emoji]、[hour]、[minute]、[second]、[time12]、[ampm]、[daypart]、[week]、[yearday]、[monthname]、[weekday_short]、[year_short]、[timestamp]、[tz]、[chattype]、[dice]。\n[reply] — 返信相手の名前、[chatcount] — このチャットでのあなたのメッセージ番号、[battery] — バッテリー残量、[moon] — 月の満ち欠け、[line] — リストからランダムな 1 行、[since:2026-12-31] / [until:2026-12-31] — 経過日数 / 残り日数、[quote] — 返信先メッセージの冒頭、[countdown:2026-12-31 18:00] — 指定の時刻までの残り時間、[weather] / [weather:Paris] — wttr.in の気温（インターネットが必要）。",
+            "mask_tags_hint": "タグ：[date]、[time]、[datetime]、[chat]、[id]、[weekday]、[year]、[month]、[day]、[username]、[count]、[random_emoji]、[hour]、[minute]、[second]、[time12]、[ampm]、[daypart]、[week]、[yearday]、[monthname]、[weekday_short]、[year_short]、[timestamp]、[tz]、[chattype]、[dice]、[words]、[chars]。\n[reply] — 返信相手の名前、[chatcount] — このチャットでのあなたのメッセージ番号、[streak] — このチャットへの連続投稿日数、[track] — 再生中のトラック、[rand:1-100] — 範囲内の乱数、[pick:a|b|c] — 選択肢からランダムに 1 つ、[battery] — バッテリー残量、[moon] — 月の満ち欠け、[line] — リストからランダムな 1 行、[since:2026-12-31] / [until:2026-12-31] — 経過日数 / 残り日数、[quote] — 返信先メッセージの冒頭、[countdown:2026-12-31 18:00] — 指定の時刻までの残り時間、[weather] / [weather:Paris] — wttr.in の気温（インターネットが必要）。",
             "mask_rotation_mode": "ローテーションの順番",
             "mask_rotation_mode_random": "ランダム",
             "mask_rotation_mode_sequential": "順番に",
@@ -2329,7 +2331,7 @@ class LocalizationManager:
             "masks_list_hint": "한 줄에 마스크 하나, 각 마스크에 [text]가 정확히 하나 있어야 합니다.",
             "masks_list_invalid": "각 마스크에 [text]가 정확히 하나 있어야 합니다",
             "masks_list_limit": "마스크는 최대 {n}개",
-            "mask_tags_hint": "태그: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — 답장 상대의 이름, [chatcount] — 이 채팅에서 내 메시지 번호, [battery] — 배터리 잔량, [moon] — 달의 위상, [line] — 목록에서 무작위로 고른 한 줄, [since:2026-12-31] / [until:2026-12-31] — 지난 날 수 / 남은 날 수, [quote] — 답장하는 메시지의 앞부분, [countdown:2026-12-31 18:00] — 지정한 시각까지 남은 시간, [weather] / [weather:Paris] — wttr.in의 기온 (인터넷 필요).",
+            "mask_tags_hint": "태그: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice], [words], [chars].\n[reply] — 답장 상대의 이름, [chatcount] — 이 채팅에서 내 메시지 번호, [streak] — 이 채팅 연속 작성 일수, [track] — 재생 중인 트랙, [rand:1-100] — 범위 내 무작위 숫자, [pick:a|b|c] — 항목 중 무작위 선택, [battery] — 배터리 잔량, [moon] — 달의 위상, [line] — 목록에서 무작위로 고른 한 줄, [since:2026-12-31] / [until:2026-12-31] — 지난 날 수 / 남은 날 수, [quote] — 답장하는 메시지의 앞부분, [countdown:2026-12-31 18:00] — 지정한 시각까지 남은 시간, [weather] / [weather:Paris] — wttr.in의 기온 (인터넷 필요).",
             "mask_rotation_mode": "순환 순서",
             "mask_rotation_mode_random": "무작위",
             "mask_rotation_mode_sequential": "차례대로",
@@ -2922,7 +2924,7 @@ class LocalizationManager:
             "masks_list_hint": "Un masque par ligne, chacun avec exactement un [text].",
             "masks_list_invalid": "Chaque masque doit contenir exactement un [text]",
             "masks_list_limit": "{n} masques au maximum",
-            "mask_tags_hint": "Balises : [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — nom de la personne à qui vous répondez ; [chatcount] — numéro de votre message dans ce chat ; [battery] — niveau de batterie ; [moon] — phase de la lune ; [line] — une ligne au hasard de votre liste ; [since:2026-12-31] / [until:2026-12-31] — jours écoulés / restants ; [quote] — début du message auquel vous répondez ; [countdown:2026-12-31 18:00] — temps restant avant un moment ; [weather] / [weather:Paris] — température depuis wttr.in (Internet requis).",
+            "mask_tags_hint": "Balises : [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice], [words], [chars].\n[reply] — nom de la personne à qui vous répondez ; [chatcount] — numéro de votre message dans ce chat ; [streak] — jours consécutifs d'envoi dans ce chat ; [track] — piste en cours de lecture ; [rand:1-100] — nombre aléatoire ; [pick:a|b|c] — choix aléatoire parmi les options ; [battery] — niveau de batterie ; [moon] — phase de la lune ; [line] — une ligne au hasard de votre liste ; [since:2026-12-31] / [until:2026-12-31] — jours écoulés / restants ; [quote] — début du message auquel vous répondez ; [countdown:2026-12-31 18:00] — temps restant avant un moment ; [weather] / [weather:Paris] — température depuis wttr.in (Internet requis).",
             "mask_rotation_mode": "Ordre de rotation",
             "mask_rotation_mode_random": "Au hasard",
             "mask_rotation_mode_sequential": "À tour de rôle",
@@ -4815,6 +4817,30 @@ def parse_conditional_masks(raw):
             else:
                 errors.append((number, "regex:" + REGEX_UNSAFE_REASON))
     return tuple(rules[:MAX_CONDITIONAL_MASKS]), errors
+
+
+_RAND_ARG_RE = re.compile(r"^(-?\d{1,9})(?:-(-?\d{1,9}))?$")
+
+
+def rand_tag_value(arg: str) -> str:
+    match = _RAND_ARG_RE.fullmatch(arg.strip())
+    if not match:
+        return ""
+    first = int(match.group(1))
+    second = match.group(2)
+    if second is None:
+        lo, hi = (1, first) if first >= 1 else (first, 0)
+    else:
+        other = int(second)
+        lo, hi = (first, other) if first <= other else (other, first)
+    return str(random.randint(lo, hi))
+
+
+def pick_tag_value(arg: str, preview: bool = False) -> str:
+    choices = [item.strip() for item in arg.split("|") if item.strip()]
+    if not choices:
+        return ""
+    return choices[0] if preview else random.choice(choices)
 
 
 def sanitize_tag_value(value) -> str:
@@ -7612,7 +7638,7 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "export_bundle": True,
     "config_pack": True,
 }
-MASK_TAG_NAMES = ("date", "time", "datetime", "time12", "chat", "id", "weekday", "weekday_short", "year", "year_short", "month", "monthname", "day", "week", "yearday", "hour", "minute", "second", "ampm", "daypart", "timestamp", "tz", "chattype", "username", "count", "dice", "random_emoji", "emoji", "reply", "chatcount", "battery", "moon", "line", "since", "until", "quote", "countdown", "weather")
+MASK_TAG_NAMES = ("date", "time", "datetime", "time12", "chat", "id", "weekday", "weekday_short", "year", "year_short", "month", "monthname", "day", "week", "yearday", "hour", "minute", "second", "ampm", "daypart", "timestamp", "tz", "chattype", "username", "count", "dice", "random_emoji", "emoji", "reply", "chatcount", "battery", "moon", "line", "since", "until", "quote", "countdown", "weather", "track", "words", "chars", "rand", "pick", "streak")
 APPEARANCE_FLAGS: Dict[str, bool] = {
     "mask_rotation": True,
     "conditional_masks": True,
@@ -15434,7 +15460,7 @@ _WIPE_DIRS = ("Prefixfy_media", ConfigurationsManager.MEDIA_DIR_NAME, Configurat
 _WIPE_CACHE_DIRS = ("Prefixfy_tmp", "Prefixfy_imports", "Prefixfy_exports", "Prefixfy")
 _WIPE_TEMP_SUFFIXES = (".tmp", ".ota", ".bak")
 _WIPE_INTERNAL_KEYS = {
-    SCHEMA_KEY: SCHEMA_VERSION, CHAT_COUNTS_KEY: "", COUNTER_KEY: 0,
+    SCHEMA_KEY: SCHEMA_VERSION, CHAT_COUNTS_KEY: "", CHAT_STREAKS_KEY: "", COUNTER_KEY: 0,
     SETUP_STAGE_KEY: SETUP_START, SETUP_SEEN_KEY: 1, WELCOME_UNTIL_KEY: 0, UPDATED_UNTIL_KEY: 0, UPDATED_NOTES_KEY: "",
     SETUP_UPDATE_AT_KEY: 0, DEBUG_ENABLED_KEY: False, DEBUG_RECORDING_KEY: False,
     BACKUP_ENABLED_KEY: False, BACKUP_TARGET_KEY: "", BACKUP_HOURS_KEY: BACKUP_HOURS_DEFAULT - 1, BACKUP_CONFIGS_KEY: "", BACKUP_PARTS_OFF_KEY: "",
@@ -20068,7 +20094,7 @@ class PrefixfyPlugin(BasePlugin):
             mask = matched
         elif settings.mask_rotation_enabled and settings.masks_list:
             mask = random.choice(settings.masks_list)
-        expanded = self._expand_mask_tags(mask, account, None, preview=True)
+        expanded = self._expand_mask_tags(mask, account, None, preview=True, text=sample)
         style = settings.text_style
         if settings.text_style_enabled and settings.text_style_random:
             pool = random_style_pool()
@@ -20083,6 +20109,7 @@ class PrefixfyPlugin(BasePlugin):
                 msg_runtime = runtime
         self._count_used = False
         self._chat_count_key = None
+        self._streak_key = None
         if msg_runtime.pipeline.ignores(sample):
             outgoing, entities = sample, []
         else:
@@ -20709,11 +20736,11 @@ class PrefixfyPlugin(BasePlugin):
         )
 
     def _mask_preview_text(self) -> str:
-        mask = self._expand_mask_tags(self.settings.get("mask"), None, None, preview=True)
+        sample = self._tr("mask_preview_sample")
+        mask = self._expand_mask_tags(self.settings.get("mask"), None, None, preview=True, text=sample)
         if not mask:
             return ""
         markdown = self.settings.markdown_enabled()
-        sample = self._tr("mask_preview_sample")
         if self.settings.get("text_style_enabled"):
             preview_settings = self.settings.snapshot()
             sample = apply_text_style(
@@ -23315,6 +23342,14 @@ class PrefixfyPlugin(BasePlugin):
     def _chat_count_key(self, value):
         self._tls.chat_count_key = value
 
+    @property
+    def _streak_key(self):
+        return getattr(self._tls, "streak_key", None)
+
+    @_streak_key.setter
+    def _streak_key(self, value):
+        self._tls.streak_key = value
+
     @classmethod
     def _params_have_media(cls, params) -> bool:
         for name in cls._MEDIA_FIELDS:
@@ -23846,10 +23881,23 @@ class PrefixfyPlugin(BasePlugin):
                 chats = {}
             if not isinstance(chats, dict):
                 chats = {}
+            try:
+                raw_streaks = json.loads(as_text(self.get_setting(CHAT_STREAKS_KEY, "")) or "{}")
+            except (ValueError, TypeError):
+                raw_streaks = {}
+            if not isinstance(raw_streaks, dict):
+                raw_streaks = {}
+            streaks = {}
+            for key, entry in raw_streaks.items():
+                if len(str(key)) <= 48 and isinstance(entry, list) and len(entry) == 2:
+                    day_str, days = entry
+                    if isinstance(day_str, str) and len(day_str) == 10 and _is_int(days) and 1 <= days <= 10 ** 6:
+                        streaks[str(key)] = [day_str, days]
             state = {
                 "total": clamp_int(self.get_setting(COUNTER_KEY, 0), 0, 0, 10 ** 9),
                 "chats": {str(key): value for key, value in chats.items()
                           if len(str(key)) <= 48 and _is_int(value) and 0 <= value <= 10 ** 9},
+                "streaks": streaks,
                 "dirty": False,
             }
             self._counter_state = state
@@ -23861,10 +23909,11 @@ class PrefixfyPlugin(BasePlugin):
             return self._counter_data()["total"] + 1
 
     def _commit_message_counter(self):
-        used, chat_key = self._count_used, self._chat_count_key
+        used, chat_key, streak_info = self._count_used, self._chat_count_key, self._streak_key
         self._count_used = False
         self._chat_count_key = None
-        if not used and not chat_key:
+        self._streak_key = None
+        if not used and not chat_key and not streak_info:
             return
         with self._counter_lock:
             state = self._counter_data()
@@ -23876,6 +23925,13 @@ class PrefixfyPlugin(BasePlugin):
                 counts[chat_key] = min(current + 1, 10 ** 9)
                 while len(counts) > MAX_CHAT_COUNTS:
                     counts.pop(next(iter(counts)), None)
+            if streak_info:
+                s_key, today_iso, next_days = streak_info
+                streaks = state["streaks"]
+                streaks.pop(s_key, None)
+                streaks[s_key] = [today_iso, min(next_days, 10 ** 6)]
+                while len(streaks) > MAX_CHAT_COUNTS:
+                    streaks.pop(next(iter(streaks)), None)
             state["dirty"] = True
             arm = not self._counter_flush_armed
             self._counter_flush_armed = True
@@ -23892,7 +23948,11 @@ class PrefixfyPlugin(BasePlugin):
             state = self._counter_state
             if state is None or not state["dirty"]:
                 return
-            values = {COUNTER_KEY: state["total"], CHAT_COUNTS_KEY: json.dumps(state["chats"])}
+            values = {
+                COUNTER_KEY: state["total"],
+                CHAT_COUNTS_KEY: json.dumps(state["chats"]),
+                CHAT_STREAKS_KEY: json.dumps(state["streaks"]),
+            }
             state["dirty"] = False
         if not bulk_set_settings(self, values):
             self.log("Prefixfy counter save failed")
@@ -23905,6 +23965,27 @@ class PrefixfyPlugin(BasePlugin):
         self._chat_count_key = key
         with self._counter_lock:
             return self._counter_data()["chats"].get(key, 0) + 1
+
+    def _chat_streak_days(self, account, dialog_id, today) -> int:
+        if dialog_id is None:
+            return 1
+        key = f"{account}:{dialog_id}"
+        today_iso = today.isoformat()
+        with self._counter_lock:
+            entry = self._counter_data()["streaks"].get(key)
+        days = 1
+        if entry:
+            last_iso, prev_days = entry
+            try:
+                delta = (today - datetime.strptime(last_iso, "%Y-%m-%d").date()).days
+                if delta == 0:
+                    days = prev_days
+                elif delta == 1:
+                    days = prev_days + 1
+            except ValueError:
+                days = 1
+        self._streak_key = (key, today_iso, days)
+        return days
 
     def _reply_name(self, account, params) -> str:
         try:
@@ -23974,7 +24055,47 @@ class PrefixfyPlugin(BasePlugin):
             return "\u2026" if preview else ""
         return lines[0] if preview else random.choice(lines)
 
-    def _expand_mask_tags(self, mask, account, dialog_id, preview: bool = False, params=None) -> str:
+    def _current_track_text(self) -> str:
+        try:
+            mc_cls = find_class("org.telegram.messenger.MediaController")
+            mc = mc_cls.getInstance() if mc_cls is not None else None
+            msg = mc.getPlayingMessageObject() if mc is not None else None
+            if msg is not None and not bool(mc.isMessagePaused()):
+                title = as_text(msg.getMusicTitle()).strip()
+                author = as_text(msg.getMusicAuthor()).strip()
+                if author and title:
+                    return f"🎵 {author} — {title}"
+                if title:
+                    return f"🎵 {title}"
+        except Exception:
+            pass
+        try:
+            context = find_class("org.telegram.messenger.ApplicationLoader").applicationContext
+            mgr = context.getSystemService("media_session") if context is not None else None
+            sessions = mgr.getActiveSessions(None) if mgr is not None else None
+            if sessions is not None:
+                size = int(sessions.size())
+                for idx in range(size):
+                    ctrl = sessions.get(idx)
+                    state = ctrl.getPlaybackState() if ctrl is not None else None
+                    if state is None or int(state.getState()) != 3:
+                        continue
+                    meta = ctrl.getMetadata()
+                    if meta is None:
+                        continue
+                    title = as_text(meta.getString("android.media.metadata.TITLE")).strip()
+                    artist = as_text(meta.getString("android.media.metadata.ARTIST")).strip() or as_text(
+                        meta.getString("android.media.metadata.ALBUM_ARTIST")
+                    ).strip()
+                    if artist and title:
+                        return f"🎵 {artist} — {title}"
+                    if title:
+                        return f"🎵 {title}"
+        except Exception:
+            pass
+        return ""
+
+    def _expand_mask_tags(self, mask, account, dialog_id, preview: bool = False, params=None, text: str = "") -> str:
         mask = as_text(mask)
         if "[" not in mask or not MASK_TAG_RE.search(mask):
             return mask
@@ -24049,6 +24170,14 @@ class PrefixfyPlugin(BasePlugin):
                     raw = "Name" if preview else self._reply_name(account, params)
                 elif tag == "chatcount":
                     raw = "1" if preview else str(self._chat_message_number(account, dialog_id))
+                elif tag == "streak":
+                    raw = "7" if preview else str(self._chat_streak_days(account, dialog_id, now.date()))
+                elif tag == "track":
+                    raw = "🎵 Artist — Track" if preview else self._current_track_text()
+                elif tag == "words":
+                    raw = str(len(as_text(text).split()))
+                elif tag == "chars":
+                    raw = str(len(as_text(text)))
                 elif tag == "battery":
                     raw = "100%" if preview else self._battery_text()
                 elif tag == "moon":
@@ -24071,11 +24200,17 @@ class PrefixfyPlugin(BasePlugin):
         dropped = []
 
         def replace(match) -> str:
-            tag = match.group(1).lower()
-            flag = "tag_" + tag.split(":", 1)[0]
+            raw_tag = match.group(1)
+            head, sep, arg = raw_tag.partition(":")
+            head_lower = head.lower()
+            flag = "tag_" + head_lower
             if FEATURES.on(flag):
-                return value(tag)
-            dropped.append(tag)
+                if head_lower == "rand" and sep:
+                    return sanitize_tag_value(rand_tag_value(arg))
+                if head_lower == "pick" and sep:
+                    return sanitize_tag_value(pick_tag_value(arg, preview))
+                return value(raw_tag.lower())
+            dropped.append(raw_tag.lower())
             return ""
 
         result = MASK_TAG_RE.sub(replace, mask)
@@ -24089,6 +24224,7 @@ class PrefixfyPlugin(BasePlugin):
         rotation_next = None
         self._count_used = False
         self._chat_count_key = None
+        self._streak_key = None
         matched = None
         if text and settings.conditional_rules:
             sample = text[:REGEX_TEXT_LIMIT]
@@ -24106,7 +24242,7 @@ class PrefixfyPlugin(BasePlugin):
                 mask = masks[index]
                 rotation_next = (index + 1) % len(masks)
         volatile = MASK_TAG_RE.search(mask) is not None
-        mask = self._expand_mask_tags(mask, account, dialog_id, params=params)
+        mask = self._expand_mask_tags(mask, account, dialog_id, params=params, text=text)
         style = settings.text_style
         if settings.text_style_enabled and settings.text_style_random:
             pool = random_style_pool()
