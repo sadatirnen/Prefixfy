@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-62.1.0"
-__build__ = "BETA-62.1.0_20261211.5_136"
+__build__ = "BETA-62.1.0_20261211.6_136"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -7196,6 +7196,46 @@ def _sandbox_hide_time(cell):
     _sandbox_set_field(cell, "timeTextWidth", 0)
     _sandbox_set_field(cell, "timeWidth", 0)
     _sandbox_set_field(cell, "drawTime", False)
+    _sandbox_set_field(cell, "timeAlpha", 0.0)
+    try:
+        cell.setTimeAlpha(0.0)
+    except Exception:
+        pass
+
+
+_SANDBOX_TIME_GUARDS: Dict[int, Any] = {}
+
+
+def _sandbox_guard_time(cell):
+    # ChatMessageCell пересобирает timeLayout при каждом measure/layout,
+    # поэтому время прибиваем после каждой раскладки, а не один раз.
+    if cell is None:
+        return
+    try:
+        key = int(cell.hashCode())
+    except Exception:
+        return
+    if key in _SANDBOX_TIME_GUARDS:
+        return
+    try:
+        from java import dynamic_proxy
+        listener_class = find_class("android.view.View$OnLayoutChangeListener")
+
+        class _NoTime(dynamic_proxy(listener_class)):
+            def onLayoutChange(self, v, *args):
+                try:
+                    _sandbox_hide_time(v)
+                    v.invalidate()
+                except Exception:
+                    pass
+
+        guard = _NoTime()
+        cell.addOnLayoutChangeListener(guard)
+        _SANDBOX_TIME_GUARDS[key] = guard
+        while len(_SANDBOX_TIME_GUARDS) > _SANDBOX_KEEP * 2:
+            _SANDBOX_TIME_GUARDS.pop(next(iter(_SANDBOX_TIME_GUARDS)))
+    except Exception:
+        pass
 
 
 def _sandbox_apply_native(entry: Dict[str, Any]):
@@ -7217,15 +7257,26 @@ def _sandbox_apply_native(entry: Dict[str, Any]):
         if cells[0] is not None:
             cells[0].setMessageObject(msg_in, None, False, False, False)
             _sandbox_hide_time(cells[0])
+            _sandbox_guard_time(cells[0])
             cells[0].requestLayout()
             cells[0].invalidate()
         if cells[1] is not None:
             cells[1].setMessageObject(msg_out, None, False, False, False)
             _sandbox_hide_time(cells[1])
+            _sandbox_guard_time(cells[1])
             cells[1].requestLayout()
             cells[1].invalidate()
     preview.requestLayout()
     preview.invalidate()
+    try:
+        def _late_hide(cs=cells):
+            for c in (cs or ()):
+                if c is not None:
+                    _sandbox_hide_time(c)
+                    c.invalidate()
+        run_on_ui_thread(_late_hide, 50)
+    except Exception:
+        pass
 
 
 def _sandbox_apply_fallback(entry: Dict[str, Any]):
@@ -22529,6 +22580,10 @@ class PrefixfyPlugin(BasePlugin):
                         outcome = ("ota_staged", {"version": as_text(staged.get("version"))})
                     elif found is not None:
                         outcome = ("check_update_found", {"version": RemoteControl.latest_version_of(found)})
+                # Флаги снимаем ДО перестройки меню: иначе changelog уже виден,
+                # а шапка/кнопка ещё рисуются как «проверка» и догоняют позже.
+                self._check_running = False
+                self._install_running = False
                 if outcome is not None:
                     self._toast(outcome[0], **outcome[1])
                 elif remote.blocked():
@@ -22538,14 +22593,9 @@ class PrefixfyPlugin(BasePlugin):
                     self._toast("check_failed")
                 else:
                     self._toast("check_ok")
-                self.reload_settings_ui()
             except Exception as exc:
                 self.log(f"Prefixfy manual check failed: {exc}")
                 self._toast("check_failed")
-                try:
-                    self.reload_settings_ui()
-                except Exception:
-                    pass
             finally:
                 self._check_running = False
                 self._install_running = False
