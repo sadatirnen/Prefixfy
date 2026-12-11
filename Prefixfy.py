@@ -105,8 +105,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-62.1.0"
-__build__ = "BETA-62.1.0_20261211.8_136"
+__version__ = "BETA-62.2.0"
+__build__ = "BETA-62.2.0_20261211.9_137"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -559,7 +559,6 @@ class LocalizationManager:
             "mask_invalid": "В маске должен быть ровно один [text]",
             "unsafe_text_rejected": "Текст с подменой направления (RTL), невидимыми или управляющими символами, Zalgo или слишком длинной цепочкой эмодзи не принимается",
             "mask_too_long": "Маска слишком длинная: не больше {n} символов",
-            "mask_preview_sample": "Пример сообщения",
             "mask_preview_invalid": "Маска повреждена: нужен ровно один [text]",
             "conditional_masks": "Маски по содержимому",
             "conditional_masks_hint": "По одному правилу в строке: регулярное выражение => маска. Берётся маска первого правила, которому соответствует текст. В каждой маске ровно один [text].",
@@ -592,7 +591,6 @@ class LocalizationManager:
             "separator_count_subtext": "Нажмите, чтобы изменить.",
             "separator_custom_title": "Свой набор",
             "separator_custom_message": "Введите разделители через запятую, например:\n•, ·, —, ~, |",
-            "separator_preview_sample": "Пример текста для предпросмотра",
             "separator_frequency": "Частота разделителей",
             "separator_frequency_subtext": "Вероятность разделителя между соседними словами. 100% — между каждой парой.",
             "separator_spaces": "Пробелы вокруг разделителя",
@@ -603,7 +601,6 @@ class LocalizationManager:
             "separator_space_right": "Только справа",
             "cute_enabled": "Включить милые эффекты",
             "cute_enabled_subtext": "Каомодзи, UwU, действия и украшения. Ссылки, @упоминания, #хэштеги и код не меняются.",
-            "cute_preview": "Предпросмотр",
             "section_debug": "Отладка",
             "debug_enabled": "Отладка включена",
             "debug_already": "Не нужно, отладка уже включена",
@@ -710,9 +707,6 @@ class LocalizationManager:
             "config_export_done_bundle": "Конфигурации экспортированы одним файлом: {n}",
             "restore_export_title": "Импорт конфигураций",
             "restore_export_message": "Файл с конфигурациями от {date}, версия {build}.\n\nОтметьте конфигурации для импорта — они добавятся как новые.",
-            "cute_preview_sample": "Привет! Как дела? Сегодня отличный день.",
-            "cute_preview_none": "Включите хотя бы один эффект. Нажмите, чтобы обновить.",
-            "cute_preview_tap": "Нажмите, чтобы обновить.",
             "cute_sentence_frequency": "Частота эффектов для предложений",
             "cute_sentence_frequency_subtext": "Каомодзи, звёздочки, пунктуация, суффиксы и действия.",
             "cute_word_frequency": "Частота эффектов для слов",
@@ -1152,7 +1146,6 @@ class LocalizationManager:
             "mask_invalid": "The mask needs exactly one [text]",
             "unsafe_text_rejected": "Text with direction overrides (RTL), invisible or control characters, Zalgo or an overly long emoji chain isn’t accepted",
             "mask_too_long": "The mask is too long: {n} characters max",
-            "mask_preview_sample": "Sample message",
             "mask_preview_invalid": "The mask is broken: it needs exactly one [text]",
             "conditional_masks": "Masks by content",
             "conditional_masks_hint": "One rule per line: regular expression => mask. The mask of the first rule that matches the text is used. Each mask needs exactly one [text].",
@@ -1185,7 +1178,6 @@ class LocalizationManager:
             "separator_count_subtext": "Tap to change.",
             "separator_custom_title": "Custom set",
             "separator_custom_message": "Enter separators separated by commas, for example:\n•, ·, —, ~, |",
-            "separator_preview_sample": "Sample text for the preview",
             "separator_frequency": "Separator frequency",
             "separator_frequency_subtext": "Chance of a separator between two neighbouring words. 100% means between every pair.",
             "separator_spaces": "Spaces around the separator",
@@ -1196,7 +1188,6 @@ class LocalizationManager:
             "separator_space_right": "Right only",
             "cute_enabled": "Enable cute effects",
             "cute_enabled_subtext": "Kaomoji, UwU, actions and decorations. Links, @mentions, #hashtags and code stay unchanged.",
-            "cute_preview": "Preview",
             "section_debug": "Debugging",
             "debug_enabled": "Debugging enabled",
             "debug_already": "No need, debugging is already enabled",
@@ -1303,9 +1294,6 @@ class LocalizationManager:
             "config_export_done_bundle": "Configurations exported to one file: {n}",
             "restore_export_title": "Import configurations",
             "restore_export_message": "Configurations file from {date}, version {build}.\n\nCheck the configurations to import — they will be added as new ones.",
-            "cute_preview_sample": "Hi! How are you? It’s a great day today.",
-            "cute_preview_none": "Turn on at least one effect. Tap to refresh.",
-            "cute_preview_tap": "Tap to refresh.",
             "cute_sentence_frequency": "Sentence effect frequency",
             "cute_sentence_frequency_subtext": "Kaomoji, sparkles, punctuation, suffixes and actions.",
             "cute_word_frequency": "Word effect frequency",
@@ -1745,7 +1733,6 @@ class LocalizationManager:
             "mask_invalid": "マスクには [text] がちょうど 1 つ必要です",
             "unsafe_text_rejected": "文字方向の上書き（RTL）、不可視文字・制御文字、Zalgo、極端に長い絵文字の連なりを含むテキストは使用できません",
             "mask_too_long": "マスクが長すぎます（{n} 文字まで）",
-            "mask_preview_sample": "メッセージの例",
             "mask_preview_invalid": "マスクが壊れています。[text] がちょうど 1 つ必要です",
             "conditional_masks": "内容に応じたマスク",
             "conditional_masks_hint": "1 行に 1 つのルール：正規表現 => マスク。テキストに一致した最初のルールのマスクが使われます。各マスクには [text] がちょうど 1 つ必要です。",
@@ -1778,7 +1765,6 @@ class LocalizationManager:
             "separator_count_subtext": "タップして変更します。",
             "separator_custom_title": "カスタムセット",
             "separator_custom_message": "区切り文字をカンマで区切って入力してください。例：\n•, ·, —, ~, |",
-            "separator_preview_sample": "プレビュー用のテキスト例",
             "separator_frequency": "区切り文字の頻度",
             "separator_frequency_subtext": "隣り合う単語の間に区切り文字が入る確率です。100% ならすべての間に入ります。",
             "separator_spaces": "区切り文字の前後にスペース",
@@ -1789,7 +1775,6 @@ class LocalizationManager:
             "separator_space_right": "右側のみ",
             "cute_enabled": "かわいいエフェクトを有効にする",
             "cute_enabled_subtext": "顔文字、UwU、アクション、デコレーション。リンク、@メンション、#ハッシュタグ、コードはそのままです。",
-            "cute_preview": "プレビュー",
             "section_debug": "デバッグ",
             "debug_enabled": "デバッグを有効にしました",
             "debug_already": "その必要はありません。デバッグはすでに有効です",
@@ -1896,9 +1881,6 @@ class LocalizationManager:
             "config_export_done_bundle": "設定セットを 1 つのファイルにエクスポートしました: {n}",
             "restore_export_title": "設定セットのインポート",
             "restore_export_message": "{date} の設定セットファイル（バージョン {build}）。\n\nインポートする設定セットを選んでください。新規として追加されます。",
-            "cute_preview_sample": "こんにちは！元気？今日はいい天気だね。",
-            "cute_preview_none": "エフェクトを 1 つ以上オンにしてください。タップで更新します。",
-            "cute_preview_tap": "タップで更新します。",
             "cute_sentence_frequency": "文のエフェクトの頻度",
             "cute_sentence_frequency_subtext": "顔文字、キラキラ、句読点、語尾、アクション。",
             "cute_word_frequency": "単語のエフェクトの頻度",
@@ -2338,7 +2320,6 @@ class LocalizationManager:
             "mask_invalid": "마스크에 [text]가 정확히 하나 있어야 합니다",
             "unsafe_text_rejected": "방향 재정의(RTL), 보이지 않는 문자·제어 문자, Zalgo 또는 지나치게 긴 이모지 연속이 포함된 텍스트는 사용할 수 없습니다",
             "mask_too_long": "마스크가 너무 깁니다 (최대 {n}자)",
-            "mask_preview_sample": "메시지 예시",
             "mask_preview_invalid": "마스크가 손상되었습니다. [text]가 정확히 하나 필요합니다",
             "conditional_masks": "내용별 마스크",
             "conditional_masks_hint": "한 줄에 규칙 하나: 정규식 => 마스크. 텍스트와 일치하는 첫 번째 규칙의 마스크가 사용됩니다. 각 마스크에 [text]가 정확히 하나 있어야 합니다.",
@@ -2371,7 +2352,6 @@ class LocalizationManager:
             "separator_count_subtext": "눌러서 변경합니다.",
             "separator_custom_title": "사용자 세트",
             "separator_custom_message": "구분자를 쉼표로 나눠 입력하세요. 예:\n•, ·, —, ~, |",
-            "separator_preview_sample": "미리보기용 예시 텍스트",
             "separator_frequency": "구분자 빈도",
             "separator_frequency_subtext": "이웃한 두 단어 사이에 구분자가 들어갈 확률입니다. 100%면 모든 단어 사이에 들어갑니다.",
             "separator_spaces": "구분자 양옆 공백",
@@ -2382,7 +2362,6 @@ class LocalizationManager:
             "separator_space_right": "오른쪽만",
             "cute_enabled": "귀여운 효과 사용",
             "cute_enabled_subtext": "카오모지, UwU, 행동, 장식. 링크, @멘션, #해시태그, 코드는 바뀌지 않습니다.",
-            "cute_preview": "미리보기",
             "section_debug": "디버그",
             "debug_enabled": "디버그를 켰습니다",
             "debug_already": "필요 없습니다. 디버그가 이미 켜져 있습니다",
@@ -2489,9 +2468,6 @@ class LocalizationManager:
             "config_export_done_bundle": "구성을 파일 하나로 내보냈습니다: {n}",
             "restore_export_title": "구성 가져오기",
             "restore_export_message": "{date} 구성 파일, 버전 {build}.\n\n가져올 구성을 선택하세요. 새 구성으로 추가됩니다.",
-            "cute_preview_sample": "안녕! 잘 지내? 오늘 날씨 정말 좋다.",
-            "cute_preview_none": "효과를 하나 이상 켜세요. 눌러서 새로고침합니다.",
-            "cute_preview_tap": "눌러서 새로고침합니다.",
             "cute_sentence_frequency": "문장 효과 빈도",
             "cute_sentence_frequency_subtext": "카오모지, 반짝이, 문장 부호, 어미, 행동.",
             "cute_word_frequency": "단어 효과 빈도",
@@ -2931,7 +2907,6 @@ class LocalizationManager:
             "mask_invalid": "Le masque doit contenir exactement un [text]",
             "unsafe_text_rejected": "Le texte avec inversion de sens (RTL), caractères invisibles ou de contrôle, Zalgo ou chaîne d’émojis trop longue n’est pas accepté",
             "mask_too_long": "Masque trop long : {n} caractères au maximum",
-            "mask_preview_sample": "Exemple de message",
             "mask_preview_invalid": "Masque endommagé : il faut exactement un [text]",
             "conditional_masks": "Masques selon le contenu",
             "conditional_masks_hint": "Une règle par ligne : expression régulière => masque. Le masque de la première règle qui correspond au texte est utilisé. Chaque masque doit contenir exactement un [text].",
@@ -2964,7 +2939,6 @@ class LocalizationManager:
             "separator_count_subtext": "Touchez pour modifier.",
             "separator_custom_title": "Jeu personnalisé",
             "separator_custom_message": "Saisissez les séparateurs séparés par des virgules, par exemple :\n•, ·, —, ~, |",
-            "separator_preview_sample": "Exemple de texte pour l’aperçu",
             "separator_frequency": "Fréquence des séparateurs",
             "separator_frequency_subtext": "Probabilité d’un séparateur entre deux mots voisins. 100 % : entre chaque paire.",
             "separator_spaces": "Espaces autour du séparateur",
@@ -2975,7 +2949,6 @@ class LocalizationManager:
             "separator_space_right": "À droite seulement",
             "cute_enabled": "Activer les effets mignons",
             "cute_enabled_subtext": "Kaomoji, UwU, actions et décorations. Les liens, @mentions, #hashtags et le code ne changent pas.",
-            "cute_preview": "Aperçu",
             "section_debug": "Débogage",
             "debug_enabled": "Débogage activé",
             "debug_already": "Inutile, le débogage est déjà activé",
@@ -3082,9 +3055,6 @@ class LocalizationManager:
             "config_export_done_bundle": "Configurations exportées dans un seul fichier : {n}",
             "restore_export_title": "Importer des configurations",
             "restore_export_message": "Fichier de configurations du {date}, version {build}.\n\nCochez les configurations à importer — elles seront ajoutées comme nouvelles.",
-            "cute_preview_sample": "Salut ! Ça va ? Il fait super beau aujourd’hui.",
-            "cute_preview_none": "Activez au moins un effet. Touchez pour actualiser.",
-            "cute_preview_tap": "Touchez pour actualiser.",
             "cute_sentence_frequency": "Fréquence des effets de phrase",
             "cute_sentence_frequency_subtext": "Kaomoji, étincelles, ponctuation, suffixes et actions.",
             "cute_word_frequency": "Fréquence des effets de mot",
@@ -7119,6 +7089,7 @@ _SANDBOX_STATE: Dict[str, Any] = {
     "incoming": "",
     "outgoing": "",
     "entities": [],
+    "reroll": None,
 }
 _SANDBOX_VIEWS: "OrderedDict[int, Dict[str, Any]]" = OrderedDict()
 _SANDBOX_FACTORY = None
@@ -7127,6 +7098,20 @@ _SANDBOX_KEEP = 3
 
 def sandbox_release():
     _SANDBOX_VIEWS.clear()
+    guards = list(_SANDBOX_TIME_GUARDS.values())
+    _SANDBOX_TIME_GUARDS.clear()
+
+    def drop():
+        for cell, guard in guards:
+            try:
+                cell.removeOnLayoutChangeListener(guard)
+            except Exception:
+                pass
+
+    try:
+        run_on_ui_thread(drop)
+    except Exception:
+        drop()
 
 
 def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, msg_id: int):
@@ -7237,9 +7222,13 @@ def _sandbox_guard_time(cell):
 
         guard = _NoTime()
         cell.addOnLayoutChangeListener(guard)
-        _SANDBOX_TIME_GUARDS[key] = guard
+        _SANDBOX_TIME_GUARDS[key] = (cell, guard)
         while len(_SANDBOX_TIME_GUARDS) > _SANDBOX_KEEP * 2:
-            _SANDBOX_TIME_GUARDS.pop(next(iter(_SANDBOX_TIME_GUARDS)))
+            old_cell, old_guard = _SANDBOX_TIME_GUARDS.pop(next(iter(_SANDBOX_TIME_GUARDS)))
+            try:
+                old_cell.removeOnLayoutChangeListener(old_guard)
+            except Exception:
+                pass
     except Exception:
         pass
 
@@ -7380,6 +7369,7 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
         preview, fallback_in, fallback_out = _build_sandbox_fallback(context, resources_provider)
 
     card.addView(preview, fparams(-1, -2))
+    tap_listener = _sandbox_tap_overlay(context, card, fparams)
     root.addView(card, fparams(-1, -2))
 
     entry = {
@@ -7389,6 +7379,7 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
         "fallback_in": fallback_in,
         "fallback_out": fallback_out,
         "account": account,
+        "tap_listener": tap_listener,
     }
     _SANDBOX_VIEWS[int(root.hashCode())] = entry
     while len(_SANDBOX_VIEWS) > _SANDBOX_KEEP:
@@ -7399,6 +7390,40 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
     except Exception:
         pass
     return root
+
+
+def _sandbox_reroll_click():
+    action = _SANDBOX_STATE.get("reroll")
+    if callable(action):
+        try:
+            action()
+        except Exception:
+            pass
+
+
+def _sandbox_tap_overlay(context, card, fparams):
+    # Ячейки сообщений сами съедают касания, поэтому ловим тап прозрачным слоем поверх карточки.
+    try:
+        from java import dynamic_proxy
+        click_class = find_class("android.view.View$OnClickListener")
+
+        class _Reroll(dynamic_proxy(click_class)):
+            def onClick(self, view):
+                _sandbox_reroll_click()
+
+        overlay = find_class("android.view.View")(context)
+        try:
+            attrs = find_class("android.util.TypedValue")()
+            context.getTheme().resolveAttribute(find_class("android.R$attr").selectableItemBackground, attrs, True)
+            overlay.setBackgroundResource(attrs.resourceId)
+        except Exception:
+            pass
+        listener = _Reroll()
+        overlay.setOnClickListener(listener)
+        card.addView(overlay, fparams(-1, -1))
+        return listener
+    except Exception:
+        return None
 
 
 def _bind_sandbox_view(view, item=None, divider=False, list_adapter=None, list_view=None):
@@ -20131,13 +20156,22 @@ class PrefixfyPlugin(BasePlugin):
 
     def _sandbox_preview_items(self) -> List[Any]:
         outgoing, _entities = self._sandbox_compute()
+        _SANDBOX_STATE["reroll"] = self._sandbox_reroll
         factory = sandbox_factory() if Custom is not None else None
         if factory is not None:
             try:
                 return [Custom(factory=factory.instance.java)]
             except Exception as exc:
                 self.log(f"Prefixfy sandbox view unavailable: {exc}")
-        return [Divider(text=outgoing)]
+        return [Text(text=outgoing, on_click=lambda *_: self.reload_settings_ui())]
+
+    def _sandbox_reroll(self):
+        try:
+            self._sandbox_compute()
+        except Exception as exc:
+            self.log(f"Prefixfy sandbox reroll failed: {exc}")
+            return
+        sandbox_refresh_views()
 
     def _settings_appearance(self) -> List[Any]:
         items: List[Any] = list(self._sandbox_preview_items())
@@ -20152,15 +20186,38 @@ class PrefixfyPlugin(BasePlugin):
             items += body
         return items
 
+    @staticmethod
+    def _sandbox_cute_seed(settings, sample: str) -> Optional[int]:
+        # Милые эффекты срабатывают с вероятностью, а в примере одно предложение,
+        # поэтому подбираем зерно, при котором эффект точно виден. Милые эффекты
+        # идут первыми в конвейере, так что то же зерно даёт тот же результат.
+        if not settings.cute.active:
+            return None
+        cute = CuteTransformation(settings)
+        saved = random.getstate()
+        try:
+            for _ in range(64):
+                candidate = secrets.randbits(32)
+                random.seed(candidate)
+                if cute.transform(sample) != sample:
+                    return candidate
+        except Exception:
+            return None
+        finally:
+            random.setstate(saved)
+        return None
+
     def _sandbox_compute(self) -> Tuple[str, List[Any]]:
         incoming = self._tr("sandbox_incoming")
         sample = self._tr("sandbox_default_sample")
         account = self._current_account_slot()
         if account is None:
             account = 0
-        runtime = self.runtime_manager.runtime
-        if runtime is None:
-            runtime = Runtime(self.settings.snapshot(), logger=self.log)
+        # Всегда свежий снимок: при переключателях с reload_settings список
+        # перестраивается раньше, чем runtime_manager успевает пересобрать runtime.
+        configurations = getattr(self, "configurations", None)
+        config_id = configurations.live_config_id() if configurations is not None else "default"
+        runtime = Runtime(self.settings.snapshot(), config_id, logger=self.log)
         settings = runtime.settings
         mask = settings.mask
         matched = None
@@ -20172,6 +20229,10 @@ class PrefixfyPlugin(BasePlugin):
         elif settings.mask_rotation_enabled and settings.masks_list:
             mask = random.choice(settings.masks_list)
         expanded = self._expand_mask_tags(mask, account, None, preview=True)
+        if expanded and split_mask(expanded) is None:
+            invalid = self._tr("mask_preview_invalid")
+            _SANDBOX_STATE.update(incoming=incoming, outgoing=invalid, entities=[])
+            return invalid, []
         style = settings.text_style
         if settings.text_style_enabled and settings.text_style_random:
             pool = random_style_pool()
@@ -20189,7 +20250,15 @@ class PrefixfyPlugin(BasePlugin):
         if msg_runtime.pipeline.ignores(sample):
             outgoing, entities = sample, []
         else:
-            outgoing, entities, _body_offset = self._transform_text(msg_runtime, sample)
+            seed = self._sandbox_cute_seed(msg_runtime.settings, sample)
+            saved = random.getstate() if seed is not None else None
+            try:
+                if seed is not None:
+                    random.seed(seed)
+                outgoing, entities, _body_offset = self._transform_text(msg_runtime, sample)
+            finally:
+                if saved is not None:
+                    random.setstate(saved)
             if entities:
                 if any(item[0] == "CustomEmoji" for item in entities):
                     entities = limit_custom_emoji(entities, 0)
@@ -20815,52 +20884,6 @@ class PrefixfyPlugin(BasePlugin):
             text="\n".join(parse_lines(self.settings.get("exceptions"))), multiline=True,
         )
 
-    def _mask_preview_text(self) -> str:
-        mask = self._expand_mask_tags(self.settings.get("mask"), None, None, preview=True)
-        if not mask:
-            return ""
-        markdown = self.settings.markdown_enabled()
-        sample = self._tr("mask_preview_sample")
-        if self.settings.get("text_style_enabled"):
-            preview_settings = self.settings.snapshot()
-            sample = apply_text_style(
-                sample, clamp_int(self.settings.get("text_style"), 0, 0, TEXT_STYLE_COUNT - 1),
-                preview_settings.text_style_translit, preview_settings.style_only,
-            )
-        parts = split_mask(mask)
-        if parts is None:
-            return self._tr("mask_preview_invalid")
-        left, right = parts
-        compiled = compile_mask_markdown(mask, parse_markdown=markdown, expand_kaomoji=bool(self.settings.get("kaomoji_enabled")))
-        if compiled is not None:
-            left, right = (_MD_SENTINEL_RE.sub("", side) for side in compiled[:2])
-        return f"{left}{sample}{right}"
-
-    def _separator_preview_text(self) -> str:
-        separators = parse_separators(self.settings.get("custom_emojis"))
-        count = self.settings.separator_count()
-        words = self._tr("separator_preview_sample").split()
-        if len(words) < 2:
-            words = ["Hello", "world"]
-        snapshot = self.settings.snapshot()
-        spaces, mode = snapshot.separator_spaces, snapshot.separator_space_mode
-        out, index = words[0], 0
-        for word in words[1:]:
-            chosen = []
-            for _ in range(count):
-                chosen.append(separators[index % len(separators)])
-                index += 1
-            joined = (" " if spaces else "").join(chosen)
-            if not spaces:
-                out += joined + word
-            elif mode == 1:
-                out += " " + joined + word
-            elif mode == 2:
-                out += joined + " " + word
-            else:
-                out += " " + joined + " " + word
-        return out
-
     def _exceptions_subtext(self) -> str:
         values = len(parse_lines(self.settings.get("exceptions")))
         chats = len(self.settings.disabled_chat_ids()) + len(self.settings.disabled_topic_ids())
@@ -21010,7 +21033,7 @@ class PrefixfyPlugin(BasePlugin):
         tr = self._tr
         items: List[Any] = [
             Header(text=tr("mask")),
-            Text(text=tr("mask_text"), subtext=self._mask_preview_text(), icon="msg_edit", on_click=self._show_mask_editor),
+            Text(text=tr("mask_text"), icon="msg_edit", on_click=self._show_mask_editor),
         ]
         if FEATURES.on("conditional_masks"):
             items.append(Text(text=tr("conditional_masks"), subtext=self._conditional_masks_subtext(), icon=self._icon("msg_filter", "msg_settings"), on_click=self._show_conditional_masks_editor))
@@ -21098,22 +21121,6 @@ class PrefixfyPlugin(BasePlugin):
         if subtext:
             options["subtext"] = subtext
         return Switch(**options)
-
-    def _cute_preview_text(self) -> str:
-        tr = self._tr
-        try:
-            snapshot = self.settings.snapshot()
-            if not any(getattr(snapshot.cute, key[5:]) for key in CUTE_EFFECT_KEYS):
-                return tr("cute_preview_none")
-            sample = tr("cute_preview_sample")
-            result = CuteTransformation(snapshot).transform(sample)
-            return f"{result}\n{tr('cute_preview_tap')}"
-        except Exception as exc:
-            self.log(f"Prefixfy cute preview failed: {exc}")
-            return tr("cute_preview_none")
-
-    def _on_preview_tap(self, *_):
-        self.reload_settings_ui()
 
     def _build_label_tap(self, *_):
         if not self._debug_allowed():
@@ -21638,8 +21645,6 @@ class PrefixfyPlugin(BasePlugin):
         ]
         if not get("cute_enabled"):
             return items
-        items.append(Text(text=tr("cute_preview"), subtext=self._cute_preview_text(),
-                          icon=self._icon("msg_emoji_cat", "msg_edit"), on_click=self._on_preview_tap))
         for key in ("cute_kaomoji", "cute_sparkles", "cute_exclamations", "cute_punctuation", "cute_uwu_suffixes", "cute_actions"):
             items.append(self._cute_switch(key, tr(key), "", "msg_palette", True))
         if get("cute_actions"):
@@ -21678,7 +21683,7 @@ class PrefixfyPlugin(BasePlugin):
         ]
         if self.settings.get("separator_enabled"):
             items += [
-                Text(text=tr("separator_set"), subtext=self._separator_preview_text(), icon="msg_edit", on_click=self._show_separator_editor),
+                Text(text=tr("separator_set"), icon="msg_edit", on_click=self._show_separator_editor),
                 Input(
                     key="emoji_count", text=tr("separator_count"), default=str(self.settings.separator_count()),
                     subtext=tr("separator_count_subtext"), icon="msg_palette",
