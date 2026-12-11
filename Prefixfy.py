@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-62.2.0"
-__build__ = "BETA-62.2.0_20261211.11_137"
+__build__ = "BETA-62.2.0_20261211.12_137"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6492,7 +6492,7 @@ def _fill_header(root, context, list_view, current_account, resources_provider):
             mode = _header_background(context, root, list_view, resources_provider)
         except Exception:
             mode = None
-        if FEATURES.on("header_snow") and holiday_season():
+        if festive("header_snow"):
             try:
                 snow_light = None if mode is None else mode == "light"
                 root.addView(_build_snow(context, full_width, dp(200 if mode else 172), resources_provider, snow_light, animators),
@@ -7379,7 +7379,7 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
         preview, fallback_in, fallback_out = _build_sandbox_fallback(context, resources_provider)
 
     card.addView(preview, fparams(-1, -2))
-    if native and FEATURES.on("sandbox_snow") and holiday_season():
+    if native and festive("sandbox_snow"):
         _sandbox_snow_attach(preview, resources_provider)
     tap_listener = _sandbox_tap_overlay(context, card, fparams)
     root.addView(card, fparams(-1, -2))
@@ -7416,23 +7416,55 @@ def holiday_season(now: Optional[float] = None) -> bool:
 _SANDBOX_SNOW: Dict[int, Any] = {}
 
 
+SANDBOX_SNOW_LAYERS = 3
+SANDBOX_SNOW_BLUE = 0xFF4FA3F7
+SANDBOX_SNOW_WHITE = 0xFFFFFFFF
+
+
+def _sandbox_snow_paint(effect, color: int):
+    # SnowflakesEffect берёт цвет из ключа темы и приглушает его, поэтому красим кисти напрямую.
+    painted = False
+    try:
+        klass = effect.getClass()
+    except Exception:
+        return False
+    for name in ("particlePaint", "particleThinPaint"):
+        try:
+            field = klass.getDeclaredField(name)
+            field.setAccessible(True)
+            paint = field.get(effect)
+            if paint is not None:
+                paint.setColor(_signed_argb(color))
+                painted = True
+        except Exception:
+            pass
+    return painted
+
+
 def _sandbox_snow_attach(preview, provider=None):
-    """Телеграмовский SnowflakesEffect для превью: сам эффект рисуется из хука onDraw."""
+    """Телеграмовский SnowflakesEffect для превью: сам эффект рисуется из хука onDraw.
+    Несколько слоёв, чтобы снег шёл гуще; цвет синий на светлой теме и белый на тёмной."""
     if preview is None:
         return
     try:
         effect_cls = find_class("org.telegram.ui.Components.SnowflakesEffect")
-        try:
-            effect = effect_cls(0)
-        except Exception:
-            effect = effect_cls()
         theme = find_class("org.telegram.ui.ActionBar.Theme")
-        key_name = "key_chat_serviceBackground" if _header_is_light(provider) else "key_chat_serviceText"
-        try:
-            effect.setColorKey(getattr(theme, key_name))
-        except Exception:
-            pass
-        _SANDBOX_SNOW[int(preview.hashCode())] = effect
+        light = _header_is_light(provider)
+        color = SANDBOX_SNOW_BLUE if light else SANDBOX_SNOW_WHITE
+        key_name = "key_windowBackgroundWhiteBlueText" if light else "key_actionBarDefaultTitle"
+        layers = []
+        for _index in range(SANDBOX_SNOW_LAYERS):
+            try:
+                effect = effect_cls(0)
+            except Exception:
+                effect = effect_cls()
+            try:
+                effect.setColorKey(getattr(theme, key_name))
+            except Exception:
+                pass
+            _sandbox_snow_paint(effect, color)
+            layers.append(effect)
+        _SANDBOX_SNOW[int(preview.hashCode())] = layers
         while len(_SANDBOX_SNOW) > _SANDBOX_KEEP:
             _SANDBOX_SNOW.pop(next(iter(_SANDBOX_SNOW)))
     except Exception:
@@ -7443,10 +7475,20 @@ def _sandbox_snow_draw(param):
     if not _SANDBOX_SNOW:
         return
     view = param.thisObject
-    effect = _SANDBOX_SNOW.get(int(view.hashCode())) if view is not None else None
-    if effect is None or not FEATURES.on("sandbox_snow") or not holiday_season():
+    layers = _SANDBOX_SNOW.get(int(view.hashCode())) if view is not None else None
+    if not layers or not festive("sandbox_snow"):
         return
-    effect.onDraw(view, param.args[0])
+    canvas = param.args[0]
+    for effect in layers:
+        effect.onDraw(view, canvas)
+
+
+NEW_YEAR_FLAGS = ("header_snow", "sandbox_snow", "sandbox_new_year")
+
+
+def festive(flag: str) -> bool:
+    """Новогодний флаг действует только в сезон: с 1 декабря до 11 января по системному времени."""
+    return flag in NEW_YEAR_FLAGS and FEATURES.on(flag) and holiday_season()
 
 
 def _sandbox_reroll_click():
@@ -7786,6 +7828,7 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "header_garland": True,
     "header_snow": True,
     "sandbox_snow": True,
+    "sandbox_new_year": True,
     "backup": True,
     "export_any_chat": True,
     "backup_full": True,
@@ -20217,7 +20260,7 @@ class PrefixfyPlugin(BasePlugin):
     def _sandbox_preview_items(self) -> List[Any]:
         outgoing, _entities = self._sandbox_compute()
         _SANDBOX_STATE["reroll"] = self._sandbox_reroll
-        if FEATURES.on("sandbox_snow") and holiday_season():
+        if festive("sandbox_snow"):
             self._ensure_sandbox_snow_hook()
         factory = sandbox_factory() if Custom is not None else None
         if factory is not None:
@@ -20294,7 +20337,7 @@ class PrefixfyPlugin(BasePlugin):
         return None
 
     def _sandbox_compute(self) -> Tuple[str, List[Any]]:
-        if holiday_season():
+        if festive("sandbox_new_year"):
             incoming = self._tr("sandbox_ny_incoming")
             sample = self._tr("sandbox_ny_sample")
         else:
