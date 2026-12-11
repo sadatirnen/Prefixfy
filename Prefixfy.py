@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-62.2.0"
-__build__ = "BETA-62.2.0_20261211.10_137"
+__build__ = "BETA-62.2.0_20261211.11_137"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -7100,7 +7100,6 @@ _SANDBOX_STATE: Dict[str, Any] = {
     "outgoing": "",
     "entities": [],
     "reroll": None,
-    "dialog": None,
 }
 _SANDBOX_VIEWS: "OrderedDict[int, Dict[str, Any]]" = OrderedDict()
 _SANDBOX_FACTORY = None
@@ -7380,6 +7379,8 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
         preview, fallback_in, fallback_out = _build_sandbox_fallback(context, resources_provider)
 
     card.addView(preview, fparams(-1, -2))
+    if native and FEATURES.on("sandbox_snow") and holiday_season():
+        _sandbox_snow_attach(preview, resources_provider)
     tap_listener = _sandbox_tap_overlay(context, card, fparams)
     root.addView(card, fparams(-1, -2))
 
@@ -7410,6 +7411,42 @@ def holiday_season(now: Optional[float] = None) -> bool:
     except Exception:
         return False
     return t.tm_mon == 12 or (t.tm_mon == 1 and t.tm_mday < 11)
+
+
+_SANDBOX_SNOW: Dict[int, Any] = {}
+
+
+def _sandbox_snow_attach(preview, provider=None):
+    """Телеграмовский SnowflakesEffect для превью: сам эффект рисуется из хука onDraw."""
+    if preview is None:
+        return
+    try:
+        effect_cls = find_class("org.telegram.ui.Components.SnowflakesEffect")
+        try:
+            effect = effect_cls(0)
+        except Exception:
+            effect = effect_cls()
+        theme = find_class("org.telegram.ui.ActionBar.Theme")
+        key_name = "key_chat_serviceBackground" if _header_is_light(provider) else "key_chat_serviceText"
+        try:
+            effect.setColorKey(getattr(theme, key_name))
+        except Exception:
+            pass
+        _SANDBOX_SNOW[int(preview.hashCode())] = effect
+        while len(_SANDBOX_SNOW) > _SANDBOX_KEEP:
+            _SANDBOX_SNOW.pop(next(iter(_SANDBOX_SNOW)))
+    except Exception:
+        pass
+
+
+def _sandbox_snow_draw(param):
+    if not _SANDBOX_SNOW:
+        return
+    view = param.thisObject
+    effect = _SANDBOX_SNOW.get(int(view.hashCode())) if view is not None else None
+    if effect is None or not FEATURES.on("sandbox_snow") or not holiday_season():
+        return
+    effect.onDraw(view, param.args[0])
 
 
 def _sandbox_reroll_click():
@@ -7748,6 +7785,7 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "header_image": True,
     "header_garland": True,
     "header_snow": True,
+    "sandbox_snow": True,
     "backup": True,
     "export_any_chat": True,
     "backup_full": True,
@@ -19210,6 +19248,8 @@ class PrefixfyPlugin(BasePlugin):
             except Exception:
                 pass
         self._prefixfy_hooks = []
+        self._sandbox_snow_hooked = False
+        _SANDBOX_SNOW.clear()
         self._skip_once = None
         self._bindings_cache = None
         self._schedule_cache = None
@@ -20177,6 +20217,8 @@ class PrefixfyPlugin(BasePlugin):
     def _sandbox_preview_items(self) -> List[Any]:
         outgoing, _entities = self._sandbox_compute()
         _SANDBOX_STATE["reroll"] = self._sandbox_reroll
+        if FEATURES.on("sandbox_snow") and holiday_season():
+            self._ensure_sandbox_snow_hook()
         factory = sandbox_factory() if Custom is not None else None
         if factory is not None:
             try:
@@ -20185,9 +20227,31 @@ class PrefixfyPlugin(BasePlugin):
                 self.log(f"Prefixfy sandbox view unavailable: {exc}")
         return [Text(text=outgoing, on_click=lambda *_: self.reload_settings_ui())]
 
+    def _ensure_sandbox_snow_hook(self):
+        if getattr(self, "_sandbox_snow_hooked", False):
+            return
+        self._sandbox_snow_hooked = True
+        cell_class = self._hookable_class("org.telegram.ui.Cells.ThemePreviewMessagesCell")
+        if cell_class is None:
+            return
+        try:
+            declared = {str(m.getName()) for m in cell_class.getDeclaredMethods()}
+        except Exception:
+            declared = set()
+        # Снег между обоями и пузырями: после onDraw (фон), до отрисовки детей.
+        if "onDraw" in declared:
+            hooks = self._hook_all(cell_class, "onDraw", after=_sandbox_snow_draw)
+        elif "dispatchDraw" in declared:
+            hooks = self._hook_all(cell_class, "dispatchDraw", before=_sandbox_snow_draw)
+        else:
+            self.log("Prefixfy sandbox snow: no draw method to hook")
+            return
+        if hooks:
+            self._prefixfy_hooks.extend(hooks)
+        else:
+            self.log("Prefixfy sandbox snow hook failed")
+
     def _sandbox_reroll(self):
-        if holiday_season():
-            _SANDBOX_STATE["dialog"] = "ny" if _SANDBOX_STATE.get("dialog") == "regular" else "regular"
         try:
             self._sandbox_compute()
         except Exception as exc:
@@ -20230,7 +20294,7 @@ class PrefixfyPlugin(BasePlugin):
         return None
 
     def _sandbox_compute(self) -> Tuple[str, List[Any]]:
-        if holiday_season() and _SANDBOX_STATE.get("dialog") != "regular":
+        if holiday_season():
             incoming = self._tr("sandbox_ny_incoming")
             sample = self._tr("sandbox_ny_sample")
         else:
