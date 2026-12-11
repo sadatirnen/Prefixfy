@@ -47,7 +47,6 @@ from android.widget import CheckBox, EditText as AndroidEditText, LinearLayout
 from android.text import InputType
 from android.app import Activity
 from android.content import Intent
-from android.net import Uri
 from file_utils import FilesController, delete_file, ensure_dir_exists, get_cache_dir, get_plugins_dir
 from client_utils import (
     PLUGINS_QUEUE,
@@ -105,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-62.1.0"
-__build__ = "RELEASE-62.1.0_20261211.1_137"
+__version__ = "RELEASE-62.2.0"
+__build__ = "RELEASE-62.2.0_20261211.2_138"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -512,6 +511,24 @@ class LocalizationManager:
             "chat_config_menu": "Конфигурация для этого чата",
             "chat_config_auto": "Основная (с учётом расписания)",
             "chat_config_saved": "Конфигурация чата сохранена",
+            "chat_scope_title": "Где применить?",
+            "chat_scope_topic": "Только в этой теме",
+            "chat_scope_topic_named": "Только в теме «{name}»",
+            "chat_scope_chat": "Во всём чате",
+            "topic_config_menu": "Конфигурация для темы",
+            "topic_config_inherit": "Как у всего чата: {name}",
+            "topic_config_reset": "Тема снова использует конфигурацию чата",
+            "action_back": "Назад",
+            "chat_parts_title": "Части оформления",
+            "chat_parts_message": "Что будет работать в этом чате с конфигурацией «{name}»:",
+            "chat_part_mask": "Маска, стиль текста и каомодзи",
+            "chat_part_separator": "Разделители",
+            "chat_part_cute": "Милые эффекты",
+            "chat_part_media": "Прикреплённое медиа",
+            "chat_part_off_in_config": "выключено в конфигурации",
+            "chat_parts_exclude": "Исключить чат",
+            "chat_parts_saved": "Части оформления для чата сохранены",
+            "chat_parts_excluded": "Чат исключён для этой конфигурации",
             "chat_config_reset": "Чат снова использует основную конфигурацию",
             "skip_once_menu": "Не оформлять следующее сообщение",
             "skip_once_on": "Следующее сообщение уйдёт без оформления",
@@ -559,7 +576,6 @@ class LocalizationManager:
             "mask_invalid": "В маске должен быть ровно один [text]",
             "unsafe_text_rejected": "Текст с подменой направления (RTL), невидимыми или управляющими символами, Zalgo или слишком длинной цепочкой эмодзи не принимается",
             "mask_too_long": "Маска слишком длинная: не больше {n} символов",
-            "mask_preview_sample": "Пример сообщения",
             "mask_preview_invalid": "Маска повреждена: нужен ровно один [text]",
             "conditional_masks": "Маски по содержимому",
             "conditional_masks_hint": "По одному правилу в строке: регулярное выражение => маска. Берётся маска первого правила, которому соответствует текст. В каждой маске ровно один [text].",
@@ -592,7 +608,6 @@ class LocalizationManager:
             "separator_count_subtext": "Нажмите, чтобы изменить.",
             "separator_custom_title": "Свой набор",
             "separator_custom_message": "Введите разделители через запятую, например:\n•, ·, —, ~, |",
-            "separator_preview_sample": "Пример текста для предпросмотра",
             "separator_frequency": "Частота разделителей",
             "separator_frequency_subtext": "Вероятность разделителя между соседними словами. 100% — между каждой парой.",
             "separator_spaces": "Пробелы вокруг разделителя",
@@ -603,7 +618,6 @@ class LocalizationManager:
             "separator_space_right": "Только справа",
             "cute_enabled": "Включить милые эффекты",
             "cute_enabled_subtext": "Каомодзи, UwU, действия и украшения. Ссылки, @упоминания, #хэштеги и код не меняются.",
-            "cute_preview": "Предпросмотр",
             "section_debug": "Отладка",
             "debug_enabled": "Отладка включена",
             "debug_already": "Не нужно, отладка уже включена",
@@ -710,9 +724,6 @@ class LocalizationManager:
             "config_export_done_bundle": "Конфигурации экспортированы одним файлом: {n}",
             "restore_export_title": "Импорт конфигураций",
             "restore_export_message": "Файл с конфигурациями от {date}, версия {build}.\n\nОтметьте конфигурации для импорта — они добавятся как новые.",
-            "cute_preview_sample": "Привет! Как дела? Сегодня отличный день.",
-            "cute_preview_none": "Включите хотя бы один эффект. Нажмите, чтобы обновить.",
-            "cute_preview_tap": "Нажмите, чтобы обновить.",
             "cute_sentence_frequency": "Частота эффектов для предложений",
             "cute_sentence_frequency_subtext": "Каомодзи, звёздочки, пунктуация, суффиксы и действия.",
             "cute_word_frequency": "Частота эффектов для слов",
@@ -1041,8 +1052,10 @@ class LocalizationManager:
             "restore_target_deny": "Не отправлять",
             "import_kind_export": "Набор конфигураций (.pfx_export)",
             "backup_target_saved_messages": "Избранное",
-            "sandbox_incoming": "Значит договорились в 15:00. Ждём тебя в парке!",
-            "sandbox_default_sample": "Идёт, обязательно возьму с собой фотоаппарат чтобы пофоткаться!",
+            "sandbox_incoming": "Ты уже посмотрел новую серию?",
+            "sandbox_default_sample": "Ещё нет, включу вечером после работы. Только не вздумай спойлерить! Потом обязательно обсудим, что там было.",
+            "sandbox_ny_incoming": "Оливье делаем или в этот раз без него?",
+            "sandbox_ny_sample": "Без оливье это не Новый год! Я нарежу всё сама, с тебя только горошек. И мандарины не забудь, без них никак.",
         },
         "en": {
             "action_save": "Save",
@@ -1105,6 +1118,24 @@ class LocalizationManager:
             "chat_config_menu": "Configuration for this chat",
             "chat_config_auto": "Main (follows the schedule)",
             "chat_config_saved": "Chat configuration saved",
+            "chat_scope_title": "Apply where?",
+            "chat_scope_topic": "Only in this topic",
+            "chat_scope_topic_named": "Only in the “{name}” topic",
+            "chat_scope_chat": "In the whole chat",
+            "topic_config_menu": "Configuration for this topic",
+            "topic_config_inherit": "Same as the chat: {name}",
+            "topic_config_reset": "The topic uses the chat configuration again",
+            "action_back": "Back",
+            "chat_parts_title": "Appearance parts",
+            "chat_parts_message": "What will work in this chat with the “{name}” configuration:",
+            "chat_part_mask": "Mask, text style and kaomoji",
+            "chat_part_separator": "Separators",
+            "chat_part_cute": "Cute effects",
+            "chat_part_media": "Attached media",
+            "chat_part_off_in_config": "off in the configuration",
+            "chat_parts_exclude": "Exclude chat",
+            "chat_parts_saved": "Chat appearance parts saved",
+            "chat_parts_excluded": "Chat excluded for this configuration",
             "chat_config_reset": "The chat uses the main configuration again",
             "skip_once_menu": "Don’t style the next message",
             "skip_once_on": "The next message will be sent unstyled",
@@ -1152,7 +1183,6 @@ class LocalizationManager:
             "mask_invalid": "The mask needs exactly one [text]",
             "unsafe_text_rejected": "Text with direction overrides (RTL), invisible or control characters, Zalgo or an overly long emoji chain isn’t accepted",
             "mask_too_long": "The mask is too long: {n} characters max",
-            "mask_preview_sample": "Sample message",
             "mask_preview_invalid": "The mask is broken: it needs exactly one [text]",
             "conditional_masks": "Masks by content",
             "conditional_masks_hint": "One rule per line: regular expression => mask. The mask of the first rule that matches the text is used. Each mask needs exactly one [text].",
@@ -1185,7 +1215,6 @@ class LocalizationManager:
             "separator_count_subtext": "Tap to change.",
             "separator_custom_title": "Custom set",
             "separator_custom_message": "Enter separators separated by commas, for example:\n•, ·, —, ~, |",
-            "separator_preview_sample": "Sample text for the preview",
             "separator_frequency": "Separator frequency",
             "separator_frequency_subtext": "Chance of a separator between two neighbouring words. 100% means between every pair.",
             "separator_spaces": "Spaces around the separator",
@@ -1196,7 +1225,6 @@ class LocalizationManager:
             "separator_space_right": "Right only",
             "cute_enabled": "Enable cute effects",
             "cute_enabled_subtext": "Kaomoji, UwU, actions and decorations. Links, @mentions, #hashtags and code stay unchanged.",
-            "cute_preview": "Preview",
             "section_debug": "Debugging",
             "debug_enabled": "Debugging enabled",
             "debug_already": "No need, debugging is already enabled",
@@ -1303,9 +1331,6 @@ class LocalizationManager:
             "config_export_done_bundle": "Configurations exported to one file: {n}",
             "restore_export_title": "Import configurations",
             "restore_export_message": "Configurations file from {date}, version {build}.\n\nCheck the configurations to import — they will be added as new ones.",
-            "cute_preview_sample": "Hi! How are you? It’s a great day today.",
-            "cute_preview_none": "Turn on at least one effect. Tap to refresh.",
-            "cute_preview_tap": "Tap to refresh.",
             "cute_sentence_frequency": "Sentence effect frequency",
             "cute_sentence_frequency_subtext": "Kaomoji, sparkles, punctuation, suffixes and actions.",
             "cute_word_frequency": "Word effect frequency",
@@ -1634,8 +1659,10 @@ class LocalizationManager:
             "restore_target_deny": "Don't send",
             "import_kind_export": "A set of configurations (.pfx_export)",
             "backup_target_saved_messages": "Saved Messages",
-            "sandbox_incoming": "So we're meeting at 15:00. We'll be waiting for you at the park!",
-            "sandbox_default_sample": "Deal, I'll definitely bring my camera so we can take some photos!",
+            "sandbox_incoming": "Have you watched the new episode yet?",
+            "sandbox_default_sample": "Not yet, I'll put it on tonight after work. Don't you dare spoil it! We'll definitely talk about it afterwards.",
+            "sandbox_ny_incoming": "Are we roasting a turkey this year or skipping it?",
+            "sandbox_ny_sample": "It's not New Year without a turkey! I'll handle the roasting, you just bring the cranberry sauce. And don't forget the tangerines, we can't do without them.",
         },
         "ja": {
             "action_save": "保存",
@@ -1698,6 +1725,24 @@ class LocalizationManager:
             "chat_config_menu": "このチャットの設定セット",
             "chat_config_auto": "メイン（スケジュールに従う）",
             "chat_config_saved": "チャットの設定セットを保存しました",
+            "chat_scope_title": "どこに適用しますか？",
+            "chat_scope_topic": "このトピックだけ",
+            "chat_scope_topic_named": "トピック「{name}」だけ",
+            "chat_scope_chat": "チャット全体",
+            "topic_config_menu": "このトピックの設定セット",
+            "topic_config_inherit": "チャットと同じ：{name}",
+            "topic_config_reset": "このトピックはチャットの設定セットに戻りました",
+            "action_back": "戻る",
+            "chat_parts_title": "装飾の項目",
+            "chat_parts_message": "設定セット「{name}」でこのチャットに適用する項目：",
+            "chat_part_mask": "マスク・文字スタイル・顔文字",
+            "chat_part_separator": "区切り",
+            "chat_part_cute": "かわいい効果",
+            "chat_part_media": "添付メディア",
+            "chat_part_off_in_config": "設定セットでオフ",
+            "chat_parts_exclude": "チャットを除外",
+            "chat_parts_saved": "チャットの装飾項目を保存しました",
+            "chat_parts_excluded": "この設定セットではチャットを除外しました",
             "chat_config_reset": "このチャットはメインの設定セットに戻りました",
             "skip_once_menu": "次のメッセージを装飾しない",
             "skip_once_on": "次のメッセージは装飾なしで送信されます",
@@ -1745,7 +1790,6 @@ class LocalizationManager:
             "mask_invalid": "マスクには [text] がちょうど 1 つ必要です",
             "unsafe_text_rejected": "文字方向の上書き（RTL）、不可視文字・制御文字、Zalgo、極端に長い絵文字の連なりを含むテキストは使用できません",
             "mask_too_long": "マスクが長すぎます（{n} 文字まで）",
-            "mask_preview_sample": "メッセージの例",
             "mask_preview_invalid": "マスクが壊れています。[text] がちょうど 1 つ必要です",
             "conditional_masks": "内容に応じたマスク",
             "conditional_masks_hint": "1 行に 1 つのルール：正規表現 => マスク。テキストに一致した最初のルールのマスクが使われます。各マスクには [text] がちょうど 1 つ必要です。",
@@ -1778,7 +1822,6 @@ class LocalizationManager:
             "separator_count_subtext": "タップして変更します。",
             "separator_custom_title": "カスタムセット",
             "separator_custom_message": "区切り文字をカンマで区切って入力してください。例：\n•, ·, —, ~, |",
-            "separator_preview_sample": "プレビュー用のテキスト例",
             "separator_frequency": "区切り文字の頻度",
             "separator_frequency_subtext": "隣り合う単語の間に区切り文字が入る確率です。100% ならすべての間に入ります。",
             "separator_spaces": "区切り文字の前後にスペース",
@@ -1789,7 +1832,6 @@ class LocalizationManager:
             "separator_space_right": "右側のみ",
             "cute_enabled": "かわいいエフェクトを有効にする",
             "cute_enabled_subtext": "顔文字、UwU、アクション、デコレーション。リンク、@メンション、#ハッシュタグ、コードはそのままです。",
-            "cute_preview": "プレビュー",
             "section_debug": "デバッグ",
             "debug_enabled": "デバッグを有効にしました",
             "debug_already": "その必要はありません。デバッグはすでに有効です",
@@ -1896,9 +1938,6 @@ class LocalizationManager:
             "config_export_done_bundle": "設定セットを 1 つのファイルにエクスポートしました: {n}",
             "restore_export_title": "設定セットのインポート",
             "restore_export_message": "{date} の設定セットファイル（バージョン {build}）。\n\nインポートする設定セットを選んでください。新規として追加されます。",
-            "cute_preview_sample": "こんにちは！元気？今日はいい天気だね。",
-            "cute_preview_none": "エフェクトを 1 つ以上オンにしてください。タップで更新します。",
-            "cute_preview_tap": "タップで更新します。",
             "cute_sentence_frequency": "文のエフェクトの頻度",
             "cute_sentence_frequency_subtext": "顔文字、キラキラ、句読点、語尾、アクション。",
             "cute_word_frequency": "単語のエフェクトの頻度",
@@ -2227,8 +2266,10 @@ class LocalizationManager:
             "restore_target_deny": "送信しない",
             "import_kind_export": "設定セットのまとめ（.pfx_export）",
             "backup_target_saved_messages": "保存済みメッセージ",
-            "sandbox_incoming": "じゃあ15時に待ち合わせね。公園で待ってるよ！",
-            "sandbox_default_sample": "了解、写真を撮るために絶対にカメラを持っていくよ！",
+            "sandbox_incoming": "新しい話、もう見た？",
+            "sandbox_default_sample": "まだだよ、仕事のあと夜に見るつもり。絶対にネタバレしないでね！見終わったら一緒に語ろう。",
+            "sandbox_ny_incoming": "今年もおせち作る？それとも買っちゃう？",
+            "sandbox_ny_sample": "おせちがないとお正月じゃないよ！煮物は私が作るから、黒豆だけお願い。みかんも忘れないでね、こたつに必須だから。",
         },
         "ko": {
             "action_save": "저장",
@@ -2291,6 +2332,24 @@ class LocalizationManager:
             "chat_config_menu": "이 채팅의 구성",
             "chat_config_auto": "기본 구성 (일정 적용)",
             "chat_config_saved": "채팅 구성을 저장했습니다",
+            "chat_scope_title": "어디에 적용할까요?",
+            "chat_scope_topic": "이 주제에만",
+            "chat_scope_topic_named": "“{name}” 주제에만",
+            "chat_scope_chat": "채팅 전체",
+            "topic_config_menu": "이 주제의 구성",
+            "topic_config_inherit": "채팅과 동일: {name}",
+            "topic_config_reset": "이 주제는 다시 채팅 구성을 사용합니다",
+            "action_back": "뒤로",
+            "chat_parts_title": "꾸미기 항목",
+            "chat_parts_message": "구성 “{name}”에서 이 채팅에 적용할 항목:",
+            "chat_part_mask": "마스크, 텍스트 스타일, 카오모지",
+            "chat_part_separator": "구분자",
+            "chat_part_cute": "귀여운 효과",
+            "chat_part_media": "첨부 미디어",
+            "chat_part_off_in_config": "구성에서 꺼짐",
+            "chat_parts_exclude": "채팅 제외",
+            "chat_parts_saved": "채팅 꾸미기 항목을 저장했습니다",
+            "chat_parts_excluded": "이 구성에서 채팅을 제외했습니다",
             "chat_config_reset": "이 채팅은 다시 기본 구성을 사용합니다",
             "skip_once_menu": "다음 메시지 꾸미지 않기",
             "skip_once_on": "다음 메시지는 꾸미지 않고 보냅니다",
@@ -2338,7 +2397,6 @@ class LocalizationManager:
             "mask_invalid": "마스크에 [text]가 정확히 하나 있어야 합니다",
             "unsafe_text_rejected": "방향 재정의(RTL), 보이지 않는 문자·제어 문자, Zalgo 또는 지나치게 긴 이모지 연속이 포함된 텍스트는 사용할 수 없습니다",
             "mask_too_long": "마스크가 너무 깁니다 (최대 {n}자)",
-            "mask_preview_sample": "메시지 예시",
             "mask_preview_invalid": "마스크가 손상되었습니다. [text]가 정확히 하나 필요합니다",
             "conditional_masks": "내용별 마스크",
             "conditional_masks_hint": "한 줄에 규칙 하나: 정규식 => 마스크. 텍스트와 일치하는 첫 번째 규칙의 마스크가 사용됩니다. 각 마스크에 [text]가 정확히 하나 있어야 합니다.",
@@ -2371,7 +2429,6 @@ class LocalizationManager:
             "separator_count_subtext": "눌러서 변경합니다.",
             "separator_custom_title": "사용자 세트",
             "separator_custom_message": "구분자를 쉼표로 나눠 입력하세요. 예:\n•, ·, —, ~, |",
-            "separator_preview_sample": "미리보기용 예시 텍스트",
             "separator_frequency": "구분자 빈도",
             "separator_frequency_subtext": "이웃한 두 단어 사이에 구분자가 들어갈 확률입니다. 100%면 모든 단어 사이에 들어갑니다.",
             "separator_spaces": "구분자 양옆 공백",
@@ -2382,7 +2439,6 @@ class LocalizationManager:
             "separator_space_right": "오른쪽만",
             "cute_enabled": "귀여운 효과 사용",
             "cute_enabled_subtext": "카오모지, UwU, 행동, 장식. 링크, @멘션, #해시태그, 코드는 바뀌지 않습니다.",
-            "cute_preview": "미리보기",
             "section_debug": "디버그",
             "debug_enabled": "디버그를 켰습니다",
             "debug_already": "필요 없습니다. 디버그가 이미 켜져 있습니다",
@@ -2489,9 +2545,6 @@ class LocalizationManager:
             "config_export_done_bundle": "구성을 파일 하나로 내보냈습니다: {n}",
             "restore_export_title": "구성 가져오기",
             "restore_export_message": "{date} 구성 파일, 버전 {build}.\n\n가져올 구성을 선택하세요. 새 구성으로 추가됩니다.",
-            "cute_preview_sample": "안녕! 잘 지내? 오늘 날씨 정말 좋다.",
-            "cute_preview_none": "효과를 하나 이상 켜세요. 눌러서 새로고침합니다.",
-            "cute_preview_tap": "눌러서 새로고침합니다.",
             "cute_sentence_frequency": "문장 효과 빈도",
             "cute_sentence_frequency_subtext": "카오모지, 반짝이, 문장 부호, 어미, 행동.",
             "cute_word_frequency": "단어 효과 빈도",
@@ -2820,8 +2873,10 @@ class LocalizationManager:
             "restore_target_deny": "보내지 않기",
             "import_kind_export": "구성 묶음(.pfx_export)",
             "backup_target_saved_messages": "저장한 메시지",
-            "sandbox_incoming": "그럼 15시에 만나기로 한 거야. 공원에서 기다릴게!",
-            "sandbox_default_sample": "좋아, 사진 찍으려고 카메라 꼭 챙겨 갈게!",
+            "sandbox_incoming": "새 에피소드 벌써 봤어?",
+            "sandbox_default_sample": "아직이야, 퇴근하고 저녁에 볼 거야. 절대 스포하지 마! 다 보고 나서 같이 얘기하자.",
+            "sandbox_ny_incoming": "올해도 떡국 끓일 거야, 아니면 그냥 넘어갈까?",
+            "sandbox_ny_sample": "떡국 없으면 새해가 아니지! 떡은 내가 썰 테니까 너는 만두만 챙겨 와. 귤도 잊지 마, 그거 없으면 안 돼.",
         },
         "fr": {
             "action_save": "Enregistrer",
@@ -2884,6 +2939,24 @@ class LocalizationManager:
             "chat_config_menu": "Configuration de ce chat",
             "chat_config_auto": "Principale (selon le planning)",
             "chat_config_saved": "Configuration du chat enregistrée",
+            "chat_scope_title": "Appliquer où ?",
+            "chat_scope_topic": "Seulement dans ce sujet",
+            "chat_scope_topic_named": "Seulement dans le sujet « {name} »",
+            "chat_scope_chat": "Dans tout le chat",
+            "topic_config_menu": "Configuration de ce sujet",
+            "topic_config_inherit": "Comme le chat : {name}",
+            "topic_config_reset": "Le sujet utilise de nouveau la configuration du chat",
+            "action_back": "Retour",
+            "chat_parts_title": "Éléments de mise en forme",
+            "chat_parts_message": "Ce qui fonctionnera dans ce chat avec la configuration « {name} » :",
+            "chat_part_mask": "Masque, style de texte et kaomoji",
+            "chat_part_separator": "Séparateurs",
+            "chat_part_cute": "Effets mignons",
+            "chat_part_media": "Média joint",
+            "chat_part_off_in_config": "désactivé dans la configuration",
+            "chat_parts_exclude": "Exclure le chat",
+            "chat_parts_saved": "Éléments de mise en forme du chat enregistrés",
+            "chat_parts_excluded": "Chat exclu pour cette configuration",
             "chat_config_reset": "Le chat utilise de nouveau la configuration principale",
             "skip_once_menu": "Ne pas mettre en forme le prochain message",
             "skip_once_on": "Le prochain message partira sans mise en forme",
@@ -2931,7 +3004,6 @@ class LocalizationManager:
             "mask_invalid": "Le masque doit contenir exactement un [text]",
             "unsafe_text_rejected": "Le texte avec inversion de sens (RTL), caractères invisibles ou de contrôle, Zalgo ou chaîne d’émojis trop longue n’est pas accepté",
             "mask_too_long": "Masque trop long : {n} caractères au maximum",
-            "mask_preview_sample": "Exemple de message",
             "mask_preview_invalid": "Masque endommagé : il faut exactement un [text]",
             "conditional_masks": "Masques selon le contenu",
             "conditional_masks_hint": "Une règle par ligne : expression régulière => masque. Le masque de la première règle qui correspond au texte est utilisé. Chaque masque doit contenir exactement un [text].",
@@ -2964,7 +3036,6 @@ class LocalizationManager:
             "separator_count_subtext": "Touchez pour modifier.",
             "separator_custom_title": "Jeu personnalisé",
             "separator_custom_message": "Saisissez les séparateurs séparés par des virgules, par exemple :\n•, ·, —, ~, |",
-            "separator_preview_sample": "Exemple de texte pour l’aperçu",
             "separator_frequency": "Fréquence des séparateurs",
             "separator_frequency_subtext": "Probabilité d’un séparateur entre deux mots voisins. 100 % : entre chaque paire.",
             "separator_spaces": "Espaces autour du séparateur",
@@ -2975,7 +3046,6 @@ class LocalizationManager:
             "separator_space_right": "À droite seulement",
             "cute_enabled": "Activer les effets mignons",
             "cute_enabled_subtext": "Kaomoji, UwU, actions et décorations. Les liens, @mentions, #hashtags et le code ne changent pas.",
-            "cute_preview": "Aperçu",
             "section_debug": "Débogage",
             "debug_enabled": "Débogage activé",
             "debug_already": "Inutile, le débogage est déjà activé",
@@ -3082,9 +3152,6 @@ class LocalizationManager:
             "config_export_done_bundle": "Configurations exportées dans un seul fichier : {n}",
             "restore_export_title": "Importer des configurations",
             "restore_export_message": "Fichier de configurations du {date}, version {build}.\n\nCochez les configurations à importer — elles seront ajoutées comme nouvelles.",
-            "cute_preview_sample": "Salut ! Ça va ? Il fait super beau aujourd’hui.",
-            "cute_preview_none": "Activez au moins un effet. Touchez pour actualiser.",
-            "cute_preview_tap": "Touchez pour actualiser.",
             "cute_sentence_frequency": "Fréquence des effets de phrase",
             "cute_sentence_frequency_subtext": "Kaomoji, étincelles, ponctuation, suffixes et actions.",
             "cute_word_frequency": "Fréquence des effets de mot",
@@ -3413,8 +3480,10 @@ class LocalizationManager:
             "restore_target_deny": "Ne pas envoyer",
             "import_kind_export": "Un lot de configurations (.pfx_export)",
             "backup_target_saved_messages": "Messages enregistrés",
-            "sandbox_incoming": "Alors c’est entendu pour 15 h 00. On t’attend au parc !",
-            "sandbox_default_sample": "Ça marche, je prends absolument mon appareil photo pour faire des photos !",
+            "sandbox_incoming": "Tu as déjà vu le nouvel épisode ?",
+            "sandbox_default_sample": "Pas encore, je le regarde ce soir après le boulot. Surtout, pas de spoilers ! On en parle juste après, promis.",
+            "sandbox_ny_incoming": "On fait une bûche cette année ou on s’en passe ?",
+            "sandbox_ny_sample": "Sans bûche, ce n’est pas le Nouvel An ! Je m’occupe du biscuit, toi tu apportes juste le chocolat. Et n’oublie pas les clémentines, on ne peut pas s’en passer.",
         },
     }
 
@@ -4823,6 +4892,9 @@ def sanitize_tag_value(value) -> str:
 
 
 CHAT_CONFIGS_KEY = "Prefixfy_chat_configs"
+CHAT_PARTS_KEY = "Prefixfy_chat_parts"
+# Части оформления, которые можно выключить для чата. Маска включает стиль текста, ротацию и каомодзи.
+CHAT_PARTS = ("mask", "separator", "cute", "media")
 SCHEDULE_KEY = "Prefixfy_schedule"
 ACCT_MODE_KEY = "Prefixfy_acct_mode"
 ACCT_TARGET_KEY = "Prefixfy_acct_target"
@@ -5170,6 +5242,58 @@ def parse_chat_configs(raw) -> Dict[str, str]:
 
 def dump_chat_configs(mapping: Dict[str, str]) -> str:
     return json.dumps(mapping, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def parse_chat_parts(raw) -> Dict[str, Tuple[str, frozenset]]:
+    """{ключ чата: (id конфигурации или "" для основной, выключенные части)}."""
+    try:
+        data = json.loads(as_text(raw).strip() or "{}")
+    except (ValueError, RecursionError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    result: Dict[str, Tuple[str, frozenset]] = {}
+    for key, value in data.items():
+        if not isinstance(value, dict):
+            continue
+        norm_key = _normalize_chat_bind_key(key)
+        config_id = value.get("c", "")
+        off = value.get("off")
+        if norm_key is None or not isinstance(config_id, str) or not isinstance(off, list):
+            continue
+        parts = frozenset(part for part in off if part in CHAT_PARTS)
+        if parts:
+            result[norm_key] = (config_id, parts)
+    return result
+
+
+def dump_chat_parts(mapping: Dict[str, Tuple[str, frozenset]]) -> str:
+    data = {key: {"c": config_id, "off": [part for part in CHAT_PARTS if part in off]}
+            for key, (config_id, off) in mapping.items() if off}
+    return json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def chat_parts_raw(raw: Dict[str, Any], off) -> Dict[str, Any]:
+    """Настройки конфигурации без выключенных частей. Если выключено всё, чат исключается."""
+    raw = dict(raw)
+    off = frozenset(off)
+    if "mask" in off:
+        for key in COMPONENT_KEYS["mask"]:
+            # markdown_enabled — это разбор разметки в самом сообщении, а не оформление маски.
+            if key in SETTING_DEFAULTS and key != "markdown_enabled":
+                raw[key] = SETTING_DEFAULTS[key]
+        raw.update(mask=MASK_PLACEHOLDER, text_style_enabled=False, kaomoji_enabled=False,
+                   mask_rotation_enabled=False, conditional_masks="", style_words="")
+    if "separator" in off:
+        raw["separator_enabled"] = False
+    if "cute" in off:
+        raw["cute_enabled"] = False
+    if "media" in off:
+        raw["attached_media_enabled"] = False
+    if off >= frozenset(CHAT_PARTS):
+        # Пустой список «только в этих чатах» = оформление нигде не работает.
+        raw.update(chat_scope_enabled=False, disabled_chats="")
+    return raw
 
 
 def _parse_schedule_date(token: str):
@@ -6380,7 +6504,6 @@ def _header_background(context, root, list_view, provider):
     bitmap = header_background_bitmap()
     if bitmap is None:
         return None
-    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
     fparams = find_class("android.widget.FrameLayout$LayoutParams")
     pad = 0
     if list_view is not None:
@@ -6512,7 +6635,7 @@ def _fill_header(root, context, list_view, current_account, resources_provider):
             mode = _header_background(context, root, list_view, resources_provider)
         except Exception:
             mode = None
-        if FEATURES.on("header_snow"):
+        if festive("header_snow"):
             try:
                 snow_light = None if mode is None else mode == "light"
                 root.addView(_build_snow(context, full_width, dp(200 if mode else 172), resources_provider, snow_light, animators),
@@ -7119,6 +7242,7 @@ _SANDBOX_STATE: Dict[str, Any] = {
     "incoming": "",
     "outgoing": "",
     "entities": [],
+    "reroll": None,
 }
 _SANDBOX_VIEWS: "OrderedDict[int, Dict[str, Any]]" = OrderedDict()
 _SANDBOX_FACTORY = None
@@ -7398,6 +7522,9 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
         preview, fallback_in, fallback_out = _build_sandbox_fallback(context, resources_provider)
 
     card.addView(preview, fparams(-1, -2))
+    if native and festive("sandbox_snow"):
+        _sandbox_snow_attach(preview, resources_provider)
+    tap_listener = _sandbox_tap_overlay(context, card, fparams)
     root.addView(card, fparams(-1, -2))
 
     entry = {
@@ -7407,6 +7534,7 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
         "fallback_in": fallback_in,
         "fallback_out": fallback_out,
         "account": account,
+        "tap_listener": tap_listener,
     }
     _SANDBOX_VIEWS[int(root.hashCode())] = entry
     while len(_SANDBOX_VIEWS) > _SANDBOX_KEEP:
@@ -7417,6 +7545,127 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
     except Exception:
         pass
     return root
+
+
+def holiday_season(now: Optional[float] = None) -> bool:
+    """Новогоднее оформление: с 1 декабря до 11 января (не включая) по системному времени."""
+    try:
+        t = time.localtime(now)
+    except Exception:
+        return False
+    return t.tm_mon == 12 or (t.tm_mon == 1 and t.tm_mday < 11)
+
+
+_SANDBOX_SNOW: Dict[int, Any] = {}
+
+
+SANDBOX_SNOW_LAYERS = 3
+SANDBOX_SNOW_BLUE = 0xFF4FA3F7
+SANDBOX_SNOW_WHITE = 0xFFFFFFFF
+
+
+def _sandbox_snow_paint(effect, color: int):
+    # SnowflakesEffect берёт цвет из ключа темы и приглушает его, поэтому красим кисти напрямую.
+    painted = False
+    try:
+        klass = effect.getClass()
+    except Exception:
+        return False
+    for name in ("particlePaint", "particleThinPaint"):
+        try:
+            field = klass.getDeclaredField(name)
+            field.setAccessible(True)
+            paint = field.get(effect)
+            if paint is not None:
+                paint.setColor(_signed_argb(color))
+                painted = True
+        except Exception:
+            pass
+    return painted
+
+
+def _sandbox_snow_attach(preview, provider=None):
+    """Телеграмовский SnowflakesEffect для превью: сам эффект рисуется из хука onDraw.
+    Несколько слоёв, чтобы снег шёл гуще; цвет синий на светлой теме и белый на тёмной."""
+    if preview is None:
+        return
+    try:
+        effect_cls = find_class("org.telegram.ui.Components.SnowflakesEffect")
+        theme = find_class("org.telegram.ui.ActionBar.Theme")
+        light = _header_is_light(provider)
+        color = SANDBOX_SNOW_BLUE if light else SANDBOX_SNOW_WHITE
+        key_name = "key_windowBackgroundWhiteBlueText" if light else "key_actionBarDefaultTitle"
+        layers = []
+        for _index in range(SANDBOX_SNOW_LAYERS):
+            try:
+                effect = effect_cls(0)
+            except Exception:
+                effect = effect_cls()
+            try:
+                effect.setColorKey(getattr(theme, key_name))
+            except Exception:
+                pass
+            _sandbox_snow_paint(effect, color)
+            layers.append(effect)
+        _SANDBOX_SNOW[int(preview.hashCode())] = layers
+        while len(_SANDBOX_SNOW) > _SANDBOX_KEEP:
+            _SANDBOX_SNOW.pop(next(iter(_SANDBOX_SNOW)))
+    except Exception:
+        pass
+
+
+def _sandbox_snow_draw(param):
+    if not _SANDBOX_SNOW:
+        return
+    view = param.thisObject
+    layers = _SANDBOX_SNOW.get(int(view.hashCode())) if view is not None else None
+    if not layers or not festive("sandbox_snow"):
+        return
+    canvas = param.args[0]
+    for effect in layers:
+        effect.onDraw(view, canvas)
+
+
+NEW_YEAR_FLAGS = ("header_snow", "sandbox_snow", "sandbox_new_year")
+
+
+def festive(flag: str) -> bool:
+    """Новогодний флаг действует только в сезон: с 1 декабря до 11 января по системному времени."""
+    return flag in NEW_YEAR_FLAGS and FEATURES.on(flag) and holiday_season()
+
+
+def _sandbox_reroll_click():
+    action = _SANDBOX_STATE.get("reroll")
+    if callable(action):
+        try:
+            action()
+        except Exception:
+            pass
+
+
+def _sandbox_tap_overlay(context, card, fparams):
+    # Ячейки сообщений сами съедают касания, поэтому ловим тап прозрачным слоем поверх карточки.
+    try:
+        from java import dynamic_proxy
+        click_class = find_class("android.view.View$OnClickListener")
+
+        class _Reroll(dynamic_proxy(click_class)):
+            def onClick(self, view):
+                _sandbox_reroll_click()
+
+        overlay = find_class("android.view.View")(context)
+        try:
+            attrs = find_class("android.util.TypedValue")()
+            context.getTheme().resolveAttribute(find_class("android.R$attr").selectableItemBackground, attrs, True)
+            overlay.setBackgroundResource(attrs.resourceId)
+        except Exception:
+            pass
+        listener = _Reroll()
+        overlay.setOnClickListener(listener)
+        card.addView(overlay, fparams(-1, -1))
+        return listener
+    except Exception:
+        return None
 
 
 def _bind_sandbox_view(view, item=None, divider=False, list_adapter=None, list_view=None):
@@ -7721,6 +7970,8 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "header_image": True,
     "header_garland": True,
     "header_snow": True,
+    "sandbox_snow": True,
+    "sandbox_new_year": True,
     "backup": True,
     "export_any_chat": True,
     "backup_full": True,
@@ -15557,7 +15808,7 @@ _WIPE_INTERNAL_KEYS = {
     BACKUP_ENCRYPT_KEY: False, BACKUP_SECRET_KEY: "", BACKUP_LAST_KEY: 0, BACKUP_RESULT_KEY: "",
     BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "", UPDATE_CHANNEL_KEY: UPDATE_CHANNEL_AUTO,
     "Prefixfy_markdown_style_pick": 0, "Prefixfy_text_style_pick": 0,
-    CHAT_CONFIGS_KEY: "{}", SCHEDULE_KEY: "", ACCT_MODE_KEY: False, ACCT_TARGET_KEY: ACCT_AUTO, ACCT_LIVE_KEY: "", ACCT_PINS_KEY: "",
+    CHAT_CONFIGS_KEY: "{}", CHAT_PARTS_KEY: "{}", SCHEDULE_KEY: "", ACCT_MODE_KEY: False, ACCT_TARGET_KEY: ACCT_AUTO, ACCT_LIVE_KEY: "", ACCT_PINS_KEY: "",
     **{key: "" for key in LEGACY_SETTING_KEYS},
 }
 
@@ -19183,6 +19434,8 @@ class PrefixfyPlugin(BasePlugin):
             except Exception:
                 pass
         self._prefixfy_hooks = []
+        self._sandbox_snow_hooked = False
+        _SANDBOX_SNOW.clear()
         self._skip_once = None
         self._bindings_cache = None
         self._schedule_cache = None
@@ -20003,6 +20256,48 @@ class PrefixfyPlugin(BasePlugin):
             cached = self._bindings_cache = (raw, parse_chat_configs(raw))
         return cached[1]
 
+    def _chat_parts(self) -> Dict[str, Tuple[str, frozenset]]:
+        raw = as_text(self.get_setting(CHAT_PARTS_KEY, "{}"))
+        cached = getattr(self, "_parts_cache", None)
+        if cached is None or cached[0] != raw:
+            cached = self._parts_cache = (raw, parse_chat_parts(raw))
+        return cached[1]
+
+    def _bound_at(self, uid: Optional[int], key: str) -> str:
+        bound = self._chat_bindings().get(key)
+        return bound if bound is not None and self._binding_allowed(uid, bound) else ""
+
+    def _chat_parts_off(self, uid: Optional[int], dialog_id, topic_id: Optional[int] = None) -> frozenset:
+        parts = self._chat_parts()
+        if not parts or dialog_id is None:
+            return frozenset()
+        keys = [self._chat_binding_key(uid, dialog_id, topic_id)] if topic_id else []
+        keys.append(self._chat_binding_key(uid, dialog_id))
+        for key in keys:
+            entry = parts.get(key)
+            # Части привязаны к конфигурации: после смены конфигурации старые флажки не действуют.
+            if entry is not None and entry[0] == self._bound_at(uid, key):
+                return entry[1]
+        return frozenset()
+
+    def _runtime_with_parts(self, runtime, off: frozenset):
+        if not off:
+            return runtime
+        cache = getattr(self, "_parts_runtimes", None)
+        if cache is None:
+            cache = self._parts_runtimes = OrderedDict()
+        key = (id(runtime), off)
+        found = cache.get(key)
+        if found is not None and found[0] is runtime:
+            cache.move_to_end(key)
+            return found[1]
+        built = Runtime(RuntimeSettings(chat_parts_raw(runtime.settings.raw, off), runtime._resolved_language),
+                        runtime.config_id, runtime.logger)
+        cache[key] = (runtime, built)
+        while len(cache) > 16:
+            cache.popitem(last=False)
+        return built
+
     def _schedule_rules(self):
         raw = as_text(self.get_setting(SCHEDULE_KEY, ""))
         cached = self._schedule_cache
@@ -20027,6 +20322,15 @@ class PrefixfyPlugin(BasePlugin):
                 alive[chat] = cid
         if len(alive) != len(bindings):
             self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(alive))
+        parts = self._chat_parts()
+        if parts:
+            kept_parts = {}
+            for chat, (cid, off) in parts.items():
+                uid_text, sep, _rest = chat.partition(":")
+                if not cid or self._binding_allowed(int(uid_text) if sep else None, cid):
+                    kept_parts[chat] = (cid, off)
+            if len(kept_parts) != len(parts):
+                self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(kept_parts))
 
     def rename_in_schedule(self, old_name: str, new_name: str):
         text, changed = rename_schedule_target(as_text(self.get_setting(SCHEDULE_KEY, "")), old_name, new_name)
@@ -20042,12 +20346,24 @@ class PrefixfyPlugin(BasePlugin):
             record = configs.configurations.get(config_id)
             if record:
                 chats[dialog] = as_text(record.get("name"))
+        parts = {}
+        for dialog, (part_cid, off) in self._chat_parts().items():
+            if ":" in dialog:
+                continue
+            record = configs.configurations.get(part_cid) if part_cid else None
+            if part_cid and not record:
+                continue
+            parts[dialog] = {"config": as_text(record.get("name")) if record else "",
+                             "off": [part for part in CHAT_PARTS if part in off]}
         active = (configs._record(config_id) if config_id else None) or configs.configurations.get(configs.active_id) or {}
-        return {"source": as_text(active.get("name")), "chats": chats, "rules": as_text(self.get_setting(SCHEDULE_KEY, ""))}
+        return {"source": as_text(active.get("name")), "chats": chats, "parts": parts,
+                "rules": as_text(self.get_setting(SCHEDULE_KEY, ""))}
 
     def reset_schedule_section(self):
         kept = {chat: cid for chat, cid in self._chat_bindings().items() if ":" in chat}
         self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(kept))
+        kept_parts = {chat: entry for chat, entry in self._chat_parts().items() if ":" in chat}
+        self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(kept_parts))
         self.set_setting(SCHEDULE_KEY, "")
 
     def import_schedule_section(self, section: dict, new_name: Optional[str] = None):
@@ -20067,6 +20383,24 @@ class PrefixfyPlugin(BasePlugin):
             if config_id:
                 mapping[norm] = config_id
         self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(mapping))
+        parts_in = section.get("parts")
+        if isinstance(parts_in, dict):
+            parts = dict(self._chat_parts())
+            for dialog, item in list(parts_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
+                norm = _normalize_chat_bind_key(str(dialog))
+                if norm is None or ":" in norm or not isinstance(item, dict) or not isinstance(item.get("off"), list):
+                    continue
+                name = as_text(item.get("config")).strip()
+                part_cid = ""
+                if name:
+                    target = new_name if new_name and source and name.casefold() == source.casefold() else name
+                    part_cid = configs.find_id_by_name(target) or ""
+                    if not part_cid:
+                        continue
+                off = frozenset(part for part in item["off"] if part in CHAT_PARTS)
+                if off:
+                    parts[norm] = (part_cid, off)
+            self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts))
         rules = as_text(section.get("rules", ""))
         if new_name and source:
             rules = rename_schedule_target(rules, source, new_name)[0]
@@ -20149,13 +20483,48 @@ class PrefixfyPlugin(BasePlugin):
 
     def _sandbox_preview_items(self) -> List[Any]:
         outgoing, _entities = self._sandbox_compute()
+        _SANDBOX_STATE["reroll"] = self._sandbox_reroll
+        if festive("sandbox_snow"):
+            self._ensure_sandbox_snow_hook()
         factory = sandbox_factory() if Custom is not None else None
         if factory is not None:
             try:
                 return [Custom(factory=factory.instance.java)]
             except Exception as exc:
                 self.log(f"Prefixfy sandbox view unavailable: {exc}")
-        return [Divider(text=outgoing)]
+        return [Text(text=outgoing, on_click=lambda *_: self.reload_settings_ui())]
+
+    def _ensure_sandbox_snow_hook(self):
+        if getattr(self, "_sandbox_snow_hooked", False):
+            return
+        self._sandbox_snow_hooked = True
+        cell_class = self._hookable_class("org.telegram.ui.Cells.ThemePreviewMessagesCell")
+        if cell_class is None:
+            return
+        try:
+            declared = {str(m.getName()) for m in cell_class.getDeclaredMethods()}
+        except Exception:
+            declared = set()
+        # Снег между обоями и пузырями: после onDraw (фон), до отрисовки детей.
+        if "onDraw" in declared:
+            hooks = self._hook_all(cell_class, "onDraw", after=_sandbox_snow_draw)
+        elif "dispatchDraw" in declared:
+            hooks = self._hook_all(cell_class, "dispatchDraw", before=_sandbox_snow_draw)
+        else:
+            self.log("Prefixfy sandbox snow: no draw method to hook")
+            return
+        if hooks:
+            self._prefixfy_hooks.extend(hooks)
+        else:
+            self.log("Prefixfy sandbox snow hook failed")
+
+    def _sandbox_reroll(self):
+        try:
+            self._sandbox_compute()
+        except Exception as exc:
+            self.log(f"Prefixfy sandbox reroll failed: {exc}")
+            return
+        sandbox_refresh_views()
 
     def _settings_appearance(self) -> List[Any]:
         items: List[Any] = list(self._sandbox_preview_items())
@@ -20170,17 +20539,42 @@ class PrefixfyPlugin(BasePlugin):
             items += body
         return items
 
+    @staticmethod
+    def _sandbox_cute_seed(settings, sample: str) -> Optional[int]:
+        # Милые эффекты срабатывают с вероятностью, а в примере одно предложение,
+        # поэтому подбираем зерно, при котором эффект точно виден. Милые эффекты
+        # идут первыми в конвейере, так что то же зерно даёт тот же результат.
+        if not settings.cute.active:
+            return None
+        cute = CuteTransformation(settings)
+        saved = random.getstate()
+        try:
+            for _ in range(64):
+                candidate = secrets.randbits(32)
+                random.seed(candidate)
+                if cute.transform(sample) != sample:
+                    return candidate
+        except Exception:
+            return None
+        finally:
+            random.setstate(saved)
+        return None
+
     def _sandbox_compute(self) -> Tuple[str, List[Any]]:
-        incoming = self._tr("sandbox_incoming")
-        sample = self._tr("sandbox_default_sample")
+        if festive("sandbox_new_year"):
+            incoming = self._tr("sandbox_ny_incoming")
+            sample = self._tr("sandbox_ny_sample")
+        else:
+            incoming = self._tr("sandbox_incoming")
+            sample = self._tr("sandbox_default_sample")
         account = self._current_account_slot()
         if account is None:
             account = 0
-        runtime = self.runtime_manager.runtime
-        if runtime is None:
-            configurations = getattr(self, "configurations", None)
-            config_id = configurations.live_config_id() if configurations is not None else "default"
-            runtime = Runtime(self.settings.snapshot(), config_id, logger=self.log)
+        # Всегда свежий снимок: при переключателях с reload_settings список
+        # перестраивается раньше, чем runtime_manager успевает пересобрать runtime.
+        configurations = getattr(self, "configurations", None)
+        config_id = configurations.live_config_id() if configurations is not None else "default"
+        runtime = Runtime(self.settings.snapshot(), config_id, logger=self.log)
         settings = runtime.settings
         mask = settings.mask
         matched = None
@@ -20192,6 +20586,10 @@ class PrefixfyPlugin(BasePlugin):
         elif settings.mask_rotation_enabled and settings.masks_list:
             mask = random.choice(settings.masks_list)
         expanded = self._expand_mask_tags(mask, account, None, preview=True)
+        if expanded and split_mask(expanded) is None:
+            invalid = self._tr("mask_preview_invalid")
+            _SANDBOX_STATE.update(incoming=incoming, outgoing=invalid, entities=[])
+            return invalid, []
         style = settings.text_style
         if settings.text_style_enabled and settings.text_style_random:
             pool = random_style_pool()
@@ -20209,7 +20607,15 @@ class PrefixfyPlugin(BasePlugin):
         if msg_runtime.pipeline.ignores(sample):
             outgoing, entities = sample, []
         else:
-            outgoing, entities, _body_offset = self._transform_text(msg_runtime, sample)
+            seed = self._sandbox_cute_seed(msg_runtime.settings, sample)
+            saved = random.getstate() if seed is not None else None
+            try:
+                if seed is not None:
+                    random.seed(seed)
+                outgoing, entities, _body_offset = self._transform_text(msg_runtime, sample)
+            finally:
+                if saved is not None:
+                    random.setstate(saved)
             if entities:
                 if any(item[0] == "CustomEmoji" for item in entities):
                     entities = limit_custom_emoji(entities, 0)
@@ -20335,6 +20741,17 @@ class PrefixfyPlugin(BasePlugin):
         return config_id if config_id is not None and self._binding_allowed(uid, config_id) else None
 
     def _runtime_for_chat(self, runtime, dialog_id, account=None, topic_id: Optional[int] = None):
+        governing = self._runtime_for_chat_config(runtime, dialog_id, account, topic_id)
+        if dialog_id is None or not FEATURES.on("chat_configs") or getattr(self, "configurations", None) is None:
+            return governing
+        try:
+            off = self._chat_parts_off(self._chat_account_uid(account), dialog_id, topic_id)
+            return self._runtime_with_parts(governing, off)
+        except Exception as exc:
+            self.log(f"Prefixfy chat parts failed: {exc}")
+            return governing
+
+    def _runtime_for_chat_config(self, runtime, dialog_id, account=None, topic_id: Optional[int] = None):
         configs = getattr(self, "configurations", None)
         if configs is None:
             return runtime
@@ -20372,36 +20789,202 @@ class PrefixfyPlugin(BasePlugin):
             return
         fragment = context.get("fragment") if isinstance(context, dict) else None
         activity = self._dialog_activity(fragment)
-        configs = getattr(self, "configurations", None)
-        if not activity or configs is None:
+        if not activity or getattr(self, "configurations", None) is None:
             return
-        uid = self._chat_account_uid(self._current_account_slot())
-        records = configs.accounts.bucket(uid) if uid is not None and configs.accounts.has(uid) else configs.configurations
         topic_id = self._menu_topic_id(context)
-        key = self._chat_binding_key(uid, dialog_id, topic_id)
-        ids = list(records)
-        exact = self._chat_bindings().get(key)
-        bound = exact if exact is not None and self._binding_allowed(uid, exact) else None
-        items = [("✓ " if bound not in ids else "") + self._tr("chat_config_auto")]
-        items += [("✓ " if config_id == bound else "") + as_text(records[config_id].get("name", config_id)) for config_id in ids]
+        if topic_id is None:
+            self._show_chat_config_list(context, None)
+            return
+        title = self._topic_title(dialog_id, topic_id)
+        items = [self._tr("chat_scope_topic_named", name=title) if title else self._tr("chat_scope_topic"),
+                 self._tr("chat_scope_chat")]
         builder = AlertDialogBuilder(activity)
-        builder.set_title(self._tr("chat_config_menu"))
+        builder.set_title(self._tr("chat_scope_title"))
 
         def selected(bld, which):
             bld.dismiss()
-            mapping = dict(self._chat_bindings())
-            if which == 0:
-                mapping.pop(key, None)
-            elif 0 < which <= len(ids):
-                mapping[key] = ids[which - 1]
-            else:
-                return
-            self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(mapping))
-            self._toast("chat_config_reset" if which == 0 else "chat_config_saved", fragment)
+            if which in (0, 1):
+                self._show_chat_config_list(context, topic_id if which == 0 else None)
 
         builder.set_items(items, selected)
         builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
         self._show_builder(builder)
+
+    def _topic_title(self, dialog_id, topic_id) -> str:
+        try:
+            chat_id = abs(int(normalize_dialog_id(dialog_id)))
+            controller = find_class("org.telegram.messenger.MessagesController").getInstance(int(self._current_account_slot() or 0))
+            topic = controller.getTopicsController().findTopic(chat_id, int(topic_id))
+            return as_text(getattr(topic, "title", "") if topic is not None else "").strip()
+        except Exception:
+            return ""
+
+    def _show_chat_config_list(self, context, topic_id: Optional[int]):
+        dialog_id = self._menu_dialog_id(context)
+        fragment = context.get("fragment") if isinstance(context, dict) else None
+        activity = self._dialog_activity(fragment)
+        configs = getattr(self, "configurations", None)
+        if dialog_id is None or not activity or configs is None:
+            return
+        uid = self._chat_account_uid(self._current_account_slot())
+        records = configs.accounts.bucket(uid) if uid is not None and configs.accounts.has(uid) else configs.configurations
+        key = self._chat_binding_key(uid, dialog_id, topic_id)
+        ids = list(records)
+        bound = self._bound_at(uid, key) or None
+        inherit = ""
+        if topic_id is not None:
+            # «Как у всего чата»: тема без своей привязки берёт конфигурацию чата.
+            inherit = self._bound_at(uid, self._chat_binding_key(uid, dialog_id))
+            chat_name = as_text(records[inherit].get("name", inherit)) if inherit in records else self._tr("chat_config_auto")
+            auto_label = self._tr("topic_config_inherit", name=chat_name)
+        else:
+            auto_label = self._tr("chat_config_auto")
+        items = [("✓ " if bound not in ids else "") + auto_label]
+        items += [("✓ " if config_id == bound else "") + as_text(records[config_id].get("name", config_id)) for config_id in ids]
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("topic_config_menu" if topic_id is not None else "chat_config_menu"))
+
+        def selected(bld, which):
+            bld.dismiss()
+            if which == 0:
+                chosen, name = "", auto_label
+            elif 0 < which <= len(ids):
+                chosen = ids[which - 1]
+                name = as_text(records[chosen].get("name", chosen))
+            else:
+                return
+            self._show_chat_parts_picker(context, key, uid, chosen, records, name=name, inherit=inherit,
+                                         topic=topic_id is not None,
+                                         back=lambda: self._show_chat_config_list(context, topic_id))
+
+        builder.set_items(items, selected)
+        builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
+        self._show_builder(builder)
+
+    def _parts_available(self, config_id: str, uid: Optional[int]) -> Dict[str, bool]:
+        """Какие части вообще включены в выбранной конфигурации."""
+        configs = self.configurations
+        runtime = None
+        try:
+            if not config_id:
+                runtime = self._base_runtime(self._current_account_slot())
+            else:
+                owner = configs._owner_of(config_id)
+                runtime = (configs.runtime_for(config_id) if owner is None
+                           else configs.accounts.runtime_for_preset(owner, config_id))
+        except Exception as exc:
+            self.log(f"Prefixfy chat parts availability failed: {exc}")
+        if runtime is None:
+            return {part: True for part in CHAT_PARTS}
+        st = runtime.settings
+        return {
+            "mask": bool(st.mask_is_active or st.mask_rotation_enabled or st.conditional_rules or st.kaomoji_enabled),
+            "separator": bool(st.separator_enabled),
+            "cute": bool(st.cute.active),
+            "media": bool(st.media_enabled),
+        }
+
+    def _show_chat_parts_picker(self, context, key: str, uid: Optional[int], config_id: str, records, *,
+                                name: str = "", inherit: str = "", topic: bool = False, back=None):
+        fragment = context.get("fragment") if isinstance(context, dict) else None
+        activity = self._dialog_activity(fragment)
+        if not activity:
+            return
+        entry = self._chat_parts().get(key)
+        # Флажки сохраняются для пары «чат + конфигурация»: при смене конфигурации всё снова включено.
+        off = entry[1] if entry is not None and entry[0] == config_id else frozenset()
+        available = self._parts_available(config_id or inherit, uid)
+        if not name:
+            name = as_text(records[config_id].get("name", config_id)) if config_id and config_id in records else self._tr("chat_config_auto")
+
+        layout = LinearLayout(activity)
+        layout.setOrientation(LinearLayout.VERTICAL)
+        boxes = []
+        for part in CHAT_PARTS:
+            box = CheckBox(activity)
+            label = self._tr(f"chat_part_{part}")
+            if not available.get(part, True):
+                label = f"{label} — {self._tr('chat_part_off_in_config')}"
+            box.setText(label)
+            box.setChecked(part not in off)
+            box.setEnabled(bool(available.get(part, True)))
+            layout.addView(box)
+            boxes.append((part, box))
+
+        def chosen_off() -> frozenset:
+            return frozenset(part for part, box in boxes if not (box.isEnabled() and box.isChecked()))
+
+        def excludes() -> bool:
+            # Если в конфигурации нечего выключать, это обычное сохранение, а не исключение чата.
+            return any(box.isEnabled() for _part, box in boxes) and chosen_off() >= frozenset(CHAT_PARTS)
+
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("chat_parts_title"))
+        builder.set_message(self._tr("chat_parts_message", name=name))
+        builder.set_view(layout)
+
+        def save(bld, which):
+            bld.dismiss()
+            excluded = excludes()
+            # Выключенное в самой конфигурации не запоминаем: включат там — заработает и в чате.
+            stored = frozenset(CHAT_PARTS) if excluded else frozenset(
+                part for part, box in boxes if box.isEnabled() and not box.isChecked())
+            bindings = dict(self._chat_bindings())
+            if config_id:
+                bindings[key] = config_id
+            else:
+                bindings.pop(key, None)
+            parts = dict(self._chat_parts())
+            if stored:
+                parts[key] = (config_id, stored)
+            else:
+                parts.pop(key, None)
+            self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(bindings))
+            self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts))
+            if excluded:
+                self._toast("chat_parts_excluded", fragment)
+            elif config_id:
+                self._toast("chat_config_saved", fragment)
+            elif stored:
+                self._toast("chat_parts_saved", fragment)
+            else:
+                self._toast("topic_config_reset" if topic else "chat_config_reset", fragment)
+
+        def go_back(bld, which):
+            bld.dismiss()
+            if back is not None:
+                back()
+            else:
+                self._show_chat_config_picker(context)
+
+        builder.set_positive_button(self._tr("action_save"), save)
+        builder.set_negative_button(self._tr("action_back"), go_back)
+        if not self._show_builder(builder):
+            return
+
+        def relabel(*_):
+            try:
+                button = builder.get_button(AlertDialogBuilder.BUTTON_POSITIVE)
+                if button is not None:
+                    excluded = excludes()
+                    button.setText(self._tr("chat_parts_exclude" if excluded else "action_save"))
+            except Exception:
+                pass
+
+        try:
+            from java import dynamic_proxy
+            listener_class = find_class("android.widget.CompoundButton$OnCheckedChangeListener")
+
+            class _Relabel(dynamic_proxy(listener_class)):
+                def onCheckedChanged(self, button, checked):
+                    relabel()
+
+            self._parts_listener = _Relabel()
+            for _part, box in boxes:
+                box.setOnCheckedChangeListener(self._parts_listener)
+        except Exception as exc:
+            self.log(f"Prefixfy chat parts relabel unavailable: {exc}")
+        relabel()
 
     def _show_schedule_editor(self, view=None):
         configs = self.configurations
@@ -20835,52 +21418,6 @@ class PrefixfyPlugin(BasePlugin):
             text="\n".join(parse_lines(self.settings.get("exceptions"))), multiline=True,
         )
 
-    def _mask_preview_text(self) -> str:
-        mask = self._expand_mask_tags(self.settings.get("mask"), None, None, preview=True)
-        if not mask:
-            return ""
-        markdown = self.settings.markdown_enabled()
-        sample = self._tr("mask_preview_sample")
-        if self.settings.get("text_style_enabled"):
-            preview_settings = self.settings.snapshot()
-            sample = apply_text_style(
-                sample, clamp_int(self.settings.get("text_style"), 0, 0, TEXT_STYLE_COUNT - 1),
-                preview_settings.text_style_translit, preview_settings.style_only,
-            )
-        parts = split_mask(mask)
-        if parts is None:
-            return self._tr("mask_preview_invalid")
-        left, right = parts
-        compiled = compile_mask_markdown(mask, parse_markdown=markdown, expand_kaomoji=bool(self.settings.get("kaomoji_enabled")))
-        if compiled is not None:
-            left, right = (_MD_SENTINEL_RE.sub("", side) for side in compiled[:2])
-        return f"{left}{sample}{right}"
-
-    def _separator_preview_text(self) -> str:
-        separators = parse_separators(self.settings.get("custom_emojis"))
-        count = self.settings.separator_count()
-        words = self._tr("separator_preview_sample").split()
-        if len(words) < 2:
-            words = ["Hello", "world"]
-        snapshot = self.settings.snapshot()
-        spaces, mode = snapshot.separator_spaces, snapshot.separator_space_mode
-        out, index = words[0], 0
-        for word in words[1:]:
-            chosen = []
-            for _ in range(count):
-                chosen.append(separators[index % len(separators)])
-                index += 1
-            joined = (" " if spaces else "").join(chosen)
-            if not spaces:
-                out += joined + word
-            elif mode == 1:
-                out += " " + joined + word
-            elif mode == 2:
-                out += joined + " " + word
-            else:
-                out += " " + joined + " " + word
-        return out
-
     def _exceptions_subtext(self) -> str:
         values = len(parse_lines(self.settings.get("exceptions")))
         chats = len(self.settings.disabled_chat_ids()) + len(self.settings.disabled_topic_ids())
@@ -21030,7 +21567,7 @@ class PrefixfyPlugin(BasePlugin):
         tr = self._tr
         items: List[Any] = [
             Header(text=tr("mask")),
-            Text(text=tr("mask_text"), subtext=self._mask_preview_text(), icon="msg_edit", on_click=self._show_mask_editor),
+            Text(text=tr("mask_text"), icon="msg_edit", on_click=self._show_mask_editor),
         ]
         if FEATURES.on("conditional_masks"):
             items.append(Text(text=tr("conditional_masks"), subtext=self._conditional_masks_subtext(), icon=self._icon("msg_filter", "msg_settings"), on_click=self._show_conditional_masks_editor))
@@ -21118,22 +21655,6 @@ class PrefixfyPlugin(BasePlugin):
         if subtext:
             options["subtext"] = subtext
         return Switch(**options)
-
-    def _cute_preview_text(self) -> str:
-        tr = self._tr
-        try:
-            snapshot = self.settings.snapshot()
-            if not any(getattr(snapshot.cute, key[5:]) for key in CUTE_EFFECT_KEYS):
-                return tr("cute_preview_none")
-            sample = tr("cute_preview_sample")
-            result = CuteTransformation(snapshot).transform(sample)
-            return f"{result}\n{tr('cute_preview_tap')}"
-        except Exception as exc:
-            self.log(f"Prefixfy cute preview failed: {exc}")
-            return tr("cute_preview_none")
-
-    def _on_preview_tap(self, *_):
-        self.reload_settings_ui()
 
     def _build_label_tap(self, *_):
         if not self._debug_allowed():
@@ -21658,8 +22179,6 @@ class PrefixfyPlugin(BasePlugin):
         ]
         if not get("cute_enabled"):
             return items
-        items.append(Text(text=tr("cute_preview"), subtext=self._cute_preview_text(),
-                          icon=self._icon("msg_emoji_cat", "msg_edit"), on_click=self._on_preview_tap))
         for key in ("cute_kaomoji", "cute_sparkles", "cute_exclamations", "cute_punctuation", "cute_uwu_suffixes", "cute_actions"):
             items.append(self._cute_switch(key, tr(key), "", "msg_palette", True))
         if get("cute_actions"):
@@ -21698,7 +22217,7 @@ class PrefixfyPlugin(BasePlugin):
         ]
         if self.settings.get("separator_enabled"):
             items += [
-                Text(text=tr("separator_set"), subtext=self._separator_preview_text(), icon="msg_edit", on_click=self._show_separator_editor),
+                Text(text=tr("separator_set"), icon="msg_edit", on_click=self._show_separator_editor),
                 Input(
                     key="emoji_count", text=tr("separator_count"), default=str(self.settings.separator_count()),
                     subtext=tr("separator_count_subtext"), icon="msg_palette",
