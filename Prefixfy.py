@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-62.2.0"
-__build__ = "BETA-62.2.0_20261211.9_137"
+__build__ = "BETA-62.2.0_20261211.10_137"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -1035,8 +1035,10 @@ class LocalizationManager:
             "restore_target_deny": "Не отправлять",
             "import_kind_export": "Набор конфигураций (.pfx_export)",
             "backup_target_saved_messages": "Избранное",
-            "sandbox_incoming": "Значит договорились в 15:00. Ждём тебя в парке!",
-            "sandbox_default_sample": "Идёт, обязательно возьму с собой фотоаппарат чтобы пофоткаться!",
+            "sandbox_incoming": "Ты уже посмотрел новую серию?",
+            "sandbox_default_sample": "Ещё нет, включу вечером после работы. Только не вздумай спойлерить! Потом обязательно обсудим, что там было.",
+            "sandbox_ny_incoming": "Оливье делаем или в этот раз без него?",
+            "sandbox_ny_sample": "Без оливье это не Новый год! Я нарежу всё сама, с тебя только горошек. И мандарины не забудь, без них никак.",
         },
         "en": {
             "action_save": "Save",
@@ -1622,8 +1624,10 @@ class LocalizationManager:
             "restore_target_deny": "Don't send",
             "import_kind_export": "A set of configurations (.pfx_export)",
             "backup_target_saved_messages": "Saved Messages",
-            "sandbox_incoming": "So we're meeting at 15:00. We'll be waiting for you at the park!",
-            "sandbox_default_sample": "Deal, I'll definitely bring my camera so we can take some photos!",
+            "sandbox_incoming": "Have you watched the new episode yet?",
+            "sandbox_default_sample": "Not yet, I'll put it on tonight after work. Don't you dare spoil it! We'll definitely talk about it afterwards.",
+            "sandbox_ny_incoming": "Are we roasting a turkey this year or skipping it?",
+            "sandbox_ny_sample": "It's not New Year without a turkey! I'll handle the roasting, you just bring the cranberry sauce. And don't forget the tangerines, we can't do without them.",
         },
         "ja": {
             "action_save": "保存",
@@ -2209,8 +2213,10 @@ class LocalizationManager:
             "restore_target_deny": "送信しない",
             "import_kind_export": "設定セットのまとめ（.pfx_export）",
             "backup_target_saved_messages": "保存済みメッセージ",
-            "sandbox_incoming": "じゃあ15時に待ち合わせね。公園で待ってるよ！",
-            "sandbox_default_sample": "了解、写真を撮るために絶対にカメラを持っていくよ！",
+            "sandbox_incoming": "新しい話、もう見た？",
+            "sandbox_default_sample": "まだだよ、仕事のあと夜に見るつもり。絶対にネタバレしないでね！見終わったら一緒に語ろう。",
+            "sandbox_ny_incoming": "今年もおせち作る？それとも買っちゃう？",
+            "sandbox_ny_sample": "おせちがないとお正月じゃないよ！煮物は私が作るから、黒豆だけお願い。みかんも忘れないでね、こたつに必須だから。",
         },
         "ko": {
             "action_save": "저장",
@@ -2796,8 +2802,10 @@ class LocalizationManager:
             "restore_target_deny": "보내지 않기",
             "import_kind_export": "구성 묶음(.pfx_export)",
             "backup_target_saved_messages": "저장한 메시지",
-            "sandbox_incoming": "그럼 15시에 만나기로 한 거야. 공원에서 기다릴게!",
-            "sandbox_default_sample": "좋아, 사진 찍으려고 카메라 꼭 챙겨 갈게!",
+            "sandbox_incoming": "새 에피소드 벌써 봤어?",
+            "sandbox_default_sample": "아직이야, 퇴근하고 저녁에 볼 거야. 절대 스포하지 마! 다 보고 나서 같이 얘기하자.",
+            "sandbox_ny_incoming": "올해도 떡국 끓일 거야, 아니면 그냥 넘어갈까?",
+            "sandbox_ny_sample": "떡국 없으면 새해가 아니지! 떡은 내가 썰 테니까 너는 만두만 챙겨 와. 귤도 잊지 마, 그거 없으면 안 돼.",
         },
         "fr": {
             "action_save": "Enregistrer",
@@ -3383,8 +3391,10 @@ class LocalizationManager:
             "restore_target_deny": "Ne pas envoyer",
             "import_kind_export": "Un lot de configurations (.pfx_export)",
             "backup_target_saved_messages": "Messages enregistrés",
-            "sandbox_incoming": "Alors c’est entendu pour 15 h 00. On t’attend au parc !",
-            "sandbox_default_sample": "Ça marche, je prends absolument mon appareil photo pour faire des photos !",
+            "sandbox_incoming": "Tu as déjà vu le nouvel épisode ?",
+            "sandbox_default_sample": "Pas encore, je le regarde ce soir après le boulot. Surtout, pas de spoilers ! On en parle juste après, promis.",
+            "sandbox_ny_incoming": "On fait une bûche cette année ou on s’en passe ?",
+            "sandbox_ny_sample": "Sans bûche, ce n’est pas le Nouvel An ! Je m’occupe du biscuit, toi tu apportes juste le chocolat. Et n’oublie pas les clémentines, on ne peut pas s’en passer.",
         },
     }
 
@@ -6482,7 +6492,7 @@ def _fill_header(root, context, list_view, current_account, resources_provider):
             mode = _header_background(context, root, list_view, resources_provider)
         except Exception:
             mode = None
-        if FEATURES.on("header_snow"):
+        if FEATURES.on("header_snow") and holiday_season():
             try:
                 snow_light = None if mode is None else mode == "light"
                 root.addView(_build_snow(context, full_width, dp(200 if mode else 172), resources_provider, snow_light, animators),
@@ -7090,6 +7100,7 @@ _SANDBOX_STATE: Dict[str, Any] = {
     "outgoing": "",
     "entities": [],
     "reroll": None,
+    "dialog": None,
 }
 _SANDBOX_VIEWS: "OrderedDict[int, Dict[str, Any]]" = OrderedDict()
 _SANDBOX_FACTORY = None
@@ -7390,6 +7401,15 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
     except Exception:
         pass
     return root
+
+
+def holiday_season(now: Optional[float] = None) -> bool:
+    """Новогоднее оформление: с 1 декабря до 11 января (не включая) по системному времени."""
+    try:
+        t = time.localtime(now)
+    except Exception:
+        return False
+    return t.tm_mon == 12 or (t.tm_mon == 1 and t.tm_mday < 11)
 
 
 def _sandbox_reroll_click():
@@ -20166,6 +20186,8 @@ class PrefixfyPlugin(BasePlugin):
         return [Text(text=outgoing, on_click=lambda *_: self.reload_settings_ui())]
 
     def _sandbox_reroll(self):
+        if holiday_season():
+            _SANDBOX_STATE["dialog"] = "ny" if _SANDBOX_STATE.get("dialog") == "regular" else "regular"
         try:
             self._sandbox_compute()
         except Exception as exc:
@@ -20208,8 +20230,12 @@ class PrefixfyPlugin(BasePlugin):
         return None
 
     def _sandbox_compute(self) -> Tuple[str, List[Any]]:
-        incoming = self._tr("sandbox_incoming")
-        sample = self._tr("sandbox_default_sample")
+        if holiday_season() and _SANDBOX_STATE.get("dialog") != "regular":
+            incoming = self._tr("sandbox_ny_incoming")
+            sample = self._tr("sandbox_ny_sample")
+        else:
+            incoming = self._tr("sandbox_incoming")
+            sample = self._tr("sandbox_default_sample")
         account = self._current_account_slot()
         if account is None:
             account = 0
