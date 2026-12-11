@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-62.2.0"
-__build__ = "BETA-62.2.0_20261211.13_137"
+__build__ = "BETA-62.2.0_20261211.14_137"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -512,6 +512,13 @@ class LocalizationManager:
             "chat_config_menu": "Конфигурация для этого чата",
             "chat_config_auto": "Основная (с учётом расписания)",
             "chat_config_saved": "Конфигурация чата сохранена",
+            "chat_scope_title": "Где применить?",
+            "chat_scope_topic": "Только в этой теме",
+            "chat_scope_topic_named": "Только в теме «{name}»",
+            "chat_scope_chat": "Во всём чате",
+            "topic_config_menu": "Конфигурация для темы",
+            "topic_config_inherit": "Как у всего чата: {name}",
+            "topic_config_reset": "Тема снова использует конфигурацию чата",
             "action_back": "Назад",
             "chat_parts_title": "Части оформления",
             "chat_parts_message": "Что будет работать в этом чате с конфигурацией «{name}»:",
@@ -1112,6 +1119,13 @@ class LocalizationManager:
             "chat_config_menu": "Configuration for this chat",
             "chat_config_auto": "Main (follows the schedule)",
             "chat_config_saved": "Chat configuration saved",
+            "chat_scope_title": "Apply where?",
+            "chat_scope_topic": "Only in this topic",
+            "chat_scope_topic_named": "Only in the “{name}” topic",
+            "chat_scope_chat": "In the whole chat",
+            "topic_config_menu": "Configuration for this topic",
+            "topic_config_inherit": "Same as the chat: {name}",
+            "topic_config_reset": "The topic uses the chat configuration again",
             "action_back": "Back",
             "chat_parts_title": "Appearance parts",
             "chat_parts_message": "What will work in this chat with the “{name}” configuration:",
@@ -1712,6 +1726,13 @@ class LocalizationManager:
             "chat_config_menu": "このチャットの設定セット",
             "chat_config_auto": "メイン（スケジュールに従う）",
             "chat_config_saved": "チャットの設定セットを保存しました",
+            "chat_scope_title": "どこに適用しますか？",
+            "chat_scope_topic": "このトピックだけ",
+            "chat_scope_topic_named": "トピック「{name}」だけ",
+            "chat_scope_chat": "チャット全体",
+            "topic_config_menu": "このトピックの設定セット",
+            "topic_config_inherit": "チャットと同じ：{name}",
+            "topic_config_reset": "このトピックはチャットの設定セットに戻りました",
             "action_back": "戻る",
             "chat_parts_title": "装飾の項目",
             "chat_parts_message": "設定セット「{name}」でこのチャットに適用する項目：",
@@ -2312,6 +2333,13 @@ class LocalizationManager:
             "chat_config_menu": "이 채팅의 구성",
             "chat_config_auto": "기본 구성 (일정 적용)",
             "chat_config_saved": "채팅 구성을 저장했습니다",
+            "chat_scope_title": "어디에 적용할까요?",
+            "chat_scope_topic": "이 주제에만",
+            "chat_scope_topic_named": "“{name}” 주제에만",
+            "chat_scope_chat": "채팅 전체",
+            "topic_config_menu": "이 주제의 구성",
+            "topic_config_inherit": "채팅과 동일: {name}",
+            "topic_config_reset": "이 주제는 다시 채팅 구성을 사용합니다",
             "action_back": "뒤로",
             "chat_parts_title": "꾸미기 항목",
             "chat_parts_message": "구성 “{name}”에서 이 채팅에 적용할 항목:",
@@ -2912,6 +2940,13 @@ class LocalizationManager:
             "chat_config_menu": "Configuration de ce chat",
             "chat_config_auto": "Principale (selon le planning)",
             "chat_config_saved": "Configuration du chat enregistrée",
+            "chat_scope_title": "Appliquer où ?",
+            "chat_scope_topic": "Seulement dans ce sujet",
+            "chat_scope_topic_named": "Seulement dans le sujet « {name} »",
+            "chat_scope_chat": "Dans tout le chat",
+            "topic_config_menu": "Configuration de ce sujet",
+            "topic_config_inherit": "Comme le chat : {name}",
+            "topic_config_reset": "Le sujet utilise de nouveau la configuration du chat",
             "action_back": "Retour",
             "chat_parts_title": "Éléments de mise en forme",
             "chat_parts_message": "Ce qui fonctionnera dans ce chat avec la configuration « {name} » :",
@@ -20755,30 +20790,73 @@ class PrefixfyPlugin(BasePlugin):
             return
         fragment = context.get("fragment") if isinstance(context, dict) else None
         activity = self._dialog_activity(fragment)
+        if not activity or getattr(self, "configurations", None) is None:
+            return
+        topic_id = self._menu_topic_id(context)
+        if topic_id is None:
+            self._show_chat_config_list(context, None)
+            return
+        title = self._topic_title(dialog_id, topic_id)
+        items = [self._tr("chat_scope_topic_named", name=title) if title else self._tr("chat_scope_topic"),
+                 self._tr("chat_scope_chat")]
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("chat_scope_title"))
+
+        def selected(bld, which):
+            bld.dismiss()
+            if which in (0, 1):
+                self._show_chat_config_list(context, topic_id if which == 0 else None)
+
+        builder.set_items(items, selected)
+        builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
+        self._show_builder(builder)
+
+    def _topic_title(self, dialog_id, topic_id) -> str:
+        try:
+            chat_id = abs(int(normalize_dialog_id(dialog_id)))
+            controller = find_class("org.telegram.messenger.MessagesController").getInstance(int(self._current_account_slot() or 0))
+            topic = controller.getTopicsController().findTopic(chat_id, int(topic_id))
+            return as_text(getattr(topic, "title", "") if topic is not None else "").strip()
+        except Exception:
+            return ""
+
+    def _show_chat_config_list(self, context, topic_id: Optional[int]):
+        dialog_id = self._menu_dialog_id(context)
+        fragment = context.get("fragment") if isinstance(context, dict) else None
+        activity = self._dialog_activity(fragment)
         configs = getattr(self, "configurations", None)
-        if not activity or configs is None:
+        if dialog_id is None or not activity or configs is None:
             return
         uid = self._chat_account_uid(self._current_account_slot())
         records = configs.accounts.bucket(uid) if uid is not None and configs.accounts.has(uid) else configs.configurations
-        topic_id = self._menu_topic_id(context)
         key = self._chat_binding_key(uid, dialog_id, topic_id)
         ids = list(records)
-        exact = self._chat_bindings().get(key)
-        bound = exact if exact is not None and self._binding_allowed(uid, exact) else None
-        items = [("✓ " if bound not in ids else "") + self._tr("chat_config_auto")]
+        bound = self._bound_at(uid, key) or None
+        inherit = ""
+        if topic_id is not None:
+            # «Как у всего чата»: тема без своей привязки берёт конфигурацию чата.
+            inherit = self._bound_at(uid, self._chat_binding_key(uid, dialog_id))
+            chat_name = as_text(records[inherit].get("name", inherit)) if inherit in records else self._tr("chat_config_auto")
+            auto_label = self._tr("topic_config_inherit", name=chat_name)
+        else:
+            auto_label = self._tr("chat_config_auto")
+        items = [("✓ " if bound not in ids else "") + auto_label]
         items += [("✓ " if config_id == bound else "") + as_text(records[config_id].get("name", config_id)) for config_id in ids]
         builder = AlertDialogBuilder(activity)
-        builder.set_title(self._tr("chat_config_menu"))
+        builder.set_title(self._tr("topic_config_menu" if topic_id is not None else "chat_config_menu"))
 
         def selected(bld, which):
             bld.dismiss()
             if which == 0:
-                chosen = ""
+                chosen, name = "", auto_label
             elif 0 < which <= len(ids):
                 chosen = ids[which - 1]
+                name = as_text(records[chosen].get("name", chosen))
             else:
                 return
-            self._show_chat_parts_picker(context, key, uid, chosen, records)
+            self._show_chat_parts_picker(context, key, uid, chosen, records, name=name, inherit=inherit,
+                                         topic=topic_id is not None,
+                                         back=lambda: self._show_chat_config_list(context, topic_id))
 
         builder.set_items(items, selected)
         builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
@@ -20807,7 +20885,8 @@ class PrefixfyPlugin(BasePlugin):
             "media": bool(st.media_enabled),
         }
 
-    def _show_chat_parts_picker(self, context, key: str, uid: Optional[int], config_id: str, records):
+    def _show_chat_parts_picker(self, context, key: str, uid: Optional[int], config_id: str, records, *,
+                                name: str = "", inherit: str = "", topic: bool = False, back=None):
         fragment = context.get("fragment") if isinstance(context, dict) else None
         activity = self._dialog_activity(fragment)
         if not activity:
@@ -20815,8 +20894,9 @@ class PrefixfyPlugin(BasePlugin):
         entry = self._chat_parts().get(key)
         # Флажки сохраняются для пары «чат + конфигурация»: при смене конфигурации всё снова включено.
         off = entry[1] if entry is not None and entry[0] == config_id else frozenset()
-        available = self._parts_available(config_id, uid)
-        name = as_text(records[config_id].get("name", config_id)) if config_id and config_id in records else self._tr("chat_config_auto")
+        available = self._parts_available(config_id or inherit, uid)
+        if not name:
+            name = as_text(records[config_id].get("name", config_id)) if config_id and config_id in records else self._tr("chat_config_auto")
 
         layout = LinearLayout(activity)
         layout.setOrientation(LinearLayout.VERTICAL)
@@ -20862,15 +20942,20 @@ class PrefixfyPlugin(BasePlugin):
                 self._toast("chat_parts_excluded", fragment)
             elif config_id:
                 self._toast("chat_config_saved", fragment)
+            elif stored:
+                self._toast("chat_parts_saved", fragment)
             else:
-                self._toast("chat_config_reset" if not stored else "chat_parts_saved", fragment)
+                self._toast("topic_config_reset" if topic else "chat_config_reset", fragment)
 
-        def back(bld, which):
+        def go_back(bld, which):
             bld.dismiss()
-            self._show_chat_config_picker(context)
+            if back is not None:
+                back()
+            else:
+                self._show_chat_config_picker(context)
 
         builder.set_positive_button(self._tr("action_save"), save)
-        builder.set_negative_button(self._tr("action_back"), back)
+        builder.set_negative_button(self._tr("action_back"), go_back)
         if not self._show_builder(builder):
             return
 
