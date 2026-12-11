@@ -106,7 +106,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-62.2.0"
-__build__ = "BETA-62.2.0_20261211.12_137"
+__build__ = "BETA-62.2.0_20261211.13_137"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -512,6 +512,17 @@ class LocalizationManager:
             "chat_config_menu": "Конфигурация для этого чата",
             "chat_config_auto": "Основная (с учётом расписания)",
             "chat_config_saved": "Конфигурация чата сохранена",
+            "action_back": "Назад",
+            "chat_parts_title": "Части оформления",
+            "chat_parts_message": "Что будет работать в этом чате с конфигурацией «{name}»:",
+            "chat_part_mask": "Маска, стиль текста и каомодзи",
+            "chat_part_separator": "Разделители",
+            "chat_part_cute": "Милые эффекты",
+            "chat_part_media": "Прикреплённое медиа",
+            "chat_part_off_in_config": "выключено в конфигурации",
+            "chat_parts_exclude": "Исключить чат",
+            "chat_parts_saved": "Части оформления для чата сохранены",
+            "chat_parts_excluded": "Чат исключён для этой конфигурации",
             "chat_config_reset": "Чат снова использует основную конфигурацию",
             "skip_once_menu": "Не оформлять следующее сообщение",
             "skip_once_on": "Следующее сообщение уйдёт без оформления",
@@ -1101,6 +1112,17 @@ class LocalizationManager:
             "chat_config_menu": "Configuration for this chat",
             "chat_config_auto": "Main (follows the schedule)",
             "chat_config_saved": "Chat configuration saved",
+            "action_back": "Back",
+            "chat_parts_title": "Appearance parts",
+            "chat_parts_message": "What will work in this chat with the “{name}” configuration:",
+            "chat_part_mask": "Mask, text style and kaomoji",
+            "chat_part_separator": "Separators",
+            "chat_part_cute": "Cute effects",
+            "chat_part_media": "Attached media",
+            "chat_part_off_in_config": "off in the configuration",
+            "chat_parts_exclude": "Exclude chat",
+            "chat_parts_saved": "Chat appearance parts saved",
+            "chat_parts_excluded": "Chat excluded for this configuration",
             "chat_config_reset": "The chat uses the main configuration again",
             "skip_once_menu": "Don’t style the next message",
             "skip_once_on": "The next message will be sent unstyled",
@@ -1690,6 +1712,17 @@ class LocalizationManager:
             "chat_config_menu": "このチャットの設定セット",
             "chat_config_auto": "メイン（スケジュールに従う）",
             "chat_config_saved": "チャットの設定セットを保存しました",
+            "action_back": "戻る",
+            "chat_parts_title": "装飾の項目",
+            "chat_parts_message": "設定セット「{name}」でこのチャットに適用する項目：",
+            "chat_part_mask": "マスク・文字スタイル・顔文字",
+            "chat_part_separator": "区切り",
+            "chat_part_cute": "かわいい効果",
+            "chat_part_media": "添付メディア",
+            "chat_part_off_in_config": "設定セットでオフ",
+            "chat_parts_exclude": "チャットを除外",
+            "chat_parts_saved": "チャットの装飾項目を保存しました",
+            "chat_parts_excluded": "この設定セットではチャットを除外しました",
             "chat_config_reset": "このチャットはメインの設定セットに戻りました",
             "skip_once_menu": "次のメッセージを装飾しない",
             "skip_once_on": "次のメッセージは装飾なしで送信されます",
@@ -2279,6 +2312,17 @@ class LocalizationManager:
             "chat_config_menu": "이 채팅의 구성",
             "chat_config_auto": "기본 구성 (일정 적용)",
             "chat_config_saved": "채팅 구성을 저장했습니다",
+            "action_back": "뒤로",
+            "chat_parts_title": "꾸미기 항목",
+            "chat_parts_message": "구성 “{name}”에서 이 채팅에 적용할 항목:",
+            "chat_part_mask": "마스크, 텍스트 스타일, 카오모지",
+            "chat_part_separator": "구분자",
+            "chat_part_cute": "귀여운 효과",
+            "chat_part_media": "첨부 미디어",
+            "chat_part_off_in_config": "구성에서 꺼짐",
+            "chat_parts_exclude": "채팅 제외",
+            "chat_parts_saved": "채팅 꾸미기 항목을 저장했습니다",
+            "chat_parts_excluded": "이 구성에서 채팅을 제외했습니다",
             "chat_config_reset": "이 채팅은 다시 기본 구성을 사용합니다",
             "skip_once_menu": "다음 메시지 꾸미지 않기",
             "skip_once_on": "다음 메시지는 꾸미지 않고 보냅니다",
@@ -2868,6 +2912,17 @@ class LocalizationManager:
             "chat_config_menu": "Configuration de ce chat",
             "chat_config_auto": "Principale (selon le planning)",
             "chat_config_saved": "Configuration du chat enregistrée",
+            "action_back": "Retour",
+            "chat_parts_title": "Éléments de mise en forme",
+            "chat_parts_message": "Ce qui fonctionnera dans ce chat avec la configuration « {name} » :",
+            "chat_part_mask": "Masque, style de texte et kaomoji",
+            "chat_part_separator": "Séparateurs",
+            "chat_part_cute": "Effets mignons",
+            "chat_part_media": "Média joint",
+            "chat_part_off_in_config": "désactivé dans la configuration",
+            "chat_parts_exclude": "Exclure le chat",
+            "chat_parts_saved": "Éléments de mise en forme du chat enregistrés",
+            "chat_parts_excluded": "Chat exclu pour cette configuration",
             "chat_config_reset": "Le chat utilise de nouveau la configuration principale",
             "skip_once_menu": "Ne pas mettre en forme le prochain message",
             "skip_once_on": "Le prochain message partira sans mise en forme",
@@ -4803,6 +4858,9 @@ def sanitize_tag_value(value) -> str:
 
 
 CHAT_CONFIGS_KEY = "Prefixfy_chat_configs"
+CHAT_PARTS_KEY = "Prefixfy_chat_parts"
+# Части оформления, которые можно выключить для чата. Маска включает стиль текста, ротацию и каомодзи.
+CHAT_PARTS = ("mask", "separator", "cute", "media")
 SCHEDULE_KEY = "Prefixfy_schedule"
 ACCT_MODE_KEY = "Prefixfy_acct_mode"
 ACCT_TARGET_KEY = "Prefixfy_acct_target"
@@ -5150,6 +5208,57 @@ def parse_chat_configs(raw) -> Dict[str, str]:
 
 def dump_chat_configs(mapping: Dict[str, str]) -> str:
     return json.dumps(mapping, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def parse_chat_parts(raw) -> Dict[str, Tuple[str, frozenset]]:
+    """{ключ чата: (id конфигурации или "" для основной, выключенные части)}."""
+    try:
+        data = json.loads(as_text(raw).strip() or "{}")
+    except (ValueError, RecursionError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    result: Dict[str, Tuple[str, frozenset]] = {}
+    for key, value in data.items():
+        if not isinstance(value, dict):
+            continue
+        norm_key = _normalize_chat_bind_key(key)
+        config_id = value.get("c", "")
+        off = value.get("off")
+        if norm_key is None or not isinstance(config_id, str) or not isinstance(off, list):
+            continue
+        parts = frozenset(part for part in off if part in CHAT_PARTS)
+        if parts:
+            result[norm_key] = (config_id, parts)
+    return result
+
+
+def dump_chat_parts(mapping: Dict[str, Tuple[str, frozenset]]) -> str:
+    data = {key: {"c": config_id, "off": [part for part in CHAT_PARTS if part in off]}
+            for key, (config_id, off) in mapping.items() if off}
+    return json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def chat_parts_raw(raw: Dict[str, Any], off) -> Dict[str, Any]:
+    """Настройки конфигурации без выключенных частей. Если выключено всё, чат исключается."""
+    raw = dict(raw)
+    off = frozenset(off)
+    if "mask" in off:
+        for key in COMPONENT_KEYS["mask"]:
+            if key in SETTING_DEFAULTS:
+                raw[key] = SETTING_DEFAULTS[key]
+        raw.update(mask=MASK_PLACEHOLDER, text_style_enabled=False, kaomoji_enabled=False,
+                   mask_rotation_enabled=False, conditional_masks="", style_words="")
+    if "separator" in off:
+        raw["separator_enabled"] = False
+    if "cute" in off:
+        raw["cute_enabled"] = False
+    if "media" in off:
+        raw["attached_media_enabled"] = False
+    if off >= frozenset(CHAT_PARTS):
+        # Пустой список «только в этих чатах» = оформление нигде не работает.
+        raw.update(chat_scope_enabled=False, disabled_chats="")
+    return raw
 
 
 def _parse_schedule_date(token: str):
@@ -15665,7 +15774,7 @@ _WIPE_INTERNAL_KEYS = {
     BACKUP_ENCRYPT_KEY: False, BACKUP_SECRET_KEY: "", BACKUP_LAST_KEY: 0, BACKUP_RESULT_KEY: "",
     BACKUP_MODE_KEY: BACKUP_MODE_CONFIGS, INTERNAL_SEAL_KEY: "", UPDATE_CHANNEL_KEY: UPDATE_CHANNEL_AUTO,
     "Prefixfy_markdown_style_pick": 0, "Prefixfy_text_style_pick": 0,
-    CHAT_CONFIGS_KEY: "{}", SCHEDULE_KEY: "", ACCT_MODE_KEY: False, ACCT_TARGET_KEY: ACCT_AUTO, ACCT_LIVE_KEY: "", ACCT_PINS_KEY: "",
+    CHAT_CONFIGS_KEY: "{}", CHAT_PARTS_KEY: "{}", SCHEDULE_KEY: "", ACCT_MODE_KEY: False, ACCT_TARGET_KEY: ACCT_AUTO, ACCT_LIVE_KEY: "", ACCT_PINS_KEY: "",
     **{key: "" for key in LEGACY_SETTING_KEYS},
 }
 
@@ -20113,6 +20222,48 @@ class PrefixfyPlugin(BasePlugin):
             cached = self._bindings_cache = (raw, parse_chat_configs(raw))
         return cached[1]
 
+    def _chat_parts(self) -> Dict[str, Tuple[str, frozenset]]:
+        raw = as_text(self.get_setting(CHAT_PARTS_KEY, "{}"))
+        cached = getattr(self, "_parts_cache", None)
+        if cached is None or cached[0] != raw:
+            cached = self._parts_cache = (raw, parse_chat_parts(raw))
+        return cached[1]
+
+    def _bound_at(self, uid: Optional[int], key: str) -> str:
+        bound = self._chat_bindings().get(key)
+        return bound if bound is not None and self._binding_allowed(uid, bound) else ""
+
+    def _chat_parts_off(self, uid: Optional[int], dialog_id, topic_id: Optional[int] = None) -> frozenset:
+        parts = self._chat_parts()
+        if not parts or dialog_id is None:
+            return frozenset()
+        keys = [self._chat_binding_key(uid, dialog_id, topic_id)] if topic_id else []
+        keys.append(self._chat_binding_key(uid, dialog_id))
+        for key in keys:
+            entry = parts.get(key)
+            # Части привязаны к конфигурации: после смены конфигурации старые флажки не действуют.
+            if entry is not None and entry[0] == self._bound_at(uid, key):
+                return entry[1]
+        return frozenset()
+
+    def _runtime_with_parts(self, runtime, off: frozenset):
+        if not off:
+            return runtime
+        cache = getattr(self, "_parts_runtimes", None)
+        if cache is None:
+            cache = self._parts_runtimes = OrderedDict()
+        key = (id(runtime), off)
+        found = cache.get(key)
+        if found is not None and found[0] is runtime:
+            cache.move_to_end(key)
+            return found[1]
+        built = Runtime(RuntimeSettings(chat_parts_raw(runtime.settings.raw, off), runtime._resolved_language),
+                        runtime.config_id, runtime.logger)
+        cache[key] = (runtime, built)
+        while len(cache) > 16:
+            cache.popitem(last=False)
+        return built
+
     def _schedule_rules(self):
         raw = as_text(self.get_setting(SCHEDULE_KEY, ""))
         cached = self._schedule_cache
@@ -20137,6 +20288,15 @@ class PrefixfyPlugin(BasePlugin):
                 alive[chat] = cid
         if len(alive) != len(bindings):
             self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(alive))
+        parts = self._chat_parts()
+        if parts:
+            kept_parts = {}
+            for chat, (cid, off) in parts.items():
+                uid_text, sep, _rest = chat.partition(":")
+                if not cid or self._binding_allowed(int(uid_text) if sep else None, cid):
+                    kept_parts[chat] = (cid, off)
+            if len(kept_parts) != len(parts):
+                self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(kept_parts))
 
     def rename_in_schedule(self, old_name: str, new_name: str):
         text, changed = rename_schedule_target(as_text(self.get_setting(SCHEDULE_KEY, "")), old_name, new_name)
@@ -20152,12 +20312,24 @@ class PrefixfyPlugin(BasePlugin):
             record = configs.configurations.get(config_id)
             if record:
                 chats[dialog] = as_text(record.get("name"))
+        parts = {}
+        for dialog, (part_cid, off) in self._chat_parts().items():
+            if ":" in dialog:
+                continue
+            record = configs.configurations.get(part_cid) if part_cid else None
+            if part_cid and not record:
+                continue
+            parts[dialog] = {"config": as_text(record.get("name")) if record else "",
+                             "off": [part for part in CHAT_PARTS if part in off]}
         active = (configs._record(config_id) if config_id else None) or configs.configurations.get(configs.active_id) or {}
-        return {"source": as_text(active.get("name")), "chats": chats, "rules": as_text(self.get_setting(SCHEDULE_KEY, ""))}
+        return {"source": as_text(active.get("name")), "chats": chats, "parts": parts,
+                "rules": as_text(self.get_setting(SCHEDULE_KEY, ""))}
 
     def reset_schedule_section(self):
         kept = {chat: cid for chat, cid in self._chat_bindings().items() if ":" in chat}
         self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(kept))
+        kept_parts = {chat: entry for chat, entry in self._chat_parts().items() if ":" in chat}
+        self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(kept_parts))
         self.set_setting(SCHEDULE_KEY, "")
 
     def import_schedule_section(self, section: dict, new_name: Optional[str] = None):
@@ -20177,6 +20349,24 @@ class PrefixfyPlugin(BasePlugin):
             if config_id:
                 mapping[norm] = config_id
         self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(mapping))
+        parts_in = section.get("parts")
+        if isinstance(parts_in, dict):
+            parts = dict(self._chat_parts())
+            for dialog, item in list(parts_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
+                norm = _normalize_chat_bind_key(str(dialog))
+                if norm is None or ":" in norm or not isinstance(item, dict) or not isinstance(item.get("off"), list):
+                    continue
+                name = as_text(item.get("config")).strip()
+                part_cid = ""
+                if name:
+                    target = new_name if new_name and source and name.casefold() == source.casefold() else name
+                    part_cid = configs.find_id_by_name(target) or ""
+                    if not part_cid:
+                        continue
+                off = frozenset(part for part in item["off"] if part in CHAT_PARTS)
+                if off:
+                    parts[norm] = (part_cid, off)
+            self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts))
         rules = as_text(section.get("rules", ""))
         if new_name and source:
             rules = rename_schedule_target(rules, source, new_name)[0]
@@ -20517,6 +20707,17 @@ class PrefixfyPlugin(BasePlugin):
         return config_id if config_id is not None and self._binding_allowed(uid, config_id) else None
 
     def _runtime_for_chat(self, runtime, dialog_id, account=None, topic_id: Optional[int] = None):
+        governing = self._runtime_for_chat_config(runtime, dialog_id, account, topic_id)
+        if dialog_id is None or not FEATURES.on("chat_configs") or getattr(self, "configurations", None) is None:
+            return governing
+        try:
+            off = self._chat_parts_off(self._chat_account_uid(account), dialog_id, topic_id)
+            return self._runtime_with_parts(governing, off)
+        except Exception as exc:
+            self.log(f"Prefixfy chat parts failed: {exc}")
+            return governing
+
+    def _runtime_for_chat_config(self, runtime, dialog_id, account=None, topic_id: Optional[int] = None):
         configs = getattr(self, "configurations", None)
         if configs is None:
             return runtime
@@ -20571,19 +20772,131 @@ class PrefixfyPlugin(BasePlugin):
 
         def selected(bld, which):
             bld.dismiss()
-            mapping = dict(self._chat_bindings())
             if which == 0:
-                mapping.pop(key, None)
+                chosen = ""
             elif 0 < which <= len(ids):
-                mapping[key] = ids[which - 1]
+                chosen = ids[which - 1]
             else:
                 return
-            self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(mapping))
-            self._toast("chat_config_reset" if which == 0 else "chat_config_saved", fragment)
+            self._show_chat_parts_picker(context, key, uid, chosen, records)
 
         builder.set_items(items, selected)
         builder.set_negative_button(self._tr("action_cancel"), lambda bld, which: bld.dismiss())
         self._show_builder(builder)
+
+    def _parts_available(self, config_id: str, uid: Optional[int]) -> Dict[str, bool]:
+        """Какие части вообще включены в выбранной конфигурации."""
+        configs = self.configurations
+        runtime = None
+        try:
+            if not config_id:
+                runtime = self._base_runtime(self._current_account_slot())
+            else:
+                owner = configs._owner_of(config_id)
+                runtime = (configs.runtime_for(config_id) if owner is None
+                           else configs.accounts.runtime_for_preset(owner, config_id))
+        except Exception as exc:
+            self.log(f"Prefixfy chat parts availability failed: {exc}")
+        if runtime is None:
+            return {part: True for part in CHAT_PARTS}
+        st = runtime.settings
+        return {
+            "mask": bool(st.mask_is_active or st.mask_rotation_enabled or st.conditional_rules or st.kaomoji_enabled),
+            "separator": bool(st.separator_enabled),
+            "cute": bool(st.cute.active),
+            "media": bool(st.media_enabled),
+        }
+
+    def _show_chat_parts_picker(self, context, key: str, uid: Optional[int], config_id: str, records):
+        fragment = context.get("fragment") if isinstance(context, dict) else None
+        activity = self._dialog_activity(fragment)
+        if not activity:
+            return
+        entry = self._chat_parts().get(key)
+        # Флажки сохраняются для пары «чат + конфигурация»: при смене конфигурации всё снова включено.
+        off = entry[1] if entry is not None and entry[0] == config_id else frozenset()
+        available = self._parts_available(config_id, uid)
+        name = as_text(records[config_id].get("name", config_id)) if config_id and config_id in records else self._tr("chat_config_auto")
+
+        layout = LinearLayout(activity)
+        layout.setOrientation(LinearLayout.VERTICAL)
+        boxes = []
+        for part in CHAT_PARTS:
+            box = CheckBox(activity)
+            label = self._tr(f"chat_part_{part}")
+            if not available.get(part, True):
+                label = f"{label} — {self._tr('chat_part_off_in_config')}"
+            box.setText(label)
+            box.setChecked(part not in off)
+            box.setEnabled(bool(available.get(part, True)))
+            layout.addView(box)
+            boxes.append((part, box))
+
+        def chosen_off() -> frozenset:
+            return frozenset(part for part, box in boxes if not (box.isEnabled() and box.isChecked()))
+
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("chat_parts_title"))
+        builder.set_message(self._tr("chat_parts_message", name=name))
+        builder.set_view(layout)
+
+        def save(bld, which):
+            bld.dismiss()
+            excluded = chosen_off() >= frozenset(CHAT_PARTS)
+            # Выключенное в самой конфигурации не запоминаем: включат там — заработает и в чате.
+            stored = frozenset(CHAT_PARTS) if excluded else frozenset(
+                part for part, box in boxes if box.isEnabled() and not box.isChecked())
+            bindings = dict(self._chat_bindings())
+            if config_id:
+                bindings[key] = config_id
+            else:
+                bindings.pop(key, None)
+            parts = dict(self._chat_parts())
+            if stored:
+                parts[key] = (config_id, stored)
+            else:
+                parts.pop(key, None)
+            self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(bindings))
+            self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts))
+            if excluded:
+                self._toast("chat_parts_excluded", fragment)
+            elif config_id:
+                self._toast("chat_config_saved", fragment)
+            else:
+                self._toast("chat_config_reset" if not stored else "chat_parts_saved", fragment)
+
+        def back(bld, which):
+            bld.dismiss()
+            self._show_chat_config_picker(context)
+
+        builder.set_positive_button(self._tr("action_save"), save)
+        builder.set_negative_button(self._tr("action_back"), back)
+        if not self._show_builder(builder):
+            return
+
+        def relabel(*_):
+            try:
+                button = builder.get_button(AlertDialogBuilder.BUTTON_POSITIVE)
+                if button is not None:
+                    excluded = chosen_off() >= frozenset(CHAT_PARTS)
+                    button.setText(self._tr("chat_parts_exclude" if excluded else "action_save"))
+            except Exception:
+                pass
+
+        try:
+            from java import dynamic_proxy
+            listener_class = find_class("android.widget.CompoundButton$OnCheckedChangeListener")
+
+            class _Relabel(dynamic_proxy(listener_class)):
+                def onCheckedChanged(self, button, checked):
+                    relabel()
+
+            self._parts_listener = _Relabel()
+            for _part, box in boxes:
+                box.setOnCheckedChangeListener(self._parts_listener)
+        except Exception as exc:
+            self.log(f"Prefixfy chat parts relabel unavailable: {exc}")
+        relabel()
 
     def _show_schedule_editor(self, view=None):
         configs = self.configurations
