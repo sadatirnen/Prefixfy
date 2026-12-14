@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-62.3.0"
-__build__ = "BETA-62.3.0_20261214.2_138"
+__build__ = "BETA-62.3.0_20261214.3_138"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -488,6 +488,7 @@ class LocalizationManager:
             "header_status_checking": "Выполняется проверка…",
             "header_status_update_failed": "Не удалось обновить",
             "header_status_wiping": "Сбрасываю настройки…",
+            "header_status_restarting": "Перезапуск…",
             "header_status_downloading": "Загрузка и установка…",
             "header_status_soft": "Не удалось проверить",
             "page_locked": "Раздел сейчас недоступен. Вернитесь на главную страницу настроек.",
@@ -1093,6 +1094,7 @@ class LocalizationManager:
             "header_status_checking": "Checking for updates…",
             "header_status_update_failed": "Update failed",
             "header_status_wiping": "Resetting settings…",
+            "header_status_restarting": "Restarting…",
             "header_status_downloading": "Downloading and installing…",
             "header_status_soft": "Couldn’t check",
             "page_locked": "This section isn’t available right now. Go back to the main settings page.",
@@ -1698,6 +1700,7 @@ class LocalizationManager:
             "header_status_checking": "確認を実行中…",
             "header_status_update_failed": "アップデートに失敗しました",
             "header_status_wiping": "設定をリセットしています…",
+            "header_status_restarting": "再起動しています…",
             "header_status_downloading": "ダウンロードとインストール中…",
             "header_status_soft": "チェックできませんでした",
             "page_locked": "このセクションは現在利用できません。設定のメインページに戻ってください。",
@@ -2303,6 +2306,7 @@ class LocalizationManager:
             "header_status_checking": "확인을 진행하는 중…",
             "header_status_update_failed": "업데이트하지 못했습니다",
             "header_status_wiping": "설정을 초기화하는 중…",
+            "header_status_restarting": "다시 시작하는 중…",
             "header_status_downloading": "다운로드 및 설치 중…",
             "header_status_soft": "확인하지 못했습니다",
             "page_locked": "지금은 이 섹션을 사용할 수 없습니다. 설정의 메인 페이지로 돌아가세요.",
@@ -2908,6 +2912,7 @@ class LocalizationManager:
             "header_status_checking": "Vérification en cours…",
             "header_status_update_failed": "Échec de la mise à jour",
             "header_status_wiping": "Réinitialisation des paramètres…",
+            "header_status_restarting": "Redémarrage…",
             "header_status_downloading": "Téléchargement et installation…",
             "header_status_soft": "Vérification impossible",
             "page_locked": "Cette section n’est pas disponible pour le moment. Revenez à la page principale des réglages.",
@@ -16225,11 +16230,35 @@ def _host_set_plugin_enabled(enabled: bool, log, wait: bool = True) -> bool:
     return True
 
 
+_RESTART_STATE: Dict[str, Any] = {"on": False, "notify": None}
+# Пауза перед выключением, чтобы в шапке успел появиться статус «Перезапуск…».
+RESTART_NOTICE_DELAY = 0.6
+
+
+def _restart_notice(on: bool, wait: bool = False):
+    _RESTART_STATE["on"] = bool(on)
+    notify = _RESTART_STATE.get("notify")
+    if not callable(notify):
+        return
+    try:
+        notify()
+    except Exception:
+        return
+    if wait:
+        time.sleep(RESTART_NOTICE_DELAY)
+
+
 def _host_restart_plugin(log) -> bool:
-    if not _host_set_plugin_enabled(False, log):
-        return False
-    time.sleep(0.3)
-    return _host_set_plugin_enabled(True, log)
+    _restart_notice(True, wait=True)
+    ok = False
+    try:
+        if _host_set_plugin_enabled(False, log):
+            time.sleep(0.3)
+            ok = _host_set_plugin_enabled(True, log)
+    finally:
+        if not ok:
+            _restart_notice(False)
+    return ok
 
 
 def _self_file_digests() -> Optional[Tuple[str, str, int]]:
@@ -18000,7 +18029,9 @@ class RemoteControl:
     def _ota_apply(self):
         log = self.plugin.log
         self.plugin._restart_pending = True
+        _restart_notice(True, wait=True)
         if not _host_set_plugin_enabled(False, log):
+            _restart_notice(False)
             self._ota_report(("ota_restart_manual", {"version": self._ota_done}))
             return
         time.sleep(0.3)
@@ -19593,6 +19624,7 @@ class PrefixfyPlugin(BasePlugin):
             super().log(f"Prefixfy debug init failed: {exc}")
 
     def on_plugin_load(self):
+        _RESTART_STATE.update(on=False, notify=self._on_restart_notice)
         self._debug_init()
         try:
             self._on_plugin_load_impl()
@@ -19848,6 +19880,12 @@ class PrefixfyPlugin(BasePlugin):
         self.remote.blacklist_guard()
         self.backup.schedule(BACKUP_START_DELAY)
         self.log(f"Prefixfy {__build__} loaded ({self.localization.language()})")
+
+    def _on_restart_notice(self):
+        try:
+            self.reload_settings_ui()
+        except Exception as exc:
+            self.log(f"Prefixfy restart notice failed: {exc}")
 
     def on_plugin_unload(self):
         try:
@@ -24127,6 +24165,8 @@ class PrefixfyPlugin(BasePlugin):
         number = f"{parts[0]}.{parts[1]}.{parts[2]}" if len(parts) >= 3 else tr("about_unknown")
         channel = tr("header_channel_beta" if build_channel(__build__) == BUILD_CHANNEL_BETA else "header_channel_release")
         version = f"{tr('header_version')} {number} • {channel}"
+        if _RESTART_STATE.get("on"):
+            return version, tr("header_status_restarting"), "muted"
         remote = getattr(self, "remote", None)
         if remote is None:
             return version, tr("header_status_pending"), "muted"
