@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-63.0.0"
-__build__ = "RELEASE-63.0.0_20261214.1_139"
+__version__ = "RELEASE-63.1.0"
+__build__ = "RELEASE-63.1.0_20261214.2_140"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -212,7 +212,8 @@ LANGUAGE_MODES = (None, "ru", "en", "ja", "ko", "fr")
 SETUP_STAGE_KEY = "Prefixfy_setup_stage"
 SETUP_SEEN_KEY = "Prefixfy_setup_seen"
 WELCOME_UNTIL_KEY = "Prefixfy_welcome_until"
-WELCOME_SECONDS = 4 * 3600
+# «Спасибо за установку» и «Обновление завершено» — временные статусы в шапке, а не уведомления.
+WELCOME_SECONDS = 60
 UPDATED_UNTIL_KEY = "Prefixfy_updated_until"
 UPDATED_BUILD_KEY = "Prefixfy_updated_build"
 UPDATED_NOTES_KEY = "Prefixfy_updated_notes"
@@ -465,15 +466,8 @@ class LocalizationManager:
             "section_appearance": "Оформление текста",
             "section_settings": "Настройки",
             "page_general": "Основные",
-            "about_status_passed": "Пройдена",
-            "about_status_failed": "Не пройдена",
-            "about_status_pending": "Ещё не проводилась",
-            "about_status_why": "Почему не пройдена",
-            "about_status_why_title": "Почему проверка не пройдена",
             "updated_banner": "Обновление завершено",
             "welcome_ok": "Понятно",
-            "welcome_body": "Prefixfy добавляет к вашим сообщениям маску: текст до или после сообщения, оформление и украшения.\n\nЧто умеет плагин:\n• маска с Markdown, стилями текста и разделителями\n• милые эффекты: каомодзи, UwU, украшения\n• медиа, которое прикладывается к сообщениям\n• исключения: чаты, где плагин не работает, или наоборот, только они\n• несколько конфигураций с импортом, экспортом и расписанием\n• свои настройки для каждого аккаунта\n\nС чего начать:\n1. В разделе «Оформление текста» задайте маску.\n2. В разделе «Где работает» выберите, что оформлять.\n3. Чтобы исключить чат или вернуть его, откройте меню в самом чате.\n\nВот и всё — просто пишите сообщения.",
-            "welcome_title": "Добро пожаловать в Prefixfy",
             "welcome_banner": "Спасибо, что установили Prefixfy!",
             "page_work": "Конфигурации и чаты",
             "header_version": "Версия",
@@ -981,7 +975,6 @@ class LocalizationManager:
             "about_channel_release": "Стабильная версия",
             "about_channel_beta": "Бета-версия",
             "about_latest": "Последняя официальная сборка",
-            "about_status": "Проверка",
             "about_unknown": "неизвестно",
             "about_note": "Сведения взяты из метки сборки в файле плагина.",
             "status_ok": "пройдена: сборка совпадает с официальным релизом",
@@ -1072,15 +1065,8 @@ class LocalizationManager:
             "section_appearance": "Text appearance",
             "section_settings": "Settings",
             "page_general": "General",
-            "about_status_passed": "Passed",
-            "about_status_failed": "Failed",
-            "about_status_pending": "Not run yet",
-            "about_status_why": "Why it failed",
-            "about_status_why_title": "Why the check failed",
             "updated_banner": "Update complete",
             "welcome_ok": "Got it",
-            "welcome_body": "Prefixfy adds a mask to your messages: text before or after the message, styling and decorations.\n\nWhat it can do:\n• a mask with Markdown, text styles and separators\n• cute effects: kaomoji, UwU, decorations\n• media attached to your messages\n• exceptions: chats where the plugin is off, or only those chats\n• several configurations with import, export and a schedule\n• separate settings for each account\n\nGetting started:\n1. Set your mask in “Text appearance”.\n2. Choose what to style in “Where it works”.\n3. To exclude a chat or bring it back, open the menu inside that chat.\n\nThat’s it — just write messages.",
-            "welcome_title": "Welcome to Prefixfy",
             "welcome_banner": "Thanks for installing Prefixfy!",
             "page_work": "Configurations and chats",
             "header_version": "Version",
@@ -1588,7 +1574,6 @@ class LocalizationManager:
             "about_channel_release": "Stable version",
             "about_channel_beta": "Beta version",
             "about_latest": "Latest official build",
-            "about_status": "Verification",
             "about_unknown": "unknown",
             "about_note": "These details come from the build label in the plugin file.",
             "status_ok": "passed: the build matches the official release",
@@ -1679,15 +1664,8 @@ class LocalizationManager:
             "section_appearance": "テキストの装飾",
             "section_settings": "設定",
             "page_general": "一般",
-            "about_status_passed": "合格",
-            "about_status_failed": "不合格",
-            "about_status_pending": "まだ実行されていません",
-            "about_status_why": "不合格の理由",
-            "about_status_why_title": "チェックが不合格になった理由",
             "updated_banner": "アップデートが完了しました",
             "welcome_ok": "OK",
-            "welcome_body": "Prefixfy はメッセージにマスクを追加します。メッセージの前後のテキスト、装飾、デコレーションです。\n\nできること：\n• Markdown、テキストのスタイル、区切り文字を使ったマスク\n• かわいいエフェクト：顔文字、UwU、デコレーション\n• メッセージに添付するメディア\n• 除外：プラグインを使わないチャット、またはそのチャットだけで使う設定\n• インポート・エクスポート・スケジュールに対応した複数の設定セット\n• アカウントごとの設定\n\nはじめかた：\n1.「テキストの装飾」でマスクを設定します。\n2.「適用範囲」で装飾する対象を選びます。\n3. チャットを除外したり戻したりするには、そのチャットのメニューを開きます。\n\nあとはメッセージを書くだけです。",
-            "welcome_title": "Prefixfy へようこそ",
             "welcome_banner": "Prefixfy をインストールしていただきありがとうございます！",
             "page_work": "設定セットとチャット",
             "header_version": "バージョン",
@@ -2195,7 +2173,6 @@ class LocalizationManager:
             "about_channel_release": "安定版",
             "about_channel_beta": "ベータ版",
             "about_latest": "最新の公式ビルド",
-            "about_status": "検証",
             "about_unknown": "不明",
             "about_note": "これらの情報はプラグインファイルのビルドラベルから取得しています。",
             "status_ok": "成功：公式リリースと一致しています",
@@ -2286,15 +2263,8 @@ class LocalizationManager:
             "section_appearance": "텍스트 꾸미기",
             "section_settings": "설정",
             "page_general": "일반",
-            "about_status_passed": "통과",
-            "about_status_failed": "통과하지 못함",
-            "about_status_pending": "아직 실행되지 않음",
-            "about_status_why": "통과하지 못한 이유",
-            "about_status_why_title": "확인을 통과하지 못한 이유",
             "updated_banner": "업데이트가 완료되었습니다",
             "welcome_ok": "확인",
-            "welcome_body": "Prefixfy는 메시지에 마스크를 더합니다. 메시지 앞뒤의 텍스트, 꾸미기, 장식입니다.\n\n할 수 있는 일:\n• Markdown, 텍스트 스타일, 구분자를 쓴 마스크\n• 귀여운 효과: 카오모지, UwU, 장식\n• 메시지에 첨부되는 미디어\n• 예외: 플러그인을 쓰지 않을 채팅, 또는 그 채팅에서만 쓰기\n• 가져오기, 내보내기, 일정을 지원하는 여러 구성\n• 계정별 설정\n\n시작하기:\n1. ‘텍스트 꾸미기’에서 마스크를 정합니다.\n2. ‘적용 범위’에서 꾸밀 대상을 고릅니다.\n3. 채팅을 제외하거나 되돌리려면 그 채팅의 메뉴를 엽니다.\n\n이제 메시지를 쓰기만 하면 됩니다.",
-            "welcome_title": "Prefixfy에 오신 것을 환영합니다",
             "welcome_banner": "Prefixfy를 설치해 주셔서 감사합니다!",
             "page_work": "구성과 채팅",
             "header_version": "버전",
@@ -2802,7 +2772,6 @@ class LocalizationManager:
             "about_channel_release": "안정 버전",
             "about_channel_beta": "베타 버전",
             "about_latest": "최신 공식 빌드",
-            "about_status": "검증",
             "about_unknown": "알 수 없음",
             "about_note": "이 정보는 플러그인 파일의 빌드 라벨에서 가져옵니다.",
             "status_ok": "통과: 공식 릴리스와 일치합니다",
@@ -2893,15 +2862,8 @@ class LocalizationManager:
             "section_appearance": "Apparence du texte",
             "section_settings": "Réglages",
             "page_general": "Général",
-            "about_status_passed": "Réussie",
-            "about_status_failed": "Échouée",
-            "about_status_pending": "Pas encore effectuée",
-            "about_status_why": "Pourquoi elle a échoué",
-            "about_status_why_title": "Pourquoi la vérification a échoué",
             "updated_banner": "Mise à jour terminée",
             "welcome_ok": "Compris",
-            "welcome_body": "Prefixfy ajoute un masque à vos messages : du texte avant ou après le message, de la mise en forme et des décorations.\n\nCe qu’il sait faire :\n• un masque avec Markdown, styles de texte et séparateurs\n• des effets mignons : kaomoji, UwU, décorations\n• un média joint à vos messages\n• des exceptions : les chats où le plugin est désactivé, ou uniquement ceux-là\n• plusieurs configurations avec importation, exportation et planning\n• des réglages séparés pour chaque compte\n\nPour commencer :\n1. Définissez votre masque dans « Apparence du texte ».\n2. Choisissez ce qu’il faut mettre en forme dans « Où il agit ».\n3. Pour exclure un chat ou le réintégrer, ouvrez le menu dans ce chat.\n\nC’est tout : écrivez simplement vos messages.",
-            "welcome_title": "Bienvenue dans Prefixfy",
             "welcome_banner": "Merci d’avoir installé Prefixfy !",
             "page_work": "Configurations et discussions",
             "header_version": "Version",
@@ -3409,7 +3371,6 @@ class LocalizationManager:
             "about_channel_release": "Version stable",
             "about_channel_beta": "Version bêta",
             "about_latest": "Dernier build officiel",
-            "about_status": "Vérification",
             "about_unknown": "inconnu",
             "about_note": "Ces informations proviennent de l’étiquette de build du fichier du plugin.",
             "status_ok": "réussie : le build correspond à la version officielle",
@@ -7736,7 +7697,94 @@ def sandbox_release():
         drop()
 
 
-def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, msg_id: int):
+SANDBOX_VIDEO_EXTENSIONS = frozenset({".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v", ".3gp", ".mpeg", ".mpg"})
+SANDBOX_THUMB_DP = 64
+# Медиа для песочницы готовится в фоне: расшифровка файла и сжатие картинки занимают время.
+_SANDBOX_MEDIA: Dict[str, Any] = {"key": None, "ready": False, "photo": None, "image": "", "bitmap": None}
+
+
+def _sandbox_media_image(path: str, name: str) -> str:
+    """Путь к картинке для показа: сам файл или кадр из видео."""
+    plain = media_plain_copy(path, name)
+    ext = safe_extension(name) or safe_extension(plain)
+    if ext not in SANDBOX_VIDEO_EXTENSIONS:
+        return plain
+    digest = hashlib.sha256(plain.encode("utf-8")).hexdigest()[:16]
+    target = os.path.join(get_cache_dir(), f"prefixfy_sandbox_{digest}.jpg")
+    if os.path.isfile(target):
+        return target
+    bitmap = find_class("android.media.ThumbnailUtils").createVideoThumbnail(plain, 1)
+    if bitmap is None:
+        raise ValueError("no video frame")
+    stream = find_class("java.io.FileOutputStream")(target)
+    try:
+        bitmap.compress(find_class("android.graphics.Bitmap$CompressFormat").JPEG, 85, stream)
+    finally:
+        stream.close()
+    return target
+
+
+def _sandbox_media_bitmap(image: str, size_px: int):
+    factory = find_class("android.graphics.BitmapFactory")
+    options = find_class("android.graphics.BitmapFactory$Options")()
+    options.inJustDecodeBounds = True
+    factory.decodeFile(image, options)
+    sample = 1
+    while max(options.outWidth, options.outHeight) // (sample * 2) >= size_px:
+        sample *= 2
+    options.inJustDecodeBounds = False
+    options.inSampleSize = sample
+    return factory.decodeFile(image, options)
+
+
+def _sandbox_media_load(key, account: int, path: str, name: str, log):
+    photo, image, bitmap = None, "", None
+    try:
+        image = _sandbox_media_image(path, name)
+        try:
+            helper = find_class("org.telegram.messenger.SendMessagesHelper").getInstance(int(account))
+            photo = helper.generatePhotoSizes(image, None)
+        except Exception as exc:
+            log(f"Prefixfy sandbox photo failed, showing a thumbnail: {exc}")
+        # Миниатюра нужна, если фото не собралось, и для упрощённой песочницы без ячеек Telegram.
+        try:
+            dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+            bitmap = _sandbox_media_bitmap(image, int(dp(SANDBOX_THUMB_DP)))
+        except Exception as exc:
+            log(f"Prefixfy sandbox thumbnail failed: {exc}")
+    except Exception as exc:
+        log(f"Prefixfy sandbox media failed: {exc}")
+    if _SANDBOX_MEDIA.get("key") != key:
+        return
+    _SANDBOX_MEDIA.update(ready=True, photo=photo, image=image, bitmap=bitmap)
+    try:
+        run_on_ui_thread(sandbox_refresh_views)
+    except Exception:
+        pass
+
+
+def sandbox_media_request(key, account: int, path: str, name: str, log):
+    if key is None:
+        _SANDBOX_MEDIA.update(key=None, ready=False, photo=None, image="", bitmap=None)
+        return
+    if _SANDBOX_MEDIA.get("key") == key:
+        return
+    _SANDBOX_MEDIA.update(key=key, ready=False, photo=None, image="", bitmap=None)
+    try:
+        threading.Thread(target=_sandbox_media_load, args=(key, account, path, name, log),
+                         name="PrefixfySandboxMedia", daemon=True).start()
+    except Exception as exc:
+        log(f"Prefixfy sandbox media thread failed: {exc}")
+
+
+def _sandbox_current_media() -> Optional[Dict[str, Any]]:
+    key = _SANDBOX_STATE.get("media")
+    if key is None or _SANDBOX_MEDIA.get("key") != key or not _SANDBOX_MEDIA.get("ready"):
+        return None
+    return _SANDBOX_MEDIA
+
+
+def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, msg_id: int, photo=None, attach: str = ""):
     tl_msg = find_class("org.telegram.tgnet.TLRPC$TL_message")()
     tl_msg.message = as_text(text)
     # 0x7FFFFFFE + scheduled = «отправить, когда будет в сети»: ChatMessageCell
@@ -7746,6 +7794,18 @@ def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, 
     tl_msg.flags = 259
     tl_msg.id = int(msg_id)
     tl_msg.media = find_class("org.telegram.tgnet.TLRPC$TL_messageMediaEmpty")()
+    if photo is not None:
+        # Как при настоящей отправке: фото с подписью, подпись — оформленный текст.
+        try:
+            media = find_class("org.telegram.tgnet.TLRPC$TL_messageMediaPhoto")()
+            media.photo = photo
+            media.flags |= 1
+            tl_msg.media = media
+            tl_msg.flags |= 512
+            if attach:
+                tl_msg.attachPath = attach
+        except Exception:
+            tl_msg.media = find_class("org.telegram.tgnet.TLRPC$TL_messageMediaEmpty")()
     tl_msg.out = bool(outgoing)
     peer_cls = find_class("org.telegram.tgnet.TLRPC$TL_peerUser")
     try:
@@ -7768,7 +7828,9 @@ def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, 
                 tl_msg.flags |= 128
         except Exception:
             pass
-    msg_obj = find_class("org.telegram.messenger.MessageObject")(int(account), tl_msg, True, False)
+    msg_obj = find_class("org.telegram.messenger.MessageObject")(int(account), tl_msg, True, photo is not None)
+    if photo is not None:
+        _sandbox_mark_media_local(msg_obj)
     msg_obj.eventId = 1
     try:
         msg_obj.scheduled = True
@@ -7776,6 +7838,19 @@ def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, 
         pass
     msg_obj.resetLayout()
     return msg_obj
+
+
+def _sandbox_mark_media_local(msg_obj):
+    """Файл уже на устройстве: без этого ячейка рисует размытое превью и кнопку загрузки."""
+    try:
+        msg_obj.checkMediaExistance()
+    except Exception:
+        pass
+    for name in ("mediaExists", "attachPathExists"):
+        try:
+            setattr(msg_obj, name, True)
+        except Exception:
+            _sandbox_set_field(msg_obj, name, True)
 
 
 def _sandbox_set_field(obj, name: str, value):
@@ -7863,12 +7938,16 @@ def _sandbox_apply_native(entry: Dict[str, Any]):
     incoming = as_text(_SANDBOX_STATE.get("incoming"))
     outgoing = as_text(_SANDBOX_STATE.get("outgoing"))
     entities = list(_SANDBOX_STATE.get("entities") or ())
-    sig = (incoming, outgoing, tuple(entities))
+    media = _sandbox_current_media()
+    sig = (incoming, outgoing, tuple(entities), _SANDBOX_STATE.get("media"), media is not None)
     if entry.get("sig") == sig:
         return
     entry["sig"] = sig
+    photo = media.get("photo") if media is not None else None
     msg_in = _sandbox_tl_message(account, incoming, [], False, 1)
-    msg_out = _sandbox_tl_message(account, outgoing, entities, True, 2)
+    msg_out = _sandbox_tl_message(account, outgoing, entities, True, 2, photo=photo,
+                                  attach=as_text(media.get("image")) if media is not None else "")
+    _sandbox_show_thumb(entry, media.get("bitmap") if media is not None and photo is None else None)
     cells = preview.getCells()
     if cells is not None and len(cells) >= 2:
         if cells[0] is not None:
@@ -7896,9 +7975,25 @@ def _sandbox_apply_native(entry: Dict[str, Any]):
         pass
 
 
+def _sandbox_show_thumb(entry: Dict[str, Any], bitmap):
+    """Запасной вариант: если сообщение с фото собрать не вышло, показываем миниатюру файла."""
+    thumb = entry.get("thumb")
+    if thumb is None:
+        return
+    view_cls = find_class("android.view.View")
+    if bitmap is None:
+        thumb.setImageDrawable(None)
+        thumb.setVisibility(view_cls.GONE)
+        return
+    thumb.setImageBitmap(bitmap)
+    thumb.setVisibility(view_cls.VISIBLE)
+
+
 def _sandbox_apply_fallback(entry: Dict[str, Any]):
     in_view = entry.get("fallback_in")
     out_view = entry.get("fallback_out")
+    media = _sandbox_current_media()
+    _sandbox_show_thumb(entry, media.get("bitmap") if media is not None else None)
     if in_view is not None:
         in_view.setText(as_text(_SANDBOX_STATE.get("incoming")))
     if out_view is not None:
@@ -7991,6 +8086,7 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
         preview, fallback_in, fallback_out = _build_sandbox_fallback(context, resources_provider)
 
     card.addView(preview, fparams(-1, -2))
+    thumb = _sandbox_thumb_view(context, card, fparams)
     if native and festive("sandbox_snow"):
         _sandbox_snow_attach(preview, resources_provider)
     tap_listener = _sandbox_tap_overlay(context, card, fparams)
@@ -8004,6 +8100,7 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
         "fallback_out": fallback_out,
         "account": account,
         "tap_listener": tap_listener,
+        "thumb": thumb,
     }
     _SANDBOX_VIEWS[int(root.hashCode())] = entry
     while len(_SANDBOX_VIEWS) > _SANDBOX_KEEP:
@@ -8101,6 +8198,32 @@ NEW_YEAR_FLAGS = ("header_snow", "sandbox_snow", "sandbox_new_year")
 def festive(flag: str) -> bool:
     """Новогодний флаг действует только в сезон: с 1 декабря до 11 января по системному времени."""
     return flag in NEW_YEAR_FLAGS and FEATURES.on(flag) and holiday_season()
+
+
+def _sandbox_thumb_view(context, card, fparams):
+    try:
+        dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+        image_cls = find_class("android.widget.ImageView")
+        thumb = image_cls(context)
+        thumb.setScaleType(find_class("android.widget.ImageView$ScaleType").CENTER_CROP)
+        shape = find_class("android.graphics.drawable.GradientDrawable")()
+        shape.setCornerRadius(float(dp(10)))
+        thumb.setBackground(shape)
+        try:
+            thumb.setOutlineProvider(find_class("android.view.ViewOutlineProvider").BACKGROUND)
+            thumb.setClipToOutline(True)
+        except Exception:
+            pass
+        thumb.setVisibility(find_class("android.view.View").GONE)
+        gravity = find_class("android.view.Gravity")
+        params = fparams(int(dp(SANDBOX_THUMB_DP)), int(dp(SANDBOX_THUMB_DP)))
+        params.gravity = gravity.TOP | gravity.END
+        params.topMargin = int(dp(10))
+        params.rightMargin = int(dp(10))
+        card.addView(thumb, params)
+        return thumb
+    except Exception:
+        return None
 
 
 def _sandbox_reroll_click():
@@ -21262,7 +21385,7 @@ class PrefixfyPlugin(BasePlugin):
         expanded = self._expand_mask_tags(mask, account, None, preview=True)
         if expanded and split_mask(expanded) is None:
             invalid = self._tr("mask_preview_invalid")
-            _SANDBOX_STATE.update(incoming=incoming, outgoing=invalid, entities=[])
+            _SANDBOX_STATE.update(incoming=incoming, outgoing=invalid, entities=[], media=None)
             return invalid, []
         style = settings.text_style
         if settings.text_style_enabled and settings.text_style_random:
@@ -21294,11 +21417,21 @@ class PrefixfyPlugin(BasePlugin):
                 if any(item[0] == "CustomEmoji" for item in entities):
                     entities = limit_custom_emoji(entities, 0)
                 entities = entities[:MAX_MESSAGE_ENTITIES]
+        media_key = None
+        media_path = settings.media_path
+        if settings.media_enabled and media_path and is_media_store_file(media_path):
+            try:
+                stat = os.stat(media_path)
+                media_key = (media_path, stat.st_size, stat.st_mtime_ns)
+            except OSError:
+                media_key = None
         _SANDBOX_STATE.update(
             incoming=incoming,
             outgoing=outgoing,
             entities=list(entities),
+            media=media_key,
         )
+        sandbox_media_request(media_key, account, media_path, settings.media_name or os.path.basename(media_path), self.log)
         return outgoing, list(entities)
 
     def _settings_accounts(self) -> List[Any]:
@@ -23044,7 +23177,7 @@ class PrefixfyPlugin(BasePlugin):
                 return []
             if getattr(self, "_check_running", False) or getattr(remote, "_ota_downloading", False) \
                     or self._reload_running or self._setup_busy or self._restart_pending or self._install_running \
-                    or _RESTART_STATE.get("on"):
+                    or _RESTART_STATE.get("on") or self._wipe_running:
                 visible = False
             elif remote.staged_ready() is not None:
                 key, action = "ota_reload", self._ota_reload_now
@@ -23267,6 +23400,8 @@ class PrefixfyPlugin(BasePlugin):
         self._wipe_running = True
         self._toast("backup_manual_building" if backup else ("wipe_started" if opt_out else "wipe_started_multi"))
         self.reload_settings_ui()
+        # Сброс запускают из «О плагине»: закрываем её, чтобы осталась только главная с шапкой.
+        self._close_plugin_pages(keep_main=True)
 
         def work():
             try:
@@ -23906,6 +24041,8 @@ class PrefixfyPlugin(BasePlugin):
 
     def _welcome_start(self):
         try:
+            # Минутные статусы взаимоисключающие: новый заменяет предыдущий.
+            self.set_setting(UPDATED_UNTIL_KEY, 0, reload_settings=False)
             self.set_setting(WELCOME_UNTIL_KEY, time.time() + WELCOME_SECONDS, reload_settings=False)
         except Exception as exc:
             self.log(f"Prefixfy welcome start failed: {exc}")
@@ -23947,119 +24084,68 @@ class PrefixfyPlugin(BasePlugin):
             packed = json.dumps({code: list(lines) for code, lines in notes.items()}, ensure_ascii=False) if notes else ""
             self.set_setting(UPDATED_BUILD_KEY, __build__, reload_settings=False)
             self.set_setting(UPDATED_NOTES_KEY, packed, reload_settings=False)
-            self.set_setting(UPDATED_UNTIL_KEY, time.time() + WELCOME_SECONDS, reload_settings=False)
+            if self._welcome_active():
+                # Пока показывается «Спасибо за установку», статус обновления не включаем.
+                self.set_setting(UPDATED_UNTIL_KEY, 0, reload_settings=False)
+            else:
+                self.set_setting(UPDATED_UNTIL_KEY, time.time() + WELCOME_SECONDS, reload_settings=False)
         except Exception as exc:
             self.log(f"Prefixfy update notice failed: {exc}")
 
 
-    def _welcome_items(self) -> List[Any]:
+    def _notice_status(self) -> Optional[str]:
+        """Минутный статус после установки или обновления; по истечении шапка сама перерисуется.
+        Одновременно только один: «Спасибо за установку» главнее «Обновление завершено»."""
+        now = time.time()
+        found: Dict[str, float] = {}
+        for key in (WELCOME_UNTIL_KEY, UPDATED_UNTIL_KEY):
+            try:
+                until = float(self.get_setting(key, 0) or 0)
+            except (TypeError, ValueError):
+                until = 0.0
+            if until <= 0:
+                continue
+            if now >= until or until - now > WELCOME_SECONDS + 5:
+                self._notice_clear(key)
+                continue
+            found[key] = until
+        if WELCOME_UNTIL_KEY in found:
+            if UPDATED_UNTIL_KEY in found:
+                self._notice_clear(UPDATED_UNTIL_KEY)
+            self._notice_refresh_at(found[WELCOME_UNTIL_KEY])
+            return "welcome_banner"
+        if UPDATED_UNTIL_KEY in found:
+            self._notice_refresh_at(found[UPDATED_UNTIL_KEY])
+            return "updated_banner"
+        return None
+
+    def _welcome_active(self) -> bool:
         try:
             until = float(self.get_setting(WELCOME_UNTIL_KEY, 0) or 0)
-        except Exception:
-            return []
-        if until <= 0:
-            return []
-        if time.time() >= until:
-            try:
-                self.set_setting(WELCOME_UNTIL_KEY, 0, reload_settings=False)
-            except Exception as exc:
-                self.log(f"Prefixfy welcome clear failed: {exc}")
-            return []
-        tr = self._tr
-        return [self._setup_button(
-            tr("welcome_banner"), None, self._icon("msg_info"),
-            self._show_welcome_dialog, accent=True,
-        )]
+        except (TypeError, ValueError):
+            return False
+        return 0 < until - time.time() <= WELCOME_SECONDS + 5
 
-    def _show_welcome_dialog(self, *_):
-        activity = self._dialog_activity()
-        if not activity:
-            return
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(self._tr("welcome_title"))
-        builder.set_message(self._tr("welcome_body"))
-        def understood(bld, which):
-            bld.dismiss()
-            try:
-                self.set_setting(WELCOME_UNTIL_KEY, 0, reload_settings=False)
-                self.reload_settings_ui()
-            except Exception as exc:
-                self.log(f"Prefixfy welcome dismiss failed: {exc}")
-
-        builder.set_positive_button(self._tr("welcome_ok"), understood)
-        self._show_builder(builder)
-
-    def _updated_items(self) -> List[Any]:
+    def _notice_clear(self, key: str):
         try:
-            until = float(self.get_setting(UPDATED_UNTIL_KEY, 0) or 0)
-        except Exception:
-            return []
-        if until <= 0:
-            return []
-        if time.time() >= until:
-            try:
-                self.set_setting(UPDATED_UNTIL_KEY, 0, reload_settings=False)
-            except Exception as exc:
-                self.log(f"Prefixfy update notice clear failed: {exc}")
-            return []
-        if not changelog_for_language(self._updated_notes(), self.localization.language()):
-            return []
-        tr = self._tr
-        return [self._setup_button(
-            tr("updated_banner"), None, self._icon("msg_download", "msg_info"),
-            self._show_updated_dialog, accent=True,
-        )]
-
-    def _updated_text(self) -> str:
-        tr = self._tr
-        parts = parse_version(__build__)
-        lines = []
-        if len(parts) >= 3:
-            lines.append(f"{tr('about_version')}: {parts[0]}.{parts[1]}.{parts[2]}")
-        label = as_text(__build__).strip() if parts else ""
-        if label:
-            lines.append(f"{tr('about_build_label')}: {label}")
-            lines.append(self._channel_line(label))
-        return "\n".join(lines) + ("\n\n" if lines else "") + self._changelog_block(self._updated_notes())
-
-    def _updated_notes(self) -> Dict[str, Tuple[str, ...]]:
-        notes: Dict[str, Tuple[str, ...]] = {}
-        try:
-            raw = self.get_setting(UPDATED_NOTES_KEY, "")
-            notes = parse_changelog(json.loads(raw)) if isinstance(raw, str) and raw else {}
-        except Exception:
-            notes = {}
-        if not notes:
-            try:
-                remote = getattr(self, "remote", None)
-                notes = (remote.release_notes() if remote is not None else None) or {}
-            except Exception:
-                notes = {}
-        return notes
-
-    def _show_updated_dialog(self, *_):
-        activity = self._dialog_activity()
-        if not activity:
-            return
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(self._tr("updated_banner"))
-        try:
-            message = self._updated_text()
+            self.set_setting(key, 0, reload_settings=False)
         except Exception as exc:
-            self.log(f"Prefixfy update notice text failed: {exc}")
-            message = self._tr("ota_dl_changelog") + ":\n" + self._changelog_with_footer(())
-        builder.set_message(message)
+            self.log(f"Prefixfy notice clear failed: {exc}")
 
-        def understood(bld, which):
-            bld.dismiss()
-            try:
-                self.set_setting(UPDATED_UNTIL_KEY, 0, reload_settings=False)
-                self.reload_settings_ui()
-            except Exception as exc:
-                self.log(f"Prefixfy update notice dismiss failed: {exc}")
+    def _notice_refresh_at(self, until: float):
+        if getattr(self, "_notice_refresh_for", None) == until:
+            return
+        self._notice_refresh_for = until
+        ref = weakref.ref(self)
 
-        builder.set_positive_button(self._tr("welcome_ok"), understood)
-        self._show_builder(builder)
+        def back():
+            plugin = ref()
+            if plugin is not None and getattr(plugin, "_notice_refresh_for", None) == until:
+                plugin._notice_refresh_for = None
+                plugin.reload_settings_ui()
+
+        delay = max(0.0, until - time.time()) + 0.3
+        run_on_queue(back, PLUGINS_QUEUE, int(delay * 1000))
 
     def _setup_button(self, text, subtext, icon, on_click, accent=False):
         if accent:
@@ -24298,8 +24384,8 @@ class PrefixfyPlugin(BasePlugin):
     _pill_included = False
 
     def _create_settings_items(self) -> List[Any]:
-        if _RESTART_STATE.get("on"):
-            # Во время перезапуска в главном меню остаётся только шапка со статусом «Перезапуск…».
+        if _RESTART_STATE.get("on") or self._wipe_running:
+            # Во время перезапуска и сброса в главном меню остаётся только шапка со статусом.
             try:
                 return self._header_items()
             except Exception as exc:
@@ -24341,9 +24427,6 @@ class PrefixfyPlugin(BasePlugin):
                 items += [Divider()] + rows
             items += self._page_updates(compact=True)
             return items + self._footer_items() + self._pill_items()
-        notices = self._welcome_items() + self._updated_items()
-        if notices:
-            items += [Divider()] + notices
         specs = [self._page_spec(name) for name in
                  ("general", "appearance", "work", "debug", "about")]
         rows = self._page_rows([spec for spec in specs if spec])
@@ -24380,6 +24463,9 @@ class PrefixfyPlugin(BasePlugin):
             return version, tr("header_status_downloading"), "muted"
         if getattr(self, "_check_running", False) or self._setup_busy:
             return version, tr("header_status_checking"), "muted"
+        notice = self._notice_status()
+        if notice is not None:
+            return version, tr(notice), "good"
         if ready and status in ("status_outdated", "status_ok", "status_soft"):
             return version, tr("header_status_ready"), "accent"
         if status == "status_outdated":
@@ -24536,17 +24622,12 @@ class PrefixfyPlugin(BasePlugin):
         latest = remote.latest_version() if remote is not None and status_key == "status_outdated" else ""
         if latest:
             rows.append(("about_latest", display_version(latest)))
-        short = {"status_ok": "about_status_passed", "status_pending": "about_status_pending"}.get(status_key, "about_status_failed")
-        rows.append(("about_status", tr(short)))
         items: List[Any] = [Header(text=tr("about_title"))]
         for key, value in rows:
             if key == "about_build_label":
                 items.append(Text(text=tr(key), subtext=value, on_click=self._build_label_tap))
             else:
                 items.append(Text(text=tr(key), subtext=value))
-        if short == "about_status_failed":
-            items.append(Text(text=tr("about_status_why"), icon=self._icon("msg_info"),
-                              on_click=lambda *_: self._show_status_reason(status_key)))
         items.append(Divider(text=tr("about_note")))
         items.append(Header(text=tr("ota_dl_changelog")))
         lines = self._about_changelog_lines()
@@ -24580,36 +24661,6 @@ class PrefixfyPlugin(BasePlugin):
             except Exception as exc:
                 self.log(f"Prefixfy text card is not available: {exc}")
         return Divider(text=(title + "\n\n" + text) if title else text)
-
-    def _status_reason(self, status_key: str) -> str:
-        tr = self._tr
-        raw = tr(status_key)
-        reason = raw.split(": ", 1)[1] if ": " in raw else raw
-        reason = reason[:1].upper() + reason[1:]
-        detail = ""
-        remote = getattr(self, "remote", None)
-        try:
-            if status_key in ("status_outdated", "status_modified", "status_beta_revoked", "status_blacklisted") and remote is not None:
-                key, kwargs = remote.notice()
-                kwargs = {name: display_version(value) if isinstance(value, str) else value for name, value in kwargs.items()}
-                detail = tr(key, **kwargs)
-            elif status_key == "status_soft":
-                detail = tr("gate_soft_subtext")
-            elif status_key == "status_integrity":
-                detail = tr("gate_verify_required_subtext")
-        except Exception as exc:
-            self.log(f"Prefixfy status reason failed: {exc}")
-        return reason + "." + ("\n\n" + detail if detail else "")
-
-    def _show_status_reason(self, status_key: str):
-        activity = self._dialog_activity()
-        if not activity:
-            return
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(self._tr("about_status_why_title"))
-        builder.set_message(self._status_reason(status_key))
-        builder.set_positive_button(self._tr("welcome_ok"), lambda bld, which: bld.dismiss())
-        self._show_builder(builder)
 
     def _about_changelog_lines(self) -> List[str]:
         try:
