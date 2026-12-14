@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-63.1.0"
-__build__ = "BETA-63.1.0_20261214.9_139"
+__build__ = "BETA-63.1.0_20261214.10_139"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -24041,6 +24041,8 @@ class PrefixfyPlugin(BasePlugin):
 
     def _welcome_start(self):
         try:
+            # Минутные статусы взаимоисключающие: новый заменяет предыдущий.
+            self.set_setting(UPDATED_UNTIL_KEY, 0, reload_settings=False)
             self.set_setting(WELCOME_UNTIL_KEY, time.time() + WELCOME_SECONDS, reload_settings=False)
         except Exception as exc:
             self.log(f"Prefixfy welcome start failed: {exc}")
@@ -24082,15 +24084,21 @@ class PrefixfyPlugin(BasePlugin):
             packed = json.dumps({code: list(lines) for code, lines in notes.items()}, ensure_ascii=False) if notes else ""
             self.set_setting(UPDATED_BUILD_KEY, __build__, reload_settings=False)
             self.set_setting(UPDATED_NOTES_KEY, packed, reload_settings=False)
-            self.set_setting(UPDATED_UNTIL_KEY, time.time() + WELCOME_SECONDS, reload_settings=False)
+            if self._welcome_active():
+                # Пока показывается «Спасибо за установку», статус обновления не включаем.
+                self.set_setting(UPDATED_UNTIL_KEY, 0, reload_settings=False)
+            else:
+                self.set_setting(UPDATED_UNTIL_KEY, time.time() + WELCOME_SECONDS, reload_settings=False)
         except Exception as exc:
             self.log(f"Prefixfy update notice failed: {exc}")
 
 
     def _notice_status(self) -> Optional[str]:
-        """Минутный статус после установки или обновления; по истечении шапка сама перерисуется."""
+        """Минутный статус после установки или обновления; по истечении шапка сама перерисуется.
+        Одновременно только один: «Спасибо за установку» главнее «Обновление завершено»."""
         now = time.time()
-        for key, label in ((WELCOME_UNTIL_KEY, "welcome_banner"), (UPDATED_UNTIL_KEY, "updated_banner")):
+        found: Dict[str, float] = {}
+        for key in (WELCOME_UNTIL_KEY, UPDATED_UNTIL_KEY):
             try:
                 until = float(self.get_setting(key, 0) or 0)
             except (TypeError, ValueError):
@@ -24098,14 +24106,31 @@ class PrefixfyPlugin(BasePlugin):
             if until <= 0:
                 continue
             if now >= until or until - now > WELCOME_SECONDS + 5:
-                try:
-                    self.set_setting(key, 0, reload_settings=False)
-                except Exception as exc:
-                    self.log(f"Prefixfy notice clear failed: {exc}")
+                self._notice_clear(key)
                 continue
-            self._notice_refresh_at(until)
-            return label
+            found[key] = until
+        if WELCOME_UNTIL_KEY in found:
+            if UPDATED_UNTIL_KEY in found:
+                self._notice_clear(UPDATED_UNTIL_KEY)
+            self._notice_refresh_at(found[WELCOME_UNTIL_KEY])
+            return "welcome_banner"
+        if UPDATED_UNTIL_KEY in found:
+            self._notice_refresh_at(found[UPDATED_UNTIL_KEY])
+            return "updated_banner"
         return None
+
+    def _welcome_active(self) -> bool:
+        try:
+            until = float(self.get_setting(WELCOME_UNTIL_KEY, 0) or 0)
+        except (TypeError, ValueError):
+            return False
+        return 0 < until - time.time() <= WELCOME_SECONDS + 5
+
+    def _notice_clear(self, key: str):
+        try:
+            self.set_setting(key, 0, reload_settings=False)
+        except Exception as exc:
+            self.log(f"Prefixfy notice clear failed: {exc}")
 
     def _notice_refresh_at(self, until: float):
         if getattr(self, "_notice_refresh_for", None) == until:
