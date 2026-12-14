@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-62.3.0"
-__build__ = "BETA-62.3.0_20261214.1_138"
+__build__ = "BETA-62.3.0_20261214.2_138"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -609,7 +609,6 @@ class LocalizationManager:
             "separator_custom_title": "Свой набор",
             "separator_custom_message": "Введите разделители через запятую, например:\n•, ·, —, ~, |",
             "separator_frequency": "Частота разделителей",
-            "separator_frequency_subtext": "Вероятность разделителя между соседними словами. 100% — между каждой парой.",
             "separator_spaces": "Пробелы вокруг разделителя",
             "separator_spaces_subtext": "Если выключено, разделитель ставится вплотную к словам: привет•как•дела.",
             "separator_space_mode": "Где ставить пробелы",
@@ -725,9 +724,7 @@ class LocalizationManager:
             "restore_export_title": "Импорт конфигураций",
             "restore_export_message": "Файл с конфигурациями от {date}, версия {build}.\n\nОтметьте конфигурации для импорта — они добавятся как новые.",
             "cute_sentence_frequency": "Частота эффектов для предложений",
-            "cute_sentence_frequency_subtext": "Каомодзи, звёздочки, пунктуация, суффиксы и действия.",
             "cute_word_frequency": "Частота эффектов для слов",
-            "cute_word_frequency_subtext": "Заикание, растянутые гласные и мягкий знак.",
             "cute_kaomoji": "Каомодзи в конце предложения (◕‿◕)",
             "cute_sparkles": "Звёздочки вокруг предложения ✨",
             "cute_exclamations": "Милые восклицания (! → !✨)",
@@ -1217,7 +1214,6 @@ class LocalizationManager:
             "separator_custom_title": "Custom set",
             "separator_custom_message": "Enter separators separated by commas, for example:\n•, ·, —, ~, |",
             "separator_frequency": "Separator frequency",
-            "separator_frequency_subtext": "Chance of a separator between two neighbouring words. 100% means between every pair.",
             "separator_spaces": "Spaces around the separator",
             "separator_spaces_subtext": "When off, the separator sits right next to the words: hi•how•are•you.",
             "separator_space_mode": "Where to put spaces",
@@ -1333,9 +1329,7 @@ class LocalizationManager:
             "restore_export_title": "Import configurations",
             "restore_export_message": "Configurations file from {date}, version {build}.\n\nCheck the configurations to import — they will be added as new ones.",
             "cute_sentence_frequency": "Sentence effect frequency",
-            "cute_sentence_frequency_subtext": "Kaomoji, sparkles, punctuation, suffixes and actions.",
             "cute_word_frequency": "Word effect frequency",
-            "cute_word_frequency_subtext": "Stutter, stretched vowels and the soft sign.",
             "cute_kaomoji": "Kaomoji at the end of a sentence (◕‿◕)",
             "cute_sparkles": "Sparkles around a sentence ✨",
             "cute_exclamations": "Cute exclamations (! → !✨)",
@@ -1825,7 +1819,6 @@ class LocalizationManager:
             "separator_custom_title": "カスタムセット",
             "separator_custom_message": "区切り文字をカンマで区切って入力してください。例：\n•, ·, —, ~, |",
             "separator_frequency": "区切り文字の頻度",
-            "separator_frequency_subtext": "隣り合う単語の間に区切り文字が入る確率です。100% ならすべての間に入ります。",
             "separator_spaces": "区切り文字の前後にスペース",
             "separator_spaces_subtext": "オフにすると、区切り文字が単語にくっつきます：hi•how•are•you。",
             "separator_space_mode": "スペースの位置",
@@ -1941,9 +1934,7 @@ class LocalizationManager:
             "restore_export_title": "設定セットのインポート",
             "restore_export_message": "{date} の設定セットファイル（バージョン {build}）。\n\nインポートする設定セットを選んでください。新規として追加されます。",
             "cute_sentence_frequency": "文のエフェクトの頻度",
-            "cute_sentence_frequency_subtext": "顔文字、キラキラ、句読点、語尾、アクション。",
             "cute_word_frequency": "単語のエフェクトの頻度",
-            "cute_word_frequency_subtext": "どもり、母音の伸ばし、軟音記号。",
             "cute_kaomoji": "文末に顔文字 (◕‿◕)",
             "cute_sparkles": "文の前後にキラキラ ✨",
             "cute_exclamations": "かわいい感嘆符 (! → !✨)",
@@ -2433,7 +2424,6 @@ class LocalizationManager:
             "separator_custom_title": "사용자 세트",
             "separator_custom_message": "구분자를 쉼표로 나눠 입력하세요. 예:\n•, ·, —, ~, |",
             "separator_frequency": "구분자 빈도",
-            "separator_frequency_subtext": "이웃한 두 단어 사이에 구분자가 들어갈 확률입니다. 100%면 모든 단어 사이에 들어갑니다.",
             "separator_spaces": "구분자 양옆 공백",
             "separator_spaces_subtext": "끄면 구분자가 단어에 바로 붙습니다: hi•how•are•you.",
             "separator_space_mode": "공백 위치",
@@ -2549,9 +2539,7 @@ class LocalizationManager:
             "restore_export_title": "구성 가져오기",
             "restore_export_message": "{date} 구성 파일, 버전 {build}.\n\n가져올 구성을 선택하세요. 새 구성으로 추가됩니다.",
             "cute_sentence_frequency": "문장 효과 빈도",
-            "cute_sentence_frequency_subtext": "카오모지, 반짝이, 문장 부호, 어미, 행동.",
             "cute_word_frequency": "단어 효과 빈도",
-            "cute_word_frequency_subtext": "말 더듬기, 모음 늘이기, 연음 부호.",
             "cute_kaomoji": "문장 끝에 카오모지 (◕‿◕)",
             "cute_sparkles": "문장 앞뒤에 반짝이 ✨",
             "cute_exclamations": "귀여운 느낌표 (! → !✨)",
@@ -3041,7 +3029,6 @@ class LocalizationManager:
             "separator_custom_title": "Jeu personnalisé",
             "separator_custom_message": "Saisissez les séparateurs séparés par des virgules, par exemple :\n•, ·, —, ~, |",
             "separator_frequency": "Fréquence des séparateurs",
-            "separator_frequency_subtext": "Probabilité d’un séparateur entre deux mots voisins. 100 % : entre chaque paire.",
             "separator_spaces": "Espaces autour du séparateur",
             "separator_spaces_subtext": "Désactivé : le séparateur est collé aux mots : salut•ça•va.",
             "separator_space_mode": "Où placer les espaces",
@@ -3157,9 +3144,7 @@ class LocalizationManager:
             "restore_export_title": "Importer des configurations",
             "restore_export_message": "Fichier de configurations du {date}, version {build}.\n\nCochez les configurations à importer — elles seront ajoutées comme nouvelles.",
             "cute_sentence_frequency": "Fréquence des effets de phrase",
-            "cute_sentence_frequency_subtext": "Kaomoji, étincelles, ponctuation, suffixes et actions.",
             "cute_word_frequency": "Fréquence des effets de mot",
-            "cute_word_frequency_subtext": "Bégaiement, voyelles étirées et signe mou.",
             "cute_kaomoji": "Kaomoji en fin de phrase (◕‿◕)",
             "cute_sparkles": "Étincelles autour de la phrase ✨",
             "cute_exclamations": "Exclamations mignonnes (! → !✨)",
@@ -22653,10 +22638,7 @@ class PrefixfyPlugin(BasePlugin):
         if get("cute_actions"):
             items.append(self._cute_switch("cute_actions_newline", tr("cute_actions_newline"), "", "msg_reorder", True))
         if any(get(key) for key in ("cute_kaomoji", "cute_sparkles", "cute_exclamations", "cute_punctuation", "cute_uwu_suffixes", "cute_actions")):
-            items += [
-                self._frequency_selector("cute_sentence_frequency", tr("cute_sentence_frequency"), CUTE_SENTENCE_FREQUENCY_DEFAULT),
-                Divider(text=tr("cute_sentence_frequency_subtext")),
-            ]
+            items.append(self._frequency_selector("cute_sentence_frequency", tr("cute_sentence_frequency"), CUTE_SENTENCE_FREQUENCY_DEFAULT))
         items += [
             self._cute_switch("cute_lowercase", tr("cute_lowercase"), "", "msg_text", True),
             self._cute_switch("cute_uwu_speak", tr("cute_uwu_speak"), "", "msg_text", True),
@@ -22672,10 +22654,7 @@ class PrefixfyPlugin(BasePlugin):
             ))
         items.append(self._cute_switch("cute_soft_sign", tr("cute_soft_sign"), tr("cute_soft_sign_subtext"), "msg_text", True))
         if any(get(key) for key in ("cute_stutter", "cute_stretch", "cute_soft_sign")):
-            items += [
-                self._frequency_selector("cute_word_frequency", tr("cute_word_frequency"), CUTE_WORD_FREQUENCY_DEFAULT),
-                Divider(text=tr("cute_word_frequency_subtext")),
-            ]
+            items.append(self._frequency_selector("cute_word_frequency", tr("cute_word_frequency"), CUTE_WORD_FREQUENCY_DEFAULT))
         return items
 
     def _settings_separator(self) -> List[Any]:
@@ -22693,7 +22672,6 @@ class PrefixfyPlugin(BasePlugin):
                     on_change=self._on_separator_count_change,
                 ),
                 self._frequency_selector("separator_frequency", tr("separator_frequency"), SEPARATOR_FREQUENCY_DEFAULT),
-                Divider(text=tr("separator_frequency_subtext")),
             ]
             if FEATURES.on("separator_spaces"):
                 items.insert(3, self._switch("separator_spaces", tr("separator_spaces"), tr("separator_spaces_subtext"), "msg_edit", True))
