@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-63.0.0"
-__build__ = "RELEASE-63.0.0_20261214.1_139"
+__version__ = "BETA-63.1.0"
+__build__ = "BETA-63.1.0_20261214.8_139"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -7736,7 +7736,94 @@ def sandbox_release():
         drop()
 
 
-def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, msg_id: int):
+SANDBOX_VIDEO_EXTENSIONS = frozenset({".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v", ".3gp", ".mpeg", ".mpg"})
+SANDBOX_THUMB_DP = 64
+# Медиа для песочницы готовится в фоне: расшифровка файла и сжатие картинки занимают время.
+_SANDBOX_MEDIA: Dict[str, Any] = {"key": None, "ready": False, "photo": None, "image": "", "bitmap": None}
+
+
+def _sandbox_media_image(path: str, name: str) -> str:
+    """Путь к картинке для показа: сам файл или кадр из видео."""
+    plain = media_plain_copy(path, name)
+    ext = safe_extension(name) or safe_extension(plain)
+    if ext not in SANDBOX_VIDEO_EXTENSIONS:
+        return plain
+    digest = hashlib.sha256(plain.encode("utf-8")).hexdigest()[:16]
+    target = os.path.join(get_cache_dir(), f"prefixfy_sandbox_{digest}.jpg")
+    if os.path.isfile(target):
+        return target
+    bitmap = find_class("android.media.ThumbnailUtils").createVideoThumbnail(plain, 1)
+    if bitmap is None:
+        raise ValueError("no video frame")
+    stream = find_class("java.io.FileOutputStream")(target)
+    try:
+        bitmap.compress(find_class("android.graphics.Bitmap$CompressFormat").JPEG, 85, stream)
+    finally:
+        stream.close()
+    return target
+
+
+def _sandbox_media_bitmap(image: str, size_px: int):
+    factory = find_class("android.graphics.BitmapFactory")
+    options = find_class("android.graphics.BitmapFactory$Options")()
+    options.inJustDecodeBounds = True
+    factory.decodeFile(image, options)
+    sample = 1
+    while max(options.outWidth, options.outHeight) // (sample * 2) >= size_px:
+        sample *= 2
+    options.inJustDecodeBounds = False
+    options.inSampleSize = sample
+    return factory.decodeFile(image, options)
+
+
+def _sandbox_media_load(key, account: int, path: str, name: str, log):
+    photo, image, bitmap = None, "", None
+    try:
+        image = _sandbox_media_image(path, name)
+        try:
+            helper = find_class("org.telegram.messenger.SendMessagesHelper").getInstance(int(account))
+            photo = helper.generatePhotoSizes(image, None)
+        except Exception as exc:
+            log(f"Prefixfy sandbox photo failed, showing a thumbnail: {exc}")
+        # Миниатюра нужна, если фото не собралось, и для упрощённой песочницы без ячеек Telegram.
+        try:
+            dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+            bitmap = _sandbox_media_bitmap(image, int(dp(SANDBOX_THUMB_DP)))
+        except Exception as exc:
+            log(f"Prefixfy sandbox thumbnail failed: {exc}")
+    except Exception as exc:
+        log(f"Prefixfy sandbox media failed: {exc}")
+    if _SANDBOX_MEDIA.get("key") != key:
+        return
+    _SANDBOX_MEDIA.update(ready=True, photo=photo, image=image, bitmap=bitmap)
+    try:
+        run_on_ui_thread(sandbox_refresh_views)
+    except Exception:
+        pass
+
+
+def sandbox_media_request(key, account: int, path: str, name: str, log):
+    if key is None:
+        _SANDBOX_MEDIA.update(key=None, ready=False, photo=None, image="", bitmap=None)
+        return
+    if _SANDBOX_MEDIA.get("key") == key:
+        return
+    _SANDBOX_MEDIA.update(key=key, ready=False, photo=None, image="", bitmap=None)
+    try:
+        threading.Thread(target=_sandbox_media_load, args=(key, account, path, name, log),
+                         name="PrefixfySandboxMedia", daemon=True).start()
+    except Exception as exc:
+        log(f"Prefixfy sandbox media thread failed: {exc}")
+
+
+def _sandbox_current_media() -> Optional[Dict[str, Any]]:
+    key = _SANDBOX_STATE.get("media")
+    if key is None or _SANDBOX_MEDIA.get("key") != key or not _SANDBOX_MEDIA.get("ready"):
+        return None
+    return _SANDBOX_MEDIA
+
+
+def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, msg_id: int, photo=None, attach: str = ""):
     tl_msg = find_class("org.telegram.tgnet.TLRPC$TL_message")()
     tl_msg.message = as_text(text)
     # 0x7FFFFFFE + scheduled = «отправить, когда будет в сети»: ChatMessageCell
@@ -7746,6 +7833,18 @@ def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, 
     tl_msg.flags = 259
     tl_msg.id = int(msg_id)
     tl_msg.media = find_class("org.telegram.tgnet.TLRPC$TL_messageMediaEmpty")()
+    if photo is not None:
+        # Как при настоящей отправке: фото с подписью, подпись — оформленный текст.
+        try:
+            media = find_class("org.telegram.tgnet.TLRPC$TL_messageMediaPhoto")()
+            media.photo = photo
+            media.flags |= 1
+            tl_msg.media = media
+            tl_msg.flags |= 512
+            if attach:
+                tl_msg.attachPath = attach
+        except Exception:
+            tl_msg.media = find_class("org.telegram.tgnet.TLRPC$TL_messageMediaEmpty")()
     tl_msg.out = bool(outgoing)
     peer_cls = find_class("org.telegram.tgnet.TLRPC$TL_peerUser")
     try:
@@ -7768,7 +7867,9 @@ def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, 
                 tl_msg.flags |= 128
         except Exception:
             pass
-    msg_obj = find_class("org.telegram.messenger.MessageObject")(int(account), tl_msg, True, False)
+    msg_obj = find_class("org.telegram.messenger.MessageObject")(int(account), tl_msg, True, photo is not None)
+    if photo is not None:
+        _sandbox_mark_media_local(msg_obj)
     msg_obj.eventId = 1
     try:
         msg_obj.scheduled = True
@@ -7776,6 +7877,19 @@ def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, 
         pass
     msg_obj.resetLayout()
     return msg_obj
+
+
+def _sandbox_mark_media_local(msg_obj):
+    """Файл уже на устройстве: без этого ячейка рисует размытое превью и кнопку загрузки."""
+    try:
+        msg_obj.checkMediaExistance()
+    except Exception:
+        pass
+    for name in ("mediaExists", "attachPathExists"):
+        try:
+            setattr(msg_obj, name, True)
+        except Exception:
+            _sandbox_set_field(msg_obj, name, True)
 
 
 def _sandbox_set_field(obj, name: str, value):
@@ -7863,12 +7977,16 @@ def _sandbox_apply_native(entry: Dict[str, Any]):
     incoming = as_text(_SANDBOX_STATE.get("incoming"))
     outgoing = as_text(_SANDBOX_STATE.get("outgoing"))
     entities = list(_SANDBOX_STATE.get("entities") or ())
-    sig = (incoming, outgoing, tuple(entities))
+    media = _sandbox_current_media()
+    sig = (incoming, outgoing, tuple(entities), _SANDBOX_STATE.get("media"), media is not None)
     if entry.get("sig") == sig:
         return
     entry["sig"] = sig
+    photo = media.get("photo") if media is not None else None
     msg_in = _sandbox_tl_message(account, incoming, [], False, 1)
-    msg_out = _sandbox_tl_message(account, outgoing, entities, True, 2)
+    msg_out = _sandbox_tl_message(account, outgoing, entities, True, 2, photo=photo,
+                                  attach=as_text(media.get("image")) if media is not None else "")
+    _sandbox_show_thumb(entry, media.get("bitmap") if media is not None and photo is None else None)
     cells = preview.getCells()
     if cells is not None and len(cells) >= 2:
         if cells[0] is not None:
@@ -7896,9 +8014,25 @@ def _sandbox_apply_native(entry: Dict[str, Any]):
         pass
 
 
+def _sandbox_show_thumb(entry: Dict[str, Any], bitmap):
+    """Запасной вариант: если сообщение с фото собрать не вышло, показываем миниатюру файла."""
+    thumb = entry.get("thumb")
+    if thumb is None:
+        return
+    view_cls = find_class("android.view.View")
+    if bitmap is None:
+        thumb.setImageDrawable(None)
+        thumb.setVisibility(view_cls.GONE)
+        return
+    thumb.setImageBitmap(bitmap)
+    thumb.setVisibility(view_cls.VISIBLE)
+
+
 def _sandbox_apply_fallback(entry: Dict[str, Any]):
     in_view = entry.get("fallback_in")
     out_view = entry.get("fallback_out")
+    media = _sandbox_current_media()
+    _sandbox_show_thumb(entry, media.get("bitmap") if media is not None else None)
     if in_view is not None:
         in_view.setText(as_text(_SANDBOX_STATE.get("incoming")))
     if out_view is not None:
@@ -7991,6 +8125,7 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
         preview, fallback_in, fallback_out = _build_sandbox_fallback(context, resources_provider)
 
     card.addView(preview, fparams(-1, -2))
+    thumb = _sandbox_thumb_view(context, card, fparams)
     if native and festive("sandbox_snow"):
         _sandbox_snow_attach(preview, resources_provider)
     tap_listener = _sandbox_tap_overlay(context, card, fparams)
@@ -8004,6 +8139,7 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
         "fallback_out": fallback_out,
         "account": account,
         "tap_listener": tap_listener,
+        "thumb": thumb,
     }
     _SANDBOX_VIEWS[int(root.hashCode())] = entry
     while len(_SANDBOX_VIEWS) > _SANDBOX_KEEP:
@@ -8101,6 +8237,32 @@ NEW_YEAR_FLAGS = ("header_snow", "sandbox_snow", "sandbox_new_year")
 def festive(flag: str) -> bool:
     """Новогодний флаг действует только в сезон: с 1 декабря до 11 января по системному времени."""
     return flag in NEW_YEAR_FLAGS and FEATURES.on(flag) and holiday_season()
+
+
+def _sandbox_thumb_view(context, card, fparams):
+    try:
+        dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+        image_cls = find_class("android.widget.ImageView")
+        thumb = image_cls(context)
+        thumb.setScaleType(find_class("android.widget.ImageView$ScaleType").CENTER_CROP)
+        shape = find_class("android.graphics.drawable.GradientDrawable")()
+        shape.setCornerRadius(float(dp(10)))
+        thumb.setBackground(shape)
+        try:
+            thumb.setOutlineProvider(find_class("android.view.ViewOutlineProvider").BACKGROUND)
+            thumb.setClipToOutline(True)
+        except Exception:
+            pass
+        thumb.setVisibility(find_class("android.view.View").GONE)
+        gravity = find_class("android.view.Gravity")
+        params = fparams(int(dp(SANDBOX_THUMB_DP)), int(dp(SANDBOX_THUMB_DP)))
+        params.gravity = gravity.TOP | gravity.END
+        params.topMargin = int(dp(10))
+        params.rightMargin = int(dp(10))
+        card.addView(thumb, params)
+        return thumb
+    except Exception:
+        return None
 
 
 def _sandbox_reroll_click():
@@ -21262,7 +21424,7 @@ class PrefixfyPlugin(BasePlugin):
         expanded = self._expand_mask_tags(mask, account, None, preview=True)
         if expanded and split_mask(expanded) is None:
             invalid = self._tr("mask_preview_invalid")
-            _SANDBOX_STATE.update(incoming=incoming, outgoing=invalid, entities=[])
+            _SANDBOX_STATE.update(incoming=incoming, outgoing=invalid, entities=[], media=None)
             return invalid, []
         style = settings.text_style
         if settings.text_style_enabled and settings.text_style_random:
@@ -21294,11 +21456,21 @@ class PrefixfyPlugin(BasePlugin):
                 if any(item[0] == "CustomEmoji" for item in entities):
                     entities = limit_custom_emoji(entities, 0)
                 entities = entities[:MAX_MESSAGE_ENTITIES]
+        media_key = None
+        media_path = settings.media_path
+        if settings.media_enabled and media_path and is_media_store_file(media_path):
+            try:
+                stat = os.stat(media_path)
+                media_key = (media_path, stat.st_size, stat.st_mtime_ns)
+            except OSError:
+                media_key = None
         _SANDBOX_STATE.update(
             incoming=incoming,
             outgoing=outgoing,
             entities=list(entities),
+            media=media_key,
         )
+        sandbox_media_request(media_key, account, media_path, settings.media_name or os.path.basename(media_path), self.log)
         return outgoing, list(entities)
 
     def _settings_accounts(self) -> List[Any]:
@@ -23044,7 +23216,7 @@ class PrefixfyPlugin(BasePlugin):
                 return []
             if getattr(self, "_check_running", False) or getattr(remote, "_ota_downloading", False) \
                     or self._reload_running or self._setup_busy or self._restart_pending or self._install_running \
-                    or _RESTART_STATE.get("on"):
+                    or _RESTART_STATE.get("on") or self._wipe_running:
                 visible = False
             elif remote.staged_ready() is not None:
                 key, action = "ota_reload", self._ota_reload_now
@@ -23267,6 +23439,8 @@ class PrefixfyPlugin(BasePlugin):
         self._wipe_running = True
         self._toast("backup_manual_building" if backup else ("wipe_started" if opt_out else "wipe_started_multi"))
         self.reload_settings_ui()
+        # Сброс запускают из «О плагине»: закрываем её, чтобы осталась только главная с шапкой.
+        self._close_plugin_pages(keep_main=True)
 
         def work():
             try:
@@ -24298,8 +24472,8 @@ class PrefixfyPlugin(BasePlugin):
     _pill_included = False
 
     def _create_settings_items(self) -> List[Any]:
-        if _RESTART_STATE.get("on"):
-            # Во время перезапуска в главном меню остаётся только шапка со статусом «Перезапуск…».
+        if _RESTART_STATE.get("on") or self._wipe_running:
+            # Во время перезапуска и сброса в главном меню остаётся только шапка со статусом.
             try:
                 return self._header_items()
             except Exception as exc:
