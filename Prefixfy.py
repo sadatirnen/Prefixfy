@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-63.0.0"
-__build__ = "BETA-63.0.0_20261214.5_138"
+__version__ = "BETA-63.1.0"
+__build__ = "BETA-63.1.0_20261214.6_140"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -23043,7 +23043,8 @@ class PrefixfyPlugin(BasePlugin):
             if remote.blacklisted():
                 return []
             if getattr(self, "_check_running", False) or getattr(remote, "_ota_downloading", False) \
-                    or self._reload_running or self._setup_busy or self._restart_pending or self._install_running:
+                    or self._reload_running or self._setup_busy or self._restart_pending or self._install_running \
+                    or _RESTART_STATE.get("on") or self._wipe_running:
                 visible = False
             elif remote.staged_ready() is not None:
                 key, action = "ota_reload", self._ota_reload_now
@@ -23266,6 +23267,8 @@ class PrefixfyPlugin(BasePlugin):
         self._wipe_running = True
         self._toast("backup_manual_building" if backup else ("wipe_started" if opt_out else "wipe_started_multi"))
         self.reload_settings_ui()
+        # Сброс запускают из «О плагине»: закрываем её, чтобы осталась только главная с шапкой.
+        self._close_plugin_pages(keep_main=True)
 
         def work():
             try:
@@ -24297,6 +24300,13 @@ class PrefixfyPlugin(BasePlugin):
     _pill_included = False
 
     def _create_settings_items(self) -> List[Any]:
+        if _RESTART_STATE.get("on") or self._wipe_running:
+            # Во время перезапуска и сброса в главном меню остаётся только шапка со статусом.
+            try:
+                return self._header_items()
+            except Exception as exc:
+                self.log(f"Prefixfy restart header failed: {exc}")
+                return []
         if self._wipe_halt:
             return self._settings_wipe_halt()
         if self._dormant:
