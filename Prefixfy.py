@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-63.0.0"
-__build__ = "BETA-63.0.0_20261214.4_138"
+__build__ = "BETA-63.0.0_20261214.5_138"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -16241,11 +16241,14 @@ def _host_set_plugin_enabled(enabled: bool, log, wait: bool = True) -> bool:
     return True
 
 
-_RESTART_STATE: Dict[str, Any] = {"on": False, "notify": None, "failed_until": 0.0}
+_RESTART_STATE: Dict[str, Any] = {"on": False, "notify": None, "failed_until": 0.0, "gen": 0}
 # Пауза перед выключением, чтобы в шапке успел появиться статус «Перезапуск…».
 RESTART_NOTICE_DELAY = 0.6
 # Сколько держать в шапке временный статус «Не удалось перезапустить».
 RESTART_FAILED_SHOW_SEC = 3.0
+# Если через столько секунд плагин так и не выгрузился, перезапуск считается неудачным.
+# Telegram иногда не отвечает на выключение, и без этого статус «Перезапуск…» висел бы вечно.
+RESTART_STUCK_SEC = 25.0
 
 
 def _restart_notice(on: bool, wait: bool = False, failed: bool = False):
@@ -16275,8 +16278,22 @@ def _restart_refresh(notify):
         pass
 
 
+def _restart_watchdog():
+    gen = _RESTART_STATE.get("gen", 0)
+
+    def check():
+        # Плагин выгрузился (notify сброшен) или загрузился заново (gen сменился) — перезапуск прошёл.
+        if _RESTART_STATE.get("on") and _RESTART_STATE.get("gen", 0) == gen and callable(_RESTART_STATE.get("notify")):
+            _restart_notice(False, failed=True)
+
+    timer = threading.Timer(RESTART_STUCK_SEC, check)
+    timer.daemon = True
+    timer.start()
+
+
 def _host_restart_plugin(log) -> bool:
     _restart_notice(True, wait=True)
+    _restart_watchdog()
     ok = False
     try:
         if _host_set_plugin_enabled(False, log):
@@ -16520,9 +16537,11 @@ def _wipe_debug_recording(plugin):
 
 # После выгрузки плагин какое-то время следит за своим файлом. Если файл исчез и Telegram
 # больше не знает плагин, значит его удалили: данные стираются как при сбросе с отказом.
-UNINSTALL_WATCH_SEC = 20.0
+UNINSTALL_WATCH_SEC = 30.0
 UNINSTALL_POLL_SEC = 0.5
 UNINSTALL_MISSING_POLLS = 3
+# Перед стиранием ещё раз ждём и перепроверяем: стирание необратимо.
+UNINSTALL_CONFIRM_SEC = 3.0
 
 
 def _host_knows_plugin() -> Optional[bool]:
@@ -16548,23 +16567,61 @@ def _host_knows_plugin() -> Optional[bool]:
     return None
 
 
+def _plugin_file_gone(path: str) -> bool:
+    """Файл плагина точно удалён: сама папка плагинов на месте и читается, а файла в ней нет.
+    Если недоступна вся папка (например, память ещё не смонтирована), это не удаление."""
+    folder = os.path.dirname(path)
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return False
+    return os.path.basename(path) not in names and not os.path.exists(path)
+
+
+def _uninstall_busy() -> bool:
+    """Свой перезапуск, обновление или сброс: в это время файл может меняться, стирать нельзя."""
+    if _RESTART_STATE.get("on"):
+        return True
+    try:
+        data = _ota_read()
+        if data.get("state") == "pending":
+            return True
+    except Exception:
+        pass
+    return read_wipe_marker() is not None
+
+
+def _uninstall_confirmed(path: str) -> bool:
+    if _uninstall_busy() or not _plugin_file_gone(path):
+        return False
+    if _host_knows_plugin() is True:
+        return False
+    time.sleep(UNINSTALL_CONFIRM_SEC)
+    return not _uninstall_busy() and _plugin_file_gone(path) and _host_knows_plugin() is not True
+
+
 def _uninstall_watch(plugin, path: str):
-    missing = 0
-    deadline = time.monotonic() + UNINSTALL_WATCH_SEC
-    while time.monotonic() < deadline:
-        time.sleep(UNINSTALL_POLL_SEC)
-        if os.path.exists(path):
+    try:
+        missing = 0
+        deadline = time.monotonic() + UNINSTALL_WATCH_SEC
+        while time.monotonic() < deadline:
+            time.sleep(UNINSTALL_POLL_SEC)
+            if not _plugin_file_gone(path):
+                missing = 0
+                continue
+            missing += 1
+            if missing < UNINSTALL_MISSING_POLLS:
+                continue
+            if _uninstall_confirmed(path):
+                wipe_after_uninstall(plugin)
+                return
+            # Файл пропал, но плагин всё ещё числится установленным: например, его переустанавливают.
             missing = 0
-            continue
-        missing += 1
-        if missing < UNINSTALL_MISSING_POLLS:
-            continue
-        if _host_knows_plugin() is True:
-            # Файл пропал, но плагин всё ещё установлен: например, его переустанавливают.
-            missing = 0
-            continue
-        wipe_after_uninstall(plugin)
-        return
+    except Exception as exc:
+        try:
+            plugin.log(f"Prefixfy uninstall watch failed: {exc}")
+        except Exception:
+            pass
 
 
 def wipe_after_uninstall(plugin):
@@ -18134,6 +18191,7 @@ class RemoteControl:
         log = self.plugin.log
         self.plugin._restart_pending = True
         _restart_notice(True, wait=True)
+        _restart_watchdog()
         if not _host_set_plugin_enabled(False, log):
             _restart_notice(False, failed=True)
             self._ota_report(("ota_restart_manual", {"version": self._ota_done}))
@@ -19728,7 +19786,7 @@ class PrefixfyPlugin(BasePlugin):
             super().log(f"Prefixfy debug init failed: {exc}")
 
     def on_plugin_load(self):
-        _RESTART_STATE.update(on=False, notify=self._on_restart_notice)
+        _RESTART_STATE.update(on=False, notify=self._on_restart_notice, gen=_RESTART_STATE.get("gen", 0) + 1)
         self._debug_init()
         try:
             self._on_plugin_load_impl()
@@ -20053,16 +20111,25 @@ class PrefixfyPlugin(BasePlugin):
             with lock:
                 self._internal_sends.clear()
                 self._edit_seen = {}
+        if _RESTART_STATE.get("notify") == self._on_restart_notice:
+            _RESTART_STATE["notify"] = None
         self._start_uninstall_watch()
 
     def _start_uninstall_watch(self):
         path = as_text(globals().get("__file__"))
-        if not path or not FEATURES.on("uninstall_wipe"):
+        if not path or not FEATURES.on("uninstall_wipe") or getattr(self, "_uninstall_watching", False):
             return
+        self._uninstall_watching = True
         try:
-            threading.Thread(target=_uninstall_watch, args=(self, path), name="PrefixfyUninstallWatch",
-                             daemon=True).start()
+            def watch():
+                try:
+                    _uninstall_watch(self, path)
+                finally:
+                    self._uninstall_watching = False
+
+            threading.Thread(target=watch, name="PrefixfyUninstallWatch", daemon=True).start()
         except Exception as exc:
+            self._uninstall_watching = False
             self.log(f"Prefixfy uninstall watch failed: {exc}")
 
     def _reset_transient_settings(self):
