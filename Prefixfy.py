@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-62.2.0"
-__build__ = "RELEASE-62.2.0_20261211.2_138"
+__version__ = "RELEASE-63.0.0"
+__build__ = "RELEASE-63.0.0_20261214.1_139"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -264,7 +264,7 @@ WIPE_BACKUP_DIR = "Prefixfy_wipe_backup"
 WIPE_BACKUP_SETTLE_SEC = 3.0
 WIPE_BACKUP_KEEP_SEC = 600
 PAGES_CLOSE_MAX = 6
-PAGES_OPEN_WHEN_BLOCKED = ("about", "debug")
+PAGES_OPEN_WHEN_BLOCKED = ("about", "docs", "debug")
 SWITCH_SETTLE_SEC = 0.4
 UPDATE_FAILED_SHOW_SEC = 2.0
 SWITCH_SETTLE_MS = 320
@@ -488,6 +488,8 @@ class LocalizationManager:
             "header_status_checking": "Выполняется проверка…",
             "header_status_update_failed": "Не удалось обновить",
             "header_status_wiping": "Сбрасываю настройки…",
+            "header_status_restarting": "Перезапуск…",
+            "header_status_restart_failed": "Не удалось перезапустить",
             "header_status_downloading": "Загрузка и установка…",
             "header_status_soft": "Не удалось проверить",
             "page_locked": "Раздел сейчас недоступен. Вернитесь на главную страницу настроек.",
@@ -609,7 +611,6 @@ class LocalizationManager:
             "separator_custom_title": "Свой набор",
             "separator_custom_message": "Введите разделители через запятую, например:\n•, ·, —, ~, |",
             "separator_frequency": "Частота разделителей",
-            "separator_frequency_subtext": "Вероятность разделителя между соседними словами. 100% — между каждой парой.",
             "separator_spaces": "Пробелы вокруг разделителя",
             "separator_spaces_subtext": "Если выключено, разделитель ставится вплотную к словам: привет•как•дела.",
             "separator_space_mode": "Где ставить пробелы",
@@ -725,9 +726,7 @@ class LocalizationManager:
             "restore_export_title": "Импорт конфигураций",
             "restore_export_message": "Файл с конфигурациями от {date}, версия {build}.\n\nОтметьте конфигурации для импорта — они добавятся как новые.",
             "cute_sentence_frequency": "Частота эффектов для предложений",
-            "cute_sentence_frequency_subtext": "Каомодзи, звёздочки, пунктуация, суффиксы и действия.",
             "cute_word_frequency": "Частота эффектов для слов",
-            "cute_word_frequency_subtext": "Заикание, растянутые гласные и мягкий знак.",
             "cute_kaomoji": "Каомодзи в конце предложения (◕‿◕)",
             "cute_sparkles": "Звёздочки вокруг предложения ✨",
             "cute_exclamations": "Милые восклицания (! → !✨)",
@@ -997,6 +996,7 @@ class LocalizationManager:
             "gate_soft_subtext": "Сейчас не удаётся проверить сборку, поэтому работает только базовое оформление. Проверьте интернет — после успешной проверки всё вернётся.",
             "gate_bypass_note": "Эта функция не снимает блокировку.",
             "wipe_row": "Удалить данные",
+            "docs_row": "Документация",
             "wipe_title": "Удалить данные Prefixfy?",
             "wipe_body": "Будут удалены все данные плагина: конфигурации и настройки аккаунтов, общие настройки, медиа, импортированные файлы и кэш проверок. Плагин перезапустится и начнёт с мастера настройки, как после установки.\n\nЕсли плагин устарел, сначала установится последняя версия, а потом удалятся данные.\n\n«Отказаться от использования» дополнительно отключает плагин: останется только кнопка «Возобновить работу». Обновление в этом случае не скачивается.",
             "wipe_opt_out": "Отказаться от использования",
@@ -1095,6 +1095,8 @@ class LocalizationManager:
             "header_status_checking": "Checking for updates…",
             "header_status_update_failed": "Update failed",
             "header_status_wiping": "Resetting settings…",
+            "header_status_restarting": "Restarting…",
+            "header_status_restart_failed": "Couldn’t restart",
             "header_status_downloading": "Downloading and installing…",
             "header_status_soft": "Couldn’t check",
             "page_locked": "This section isn’t available right now. Go back to the main settings page.",
@@ -1216,7 +1218,6 @@ class LocalizationManager:
             "separator_custom_title": "Custom set",
             "separator_custom_message": "Enter separators separated by commas, for example:\n•, ·, —, ~, |",
             "separator_frequency": "Separator frequency",
-            "separator_frequency_subtext": "Chance of a separator between two neighbouring words. 100% means between every pair.",
             "separator_spaces": "Spaces around the separator",
             "separator_spaces_subtext": "When off, the separator sits right next to the words: hi•how•are•you.",
             "separator_space_mode": "Where to put spaces",
@@ -1332,9 +1333,7 @@ class LocalizationManager:
             "restore_export_title": "Import configurations",
             "restore_export_message": "Configurations file from {date}, version {build}.\n\nCheck the configurations to import — they will be added as new ones.",
             "cute_sentence_frequency": "Sentence effect frequency",
-            "cute_sentence_frequency_subtext": "Kaomoji, sparkles, punctuation, suffixes and actions.",
             "cute_word_frequency": "Word effect frequency",
-            "cute_word_frequency_subtext": "Stutter, stretched vowels and the soft sign.",
             "cute_kaomoji": "Kaomoji at the end of a sentence (◕‿◕)",
             "cute_sparkles": "Sparkles around a sentence ✨",
             "cute_exclamations": "Cute exclamations (! → !✨)",
@@ -1604,6 +1603,7 @@ class LocalizationManager:
             "gate_soft_subtext": "The build can’t be verified right now, so only basic styling works. Check your connection — everything comes back after a successful check.",
             "gate_bypass_note": "This feature doesn’t lift the block.",
             "wipe_row": "Delete data",
+            "docs_row": "Documentation",
             "wipe_title": "Delete Prefixfy data?",
             "wipe_body": "All plugin data will be deleted: configurations and account settings, shared settings, media, imported files and the verification cache. The plugin restarts and begins with the setup wizard, just like after installation.\n\nIf the plugin is outdated, the latest version is installed first, and then the data is deleted.\n\n“Stop using the plugin” also disables it: only the “Resume” button remains. No update is downloaded in this case.",
             "wipe_opt_out": "Stop using the plugin",
@@ -1702,6 +1702,8 @@ class LocalizationManager:
             "header_status_checking": "確認を実行中…",
             "header_status_update_failed": "アップデートに失敗しました",
             "header_status_wiping": "設定をリセットしています…",
+            "header_status_restarting": "再起動しています…",
+            "header_status_restart_failed": "再起動できませんでした",
             "header_status_downloading": "ダウンロードとインストール中…",
             "header_status_soft": "チェックできませんでした",
             "page_locked": "このセクションは現在利用できません。設定のメインページに戻ってください。",
@@ -1823,7 +1825,6 @@ class LocalizationManager:
             "separator_custom_title": "カスタムセット",
             "separator_custom_message": "区切り文字をカンマで区切って入力してください。例：\n•, ·, —, ~, |",
             "separator_frequency": "区切り文字の頻度",
-            "separator_frequency_subtext": "隣り合う単語の間に区切り文字が入る確率です。100% ならすべての間に入ります。",
             "separator_spaces": "区切り文字の前後にスペース",
             "separator_spaces_subtext": "オフにすると、区切り文字が単語にくっつきます：hi•how•are•you。",
             "separator_space_mode": "スペースの位置",
@@ -1939,9 +1940,7 @@ class LocalizationManager:
             "restore_export_title": "設定セットのインポート",
             "restore_export_message": "{date} の設定セットファイル（バージョン {build}）。\n\nインポートする設定セットを選んでください。新規として追加されます。",
             "cute_sentence_frequency": "文のエフェクトの頻度",
-            "cute_sentence_frequency_subtext": "顔文字、キラキラ、句読点、語尾、アクション。",
             "cute_word_frequency": "単語のエフェクトの頻度",
-            "cute_word_frequency_subtext": "どもり、母音の伸ばし、軟音記号。",
             "cute_kaomoji": "文末に顔文字 (◕‿◕)",
             "cute_sparkles": "文の前後にキラキラ ✨",
             "cute_exclamations": "かわいい感嘆符 (! → !✨)",
@@ -2211,6 +2210,7 @@ class LocalizationManager:
             "gate_soft_subtext": "現在ビルドを確認できないため、基本の装飾だけが動作しています。接続を確認してください。確認に成功すれば元に戻ります。",
             "gate_bypass_note": "この機能でブロックは解除されません。",
             "wipe_row": "データを削除",
+            "docs_row": "ドキュメント",
             "wipe_title": "Prefixfy のデータを削除しますか？",
             "wipe_body": "プラグインのすべてのデータが削除されます：設定セットとアカウントごとの設定、共通の設定、メディア、インポートしたファイル、検証キャッシュ。プラグインは再起動し、インストール直後と同じくセットアップウィザードから始まります。\n\nプラグインが古い場合は、先に最新バージョンをインストールしてからデータを削除します。\n\n「利用をやめる」を選ぶとプラグインも無効になり、「再開」ボタンだけが残ります。この場合アップデートはダウンロードされません。",
             "wipe_opt_out": "利用をやめる",
@@ -2309,6 +2309,8 @@ class LocalizationManager:
             "header_status_checking": "확인을 진행하는 중…",
             "header_status_update_failed": "업데이트하지 못했습니다",
             "header_status_wiping": "설정을 초기화하는 중…",
+            "header_status_restarting": "다시 시작하는 중…",
+            "header_status_restart_failed": "다시 시작하지 못했습니다",
             "header_status_downloading": "다운로드 및 설치 중…",
             "header_status_soft": "확인하지 못했습니다",
             "page_locked": "지금은 이 섹션을 사용할 수 없습니다. 설정의 메인 페이지로 돌아가세요.",
@@ -2430,7 +2432,6 @@ class LocalizationManager:
             "separator_custom_title": "사용자 세트",
             "separator_custom_message": "구분자를 쉼표로 나눠 입력하세요. 예:\n•, ·, —, ~, |",
             "separator_frequency": "구분자 빈도",
-            "separator_frequency_subtext": "이웃한 두 단어 사이에 구분자가 들어갈 확률입니다. 100%면 모든 단어 사이에 들어갑니다.",
             "separator_spaces": "구분자 양옆 공백",
             "separator_spaces_subtext": "끄면 구분자가 단어에 바로 붙습니다: hi•how•are•you.",
             "separator_space_mode": "공백 위치",
@@ -2546,9 +2547,7 @@ class LocalizationManager:
             "restore_export_title": "구성 가져오기",
             "restore_export_message": "{date} 구성 파일, 버전 {build}.\n\n가져올 구성을 선택하세요. 새 구성으로 추가됩니다.",
             "cute_sentence_frequency": "문장 효과 빈도",
-            "cute_sentence_frequency_subtext": "카오모지, 반짝이, 문장 부호, 어미, 행동.",
             "cute_word_frequency": "단어 효과 빈도",
-            "cute_word_frequency_subtext": "말 더듬기, 모음 늘이기, 연음 부호.",
             "cute_kaomoji": "문장 끝에 카오모지 (◕‿◕)",
             "cute_sparkles": "문장 앞뒤에 반짝이 ✨",
             "cute_exclamations": "귀여운 느낌표 (! → !✨)",
@@ -2818,6 +2817,7 @@ class LocalizationManager:
             "gate_soft_subtext": "지금은 빌드를 확인할 수 없어 기본 꾸미기만 작동합니다. 인터넷 연결을 확인하세요. 확인에 성공하면 모두 돌아옵니다.",
             "gate_bypass_note": "이 기능으로는 차단이 풀리지 않습니다.",
             "wipe_row": "데이터 삭제",
+            "docs_row": "도움말",
             "wipe_title": "Prefixfy 데이터를 삭제할까요?",
             "wipe_body": "플러그인의 모든 데이터가 삭제됩니다: 구성과 계정별 설정, 공용 설정, 미디어, 가져온 파일, 검증 캐시. 플러그인은 다시 시작되고, 설치 직후처럼 설정 마법사부터 시작합니다.\n\n플러그인이 오래된 경우 먼저 최신 버전을 설치한 다음 데이터를 삭제합니다.\n\n‘사용 그만두기’를 고르면 플러그인도 꺼지고 ‘다시 사용’ 버튼만 남습니다. 이 경우 업데이트는 내려받지 않습니다.",
             "wipe_opt_out": "사용 그만두기",
@@ -2916,6 +2916,8 @@ class LocalizationManager:
             "header_status_checking": "Vérification en cours…",
             "header_status_update_failed": "Échec de la mise à jour",
             "header_status_wiping": "Réinitialisation des paramètres…",
+            "header_status_restarting": "Redémarrage…",
+            "header_status_restart_failed": "Impossible de redémarrer",
             "header_status_downloading": "Téléchargement et installation…",
             "header_status_soft": "Vérification impossible",
             "page_locked": "Cette section n’est pas disponible pour le moment. Revenez à la page principale des réglages.",
@@ -3037,7 +3039,6 @@ class LocalizationManager:
             "separator_custom_title": "Jeu personnalisé",
             "separator_custom_message": "Saisissez les séparateurs séparés par des virgules, par exemple :\n•, ·, —, ~, |",
             "separator_frequency": "Fréquence des séparateurs",
-            "separator_frequency_subtext": "Probabilité d’un séparateur entre deux mots voisins. 100 % : entre chaque paire.",
             "separator_spaces": "Espaces autour du séparateur",
             "separator_spaces_subtext": "Désactivé : le séparateur est collé aux mots : salut•ça•va.",
             "separator_space_mode": "Où placer les espaces",
@@ -3153,9 +3154,7 @@ class LocalizationManager:
             "restore_export_title": "Importer des configurations",
             "restore_export_message": "Fichier de configurations du {date}, version {build}.\n\nCochez les configurations à importer — elles seront ajoutées comme nouvelles.",
             "cute_sentence_frequency": "Fréquence des effets de phrase",
-            "cute_sentence_frequency_subtext": "Kaomoji, étincelles, ponctuation, suffixes et actions.",
             "cute_word_frequency": "Fréquence des effets de mot",
-            "cute_word_frequency_subtext": "Bégaiement, voyelles étirées et signe mou.",
             "cute_kaomoji": "Kaomoji en fin de phrase (◕‿◕)",
             "cute_sparkles": "Étincelles autour de la phrase ✨",
             "cute_exclamations": "Exclamations mignonnes (! → !✨)",
@@ -3425,6 +3424,7 @@ class LocalizationManager:
             "gate_soft_subtext": "Le build ne peut pas être vérifié pour l’instant, seule la mise en forme de base fonctionne. Vérifiez votre connexion : tout revient après une vérification réussie.",
             "gate_bypass_note": "Cette fonction ne lève pas le blocage.",
             "wipe_row": "Supprimer les données",
+            "docs_row": "Documentation",
             "wipe_title": "Supprimer les données de Prefixfy ?",
             "wipe_body": "Toutes les données du plugin seront supprimées : configurations et réglages des comptes, réglages partagés, médias, fichiers importés et cache de vérification. Le plugin redémarre et commence par l’assistant de configuration, comme après l’installation.\n\nSi le plugin est obsolète, la dernière version est d’abord installée, puis les données sont supprimées.\n\n« Arrêter d’utiliser le plugin » le désactive en plus : seul le bouton « Reprendre » reste. Aucune mise à jour n’est téléchargée dans ce cas.",
             "wipe_opt_out": "Arrêter d’utiliser le plugin",
@@ -6308,6 +6308,475 @@ _TEXT_CARDS: Dict[str, str] = {}
 _TEXT_CARD_TITLES: Dict[str, str] = {}
 
 
+# Документация для конечного пользователя: (заголовок, текст) по разделам.
+# Названия пунктов в тексте совпадают с подписями в настройках каждого языка.
+DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
+    "ru": (
+        ("Что умеет Prefixfy",
+         "Prefixfy оформляет ваши сообщения в момент отправки. Вы пишете как обычно, а плагин добавляет к тексту "
+         "рамку (маску), разделители между словами, милые эффекты или файл. Собеседник получает уже оформленное сообщение.\n\n"
+         "Все настройки оформления хранятся в конфигурации. Конфигураций может быть несколько: например, одна для друзей, "
+         "другая для работы."),
+        ("Быстрый старт",
+         "1. Откройте «Оформление текста».\n"
+         "2. Нажмите «Текст маски» и напишите, как должно выглядеть сообщение. Вместо своего текста поставьте [text]. "
+         "Например: ✨ [text] ✨\n"
+         "3. Посмотрите на пример вверху раздела: так собеседник увидит ваше сообщение. Нажмите на пример, чтобы увидеть другой вариант.\n"
+         "4. Отправьте сообщение в любой чат. Оно уйдёт уже оформленным."),
+        ("Маска",
+         "Маска — это шаблон сообщения. Вместо [text] плагин подставит ваш текст. В маске [text] должен быть ровно один раз.\n\n"
+         "В маску можно добавить теги, плагин заполнит их сам:\n"
+         "• [time] — время, [date] — дата, [weekday] — день недели\n"
+         "• [chat] — название чата, [reply] — имя того, кому вы отвечаете\n"
+         "• [battery] — заряд батареи, [random_emoji] — случайный эмодзи\n"
+         "• [line] — случайная строка из вашего списка\n"
+         "Полный список тегов есть в окне редактирования маски.\n\n"
+         "Пример: маска [text] · [time] превратит «Привет» в «Привет · 14:05».\n\n"
+         "[text: ссылка] сделает ваш текст ссылкой. Чтобы сделать маску жирной, курсивной и т. п., откройте «Стиль Markdown».\n\n"
+         "Premium Emoji в маске пишется так: (id|🙂). Обычный эмодзи 🙂 увидят те, у кого нет Premium. "
+         "Код получите в меню чата (⋮ → «Плагины») пунктом «Получить код Premium Emoji»."),
+        ("Несколько масок",
+         "«Ротация масок» — каждое сообщение берёт маску из списка, по очереди или случайно. В «Списке масок» пишите по одной маске в строке.\n\n"
+         "«Маски по содержимому» — своя маска для сообщений с определённым текстом. Это для опытных: "
+         "правило пишется как «регулярное выражение => маска», например: ^привет => 👋 [text]"),
+        ("Стиль текста",
+         "Меняет шрифт самого сообщения: Fancy, Bold, Gothic, Circled и другие. Большинство стилей работают только с латиницей. "
+         "Чтобы они работали и с русским текстом, включите «Транслитерировать кириллицу».\n\n"
+         "Можно брать случайный стиль для каждого сообщения или применять стиль только к выбранным словам."),
+        ("Разделители",
+         "Ставят символы между словами: привет • как • дела.\n\n"
+         "Выберите готовый набор или впишите свой через запятую. «Частота разделителей» решает, как часто они появляются: "
+         "100% — между каждой парой слов. Ещё можно настроить пробелы вокруг разделителя."),
+        ("Милые эффекты",
+         "Делают текст милым: каомодзи (◕‿◕) в конце предложения, звёздочки ✨, заикание (п-привет), растянутые гласные (милооо), "
+         "UwU-речь и другое.\n\n"
+         "Включите нужные эффекты и настройте частоту: чем она выше, тем чаще срабатывает эффект. "
+         "Ссылки, @упоминания, #хэштеги и код эффекты не меняют."),
+        ("Каомодзи по командам",
+         "Если включить «Каомодзи», команды в сообщении превращаются в каомодзи. Например, /shrug станет ¯\\_(ツ)_/¯, "
+         "а ещё есть /cat, /hug и многие другие."),
+        ("Медиа",
+         "Плагин может прикладывать один и тот же файл, например картинку, к каждому сообщению. "
+         "В разделе «Медиа» нажмите «Выбрать медиа», затем включите «Прикладывать медиа»."),
+        ("Где работает плагин",
+         "Всё это находится в «Конфигурации и чаты» → «Где работает»:\n"
+         "• «Режим чёрного списка». Включён: плагин работает везде, кроме чатов-исключений. Выключен: только в чатах из списка.\n"
+         "• «Типы чатов»: личные, боты, группы, каналы.\n"
+         "• «Что оформлять»: обычные сообщения, подписи к медиа, статьи и отредактированные сообщения.\n"
+         "• «Исключения»: сообщения, которые начинаются или заканчиваются заданным текстом, не оформляются.\n"
+         "• «Что не трогать»: ссылки, @упоминания, команды, #хэштеги и код остаются как есть."),
+        ("Меню чата",
+         "В любом чате нажмите ⋮ вверху справа и откройте «Плагины». Там есть пункты Prefixfy:\n"
+         "• «Исключения: добавить или убрать чат» — выключить или снова включить оформление в этом чате.\n"
+         "• «Не оформлять следующее сообщение» — одно сообщение уйдёт как есть.\n"
+         "• «Конфигурация для этого чата» — своя конфигурация для чата. Затем можно отметить, что будет работать в этом чате: "
+         "маска, разделители, милые эффекты, медиа. В форуме можно выбрать: только эта тема или весь чат.\n"
+         "• «Получить код Premium Emoji» — отправьте сообщение с Premium Emoji, и плагин покажет его код для маски. "
+         "Само сообщение при этом не отправится."),
+        ("Конфигурации",
+         "Конфигурация — это полный набор настроек оформления. В «Конфигурации и чаты» можно создать новую, выбрать активную, "
+         "переименовать или удалить.\n\n"
+         "• «Экспортировать» — сохранить конфигурацию в файл или отправить в чат, например чтобы поделиться с другом. "
+         "Файл можно защитить паролем.\n"
+         "• «Импортировать» — открыть файл конфигурации и выбрать, какие части взять.\n"
+         "• «Расписание конфигураций» — менять конфигурацию автоматически. По одному правилу в строке:\n"
+         "22:00-07:00 = Ночная\n"
+         "09:00-18:00 пн-пт = Рабочая\n"
+         "На чаты, которым назначена своя конфигурация, расписание не действует."),
+        ("Несколько аккаунтов",
+         "Если в Telegram несколько аккаунтов, включите «Настройки по аккаунтам», и у каждого аккаунта будут свои конфигурации. "
+         "Пока вы ничего не меняли, у всех аккаунтов общие настройки."),
+        ("Резервные копии",
+         "В «Основные» → «Резервное копирование» можно сохранить копию всех настроек в «Избранное», в другой чат или в память телефона. "
+         "Там же включаются автоматические копии.\n\n"
+         "Копию можно защитить паролем. Запомните его: без пароля копию не открыть.\n\n"
+         "Чтобы восстановить настройки, откройте файл копии в Telegram и отметьте, что вернуть."),
+        ("Обновления",
+         "Плагин обновляется сам, если в «Основные» включено «Автообновление».\n\n"
+         "«Бета-обновления» дают новые функции раньше всех, но могут работать нестабильно. "
+         "Вернуться на стабильную версию можно там же."),
+        ("Если что-то не работает",
+         "Сообщение не оформилось? Проверьте:\n"
+         "• чат не в исключениях и подходит по типу;\n"
+         "• сообщение не начинается со ссылки, команды или @упоминания и состоит не только из эмодзи;\n"
+         "• не включён пункт «Не оформлять следующее сообщение»;\n"
+         "• в маске ровно один [text]. Если маска сломана, пример в «Оформлении текста» это покажет.\n\n"
+         "Если ничего не помогает, внизу «О плагине» есть «Удалить данные»: плагин вернётся к состоянию после установки. "
+         "Перед удалением можно сохранить резервную копию в «Избранное».\n\n"
+         "Если удалить сам плагин, он сотрёт все свои данные. Выключение плагина или закрытие Telegram данные не трогает."),
+    ),
+    "en": (
+        ("What Prefixfy does",
+         "Prefixfy styles your messages as you send them. You type as usual, and the plugin adds a frame (mask) around the text, "
+         "separators between words, cute effects or a file. The other person receives the styled message.\n\n"
+         "All styling settings live in a configuration. You can have several, for example one for friends and one for work."),
+        ("Quick start",
+         "1. Open “Text appearance”.\n"
+         "2. Tap “Mask text” and write how your message should look. Put [text] where your own text goes. "
+         "For example: ✨ [text] ✨\n"
+         "3. Look at the example at the top of the section: this is how the other person will see your message. "
+         "Tap the example to see another variant.\n"
+         "4. Send a message in any chat. It will go out already styled."),
+        ("Mask",
+         "A mask is a template for your message. The plugin puts your text in place of [text]. The mask must contain [text] exactly once.\n\n"
+         "You can add tags to the mask, and the plugin fills them in:\n"
+         "• [time] — time, [date] — date, [weekday] — day of the week\n"
+         "• [chat] — chat name, [reply] — name of the person you are replying to\n"
+         "• [battery] — battery level, [random_emoji] — a random emoji\n"
+         "• [line] — a random line from your list\n"
+         "The full list of tags is shown in the mask editor.\n\n"
+         "Example: the mask [text] · [time] turns “Hi” into “Hi · 14:05”.\n\n"
+         "[text: link] turns your text into a link. To make the mask bold, italic and so on, open “Markdown style”.\n\n"
+         "A Premium Emoji in the mask is written as (id|🙂). People without Premium see the regular emoji 🙂. "
+         "Get the code with “Get Premium Emoji code” in the chat menu (⋮ → “Plugins”)."),
+        ("Several masks",
+         "“Mask rotation” — each message takes a mask from the list, in order or at random. "
+         "In the “Mask list”, write one mask per line.\n\n"
+         "“Masks by content” — a separate mask for messages with certain text. This is for advanced users: "
+         "a rule looks like “regular expression => mask”, for example: ^hello => 👋 [text]"),
+        ("Text style",
+         "Changes the font of the message itself: Fancy, Bold, Gothic, Circled and more. Most styles only work with Latin letters. "
+         "To use them with Cyrillic text, turn on “Transliterate Cyrillic”.\n\n"
+         "You can pick a random style for every message or apply a style only to chosen words."),
+        ("Separators",
+         "Put symbols between words: hi • how • are • you.\n\n"
+         "Choose a ready-made set or type your own, separated by commas. “Separator frequency” sets how often they appear: "
+         "100% means between every pair of words. You can also set the spaces around a separator."),
+        ("Cute effects",
+         "Make the text cute: kaomoji (◕‿◕) at the end of a sentence, sparkles ✨, stutter (h-hi), stretched vowels (sooo), "
+         "UwU speak and more.\n\n"
+         "Turn on the effects you like and set the frequency: the higher it is, the more often an effect appears. "
+         "Links, @mentions, #hashtags and code are never changed."),
+        ("Kaomoji commands",
+         "With “Kaomoji” on, commands in a message turn into kaomoji. For example, /shrug becomes ¯\\_(ツ)_/¯, "
+         "and there are /cat, /hug and many more."),
+        ("Media",
+         "The plugin can attach the same file, such as a picture, to every message. "
+         "In the “Media” section, tap “Choose media”, then turn on “Attach media”."),
+        ("Where the plugin works",
+         "All of this is in “Configurations and chats” → “Where it works”:\n"
+         "• “Blacklist mode”. On: the plugin works everywhere except excluded chats. Off: only in chats from the list.\n"
+         "• “Chat types”: private chats, bots, groups, channels.\n"
+         "• “What to style”: regular messages, media captions, articles and edited messages.\n"
+         "• “Exceptions”: messages that start or end with the given text are not styled.\n"
+         "• “What to leave alone”: links, @mentions, commands, #hashtags and code stay as they are."),
+        ("Chat menu",
+         "In any chat, tap ⋮ in the top right corner and open “Plugins”. You will find Prefixfy items there:\n"
+         "• “Exceptions: add or remove chat” — turn styling off or back on in this chat.\n"
+         "• “Don’t style the next message” — one message goes out as is.\n"
+         "• “Configuration for this chat” — a separate configuration for the chat. Then you can tick what works in this chat: "
+         "mask, separators, cute effects, media. In a forum you can choose: only this topic or the whole chat.\n"
+         "• “Get Premium Emoji code” — send a message with a Premium Emoji and the plugin shows its code for the mask. "
+         "The message itself is not sent."),
+        ("Configurations",
+         "A configuration is a full set of styling settings. In “Configurations and chats” you can create a new one, "
+         "choose the active one, rename or delete it.\n\n"
+         "• “Export” — save a configuration to a file or send it to a chat, for example to share with a friend. "
+         "The file can be protected with a password.\n"
+         "• “Import” — open a configuration file and choose which parts to take.\n"
+         "• “Configuration schedule” — switch configurations automatically. One rule per line:\n"
+         "22:00-07:00 = Night\n"
+         "09:00-18:00 mon-fri = Work\n"
+         "The schedule doesn’t apply to chats that have their own configuration."),
+        ("Several accounts",
+         "If you use several Telegram accounts, turn on “Per-account settings”, and each account gets its own configurations. "
+         "Until you change anything, all accounts share the same settings."),
+        ("Backups",
+         "In “General” → “Backups” you can save a copy of all settings to Saved Messages, another chat or your phone’s storage. "
+         "Automatic backups are turned on there too.\n\n"
+         "A backup can be protected with a password. Remember it: without the password the backup cannot be opened.\n\n"
+         "To restore, open the backup file in Telegram and tick what to bring back."),
+        ("Updates",
+         "The plugin updates itself if “Auto-update” is on in “General”.\n\n"
+         "“Beta updates” bring new features earlier, but they may be unstable. You can return to the stable version in the same place."),
+        ("If something doesn’t work",
+         "A message wasn’t styled? Check that:\n"
+         "• the chat is not excluded and its type is allowed;\n"
+         "• the message doesn’t start with a link, command or @mention and isn’t made of emoji only;\n"
+         "• “Don’t style the next message” isn’t turned on;\n"
+         "• the mask contains exactly one [text]. If the mask is broken, the example in “Text appearance” will show it.\n\n"
+         "If nothing helps, “Delete data” at the bottom of “About the plugin” returns the plugin to its just-installed state. "
+         "Before deleting, you can save a backup to Saved Messages.\n\n"
+         "If you delete the plugin itself, it erases all its data. Turning the plugin off or closing Telegram keeps the data."),
+    ),
+    "ja": (
+        ("Prefixfy でできること",
+         "Prefixfy は送信するときにメッセージを装飾します。いつもどおりに入力するだけで、テキストの周りの枠（マスク）、"
+         "単語の間の区切り文字、かわいいエフェクトやファイルが追加されます。相手には装飾済みのメッセージが届きます。\n\n"
+         "装飾の設定はすべて設定セットに保存されます。友だち用と仕事用のように、いくつも作れます。"),
+        ("はじめかた",
+         "1.「テキストの装飾」を開きます。\n"
+         "2.「マスクのテキスト」をタップし、メッセージの見た目を書きます。自分のテキストが入る場所に [text] を置きます。"
+         "例：✨ [text] ✨\n"
+         "3. セクションの上にある例を見てください。相手にはこのように見えます。例をタップすると別のパターンが表示されます。\n"
+         "4. どのチャットでもメッセージを送ると、装飾された状態で送信されます。"),
+        ("マスク",
+         "マスクはメッセージのテンプレートです。[text] の部分にあなたのテキストが入ります。[text] はマスクにちょうど 1 つ必要です。\n\n"
+         "マスクにはタグを入れられ、プラグインが自動で埋めます：\n"
+         "• [time] 時刻、[date] 日付、[weekday] 曜日\n"
+         "• [chat] チャット名、[reply] 返信相手の名前\n"
+         "• [battery] バッテリー残量、[random_emoji] ランダムな絵文字\n"
+         "• [line] リストからランダムな 1 行\n"
+         "すべてのタグはマスクの編集画面に表示されます。\n\n"
+         "例：マスク [text] · [time] で「こんにちは」は「こんにちは · 14:05」になります。\n\n"
+         "[text: リンク] でテキストをリンクにできます。マスクを太字や斜体にするには「Markdown のスタイル」を開きます。\n\n"
+         "マスクの Premium 絵文字は (id|🙂) と書きます。Premium がない人には通常の絵文字 🙂 が表示されます。"
+         "コードはチャットのメニュー（⋮ →「プラグイン」）の「Premium 絵文字のコードを取得」で取得できます。"),
+        ("複数のマスク",
+         "「マスクのローテーション」：メッセージごとにリストからマスクを順番またはランダムに使います。"
+         "「マスクのリスト」には 1 行に 1 つずつ書きます。\n\n"
+         "「内容に応じたマスク」：特定のテキストを含むメッセージ専用のマスクです。上級者向けで、"
+         "「正規表現 => マスク」の形で書きます。例：^こんにちは => 👋 [text]"),
+        ("テキストのスタイル",
+         "メッセージ自体のフォントを変えます：Fancy、Bold、Gothic、Circled など。ほとんどのスタイルはラテン文字だけに対応しています。\n\n"
+         "メッセージごとにランダムなスタイルを使ったり、選んだ単語だけにスタイルをかけたりできます。"),
+        ("区切り文字",
+         "単語の間に記号を入れます：hi • how • are • you\n\n"
+         "用意されたセットを選ぶか、カンマ区切りで自分の記号を入力します。「区切り文字の頻度」で出現する頻度を決めます。"
+         "100% ならすべての単語の間に入ります。区切り文字の前後の空白も設定できます。"),
+        ("かわいいエフェクト",
+         "テキストをかわいくします：文末の顔文字 (◕‿◕)、キラキラ ✨、どもり、母音ののばし、UwU 語など。\n\n"
+         "使いたいエフェクトをオンにして頻度を調整します。頻度が高いほどよく出ます。"
+         "リンク、@メンション、#ハッシュタグ、コードは変わりません。"),
+        ("顔文字コマンド",
+         "「顔文字」をオンにすると、メッセージ内のコマンドが顔文字に変わります。たとえば /shrug は ¯\\_(ツ)_/¯ になります。"
+         "ほかにも /cat、/hug などがあります。"),
+        ("メディア",
+         "毎回のメッセージに同じファイル（画像など）を添付できます。"
+         "「メディア」セクションで「メディアを選ぶ」をタップし、「メディアを添付」をオンにします。"),
+        ("プラグインが働く場所",
+         "これらは「設定セットとチャット」→「適用範囲」にあります：\n"
+         "• 「ブラックリストモード」。オン：除外したチャット以外のすべてで動作。オフ：リストのチャットだけで動作。\n"
+         "• 「チャットの種類」：個人チャット、ボット、グループ、チャンネル。\n"
+         "• 「装飾の対象」：通常のメッセージ、メディアのキャプション、記事、編集したメッセージ。\n"
+         "• 「除外」：指定したテキストで始まる、または終わるメッセージは装飾されません。\n"
+         "• 「そのまま残すもの」：リンク、@メンション、コマンド、#ハッシュタグ、コードはそのままです。"),
+        ("チャットのメニュー",
+         "チャットで右上の ⋮ をタップし、「プラグイン」を開くと、Prefixfy の項目があります：\n"
+         "• 「除外に追加 / 除外から外す」：このチャットでの装飾をオフまたはオンにします。\n"
+         "• 「次のメッセージを装飾しない」：1 通だけそのまま送ります。\n"
+         "• 「このチャットの設定セット」：チャット専用の設定セットを選びます。続けて、このチャットで使うもの"
+         "（マスク、区切り文字、かわいいエフェクト、メディア）を選べます。フォーラムでは、このトピックだけかチャット全体かを選べます。\n"
+         "• 「Premium 絵文字のコードを取得」：Premium 絵文字を含むメッセージを送ると、マスク用のコードが表示されます。"
+         "そのメッセージは送信されません。"),
+        ("設定セット",
+         "設定セットは装飾の設定一式です。「設定セットとチャット」で、新規作成、使用中のセットの切り替え、名前の変更、削除ができます。\n\n"
+         "• 「エクスポート」：設定セットをファイルに保存したり、チャットに送ったりします（友だちと共有するときなど）。"
+         "ファイルはパスワードで保護できます。\n"
+         "• 「インポート」：設定セットのファイルを開き、取り込む項目を選びます。\n"
+         "• 「設定セットのスケジュール」：設定セットを自動で切り替えます。1 行に 1 つのルール：\n"
+         "22:00-07:00 = 夜\n"
+         "09:00-18:00 mon-fri = 仕事\n"
+         "専用の設定セットを選んだチャットには、スケジュールは適用されません。"),
+        ("複数のアカウント",
+         "Telegram で複数のアカウントを使っている場合は「アカウントごとの設定」をオンにすると、アカウントごとに設定セットを持てます。"
+         "何も変更しないうちは、すべてのアカウントで共通の設定です。"),
+        ("バックアップ",
+         "「一般」→「バックアップ」で、すべての設定のコピーを保存済みメッセージ、別のチャット、端末のストレージに保存できます。"
+         "自動バックアップもここでオンにします。\n\n"
+         "バックアップはパスワードで保護できます。パスワードを忘れると開けないので注意してください。\n\n"
+         "復元するには、Telegram でバックアップのファイルを開き、戻す項目を選びます。"),
+        ("アップデート",
+         "「一般」の「自動アップデート」がオンなら、プラグインは自動で更新されます。\n\n"
+         "「ベータ版アップデート」では新機能をいち早く使えますが、不安定な場合があります。安定版にも同じ場所から戻せます。"),
+        ("うまく動かないとき",
+         "メッセージが装飾されなかったら、次を確認してください：\n"
+         "• チャットが除外されておらず、種類が対象になっている\n"
+         "• メッセージがリンク、コマンド、@メンションで始まっていない。絵文字だけのメッセージでもない\n"
+         "• 「次のメッセージを装飾しない」がオンになっていない\n"
+         "• マスクに [text] がちょうど 1 つある。マスクが壊れていると「テキストの装飾」の例に表示されます\n\n"
+         "それでも直らないときは、「プラグインについて」の一番下にある「データを削除」で、インストール直後の状態に戻せます。"
+         "削除する前に、保存済みメッセージにバックアップを作成できます。\n\n"
+         "プラグイン自体を削除すると、そのデータもすべて消去されます。プラグインをオフにしたり Telegram を閉じたりしてもデータは残ります。"),
+    ),
+    "ko": (
+        ("Prefixfy로 할 수 있는 것",
+         "Prefixfy는 메시지를 보낼 때 꾸며 줍니다. 평소처럼 입력하면 플러그인이 텍스트 주위의 틀(마스크), 단어 사이의 구분자, "
+         "귀여운 효과나 파일을 더합니다. 상대방은 꾸며진 메시지를 받습니다.\n\n"
+         "꾸미기 설정은 모두 구성에 저장됩니다. 친구용, 업무용처럼 여러 개를 만들 수 있습니다."),
+        ("빠르게 시작하기",
+         "1. “텍스트 꾸미기”를 엽니다.\n"
+         "2. “마스크 텍스트”를 누르고 메시지가 어떻게 보일지 적습니다. 내 텍스트가 들어갈 자리에 [text]를 넣습니다. "
+         "예: ✨ [text] ✨\n"
+         "3. 섹션 맨 위의 예시를 보세요. 상대방에게 이렇게 보입니다. 예시를 누르면 다른 결과를 볼 수 있습니다.\n"
+         "4. 아무 채팅에서나 메시지를 보내면 꾸며진 상태로 전송됩니다."),
+        ("마스크",
+         "마스크는 메시지의 틀입니다. [text] 자리에 내 텍스트가 들어갑니다. 마스크에는 [text]가 정확히 한 번 있어야 합니다.\n\n"
+         "마스크에 태그를 넣으면 플러그인이 알아서 채웁니다:\n"
+         "• [time] 시간, [date] 날짜, [weekday] 요일\n"
+         "• [chat] 채팅 이름, [reply] 답장 상대의 이름\n"
+         "• [battery] 배터리 잔량, [random_emoji] 무작위 이모지\n"
+         "• [line] 내 목록에서 무작위 한 줄\n"
+         "전체 태그 목록은 마스크 편집 창에 나옵니다.\n\n"
+         "예: 마스크 [text] · [time]은 “안녕”을 “안녕 · 14:05”로 바꿉니다.\n\n"
+         "[text: 링크]는 텍스트를 링크로 만듭니다. 마스크를 굵게, 기울임 등으로 하려면 “Markdown 스타일”을 여세요.\n\n"
+         "마스크의 Premium 이모지는 (id|🙂)처럼 씁니다. Premium이 없는 사람에게는 일반 이모지 🙂가 보입니다. "
+         "코드는 채팅 메뉴(⋮ → “플러그인”)의 “Premium 이모지 코드 받기”로 얻을 수 있습니다."),
+        ("여러 마스크",
+         "“마스크 순환”: 메시지마다 목록의 마스크를 순서대로 또는 무작위로 씁니다. “마스크 목록”에는 한 줄에 하나씩 적습니다.\n\n"
+         "“내용별 마스크”: 특정 텍스트가 든 메시지용 마스크입니다. 고급 사용자용이며 "
+         "“정규식 => 마스크” 형식으로 씁니다. 예: ^안녕 => 👋 [text]"),
+        ("텍스트 스타일",
+         "메시지 자체의 글꼴을 바꿉니다: Fancy, Bold, Gothic, Circled 등. 대부분의 스타일은 라틴 문자에만 적용됩니다.\n\n"
+         "메시지마다 무작위 스타일을 쓰거나 고른 단어에만 스타일을 적용할 수 있습니다."),
+        ("구분자",
+         "단어 사이에 기호를 넣습니다: hi • how • are • you\n\n"
+         "준비된 세트를 고르거나 쉼표로 구분해 직접 입력합니다. “구분자 빈도”로 얼마나 자주 넣을지 정합니다. "
+         "100%면 모든 단어 사이에 들어갑니다. 구분자 앞뒤의 공백도 설정할 수 있습니다."),
+        ("귀여운 효과",
+         "텍스트를 귀엽게 만듭니다: 문장 끝의 카오모지 (◕‿◕), 반짝이 ✨, 말 더듬기, 모음 늘이기, UwU 말투 등.\n\n"
+         "원하는 효과를 켜고 빈도를 조절하세요. 빈도가 높을수록 자주 나옵니다. "
+         "링크, @멘션, #해시태그, 코드는 바뀌지 않습니다."),
+        ("카오모지 명령어",
+         "“카오모지”를 켜면 메시지 속 명령어가 카오모지로 바뀝니다. 예를 들어 /shrug는 ¯\\_(ツ)_/¯가 됩니다. "
+         "/cat, /hug 등 더 많은 명령어가 있습니다."),
+        ("미디어",
+         "모든 메시지에 같은 파일(예: 사진)을 첨부할 수 있습니다. "
+         "“미디어” 섹션에서 “미디어 선택”을 누른 다음 “미디어 첨부”를 켜세요."),
+        ("플러그인이 작동하는 곳",
+         "모두 “구성과 채팅” → “적용 범위”에 있습니다:\n"
+         "• “블랙리스트 모드”. 켜짐: 제외한 채팅을 빼고 모든 곳에서 작동. 꺼짐: 목록의 채팅에서만 작동.\n"
+         "• “채팅 유형”: 개인 채팅, 봇, 그룹, 채널.\n"
+         "• “꾸밀 대상”: 일반 메시지, 미디어 캡션, 아티클, 수정한 메시지.\n"
+         "• “예외”: 지정한 텍스트로 시작하거나 끝나는 메시지는 꾸미지 않습니다.\n"
+         "• “그대로 둘 부분”: 링크, @멘션, 명령어, #해시태그, 코드는 그대로 둡니다."),
+        ("채팅 메뉴",
+         "채팅에서 오른쪽 위의 ⋮를 누르고 “플러그인”을 열면 Prefixfy 항목이 있습니다:\n"
+         "• “예외에 추가 / 예외에서 빼기”: 이 채팅에서 꾸미기를 끄거나 다시 켭니다.\n"
+         "• “다음 메시지 꾸미지 않기”: 메시지 하나를 그대로 보냅니다.\n"
+         "• “이 채팅의 구성”: 채팅 전용 구성을 고릅니다. 이어서 이 채팅에서 쓸 것(마스크, 구분자, 귀여운 효과, 미디어)을 "
+         "고를 수 있습니다. 포럼에서는 이 주제만 또는 채팅 전체를 고를 수 있습니다.\n"
+         "• “Premium 이모지 코드 받기”: Premium 이모지가 든 메시지를 보내면 마스크용 코드를 보여 줍니다. 그 메시지는 전송되지 않습니다."),
+        ("구성",
+         "구성은 꾸미기 설정 한 묶음입니다. “구성과 채팅”에서 새로 만들기, 사용할 구성 고르기, 이름 바꾸기, 삭제를 할 수 있습니다.\n\n"
+         "• “내보내기”: 구성을 파일로 저장하거나 채팅으로 보냅니다(친구와 공유할 때 등). 파일은 비밀번호로 보호할 수 있습니다.\n"
+         "• “가져오기”: 구성 파일을 열고 가져올 항목을 고릅니다.\n"
+         "• “구성 일정”: 구성을 자동으로 바꿉니다. 한 줄에 규칙 하나:\n"
+         "22:00-07:00 = 밤\n"
+         "09:00-18:00 mon-fri = 업무\n"
+         "전용 구성을 지정한 채팅에는 일정이 적용되지 않습니다."),
+        ("여러 계정",
+         "Telegram 계정을 여러 개 쓴다면 “계정별 설정”을 켜세요. 계정마다 자기 구성을 갖게 됩니다. "
+         "아무것도 바꾸기 전에는 모든 계정이 같은 설정을 씁니다."),
+        ("백업",
+         "“일반” → “백업”에서 모든 설정의 사본을 저장한 메시지, 다른 채팅 또는 휴대폰 저장공간에 저장할 수 있습니다. "
+         "자동 백업도 여기서 켭니다.\n\n"
+         "백업은 비밀번호로 보호할 수 있습니다. 비밀번호가 없으면 백업을 열 수 없으니 꼭 기억하세요.\n\n"
+         "복원하려면 Telegram에서 백업 파일을 열고 되돌릴 항목을 고르세요."),
+        ("업데이트",
+         "“일반”에서 “자동 업데이트”가 켜져 있으면 플러그인이 스스로 업데이트됩니다.\n\n"
+         "“베타 업데이트”는 새 기능을 먼저 주지만 불안정할 수 있습니다. 같은 곳에서 안정 버전으로 돌아갈 수 있습니다."),
+        ("문제가 생겼을 때",
+         "메시지가 꾸며지지 않았다면 확인하세요:\n"
+         "• 채팅이 예외가 아니고 채팅 유형이 허용되어 있는지\n"
+         "• 메시지가 링크, 명령어, @멘션으로 시작하지 않고 이모지로만 이루어지지 않았는지\n"
+         "• “다음 메시지 꾸미지 않기”가 켜져 있지 않은지\n"
+         "• 마스크에 [text]가 정확히 하나인지. 마스크가 잘못되면 “텍스트 꾸미기”의 예시에 표시됩니다\n\n"
+         "그래도 안 되면 “플러그인 정보” 맨 아래의 “데이터 삭제”로 설치 직후 상태로 되돌릴 수 있습니다. "
+         "삭제하기 전에 저장한 메시지에 백업을 만들 수 있습니다.\n\n"
+         "플러그인 자체를 삭제하면 모든 데이터도 지워집니다. 플러그인을 끄거나 Telegram을 닫아도 데이터는 그대로입니다."),
+    ),
+    "fr": (
+        ("Ce que fait Prefixfy",
+         "Prefixfy met en forme vos messages au moment de l’envoi. Vous écrivez comme d’habitude, et le plugin ajoute un cadre (masque) "
+         "autour du texte, des séparateurs entre les mots, des effets mignons ou un fichier. Votre correspondant reçoit le message déjà mis en forme.\n\n"
+         "Tous les réglages de mise en forme sont rangés dans une configuration. Vous pouvez en avoir plusieurs, par exemple une pour les amis "
+         "et une pour le travail."),
+        ("Pour commencer",
+         "1. Ouvrez « Apparence du texte ».\n"
+         "2. Touchez « Texte du masque » et écrivez à quoi doit ressembler le message. Mettez [text] à la place de votre texte. "
+         "Par exemple : ✨ [text] ✨\n"
+         "3. Regardez l’exemple en haut de la section : c’est ce que verra votre correspondant. Touchez l’exemple pour voir une autre variante.\n"
+         "4. Envoyez un message dans n’importe quel chat. Il partira déjà mis en forme."),
+        ("Masque",
+         "Le masque est un modèle de message. Le plugin remplace [text] par votre texte. Le masque doit contenir [text] une seule fois.\n\n"
+         "Vous pouvez ajouter des balises au masque, le plugin les remplit tout seul :\n"
+         "• [time] — l’heure, [date] — la date, [weekday] — le jour de la semaine\n"
+         "• [chat] — le nom du chat, [reply] — le nom de la personne à qui vous répondez\n"
+         "• [battery] — la batterie, [random_emoji] — un emoji au hasard\n"
+         "• [line] — une ligne au hasard de votre liste\n"
+         "La liste complète des balises s’affiche dans l’éditeur du masque.\n\n"
+         "Exemple : le masque [text] · [time] transforme « Salut » en « Salut · 14:05 ».\n\n"
+         "[text: lien] transforme votre texte en lien. Pour mettre le masque en gras, en italique, etc., ouvrez « Style Markdown ».\n\n"
+         "Un Premium Emoji s’écrit dans le masque ainsi : (id|🙂). Les personnes sans Premium voient l’emoji normal 🙂. "
+         "Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu du chat (⋮ → « Plugins »)."),
+        ("Plusieurs masques",
+         "« Rotation des masques » : chaque message prend un masque de la liste, dans l’ordre ou au hasard. "
+         "Dans la « Liste des masques », écrivez un masque par ligne.\n\n"
+         "« Masques selon le contenu » : un masque à part pour les messages contenant un certain texte. C’est pour les utilisateurs avancés : "
+         "une règle s’écrit « expression régulière => masque », par exemple : ^salut => 👋 [text]"),
+        ("Style du texte",
+         "Change la police du message lui-même : Fancy, Bold, Gothic, Circled et d’autres. La plupart des styles ne fonctionnent "
+         "qu’avec les lettres latines.\n\n"
+         "Vous pouvez prendre un style au hasard pour chaque message ou n’appliquer le style qu’à certains mots."),
+        ("Séparateurs",
+         "Ajoutent des symboles entre les mots : salut • ça • va\n\n"
+         "Choisissez un jeu tout prêt ou tapez le vôtre, séparé par des virgules. La « Fréquence des séparateurs » règle leur fréquence : "
+         "100 % veut dire entre chaque paire de mots. Vous pouvez aussi régler les espaces autour du séparateur."),
+        ("Effets mignons",
+         "Rendent le texte mignon : kaomoji (◕‿◕) en fin de phrase, étoiles ✨, bégaiement (s-salut), voyelles étirées, parler UwU et plus encore.\n\n"
+         "Activez les effets qui vous plaisent et réglez la fréquence : plus elle est haute, plus l’effet apparaît souvent. "
+         "Les liens, @mentions, #hashtags et le code ne sont jamais modifiés."),
+        ("Commandes kaomoji",
+         "Avec « Kaomoji » activé, les commandes du message deviennent des kaomoji. Par exemple, /shrug devient ¯\\_(ツ)_/¯, "
+         "et il y a aussi /cat, /hug et bien d’autres."),
+        ("Média",
+         "Le plugin peut joindre le même fichier, par exemple une image, à chaque message. "
+         "Dans la section « Média », touchez « Choisir un média », puis activez « Joindre un média »."),
+        ("Où le plugin agit",
+         "Tout se trouve dans « Configurations et discussions » → « Où il agit » :\n"
+         "• « Mode liste noire ». Activé : le plugin agit partout sauf dans les chats exclus. Désactivé : seulement dans les chats de la liste.\n"
+         "• « Types de chats » : privés, bots, groupes, canaux.\n"
+         "• « Quoi mettre en forme » : messages, légendes des médias, articles et messages modifiés.\n"
+         "• « Exceptions » : les messages qui commencent ou finissent par le texte indiqué ne sont pas mis en forme.\n"
+         "• « À ne pas toucher » : liens, @mentions, commandes, #hashtags et code restent tels quels."),
+        ("Menu du chat",
+         "Dans n’importe quel chat, touchez ⋮ en haut à droite, puis ouvrez « Plugins ». Vous y trouverez les éléments de Prefixfy :\n"
+         "• « Exceptions : ajouter ou retirer le chat » — désactiver ou réactiver la mise en forme dans ce chat.\n"
+         "• « Ne pas mettre en forme le prochain message » — un message part tel quel.\n"
+         "• « Configuration de ce chat » — une configuration propre au chat. Ensuite, vous pouvez cocher ce qui fonctionne dans ce chat : "
+         "masque, séparateurs, effets mignons, média. Dans un forum, vous pouvez choisir : seulement ce sujet ou tout le chat.\n"
+         "• « Obtenir le code d’un Premium Emoji » — envoyez un message avec un Premium Emoji et le plugin affiche son code pour le masque. "
+         "Le message lui-même n’est pas envoyé."),
+        ("Configurations",
+         "Une configuration est un ensemble complet de réglages de mise en forme. Dans « Configurations et discussions », vous pouvez "
+         "en créer une, choisir celle qui est active, la renommer ou la supprimer.\n\n"
+         "• « Exporter » — enregistrer une configuration dans un fichier ou l’envoyer dans un chat, par exemple pour la partager. "
+         "Le fichier peut être protégé par un mot de passe.\n"
+         "• « Importer » — ouvrir un fichier de configuration et choisir les parties à reprendre.\n"
+         "• « Planning des configurations » — changer de configuration automatiquement. Une règle par ligne :\n"
+         "22:00-07:00 = Nuit\n"
+         "09:00-18:00 mon-fri = Travail\n"
+         "Le planning ne s’applique pas aux chats qui ont leur propre configuration."),
+        ("Plusieurs comptes",
+         "Si vous utilisez plusieurs comptes Telegram, activez « Réglages par compte » : chaque compte aura ses propres configurations. "
+         "Tant que vous ne changez rien, tous les comptes partagent les mêmes réglages."),
+        ("Sauvegardes",
+         "Dans « Général » → « Sauvegardes », vous pouvez enregistrer une copie de tous les réglages dans les Messages enregistrés, "
+         "un autre chat ou la mémoire du téléphone. Les sauvegardes automatiques s’activent au même endroit.\n\n"
+         "Une sauvegarde peut être protégée par un mot de passe. Retenez-le : sans lui, la sauvegarde ne s’ouvre pas.\n\n"
+         "Pour restaurer, ouvrez le fichier de sauvegarde dans Telegram et cochez ce qu’il faut récupérer."),
+        ("Mises à jour",
+         "Le plugin se met à jour tout seul si « Mise à jour automatique » est activé dans « Général ».\n\n"
+         "Les « Mises à jour bêta » apportent les nouveautés plus tôt, mais peuvent être instables. "
+         "Vous pouvez revenir à la version stable au même endroit."),
+        ("Si quelque chose ne marche pas",
+         "Un message n’a pas été mis en forme ? Vérifiez que :\n"
+         "• le chat n’est pas exclu et que son type est autorisé ;\n"
+         "• le message ne commence pas par un lien, une commande ou une @mention et ne contient pas que des emoji ;\n"
+         "• « Ne pas mettre en forme le prochain message » n’est pas activé ;\n"
+         "• le masque contient un seul [text]. Si le masque est cassé, l’exemple d’« Apparence du texte » l’indique.\n\n"
+         "Si rien n’y fait, « Supprimer les données » en bas de « À propos du plugin » remet le plugin dans l’état d’après l’installation. "
+         "Avant de supprimer, vous pouvez enregistrer une sauvegarde dans les Messages enregistrés.\n\n"
+         "Si vous supprimez le plugin lui-même, il efface toutes ses données. Désactiver le plugin ou fermer Telegram ne touche pas aux données."),
+    ),
+}
+
+
+def docs_for_language(language: str) -> Tuple[Tuple[str, str], ...]:
+    return DOCS.get(language) or DOCS["en"]
+
+
 def _text_card_content(slot: str, provider=None):
     text = _TEXT_CARDS.get(slot, "")
     title = _TEXT_CARD_TITLES.get(slot)
@@ -7970,6 +8439,7 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "header_image": True,
     "header_garland": True,
     "header_snow": True,
+    "uninstall_wipe": True,
     "sandbox_snow": True,
     "sandbox_new_year": True,
     "backup": True,
@@ -15771,11 +16241,68 @@ def _host_set_plugin_enabled(enabled: bool, log, wait: bool = True) -> bool:
     return True
 
 
+_RESTART_STATE: Dict[str, Any] = {"on": False, "notify": None, "failed_until": 0.0, "gen": 0}
+# Пауза перед выключением, чтобы в шапке успел появиться статус «Перезапуск…».
+RESTART_NOTICE_DELAY = 0.6
+# Сколько держать в шапке временный статус «Не удалось перезапустить».
+RESTART_FAILED_SHOW_SEC = 3.0
+# Если через столько секунд плагин так и не выгрузился, перезапуск считается неудачным.
+# Telegram иногда не отвечает на выключение, и без этого статус «Перезапуск…» висел бы вечно.
+RESTART_STUCK_SEC = 25.0
+
+
+def _restart_notice(on: bool, wait: bool = False, failed: bool = False):
+    _RESTART_STATE["on"] = bool(on)
+    if failed:
+        _RESTART_STATE["failed_until"] = time.monotonic() + RESTART_FAILED_SHOW_SEC
+    notify = _RESTART_STATE.get("notify")
+    if not callable(notify):
+        return
+    try:
+        notify()
+    except Exception:
+        return
+    if failed:
+        # Через несколько секунд перерисовать шапку, чтобы временный статус ушёл.
+        timer = threading.Timer(RESTART_FAILED_SHOW_SEC + 0.05, lambda: _restart_refresh(notify))
+        timer.daemon = True
+        timer.start()
+    if wait:
+        time.sleep(RESTART_NOTICE_DELAY)
+
+
+def _restart_refresh(notify):
+    try:
+        notify()
+    except Exception:
+        pass
+
+
+def _restart_watchdog():
+    gen = _RESTART_STATE.get("gen", 0)
+
+    def check():
+        # Плагин выгрузился (notify сброшен) или загрузился заново (gen сменился) — перезапуск прошёл.
+        if _RESTART_STATE.get("on") and _RESTART_STATE.get("gen", 0) == gen and callable(_RESTART_STATE.get("notify")):
+            _restart_notice(False, failed=True)
+
+    timer = threading.Timer(RESTART_STUCK_SEC, check)
+    timer.daemon = True
+    timer.start()
+
+
 def _host_restart_plugin(log) -> bool:
-    if not _host_set_plugin_enabled(False, log):
-        return False
-    time.sleep(0.3)
-    return _host_set_plugin_enabled(True, log)
+    _restart_notice(True, wait=True)
+    _restart_watchdog()
+    ok = False
+    try:
+        if _host_set_plugin_enabled(False, log):
+            time.sleep(0.3)
+            ok = _host_set_plugin_enabled(True, log)
+    finally:
+        if not ok:
+            _restart_notice(False, failed=True)
+    return ok
 
 
 def _self_file_digests() -> Optional[Tuple[str, str, int]]:
@@ -16006,6 +16533,123 @@ def _wipe_debug_recording(plugin):
             recorder.delete()
     except Exception as exc:
         plugin.log(f"Prefixfy wipe: debug recording was not removed: {exc}")
+
+
+# После выгрузки плагин какое-то время следит за своим файлом. Если файл исчез и Telegram
+# больше не знает плагин, значит его удалили: данные стираются как при сбросе с отказом.
+UNINSTALL_WATCH_SEC = 30.0
+UNINSTALL_POLL_SEC = 0.5
+UNINSTALL_MISSING_POLLS = 3
+# Перед стиранием ещё раз ждём и перепроверяем: стирание необратимо.
+UNINSTALL_CONFIRM_SEC = 3.0
+
+
+def _host_knows_plugin() -> Optional[bool]:
+    """True/False — знает ли Telegram плагин с нашим id; None — узнать не удалось."""
+    try:
+        from com.exteragram.messenger.plugins import PluginsController
+        controller = PluginsController.getInstance()
+    except Exception:
+        return None
+    for name in ("getPlugin", "getPluginById"):
+        method = getattr(controller, name, None)
+        if callable(method):
+            try:
+                return method(__id__) is not None
+            except Exception:
+                pass
+    plugins = getattr(controller, "plugins", None)
+    if plugins is not None:
+        try:
+            return bool(plugins.containsKey(__id__))
+        except Exception:
+            pass
+    return None
+
+
+def _plugin_file_gone(path: str) -> bool:
+    """Файл плагина точно удалён: сама папка плагинов на месте и читается, а файла в ней нет.
+    Если недоступна вся папка (например, память ещё не смонтирована), это не удаление."""
+    folder = os.path.dirname(path)
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return False
+    return os.path.basename(path) not in names and not os.path.exists(path)
+
+
+def _uninstall_busy() -> bool:
+    """Свой перезапуск, обновление или сброс: в это время файл может меняться, стирать нельзя."""
+    if _RESTART_STATE.get("on"):
+        return True
+    try:
+        data = _ota_read()
+        if data.get("state") == "pending":
+            return True
+    except Exception:
+        pass
+    return read_wipe_marker() is not None
+
+
+def _uninstall_confirmed(path: str) -> bool:
+    if _uninstall_busy() or not _plugin_file_gone(path):
+        return False
+    if _host_knows_plugin() is True:
+        return False
+    time.sleep(UNINSTALL_CONFIRM_SEC)
+    return not _uninstall_busy() and _plugin_file_gone(path) and _host_knows_plugin() is not True
+
+
+def _uninstall_watch(plugin, path: str):
+    try:
+        missing = 0
+        deadline = time.monotonic() + UNINSTALL_WATCH_SEC
+        while time.monotonic() < deadline:
+            time.sleep(UNINSTALL_POLL_SEC)
+            if not _plugin_file_gone(path):
+                missing = 0
+                continue
+            missing += 1
+            if missing < UNINSTALL_MISSING_POLLS:
+                continue
+            if _uninstall_confirmed(path):
+                wipe_after_uninstall(plugin)
+                return
+            # Файл пропал, но плагин всё ещё числится установленным: например, его переустанавливают.
+            missing = 0
+    except Exception as exc:
+        try:
+            plugin.log(f"Prefixfy uninstall watch failed: {exc}")
+        except Exception:
+            pass
+
+
+def wipe_after_uninstall(plugin):
+    log = getattr(plugin, "log", None) or (lambda *_: None)
+    log("Prefixfy: the plugin was deleted, removing its data")
+    try:
+        _wipe_debug_recording(plugin)
+    except Exception:
+        pass
+    try:
+        _wipe_files(True, log)
+        discard_file(_plugins_path(AUTO_RESET_MARKER_FILE))
+        discard_file(_plugins_path(WIPE_MARKER_FILE))
+        discard_file(_plugins_path(WIPE_FINAL_FILE))
+        discard_file(_plugins_path(DORMANT_FILE))
+    except Exception as exc:
+        log(f"Prefixfy uninstall: files were not removed: {exc}")
+    try:
+        VAULT.attach(log)
+        VAULT.destroy()
+    except Exception as exc:
+        log(f"Prefixfy uninstall: key store was not removed: {exc}")
+    try:
+        # Если Telegram уже удалил настройки плагина сам, не создаём их заново значениями по умолчанию.
+        if plugin.get_setting(SETUP_STAGE_KEY, None) is not None:
+            _wipe_settings(plugin, True)
+    except Exception as exc:
+        log(f"Prefixfy uninstall: settings were not reset: {exc}")
 
 
 def wipe_plugin_data(plugin, opt_out: bool):
@@ -17546,7 +18190,10 @@ class RemoteControl:
     def _ota_apply(self):
         log = self.plugin.log
         self.plugin._restart_pending = True
+        _restart_notice(True, wait=True)
+        _restart_watchdog()
         if not _host_set_plugin_enabled(False, log):
+            _restart_notice(False, failed=True)
             self._ota_report(("ota_restart_manual", {"version": self._ota_done}))
             return
         time.sleep(0.3)
@@ -19139,6 +19786,7 @@ class PrefixfyPlugin(BasePlugin):
             super().log(f"Prefixfy debug init failed: {exc}")
 
     def on_plugin_load(self):
+        _RESTART_STATE.update(on=False, notify=self._on_restart_notice, gen=_RESTART_STATE.get("gen", 0) + 1)
         self._debug_init()
         try:
             self._on_plugin_load_impl()
@@ -19395,6 +20043,12 @@ class PrefixfyPlugin(BasePlugin):
         self.backup.schedule(BACKUP_START_DELAY)
         self.log(f"Prefixfy {__build__} loaded ({self.localization.language()})")
 
+    def _on_restart_notice(self):
+        try:
+            self.reload_settings_ui()
+        except Exception as exc:
+            self.log(f"Prefixfy restart notice failed: {exc}")
+
     def on_plugin_unload(self):
         try:
             header_release()
@@ -19457,6 +20111,26 @@ class PrefixfyPlugin(BasePlugin):
             with lock:
                 self._internal_sends.clear()
                 self._edit_seen = {}
+        if _RESTART_STATE.get("notify") == self._on_restart_notice:
+            _RESTART_STATE["notify"] = None
+        self._start_uninstall_watch()
+
+    def _start_uninstall_watch(self):
+        path = as_text(globals().get("__file__"))
+        if not path or not FEATURES.on("uninstall_wipe") or getattr(self, "_uninstall_watching", False):
+            return
+        self._uninstall_watching = True
+        try:
+            def watch():
+                try:
+                    _uninstall_watch(self, path)
+                finally:
+                    self._uninstall_watching = False
+
+            threading.Thread(target=watch, name="PrefixfyUninstallWatch", daemon=True).start()
+        except Exception as exc:
+            self._uninstall_watching = False
+            self.log(f"Prefixfy uninstall watch failed: {exc}")
 
     def _reset_transient_settings(self):
         changed = {key: default for key, default in TRANSIENT_SETTING_DEFAULTS.items()
@@ -22184,10 +22858,7 @@ class PrefixfyPlugin(BasePlugin):
         if get("cute_actions"):
             items.append(self._cute_switch("cute_actions_newline", tr("cute_actions_newline"), "", "msg_reorder", True))
         if any(get(key) for key in ("cute_kaomoji", "cute_sparkles", "cute_exclamations", "cute_punctuation", "cute_uwu_suffixes", "cute_actions")):
-            items += [
-                self._frequency_selector("cute_sentence_frequency", tr("cute_sentence_frequency"), CUTE_SENTENCE_FREQUENCY_DEFAULT),
-                Divider(text=tr("cute_sentence_frequency_subtext")),
-            ]
+            items.append(self._frequency_selector("cute_sentence_frequency", tr("cute_sentence_frequency"), CUTE_SENTENCE_FREQUENCY_DEFAULT))
         items += [
             self._cute_switch("cute_lowercase", tr("cute_lowercase"), "", "msg_text", True),
             self._cute_switch("cute_uwu_speak", tr("cute_uwu_speak"), "", "msg_text", True),
@@ -22203,10 +22874,7 @@ class PrefixfyPlugin(BasePlugin):
             ))
         items.append(self._cute_switch("cute_soft_sign", tr("cute_soft_sign"), tr("cute_soft_sign_subtext"), "msg_text", True))
         if any(get(key) for key in ("cute_stutter", "cute_stretch", "cute_soft_sign")):
-            items += [
-                self._frequency_selector("cute_word_frequency", tr("cute_word_frequency"), CUTE_WORD_FREQUENCY_DEFAULT),
-                Divider(text=tr("cute_word_frequency_subtext")),
-            ]
+            items.append(self._frequency_selector("cute_word_frequency", tr("cute_word_frequency"), CUTE_WORD_FREQUENCY_DEFAULT))
         return items
 
     def _settings_separator(self) -> List[Any]:
@@ -22224,7 +22892,6 @@ class PrefixfyPlugin(BasePlugin):
                     on_change=self._on_separator_count_change,
                 ),
                 self._frequency_selector("separator_frequency", tr("separator_frequency"), SEPARATOR_FREQUENCY_DEFAULT),
-                Divider(text=tr("separator_frequency_subtext")),
             ]
             if FEATURES.on("separator_spaces"):
                 items.insert(3, self._switch("separator_spaces", tr("separator_spaces"), tr("separator_spaces_subtext"), "msg_edit", True))
@@ -22376,7 +23043,8 @@ class PrefixfyPlugin(BasePlugin):
             if remote.blacklisted():
                 return []
             if getattr(self, "_check_running", False) or getattr(remote, "_ota_downloading", False) \
-                    or self._reload_running or self._setup_busy or self._restart_pending or self._install_running:
+                    or self._reload_running or self._setup_busy or self._restart_pending or self._install_running \
+                    or _RESTART_STATE.get("on"):
                 visible = False
             elif remote.staged_ready() is not None:
                 key, action = "ota_reload", self._ota_reload_now
@@ -23630,6 +24298,13 @@ class PrefixfyPlugin(BasePlugin):
     _pill_included = False
 
     def _create_settings_items(self) -> List[Any]:
+        if _RESTART_STATE.get("on"):
+            # Во время перезапуска в главном меню остаётся только шапка со статусом «Перезапуск…».
+            try:
+                return self._header_items()
+            except Exception as exc:
+                self.log(f"Prefixfy restart header failed: {exc}")
+                return []
         if self._wipe_halt:
             return self._settings_wipe_halt()
         if self._dormant:
@@ -23680,6 +24355,10 @@ class PrefixfyPlugin(BasePlugin):
         number = f"{parts[0]}.{parts[1]}.{parts[2]}" if len(parts) >= 3 else tr("about_unknown")
         channel = tr("header_channel_beta" if build_channel(__build__) == BUILD_CHANNEL_BETA else "header_channel_release")
         version = f"{tr('header_version')} {number} • {channel}"
+        if _RESTART_STATE.get("on"):
+            return version, tr("header_status_restarting"), "muted"
+        if time.monotonic() < _RESTART_STATE.get("failed_until", 0.0):
+            return version, tr("header_status_restart_failed"), "bad"
         remote = getattr(self, "remote", None)
         if remote is None:
             return version, tr("header_status_pending"), "muted"
@@ -23796,7 +24475,7 @@ class PrefixfyPlugin(BasePlugin):
     def _page_items(self, builder, alias: str) -> List[Any]:
         tr = self._tr
         try:
-            if alias != "about":
+            if alias not in ("about", "docs"):
                 remote = getattr(self, "remote", None)
                 blocked = remote is not None and remote.blocked()
                 if alias == "debug" and blocked and not remote.blacklisted():
@@ -23872,12 +24551,23 @@ class PrefixfyPlugin(BasePlugin):
         items.append(Header(text=tr("ota_dl_changelog")))
         lines = self._about_changelog_lines()
         items.append(self._text_card("about_changelog", self._changelog_with_footer(lines)))
+        docs_rows = self._page_rows([(tr("docs_row"), None, self._icon("msg_help", "msg_info"), self._page_docs, "docs")])
         wipe = None
         try:
             wipe = Text(text=tr("wipe_row"), icon=self._icon("msg_delete", "msg_clear"), red=True, on_click=self._show_wipe_dialog)
         except TypeError:
             wipe = Text(text=tr("wipe_row"), icon=self._icon("msg_delete", "msg_clear"), on_click=self._show_wipe_dialog)
+        if docs_rows:
+            items += [Divider()] + docs_rows
         items += [Divider(), wipe]
+        return items
+
+    def _page_docs(self) -> List[Any]:
+        items: List[Any] = []
+        for index, (title, body) in enumerate(docs_for_language(self.localization.language())):
+            if items:
+                items.append(Divider())
+            items.append(self._text_card(f"docs_{index}", body, title=title))
         return items
 
     def _text_card(self, slot: str, text: str, title: str = ""):
