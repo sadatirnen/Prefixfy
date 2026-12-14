@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-62.3.0"
-__build__ = "BETA-62.3.0_20261214.3_138"
+__version__ = "BETA-63.0.0"
+__build__ = "BETA-63.0.0_20261214.4_138"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -489,6 +489,7 @@ class LocalizationManager:
             "header_status_update_failed": "Не удалось обновить",
             "header_status_wiping": "Сбрасываю настройки…",
             "header_status_restarting": "Перезапуск…",
+            "header_status_restart_failed": "Не удалось перезапустить",
             "header_status_downloading": "Загрузка и установка…",
             "header_status_soft": "Не удалось проверить",
             "page_locked": "Раздел сейчас недоступен. Вернитесь на главную страницу настроек.",
@@ -1095,6 +1096,7 @@ class LocalizationManager:
             "header_status_update_failed": "Update failed",
             "header_status_wiping": "Resetting settings…",
             "header_status_restarting": "Restarting…",
+            "header_status_restart_failed": "Couldn’t restart",
             "header_status_downloading": "Downloading and installing…",
             "header_status_soft": "Couldn’t check",
             "page_locked": "This section isn’t available right now. Go back to the main settings page.",
@@ -1701,6 +1703,7 @@ class LocalizationManager:
             "header_status_update_failed": "アップデートに失敗しました",
             "header_status_wiping": "設定をリセットしています…",
             "header_status_restarting": "再起動しています…",
+            "header_status_restart_failed": "再起動できませんでした",
             "header_status_downloading": "ダウンロードとインストール中…",
             "header_status_soft": "チェックできませんでした",
             "page_locked": "このセクションは現在利用できません。設定のメインページに戻ってください。",
@@ -2307,6 +2310,7 @@ class LocalizationManager:
             "header_status_update_failed": "업데이트하지 못했습니다",
             "header_status_wiping": "설정을 초기화하는 중…",
             "header_status_restarting": "다시 시작하는 중…",
+            "header_status_restart_failed": "다시 시작하지 못했습니다",
             "header_status_downloading": "다운로드 및 설치 중…",
             "header_status_soft": "확인하지 못했습니다",
             "page_locked": "지금은 이 섹션을 사용할 수 없습니다. 설정의 메인 페이지로 돌아가세요.",
@@ -2913,6 +2917,7 @@ class LocalizationManager:
             "header_status_update_failed": "Échec de la mise à jour",
             "header_status_wiping": "Réinitialisation des paramètres…",
             "header_status_restarting": "Redémarrage…",
+            "header_status_restart_failed": "Impossible de redémarrer",
             "header_status_downloading": "Téléchargement et installation…",
             "header_status_soft": "Vérification impossible",
             "page_locked": "Cette section n’est pas disponible pour le moment. Revenez à la page principale des réglages.",
@@ -6329,7 +6334,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Пример: маска [text] · [time] превратит «Привет» в «Привет · 14:05».\n\n"
          "[text: ссылка] сделает ваш текст ссылкой. Чтобы сделать маску жирной, курсивной и т. п., откройте «Стиль Markdown».\n\n"
          "Premium Emoji в маске пишется так: (id|🙂). Обычный эмодзи 🙂 увидят те, у кого нет Premium. "
-         "Код получите в меню чата пунктом «Получить код Premium Emoji»."),
+         "Код получите в меню чата (⋮ → «Плагины») пунктом «Получить код Premium Emoji»."),
         ("Несколько масок",
          "«Ротация масок» — каждое сообщение берёт маску из списка, по очереди или случайно. В «Списке масок» пишите по одной маске в строке.\n\n"
          "«Маски по содержимому» — своя маска для сообщений с определённым текстом. Это для опытных: "
@@ -6361,7 +6366,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• «Исключения»: сообщения, которые начинаются или заканчиваются заданным текстом, не оформляются.\n"
          "• «Что не трогать»: ссылки, @упоминания, команды, #хэштеги и код остаются как есть."),
         ("Меню чата",
-         "В любом чате нажмите ⋮ вверху справа. Там есть пункты Prefixfy:\n"
+         "В любом чате нажмите ⋮ вверху справа и откройте «Плагины». Там есть пункты Prefixfy:\n"
          "• «Исключения: добавить или убрать чат» — выключить или снова включить оформление в этом чате.\n"
          "• «Не оформлять следующее сообщение» — одно сообщение уйдёт как есть.\n"
          "• «Конфигурация для этого чата» — своя конфигурация для чата. Затем можно отметить, что будет работать в этом чате: "
@@ -6397,7 +6402,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• не включён пункт «Не оформлять следующее сообщение»;\n"
          "• в маске ровно один [text]. Если маска сломана, пример в «Оформлении текста» это покажет.\n\n"
          "Если ничего не помогает, внизу «О плагине» есть «Удалить данные»: плагин вернётся к состоянию после установки. "
-         "Перед удалением можно сохранить резервную копию в «Избранное»."),
+         "Перед удалением можно сохранить резервную копию в «Избранное».\n\n"
+         "Если удалить сам плагин, он сотрёт все свои данные. Выключение плагина или закрытие Telegram данные не трогает."),
     ),
     "en": (
         ("What Prefixfy does",
@@ -6422,7 +6428,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Example: the mask [text] · [time] turns “Hi” into “Hi · 14:05”.\n\n"
          "[text: link] turns your text into a link. To make the mask bold, italic and so on, open “Markdown style”.\n\n"
          "A Premium Emoji in the mask is written as (id|🙂). People without Premium see the regular emoji 🙂. "
-         "Get the code with “Get Premium Emoji code” in the chat menu."),
+         "Get the code with “Get Premium Emoji code” in the chat menu (⋮ → “Plugins”)."),
         ("Several masks",
          "“Mask rotation” — each message takes a mask from the list, in order or at random. "
          "In the “Mask list”, write one mask per line.\n\n"
@@ -6455,7 +6461,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• “Exceptions”: messages that start or end with the given text are not styled.\n"
          "• “What to leave alone”: links, @mentions, commands, #hashtags and code stay as they are."),
         ("Chat menu",
-         "In any chat, tap ⋮ in the top right corner. You will find Prefixfy items there:\n"
+         "In any chat, tap ⋮ in the top right corner and open “Plugins”. You will find Prefixfy items there:\n"
          "• “Exceptions: add or remove chat” — turn styling off or back on in this chat.\n"
          "• “Don’t style the next message” — one message goes out as is.\n"
          "• “Configuration for this chat” — a separate configuration for the chat. Then you can tick what works in this chat: "
@@ -6490,7 +6496,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• “Don’t style the next message” isn’t turned on;\n"
          "• the mask contains exactly one [text]. If the mask is broken, the example in “Text appearance” will show it.\n\n"
          "If nothing helps, “Delete data” at the bottom of “About the plugin” returns the plugin to its just-installed state. "
-         "Before deleting, you can save a backup to Saved Messages."),
+         "Before deleting, you can save a backup to Saved Messages.\n\n"
+         "If you delete the plugin itself, it erases all its data. Turning the plugin off or closing Telegram keeps the data."),
     ),
     "ja": (
         ("Prefixfy でできること",
@@ -6514,7 +6521,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "例：マスク [text] · [time] で「こんにちは」は「こんにちは · 14:05」になります。\n\n"
          "[text: リンク] でテキストをリンクにできます。マスクを太字や斜体にするには「Markdown のスタイル」を開きます。\n\n"
          "マスクの Premium 絵文字は (id|🙂) と書きます。Premium がない人には通常の絵文字 🙂 が表示されます。"
-         "コードはチャットのメニューの「Premium 絵文字のコードを取得」で取得できます。"),
+         "コードはチャットのメニュー（⋮ →「プラグイン」）の「Premium 絵文字のコードを取得」で取得できます。"),
         ("複数のマスク",
          "「マスクのローテーション」：メッセージごとにリストからマスクを順番またはランダムに使います。"
          "「マスクのリスト」には 1 行に 1 つずつ書きます。\n\n"
@@ -6545,7 +6552,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• 「除外」：指定したテキストで始まる、または終わるメッセージは装飾されません。\n"
          "• 「そのまま残すもの」：リンク、@メンション、コマンド、#ハッシュタグ、コードはそのままです。"),
         ("チャットのメニュー",
-         "チャットで右上の ⋮ をタップすると、Prefixfy の項目があります：\n"
+         "チャットで右上の ⋮ をタップし、「プラグイン」を開くと、Prefixfy の項目があります：\n"
          "• 「除外に追加 / 除外から外す」：このチャットでの装飾をオフまたはオンにします。\n"
          "• 「次のメッセージを装飾しない」：1 通だけそのまま送ります。\n"
          "• 「このチャットの設定セット」：チャット専用の設定セットを選びます。続けて、このチャットで使うもの"
@@ -6579,7 +6586,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• 「次のメッセージを装飾しない」がオンになっていない\n"
          "• マスクに [text] がちょうど 1 つある。マスクが壊れていると「テキストの装飾」の例に表示されます\n\n"
          "それでも直らないときは、「プラグインについて」の一番下にある「データを削除」で、インストール直後の状態に戻せます。"
-         "削除する前に、保存済みメッセージにバックアップを作成できます。"),
+         "削除する前に、保存済みメッセージにバックアップを作成できます。\n\n"
+         "プラグイン自体を削除すると、そのデータもすべて消去されます。プラグインをオフにしたり Telegram を閉じたりしてもデータは残ります。"),
     ),
     "ko": (
         ("Prefixfy로 할 수 있는 것",
@@ -6603,7 +6611,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "예: 마스크 [text] · [time]은 “안녕”을 “안녕 · 14:05”로 바꿉니다.\n\n"
          "[text: 링크]는 텍스트를 링크로 만듭니다. 마스크를 굵게, 기울임 등으로 하려면 “Markdown 스타일”을 여세요.\n\n"
          "마스크의 Premium 이모지는 (id|🙂)처럼 씁니다. Premium이 없는 사람에게는 일반 이모지 🙂가 보입니다. "
-         "코드는 채팅 메뉴의 “Premium 이모지 코드 받기”로 얻을 수 있습니다."),
+         "코드는 채팅 메뉴(⋮ → “플러그인”)의 “Premium 이모지 코드 받기”로 얻을 수 있습니다."),
         ("여러 마스크",
          "“마스크 순환”: 메시지마다 목록의 마스크를 순서대로 또는 무작위로 씁니다. “마스크 목록”에는 한 줄에 하나씩 적습니다.\n\n"
          "“내용별 마스크”: 특정 텍스트가 든 메시지용 마스크입니다. 고급 사용자용이며 "
@@ -6633,7 +6641,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• “예외”: 지정한 텍스트로 시작하거나 끝나는 메시지는 꾸미지 않습니다.\n"
          "• “그대로 둘 부분”: 링크, @멘션, 명령어, #해시태그, 코드는 그대로 둡니다."),
         ("채팅 메뉴",
-         "채팅에서 오른쪽 위의 ⋮를 누르면 Prefixfy 항목이 있습니다:\n"
+         "채팅에서 오른쪽 위의 ⋮를 누르고 “플러그인”을 열면 Prefixfy 항목이 있습니다:\n"
          "• “예외에 추가 / 예외에서 빼기”: 이 채팅에서 꾸미기를 끄거나 다시 켭니다.\n"
          "• “다음 메시지 꾸미지 않기”: 메시지 하나를 그대로 보냅니다.\n"
          "• “이 채팅의 구성”: 채팅 전용 구성을 고릅니다. 이어서 이 채팅에서 쓸 것(마스크, 구분자, 귀여운 효과, 미디어)을 "
@@ -6665,7 +6673,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• “다음 메시지 꾸미지 않기”가 켜져 있지 않은지\n"
          "• 마스크에 [text]가 정확히 하나인지. 마스크가 잘못되면 “텍스트 꾸미기”의 예시에 표시됩니다\n\n"
          "그래도 안 되면 “플러그인 정보” 맨 아래의 “데이터 삭제”로 설치 직후 상태로 되돌릴 수 있습니다. "
-         "삭제하기 전에 저장한 메시지에 백업을 만들 수 있습니다."),
+         "삭제하기 전에 저장한 메시지에 백업을 만들 수 있습니다.\n\n"
+         "플러그인 자체를 삭제하면 모든 데이터도 지워집니다. 플러그인을 끄거나 Telegram을 닫아도 데이터는 그대로입니다."),
     ),
     "fr": (
         ("Ce que fait Prefixfy",
@@ -6690,7 +6699,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Exemple : le masque [text] · [time] transforme « Salut » en « Salut · 14:05 ».\n\n"
          "[text: lien] transforme votre texte en lien. Pour mettre le masque en gras, en italique, etc., ouvrez « Style Markdown ».\n\n"
          "Un Premium Emoji s’écrit dans le masque ainsi : (id|🙂). Les personnes sans Premium voient l’emoji normal 🙂. "
-         "Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu du chat."),
+         "Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu du chat (⋮ → « Plugins »)."),
         ("Plusieurs masques",
          "« Rotation des masques » : chaque message prend un masque de la liste, dans l’ordre ou au hasard. "
          "Dans la « Liste des masques », écrivez un masque par ligne.\n\n"
@@ -6722,7 +6731,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• « Exceptions » : les messages qui commencent ou finissent par le texte indiqué ne sont pas mis en forme.\n"
          "• « À ne pas toucher » : liens, @mentions, commandes, #hashtags et code restent tels quels."),
         ("Menu du chat",
-         "Dans n’importe quel chat, touchez ⋮ en haut à droite. Vous y trouverez les éléments de Prefixfy :\n"
+         "Dans n’importe quel chat, touchez ⋮ en haut à droite, puis ouvrez « Plugins ». Vous y trouverez les éléments de Prefixfy :\n"
          "• « Exceptions : ajouter ou retirer le chat » — désactiver ou réactiver la mise en forme dans ce chat.\n"
          "• « Ne pas mettre en forme le prochain message » — un message part tel quel.\n"
          "• « Configuration de ce chat » — une configuration propre au chat. Ensuite, vous pouvez cocher ce qui fonctionne dans ce chat : "
@@ -6758,7 +6767,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• « Ne pas mettre en forme le prochain message » n’est pas activé ;\n"
          "• le masque contient un seul [text]. Si le masque est cassé, l’exemple d’« Apparence du texte » l’indique.\n\n"
          "Si rien n’y fait, « Supprimer les données » en bas de « À propos du plugin » remet le plugin dans l’état d’après l’installation. "
-         "Avant de supprimer, vous pouvez enregistrer une sauvegarde dans les Messages enregistrés."),
+         "Avant de supprimer, vous pouvez enregistrer une sauvegarde dans les Messages enregistrés.\n\n"
+         "Si vous supprimez le plugin lui-même, il efface toutes ses données. Désactiver le plugin ou fermer Telegram ne touche pas aux données."),
     ),
 }
 
@@ -8429,6 +8439,7 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "header_image": True,
     "header_garland": True,
     "header_snow": True,
+    "uninstall_wipe": True,
     "sandbox_snow": True,
     "sandbox_new_year": True,
     "backup": True,
@@ -16230,13 +16241,17 @@ def _host_set_plugin_enabled(enabled: bool, log, wait: bool = True) -> bool:
     return True
 
 
-_RESTART_STATE: Dict[str, Any] = {"on": False, "notify": None}
+_RESTART_STATE: Dict[str, Any] = {"on": False, "notify": None, "failed_until": 0.0}
 # Пауза перед выключением, чтобы в шапке успел появиться статус «Перезапуск…».
 RESTART_NOTICE_DELAY = 0.6
+# Сколько держать в шапке временный статус «Не удалось перезапустить».
+RESTART_FAILED_SHOW_SEC = 3.0
 
 
-def _restart_notice(on: bool, wait: bool = False):
+def _restart_notice(on: bool, wait: bool = False, failed: bool = False):
     _RESTART_STATE["on"] = bool(on)
+    if failed:
+        _RESTART_STATE["failed_until"] = time.monotonic() + RESTART_FAILED_SHOW_SEC
     notify = _RESTART_STATE.get("notify")
     if not callable(notify):
         return
@@ -16244,8 +16259,20 @@ def _restart_notice(on: bool, wait: bool = False):
         notify()
     except Exception:
         return
+    if failed:
+        # Через несколько секунд перерисовать шапку, чтобы временный статус ушёл.
+        timer = threading.Timer(RESTART_FAILED_SHOW_SEC + 0.05, lambda: _restart_refresh(notify))
+        timer.daemon = True
+        timer.start()
     if wait:
         time.sleep(RESTART_NOTICE_DELAY)
+
+
+def _restart_refresh(notify):
+    try:
+        notify()
+    except Exception:
+        pass
 
 
 def _host_restart_plugin(log) -> bool:
@@ -16257,7 +16284,7 @@ def _host_restart_plugin(log) -> bool:
             ok = _host_set_plugin_enabled(True, log)
     finally:
         if not ok:
-            _restart_notice(False)
+            _restart_notice(False, failed=True)
     return ok
 
 
@@ -16489,6 +16516,83 @@ def _wipe_debug_recording(plugin):
             recorder.delete()
     except Exception as exc:
         plugin.log(f"Prefixfy wipe: debug recording was not removed: {exc}")
+
+
+# После выгрузки плагин какое-то время следит за своим файлом. Если файл исчез и Telegram
+# больше не знает плагин, значит его удалили: данные стираются как при сбросе с отказом.
+UNINSTALL_WATCH_SEC = 20.0
+UNINSTALL_POLL_SEC = 0.5
+UNINSTALL_MISSING_POLLS = 3
+
+
+def _host_knows_plugin() -> Optional[bool]:
+    """True/False — знает ли Telegram плагин с нашим id; None — узнать не удалось."""
+    try:
+        from com.exteragram.messenger.plugins import PluginsController
+        controller = PluginsController.getInstance()
+    except Exception:
+        return None
+    for name in ("getPlugin", "getPluginById"):
+        method = getattr(controller, name, None)
+        if callable(method):
+            try:
+                return method(__id__) is not None
+            except Exception:
+                pass
+    plugins = getattr(controller, "plugins", None)
+    if plugins is not None:
+        try:
+            return bool(plugins.containsKey(__id__))
+        except Exception:
+            pass
+    return None
+
+
+def _uninstall_watch(plugin, path: str):
+    missing = 0
+    deadline = time.monotonic() + UNINSTALL_WATCH_SEC
+    while time.monotonic() < deadline:
+        time.sleep(UNINSTALL_POLL_SEC)
+        if os.path.exists(path):
+            missing = 0
+            continue
+        missing += 1
+        if missing < UNINSTALL_MISSING_POLLS:
+            continue
+        if _host_knows_plugin() is True:
+            # Файл пропал, но плагин всё ещё установлен: например, его переустанавливают.
+            missing = 0
+            continue
+        wipe_after_uninstall(plugin)
+        return
+
+
+def wipe_after_uninstall(plugin):
+    log = getattr(plugin, "log", None) or (lambda *_: None)
+    log("Prefixfy: the plugin was deleted, removing its data")
+    try:
+        _wipe_debug_recording(plugin)
+    except Exception:
+        pass
+    try:
+        _wipe_files(True, log)
+        discard_file(_plugins_path(AUTO_RESET_MARKER_FILE))
+        discard_file(_plugins_path(WIPE_MARKER_FILE))
+        discard_file(_plugins_path(WIPE_FINAL_FILE))
+        discard_file(_plugins_path(DORMANT_FILE))
+    except Exception as exc:
+        log(f"Prefixfy uninstall: files were not removed: {exc}")
+    try:
+        VAULT.attach(log)
+        VAULT.destroy()
+    except Exception as exc:
+        log(f"Prefixfy uninstall: key store was not removed: {exc}")
+    try:
+        # Если Telegram уже удалил настройки плагина сам, не создаём их заново значениями по умолчанию.
+        if plugin.get_setting(SETUP_STAGE_KEY, None) is not None:
+            _wipe_settings(plugin, True)
+    except Exception as exc:
+        log(f"Prefixfy uninstall: settings were not reset: {exc}")
 
 
 def wipe_plugin_data(plugin, opt_out: bool):
@@ -18031,7 +18135,7 @@ class RemoteControl:
         self.plugin._restart_pending = True
         _restart_notice(True, wait=True)
         if not _host_set_plugin_enabled(False, log):
-            _restart_notice(False)
+            _restart_notice(False, failed=True)
             self._ota_report(("ota_restart_manual", {"version": self._ota_done}))
             return
         time.sleep(0.3)
@@ -19949,6 +20053,17 @@ class PrefixfyPlugin(BasePlugin):
             with lock:
                 self._internal_sends.clear()
                 self._edit_seen = {}
+        self._start_uninstall_watch()
+
+    def _start_uninstall_watch(self):
+        path = as_text(globals().get("__file__"))
+        if not path or not FEATURES.on("uninstall_wipe"):
+            return
+        try:
+            threading.Thread(target=_uninstall_watch, args=(self, path), name="PrefixfyUninstallWatch",
+                             daemon=True).start()
+        except Exception as exc:
+            self.log(f"Prefixfy uninstall watch failed: {exc}")
 
     def _reset_transient_settings(self):
         changed = {key: default for key, default in TRANSIENT_SETTING_DEFAULTS.items()
@@ -24167,6 +24282,8 @@ class PrefixfyPlugin(BasePlugin):
         version = f"{tr('header_version')} {number} • {channel}"
         if _RESTART_STATE.get("on"):
             return version, tr("header_status_restarting"), "muted"
+        if time.monotonic() < _RESTART_STATE.get("failed_until", 0.0):
+            return version, tr("header_status_restart_failed"), "bad"
         remote = getattr(self, "remote", None)
         if remote is None:
             return version, tr("header_status_pending"), "muted"
