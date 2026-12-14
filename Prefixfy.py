@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-63.1.0"
-__build__ = "BETA-63.1.0_20261214.7_139"
+__build__ = "BETA-63.1.0_20261214.8_139"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -7867,7 +7867,9 @@ def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, 
                 tl_msg.flags |= 128
         except Exception:
             pass
-    msg_obj = find_class("org.telegram.messenger.MessageObject")(int(account), tl_msg, True, False)
+    msg_obj = find_class("org.telegram.messenger.MessageObject")(int(account), tl_msg, True, photo is not None)
+    if photo is not None:
+        _sandbox_mark_media_local(msg_obj)
     msg_obj.eventId = 1
     try:
         msg_obj.scheduled = True
@@ -7875,6 +7877,19 @@ def _sandbox_tl_message(account: int, text: str, entities_spec, outgoing: bool, 
         pass
     msg_obj.resetLayout()
     return msg_obj
+
+
+def _sandbox_mark_media_local(msg_obj):
+    """Файл уже на устройстве: без этого ячейка рисует размытое превью и кнопку загрузки."""
+    try:
+        msg_obj.checkMediaExistance()
+    except Exception:
+        pass
+    for name in ("mediaExists", "attachPathExists"):
+        try:
+            setattr(msg_obj, name, True)
+        except Exception:
+            _sandbox_set_field(msg_obj, name, True)
 
 
 def _sandbox_set_field(obj, name: str, value):
