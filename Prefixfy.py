@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-63.2.0"
-__build__ = "BETA-63.2.0_20261216.4_140"
+__build__ = "BETA-63.2.0_20261216.5_140"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6356,7 +6356,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Можно брать случайный стиль для каждого сообщения или применять стиль только к выбранным словам."),
         ("Регистр",
          "Тумблер «Регистр» в «Оформлении текста» меняет регистр букв. Выберите «Режим регистра»:\n• «Всегда с большой буквы» — каждое предложение начнётся с заглавной: привет. как дела? → Привет. Как дела?\n• «Всегда с маленькой буквы» — наоборот: Привет. Как дела? → привет. как дела? Слова капсом вроде NASA не меняются.\n• «Противоположный регистр» — первая буква каждого предложения меняется на противоположную: Привет → привет, привет → Привет.\n"
-         "• «Заборчик» — заглавные и строчные чередуются по всему тексту, начиная с того, как вы написали первую букву: привет как дела → пРиВеТ кАк ДеЛа, Привет → ПрИвЕт.\n\nПока «Регистр» включён, плагин сам исправляет случайный Caps Lock. Если написать «пРИВЕЕЕТ», он поймёт, что вы хотели писать капсом, и отправит «ПРИВЕЕЕТ». Так же «ПРобейте» станет «ПРОБЕЙТЕ»: если в слове больше одной заглавной, значит, писали капсом. Ссылки, @упоминания, команды и код не меняются."),
+         "• «Заборчик» — заглавные и строчные чередуются по всему тексту, начиная с того, как вы написали первую букву: привет как дела → пРиВеТ кАк ДеЛа, Привет → ПрИвЕт.\n\nПока «Регистр» включён, плагин сам исправляет случайный Caps Lock. Если написать «пРИВЕЕЕТ», он поймёт, что вы хотели писать капсом, и отправит «ПРИВЕЕЕТ». «ПРобейте» с задержанным Shift тоже станет «ПРОБЕЙТЕ», а «я ХОЧУ ВНИМАНИЯ» — «Я ХОЧУ ВНИМАНИЯ». Аббревиатуры (NASA, СССР), названия (iPhone, YouTube) и имена (Юсуп, Москва) плагин узнаёт и не портит. Ссылки, @упоминания, команды и код не меняются."),
         ("Разделители",
          "Ставят символы между словами: привет • как • дела.\n\n"
          "Выберите готовый набор или впишите свой через запятую. «Частота разделителей» решает, как часто они появляются: "
@@ -6454,7 +6454,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "You can pick a random style for every message or apply a style only to chosen words."),
         ("Letter case",
          "The “Letter case” switch in “Text appearance” changes the case of letters. Choose a “Case mode”:\n• “Always start with a capital” — every sentence starts with a capital: hi. how are you? → Hi. How are you?\n• “Always start lowercase” — the opposite: Hi. How are you? → hi. how are you? Words in caps like NASA stay as they are.\n• “Swap case” — the first letter of every sentence is flipped: Hello → hello, hello → Hello.\n"
-         "• “Alternating” — capitals and small letters alternate through the whole text, starting from how you typed the first letter: hello there → hElLo ThErE, Hello → HeLlO.\n\nWhile “Letter case” is on, the plugin also fixes an accidental Caps Lock. If you type “hELLOOO”, it understands that you meant caps and sends “HELLOOO”. Likewise “HEllo” becomes “HELLO”: more than one capital in a word means you were typing in caps. Links, @mentions, commands and code are not changed."),
+         "• “Alternating” — capitals and small letters alternate through the whole text, starting from how you typed the first letter: hello there → hElLo ThErE, Hello → HeLlO.\n\nWhile “Letter case” is on, the plugin also fixes an accidental Caps Lock. If you type “hELLOOO”, it understands that you meant caps and sends “HELLOOO”. “HEllo” typed with Shift held too long also becomes “HELLO”, and “i LOVE YOU” becomes “I LOVE YOU”. Abbreviations (NASA), names of products (iPhone, YouTube) and proper names (John, London) are recognised and left alone. Links, @mentions, commands and code are not changed."),
         ("Separators",
          "Put symbols between words: hi • how • are • you.\n\n"
          "Choose a ready-made set or type your own, separated by commas. “Separator frequency” sets how often they appear: "
@@ -6549,7 +6549,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "メッセージごとにランダムなスタイルを使ったり、選んだ単語だけにスタイルをかけたりできます。"),
         ("大文字・小文字",
          "「テキストの装飾」の「大文字・小文字」スイッチで、文字の大文字と小文字を変えられます。「大文字・小文字のモード」を選びます：\n• 「いつも大文字で始める」：どの文も大文字で始めます。hi. how are you? → Hi. How are you?\n• 「いつも小文字で始める」：その逆です。Hi. How are you? → hi. how are you? NASA のような大文字の単語はそのままです。\n• 「大文字と小文字を反転」：各文の最初の文字の大文字と小文字を入れ替えます。Hello → hello、hello → Hello\n"
-         "• 「交互」：最初の文字の書き方を起点に、テキスト全体で大文字と小文字を交互にします。hello there → hElLo ThErE、Hello → HeLlO\n\nオンのあいだは、うっかり Caps Lock も直します。「hELLOOO」と打つと大文字のつもりだったと判断し、「HELLOOO」で送ります。同様に「HEllo」は「HELLO」になります。1 つの単語に大文字が 2 つ以上あれば、大文字で書くつもりだったとみなします。リンク、@メンション、コマンド、コードは変わりません。"),
+         "• 「交互」：最初の文字の書き方を起点に、テキスト全体で大文字と小文字を交互にします。hello there → hElLo ThErE、Hello → HeLlO\n\nオンのあいだは、うっかり Caps Lock も直します。「hELLOOO」と打つと大文字のつもりだったと判断し、「HELLOOO」で送ります。Shift を長く押した「HEllo」も「HELLO」になり、「i LOVE YOU」は「I LOVE YOU」になります。略語（NASA）、製品名（iPhone、YouTube）、人名や地名（John、London）は見分けてそのままにします。リンク、@メンション、コマンド、コードは変わりません。"),
         ("区切り文字",
          "単語の間に記号を入れます：hi • how • are • you\n\n"
          "用意されたセットを選ぶか、カンマ区切りで自分の記号を入力します。「区切り文字の頻度」で出現する頻度を決めます。"
@@ -6641,7 +6641,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "메시지마다 무작위 스타일을 쓰거나 고른 단어에만 스타일을 적용할 수 있습니다."),
         ("대소문자",
          "“텍스트 꾸미기”의 “대소문자” 스위치로 글자의 대소문자를 바꿀 수 있습니다. “대소문자 모드”를 고르세요:\n• “항상 대문자로 시작”: 모든 문장을 대문자로 시작합니다. hi. how are you? → Hi. How are you?\n• “항상 소문자로 시작”: 그 반대입니다. Hi. How are you? → hi. how are you? NASA처럼 대문자로 쓴 단어는 그대로입니다.\n• “대소문자 뒤집기”: 각 문장 첫 글자의 대소문자를 바꿉니다. Hello → hello, hello → Hello\n"
-         "• “번갈아”: 첫 글자를 쓴 방식에서 시작해 텍스트 전체의 대소문자를 번갈아 바꿉니다. hello there → hElLo ThErE, Hello → HeLlO\n\n켜져 있는 동안 실수로 켠 Caps Lock도 고칩니다. “hELLOOO”라고 쓰면 대문자로 쓰려던 것으로 보고 “HELLOOO”로 보냅니다. 마찬가지로 “HEllo”는 “HELLO”가 됩니다. 한 단어에 대문자가 두 개 이상이면 대문자로 쓰려던 것으로 봅니다. 링크, @멘션, 명령어, 코드는 바뀌지 않습니다."),
+         "• “번갈아”: 첫 글자를 쓴 방식에서 시작해 텍스트 전체의 대소문자를 번갈아 바꿉니다. hello there → hElLo ThErE, Hello → HeLlO\n\n켜져 있는 동안 실수로 켠 Caps Lock도 고칩니다. “hELLOOO”라고 쓰면 대문자로 쓰려던 것으로 보고 “HELLOOO”로 보냅니다. Shift를 오래 눌러 생긴 “HEllo”도 “HELLO”가 되고, “i LOVE YOU”는 “I LOVE YOU”가 됩니다. 약어(NASA), 제품 이름(iPhone, YouTube), 사람과 장소 이름(John, London)은 알아보고 그대로 둡니다. 링크, @멘션, 명령어, 코드는 바뀌지 않습니다."),
         ("구분자",
          "단어 사이에 기호를 넣습니다: hi • how • are • you\n\n"
          "준비된 세트를 고르거나 쉼표로 구분해 직접 입력합니다. “구분자 빈도”로 얼마나 자주 넣을지 정합니다. "
@@ -6734,7 +6734,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Vous pouvez prendre un style au hasard pour chaque message ou n’appliquer le style qu’à certains mots."),
         ("Casse",
          "L’interrupteur « Casse » dans « Apparence du texte » change la casse des lettres. Choisissez un « Mode de casse » :\n• « Toujours commencer par une majuscule » — chaque phrase commence par une majuscule : salut. ça va ? → Salut. Ça va ?\n• « Toujours commencer par une minuscule » — l’inverse : Salut. Ça va ? → salut. ça va ? Les mots en capitales comme NASA ne changent pas.\n• « Inverser la casse » — la première lettre de chaque phrase change de casse : Salut → salut, salut → Salut.\n"
-         "• « Alternée » — majuscules et minuscules alternent dans tout le texte, en partant de la façon dont vous avez tapé la première lettre : salut toi → sAlUt ToI, Salut → SaLuT.\n\nTant que « Casse » est activé, le plugin corrige aussi un Verr. Maj accidentel. Si vous tapez « sALUUUT », il comprend que vous vouliez écrire en capitales et envoie « SALUUUT ». De même, « SAlut » devient « SALUT » : plus d’une majuscule dans un mot veut dire que vous écriviez en capitales. Les liens, @mentions, commandes et le code ne changent pas."),
+         "• « Alternée » — majuscules et minuscules alternent dans tout le texte, en partant de la façon dont vous avez tapé la première lettre : salut toi → sAlUt ToI, Salut → SaLuT.\n\nTant que « Casse » est activé, le plugin corrige aussi un Verr. Maj accidentel. Si vous tapez « sALUUUT », il comprend que vous vouliez écrire en capitales et envoie « SALUUUT ». « SAlut » tapé avec Maj trop longtemps devient aussi « SALUT », et « i LOVE YOU » devient « I LOVE YOU ». Les sigles (NASA), les noms de produits (iPhone, YouTube) et les noms propres (Paris, Marie) sont reconnus et laissés tels quels. Les liens, @mentions, commandes et le code ne changent pas."),
         ("Séparateurs",
          "Ajoutent des symboles entre les mots : salut • ça • va\n\n"
          "Choisissez un jeu tout prêt ou tapez le vôtre, séparé par des virgules. La « Fréquence des séparateurs » règle leur fréquence : "
@@ -9613,10 +9613,102 @@ def _case_map(text: str, convert) -> str:
 
 
 class CaseTransformation(Transformation):
-    """Регистр: сначала чинит случайный Caps Lock (пРИВЕТ → ПРИВЕТ), затем применяет режим."""
+    """Регистр: сначала понимает, где человек писал капсом, затем применяет режим.
+
+    Капс распознаётся по смыслу, а не по одной букве:
+    • опечатки Caps Lock в слове: «пРИВЕТ» (Caps Lock + Shift) и «ПРобейте» (Shift держали дольше);
+    • предложение, где почти все буквы заглавные, — капс целиком: «я ХОЧУ ВНИМАНИЯ» → «Я ХОЧУ ВНИМАНИЯ»;
+    • сообщение, почти целиком набранное капсом, — капс и в коротких строчных вставках: «ЖЕСТЬ. ок. ПОНЯЛ».
+    Не трогает аббревиатуры (NASA, СССР, МГУшник), названия (iPhone, YouTube, ChatGPT, ВКонтакте),
+    единицы (kHz, mAh), слова с цифрами (MP3, 4K), «заборчик» (ПрИвЕт) — их так пишут нарочно."""
     _TOKEN_RE = re.compile(r"\S+")
     _WORD_RE = re.compile(r"[^\W\d_]+")
     _PROTECTED_RE = re.compile("\uE000\\d+\uE001")
+    _SENTENCE_END_RE = re.compile(r"[.!?…]+[\"'»”’)\]]*$")
+    _ELLIPSIS_RE = re.compile(r"(?:\.\.\.|…)[\"'»”’)\]]*$")
+    # Сокращения с точкой, после которых предложение не заканчивается.
+    _ABBREVIATIONS = frozenset({
+        "т.е", "т.к", "т.д", "т.п", "т.н", "т.ч", "др", "пр", "см", "г", "гг", "ул", "д", "кв", "им", "тыс", "млн",
+        "млрд", "руб", "коп", "стр", "рис", "напр", "ср", "англ", "e.g", "i.e", "etc", "vs", "mr", "mrs", "ms", "dr",
+        "st", "no", "approx", "p.s", "ps",
+    })
+    # Названия, где несколько заглавных — часть написания.
+    _CASE_KEEP = frozenset({
+        "macos", "ipados", "watchos", "tvos", "visionos", "ios", "iphone", "ipad", "imac", "icloud", "itunes",
+        "youtube", "tiktok", "paypal", "linkedin", "github", "gitlab", "whatsapp", "playstation", "chatgpt",
+        "openai", "deepl", "powerpoint", "javascript", "typescript", "macbook", "airpods", "onedrive", "dropbox",
+        "вконтакте", "вкусвилл", "мегафон", "сбербанк", "яндекс",
+    })
+    # Имена собственные: режимы регистра не делают их строчными. Словарь — частые имена, города и страны;
+    # падежные формы узнаются по окончаниям (Юсупа, Сашей, в Москве).
+    _PROPER_NAMES = frozenset(['alex', 'america', 'andrew', 'anna', 'anthony', 'april', 'august', 'barbara', 'berlin', 'brian', 'charles', 'china', 'chris', 'daniel', 'david', 'december', 'elizabeth', 'emily', 'emma', 'england', 'europe', 'february', 'france', 'friday', 'george', 'germany', 'i', 'jacob', 'james', 'january', 'japan', 'jennifer', 'jessica', 'john', 'joseph', 'joshua', 'july', 'june', 'karen', 'kate', 'kelly', 'kevin', 'korea', 'linda', 'lisa', 'london', 'march', 'mark', 'mary', 'matthew', 'michael', 'monday', 'moscow', 'nancy', 'nick', 'november', 'october', 'olivia', 'paris', 'patricia', 'paul', 'richard', 'robert', 'russia', 'ryan', 'sarah', 'saturday', 'seoul', 'september', 'sophia', 'steven', 'sunday', 'susan', 'thomas', 'thursday', 'timothy', 'tokyo', 'tuesday', 'wednesday', 'william', 'york', 'азамат', 'азербайджан', 'азия', 'айгерим', 'айдар', 'александр', 'александра', 'алексей', 'алена', 'али', 'алина', 'алиса', 'алия', 'алла', 'алматы', 'алёна', 'америка', 'амина', 'амир', 'анастасия', 'ангелина', 'англия', 'андрей', 'андрюша', 'анна', 'антон', 'антонина', 'аня', 'аркадий', 'армения', 'арсений', 'арслан', 'артем', 'артур', 'артём', 'асель', 'астана', 'африка', 'ахмад', 'ахмед', 'баку', 'барнаул', 'бахтияр', 'беларусь', 'бишкек', 'богдан', 'борис', 'вадим', 'валентин', 'валентина', 'валерий', 'валерия', 'ваня', 'варвара', 'варя', 'василий', 'вася', 'вероника', 'вика', 'виктор', 'виктория', 'виталий', 'витя', 'влад', 'владивосток', 'владимир', 'владислав', 'вова', 'волгоград', 'володя', 'воронеж', 'всеволод', 'вячеслав', 'галина', 'гена', 'геннадий', 'георгий', 'герман', 'германия', 'глеб', 'гоша', 'григорий', 'гриша', 'грозный', 'грузия', 'гульнара', 'гюльнара', 'давид', 'дамир', 'даниил', 'данил', 'даня', 'дарья', 'даша', 'денис', 'диана', 'дима', 'динара', 'дмитрий', 'ева', 'евгений', 'евгения', 'европа', 'егор', 'екатерина', 'екатеринбург', 'елена', 'елизавета', 'ереван', 'жамиля', 'жанна', 'женя', 'зарина', 'злата', 'зоя', 'иван', 'игорь', 'ижевск', 'ильдар', 'ильнур', 'илья', 'инна', 'ира', 'ирина', 'иркутск', 'ислам', 'испания', 'италия', 'казань', 'казахстан', 'калининград', 'камила', 'карина', 'катя', 'киев', 'кира', 'киргизия', 'кирилл', 'китай', 'коля', 'константин', 'корея', 'костя', 'краснодар', 'кристина', 'ксения', 'ксюша', 'лариса', 'лева', 'лейла', 'лена', 'леня', 'леонид', 'леша', 'лиза', 'лиля', 'люда', 'людмила', 'лёва', 'лёня', 'лёша', 'магомед', 'мадина', 'макс', 'максим', 'малика', 'маргарита', 'марина', 'мария', 'матвей', 'махачкала', 'маша', 'милана', 'минск', 'михаил', 'миша', 'москва', 'мурат', 'мурманск', 'мухаммад', 'надя', 'настя', 'наталья', 'наташа', 'никита', 'николай', 'нина', 'новосибирск', 'нурлан', 'оксана', 'олег', 'олеся', 'ольга', 'оля', 'омск', 'павел', 'паша', 'пермь', 'петербург', 'петр', 'петя', 'питер', 'полина', 'польша', 'пётр', 'раиса', 'расул', 'регина', 'ринат', 'рита', 'рома', 'россия', 'ростов', 'руслан', 'рустам', 'сабина', 'салават', 'самара', 'санкт-петербург', 'саратов', 'саша', 'света', 'светлана', 'семен', 'семён', 'сергей', 'сережа', 'серёжа', 'снежана', 'софия', 'софья', 'сочи', 'станислав', 'станислава', 'стас', 'степан', 'тагир', 'таджикистан', 'таисия', 'тамара', 'таня', 'татьяна', 'ташкент', 'тбилиси', 'тимофей', 'тимур', 'турция', 'тюмень', 'тёма', 'узбекистан', 'украина', 'ульяна', 'уфа', 'фарид', 'фатима', 'федор', 'федя', 'филипп', 'франция', 'фёдор', 'хабаровск', 'хасан', 'хусейн', 'шамиль', 'шура', 'эдуард', 'эльдар', 'эльмира', 'эрик', 'юлия', 'юля', 'юра', 'юрий', 'юсуп', 'юсуф', 'якуб', 'яна', 'япония', 'ярослав', 'ярославль', 'яша'])
+    _NAME_ENDINGS = ("", "а", "я", "у", "ю", "ом", "ем", "ём", "ой", "ей", "е", "и", "ы", "ов", "ев", "ым", "им",
+                     "ах", "ях", "ам", "ям", "ами", "ями", "s", "'s")
+    # Слова, которые человек сам пишет с заглавной посреди предложения. Только в памяти до перезапуска.
+    _LEARNED: "OrderedDict[str, None]" = OrderedDict()
+    _LEARNED_MAX = 512
+
+    @classmethod
+    def _name_stems(cls) -> Dict[str, List[str]]:
+        stems = getattr(cls, "_stems_cache", None)
+        if stems is None:
+            stems = {}
+            for name in cls._PROPER_NAMES:
+                variants = {name}
+                if len(name) > 3 and name[-1] in "аяйь":
+                    variants.add(name[:-1])
+                for stem in variants:
+                    stems.setdefault(stem[:3], []).append(stem)
+            cls._stems_cache = stems
+        return stems
+
+    @classmethod
+    def _is_proper(cls, word: str, context=()) -> bool:
+        """Похоже ли слово на имя собственное: есть в словаре (с учётом окончаний), встречается
+        с заглавной посреди предложения в этом сообщении или раньше."""
+        folded = word.casefold()
+        if folded in context or folded in cls._LEARNED:
+            return True
+        if len(folded) >= 4:
+            # Другая форма того же слова: «у Каролины» → «Каролина звонила».
+            for known in list(context) + list(cls._LEARNED):
+                if len(known) >= 4 and known[:3] == folded[:3]:
+                    common = len(os.path.commonprefix([known, folded]))
+                    if common >= max(len(known), len(folded)) - 2 and common >= 3:
+                        return True
+        for stem in cls._name_stems().get(folded[:3], ()):
+            if folded.startswith(stem) and folded[len(stem):] in cls._NAME_ENDINGS:
+                return True
+        return False
+
+    def _capitalized_inside(self, text: str) -> set:
+        """Слова с заглавной не в начале предложения — скорее всего, имена. Заодно запоминает их."""
+        found = set()
+        for tokens in self._sentences(text):
+            first = True
+            previous = ""
+            for match in tokens:
+                token = match.group(0)
+                # После «)», «:» или эмодзи в чатах часто начинают новую мысль с заглавной — это не имя.
+                after_word = bool(self._WORD_RE.search(previous)) and not previous.rstrip("\"'»”’").endswith((")", "(", ":", ";"))
+                for _start, word in self._words(match):
+                    if not first and after_word and len(word) >= 2 and word[0].isupper() and word[1:].islower():
+                        found.add(word.casefold())
+                    first = False
+                    after_word = True
+                if self._skip(token):
+                    first = False
+                previous = token
+        for folded in found:
+            self._LEARNED[folded] = None
+            self._LEARNED.move_to_end(folded)
+        while len(self._LEARNED) > self._LEARNED_MAX:
+            self._LEARNED.popitem(last=False)
+        return found
+
+    # Доля заглавных букв, начиная с которой предложение (или сообщение) считается набранным капсом.
+    _CAPS_SHARE = 0.7
+    _CAPS_MIN_LETTERS = 4
 
     def __init__(self, settings: "RuntimeSettings"):
         self.mode = settings.case_mode
@@ -9631,61 +9723,154 @@ class CaseTransformation(Transformation):
             if not self._skip(match.group(0)):
                 yield match
 
-    # Названия, где несколько заглавных — часть написания.
-    _CAPS_KEEP = frozenset({"macos", "ipados", "watchos", "tvos", "visionos"})
+    def _words(self, match):
+        """Слова токена с позициями в тексте. Токены с цифрами (MP3, 4K, H2O) пропускаются целиком."""
+        token = match.group(0)
+        if self._skip(token) or any(char.isdigit() for char in token):
+            return
+        body = self._PROTECTED_RE.sub(lambda m: " " * len(m.group(0)), token)
+        for word in self._WORD_RE.finditer(body):
+            value = word.group(0)
+            if value.upper() != value.lower():
+                yield match.start() + word.start(), value
+
+    # ---------- опечатки в отдельных словах ----------
 
     @classmethod
-    def _caps_slip(cls, word: str) -> bool:
-        """Больше одной заглавной буквы в слове со строчными — значит, писали капсом:
-        пРИВЕТ, ПРобейте, hELLO. Слово целиком становится заглавным."""
-        upper = sum(1 for char in word if char.isupper())
-        if len(word) < 3 or upper < 2 or not any(char.islower() for char in word):
+    def _keep_as_is(cls, word: str) -> bool:
+        return word.casefold() in cls._CASE_KEEP
+
+    @classmethod
+    def _caps_slip(cls, word: str, sentence_start: bool) -> bool:
+        """Слово набрано с Caps Lock по ошибке, а хотели капсом.
+        • «пРИВЕТ», «hELLO»: первая маленькая, остальные большие (Caps Lock и Shift на первой букве);
+        • «ПРобейте», «HEllo»: две первые большие, остальные маленькие (Shift держали дольше)."""
+        if len(word) < 3 or cls._keep_as_is(word):
             return False
-        if not word.isascii():
-            return True
-        # Латиница: iOS, mRNA, eSIM, DVDs, macOS — это не опечатки.
-        if len(word) <= 4 or word.casefold() in cls._CAPS_KEEP:
+        latin = word.isascii()
+        if word[0].islower() and word[1:].isupper():
+            # iOS, mRNA, eSIM, kHz: короткие латинские слова так пишут нарочно.
+            return not (latin and len(word) <= 4)
+        if len(word) >= 5 and word[:2].isupper() and word[2:].islower():
+            # Латиница вроде DVDs, MBps, PCs — множественное число аббревиатур, не опечатка.
+            if latin and (len(word) <= 5 or word.endswith("s") and len(word) <= 6):
+                return False
+            # В середине предложения «ВКонтакте»-подобное чаще название; в начале — почти всегда опечатка.
+            return sentence_start or len(word) >= 6
+        return False
+
+    # ---------- предложения ----------
+
+    def _sentence_end(self, token: str, following: Optional[str]) -> bool:
+        if not self._SENTENCE_END_RE.search(token):
             return False
-        # В латинских названиях вроде YouTube и PayPal заглавные разделены строчными —
-        # капсом считаем, только если две заглавные стоят подряд (hELLO, HEllo).
-        return any(word[i].isupper() and word[i + 1].isupper() for i in range(len(word) - 1))
+        core = token.rstrip("\"'»”’)]").rstrip(".!?…")
+        if token.rstrip("\"'»”’)]").endswith(".") and not token.rstrip("\"'»”’)]").endswith(".."):
+            if core.casefold() in self._ABBREVIATIONS:
+                return False
+        if self._ELLIPSIS_RE.search(token):
+            # «ну... может» — пауза, а не конец: новое предложение, только если дальше заглавная.
+            return bool(following) and following[:1].isupper()
+        return True
 
-    _SENTENCE_END_RE = re.compile(r"[.!?…]+[\"'»”’)\]]*$")
-
-    def fix_caps(self, text: str) -> str:
-        chars = list(text)
-        for token in self._tokens(text):
-            for word in self._WORD_RE.finditer(token.group(0)):
-                value = word.group(0)
-                start = token.start() + word.start()
-                if self._caps_slip(value):
-                    chars[start:start + len(value)] = _case_map(value, str.upper)
-        return "".join(chars)
-
-    def _sentence_starts(self, text: str):
-        """Первое слово каждого предложения: (позиция, слово). Предложение начинается в начале
-        сообщения, после . ! ? … и после переноса строки. Если предложение начинается со ссылки,
-        упоминания или команды, его не трогаем. Эмодзи и знаки перед словом пропускаем."""
-        sentence_start = True
+    def _sentences(self, text: str) -> List[List[Any]]:
+        """Делит текст на предложения: списки токенов. Учитывает переносы строк, сокращения (т.е., г.)
+        и многоточие."""
+        matches = list(self._TOKEN_RE.finditer(text))
+        sentences: List[List[Any]] = []
+        current: List[Any] = []
         previous_end = 0
-        for match in self._TOKEN_RE.finditer(text):
-            token = match.group(0)
-            if "\n" in text[previous_end:match.start()]:
-                sentence_start = True
+        for index, match in enumerate(matches):
+            if current and "\n" in text[previous_end:match.start()]:
+                sentences.append(current)
+                current = []
             previous_end = match.end()
-            if sentence_start:
-                if self._skip(token) or self._PROTECTED_RE.search(token):
-                    sentence_start = False
-                else:
-                    word = self._WORD_RE.search(token)
-                    if word is not None:
-                        sentence_start = False
-                        yield match.start() + word.start(), word.group(0)
-            if self._SENTENCE_END_RE.search(token):
-                sentence_start = True
+            current.append(match)
+            following = None
+            if index + 1 < len(matches):
+                found = self._WORD_RE.search(matches[index + 1].group(0))
+                following = found.group(0) if found else None
+            if self._sentence_end(match.group(0), following):
+                sentences.append(current)
+                current = []
+        if current:
+            sentences.append(current)
+        return sentences
 
-    def _first_letter(self, word: str) -> Optional[str]:
+    def _letter_stats(self, tokens) -> Tuple[int, int, int]:
+        """(букв всего, из них заглавных, длинных слов капсом). Аббревиатуры до 4 букв в обычном
+        тексте не делают предложение капсом, поэтому их заглавные считаются вполсилы."""
+        letters = upper = long_caps = 0
+        for match in tokens:
+            for _start, word in self._words(match):
+                cased = [char for char in word if char.upper() != char.lower()]
+                letters += len(cased)
+                capitals = sum(1 for char in cased if char.isupper())
+                if word.isupper() and len(word) <= 4:
+                    capitals = capitals / 2
+                if word.isupper() and len(word) >= 3:
+                    long_caps += 1
+                upper += capitals
+        return letters, upper, long_caps
+
+    def _is_caps(self, tokens) -> bool:
+        letters, upper, long_caps = self._letter_stats(tokens)
+        return letters >= self._CAPS_MIN_LETTERS and long_caps >= 1 and upper / letters >= self._CAPS_SHARE
+
+    def _upper_tokens(self, chars: List[str], tokens):
+        for match in tokens:
+            for start, word in self._words(match):
+                if not self._keep_as_is(word):
+                    chars[start:start + len(word)] = _case_map(word, str.upper)
+
+    def fix_caps(self, text: str) -> Tuple[str, set]:
+        """Исправляет капс. Возвращает текст и номера предложений, набранных капсом:
+        режимы регистра их первую букву не трогают."""
+        chars = list(text)
+        sentences = self._sentences(text)
+        for tokens in sentences:
+            first = True
+            for match in tokens:
+                for start, word in self._words(match):
+                    if self._caps_slip(word, first):
+                        chars[start:start + len(word)] = _case_map(word, str.upper)
+                    first = False
+                if self._skip(match.group(0)):
+                    first = False
+        text = "".join(chars)
+        sentences = self._sentences(text)
+        caps_sentences = {index for index, tokens in enumerate(sentences) if self._is_caps(tokens)}
+        # Если почти всё сообщение капсом, короткие строчные вставки («ок», «да») — тоже капс.
+        whole = [match for tokens in sentences for match in tokens]
+        if len(sentences) > 1 and self._is_caps(whole):
+            caps_sentences = set(range(len(sentences)))
+        chars = list(text)
+        for index in caps_sentences:
+            self._upper_tokens(chars, sentences[index])
+        return "".join(chars), caps_sentences
+
+    def _sentence_starts(self, text: str, skip_sentences=()):
+        """Первое слово каждого предложения: (позиция, слово). Если предложение начинается со ссылки,
+        упоминания или команды или набрано капсом, его не трогаем. Эмодзи и знаки перед словом пропускаем."""
+        for index, tokens in enumerate(self._sentences(text)):
+            if index in skip_sentences:
+                continue
+            for match in tokens:
+                token = match.group(0)
+                if self._skip(token) or self._PROTECTED_RE.search(token):
+                    break
+                word = self._WORD_RE.search(token)
+                if word is not None:
+                    yield match.start() + word.start(), word.group(0)
+                    break
+
+    def _first_letter(self, word: str, context=()) -> Optional[str]:
         first = word[0]
+        if self._keep_as_is(word):
+            return None
+        if self.mode != CASE_UPPER_FIRST and first.isupper() and self._is_proper(word, context):
+            # «Юсуп болеет», «Москва холодная», «I think»: имя собственное остаётся с заглавной.
+            return None
         if self.mode == CASE_UPPER_FIRST:
             # iPhone, iOS, eBay: у таких слов маленькая первая буква — часть названия.
             if any(char.isupper() for char in word[1:]):
@@ -9720,12 +9905,13 @@ class CaseTransformation(Transformation):
 
     def transform(self, text: str) -> str:
         """Сначала чинит случайный Caps Lock, затем меняет первую букву каждого предложения."""
-        text = self.fix_caps(text)
+        text, caps_sentences = self.fix_caps(text)
         if self.mode == CASE_FENCE:
             return self.fence(text)
+        context = self._capitalized_inside(text)
         chars = list(text)
-        for start, word in self._sentence_starts(text):
-            changed = self._first_letter(word)
+        for start, word in self._sentence_starts(text, caps_sentences):
+            changed = self._first_letter(word, context)
             if changed is not None:
                 chars[start] = changed
         return "".join(chars)
