@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-63.1.0"
-__build__ = "BETA-63.1.0_20261214.10_139"
+__version__ = "BETA-63.2.0"
+__build__ = "BETA-63.2.0_20261216.1_140"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -393,6 +393,8 @@ SETTING_DEFAULTS = {
     "text_style": 0,
     "text_style_random": False,
     "text_style_translit": False,
+    "case_enabled": False,
+    "case_mode": 0,
     "style_words": "",
     "tag_lines": "",
     "mask_rotation_enabled": False,
@@ -517,7 +519,7 @@ class LocalizationManager:
             "action_back": "Назад",
             "chat_parts_title": "Части оформления",
             "chat_parts_message": "Что будет работать в этом чате с конфигурацией «{name}»:",
-            "chat_part_mask": "Маска, стиль текста и каомодзи",
+            "chat_part_mask": "Маска, стиль текста, регистр и каомодзи",
             "chat_part_separator": "Разделители",
             "chat_part_cute": "Милые эффекты",
             "chat_part_media": "Прикреплённое медиа",
@@ -585,6 +587,12 @@ class LocalizationManager:
             "text_style_subtext": "Меняет только текст сообщения. Fancy, Bold, Gothic и Circled работают с латиницей, L33T — ещё и с кириллицей.",
             "text_style_enable": "Включить стиль текста",
             "text_style_translit": "Транслитерировать кириллицу",
+            "case_title": "Регистр",
+            "case_subtext": "Меняет регистр в начале предложений и сам исправляет случайный Caps Lock: пРИВЕТ → ПРИВЕТ, ПРобейте → ПРОБЕЙТЕ.",
+            "case_mode": "Режим регистра",
+            "case_mode_upper": "Всегда с большой буквы",
+            "case_mode_lower": "Всегда с маленькой буквы",
+            "case_mode_swap": "Противоположный регистр",
             "text_style_translit_subtext": "Латинские стили будут работать и с русским, и с украинским текстом.",
             "style_words": "Стиль только для отдельных слов",
             "style_words_hint": "По одному слову в строке. Пустой список — стиль для всего текста.",
@@ -1116,7 +1124,7 @@ class LocalizationManager:
             "action_back": "Back",
             "chat_parts_title": "Appearance parts",
             "chat_parts_message": "What will work in this chat with the “{name}” configuration:",
-            "chat_part_mask": "Mask, text style and kaomoji",
+            "chat_part_mask": "Mask, text style, letter case and kaomoji",
             "chat_part_separator": "Separators",
             "chat_part_cute": "Cute effects",
             "chat_part_media": "Attached media",
@@ -1184,6 +1192,12 @@ class LocalizationManager:
             "text_style_subtext": "Changes only the message text. Fancy, Bold, Gothic and Circled work with Latin letters, L33T also with Cyrillic.",
             "text_style_enable": "Enable text style",
             "text_style_translit": "Transliterate Cyrillic",
+            "case_title": "Letter case",
+            "case_subtext": "Changes the case at the start of sentences and fixes accidental Caps Lock: hELLO → HELLO, HEllo → HELLO.",
+            "case_mode": "Case mode",
+            "case_mode_upper": "Always start with a capital",
+            "case_mode_lower": "Always start lowercase",
+            "case_mode_swap": "Swap case",
             "text_style_translit_subtext": "Latin styles will also work with Russian and Ukrainian text.",
             "style_words": "Style only certain words",
             "style_words_hint": "One word per line. An empty list styles the whole text.",
@@ -1715,7 +1729,7 @@ class LocalizationManager:
             "action_back": "戻る",
             "chat_parts_title": "装飾の項目",
             "chat_parts_message": "設定セット「{name}」でこのチャットに適用する項目：",
-            "chat_part_mask": "マスク・文字スタイル・顔文字",
+            "chat_part_mask": "マスク・文字スタイル・大文字小文字・顔文字",
             "chat_part_separator": "区切り",
             "chat_part_cute": "かわいい効果",
             "chat_part_media": "添付メディア",
@@ -1783,6 +1797,12 @@ class LocalizationManager:
             "text_style_subtext": "変わるのはメッセージ本文だけです。Fancy・Bold・Gothic・Circled はラテン文字、L33T はキリル文字にも対応します。",
             "text_style_enable": "テキストのスタイルを有効にする",
             "text_style_translit": "キリル文字を翻字",
+            "case_title": "大文字・小文字",
+            "case_subtext": "文頭の大文字・小文字を変え、うっかり Caps Lock も直します：hELLO → HELLO、HEllo → HELLO",
+            "case_mode": "大文字・小文字のモード",
+            "case_mode_upper": "いつも大文字で始める",
+            "case_mode_lower": "いつも小文字で始める",
+            "case_mode_swap": "大文字と小文字を反転",
             "text_style_translit_subtext": "ロシア語やウクライナ語のテキストにもラテン文字のスタイルが使えます。",
             "style_words": "特定の単語だけにスタイル",
             "style_words_hint": "1 行に 1 単語。空のままならテキスト全体に適用します。",
@@ -2314,7 +2334,7 @@ class LocalizationManager:
             "action_back": "뒤로",
             "chat_parts_title": "꾸미기 항목",
             "chat_parts_message": "구성 “{name}”에서 이 채팅에 적용할 항목:",
-            "chat_part_mask": "마스크, 텍스트 스타일, 카오모지",
+            "chat_part_mask": "마스크, 텍스트 스타일, 대소문자, 카오모지",
             "chat_part_separator": "구분자",
             "chat_part_cute": "귀여운 효과",
             "chat_part_media": "첨부 미디어",
@@ -2382,6 +2402,12 @@ class LocalizationManager:
             "text_style_subtext": "메시지 본문만 바뀝니다. Fancy, Bold, Gothic, Circled는 라틴 문자에, L33T는 키릴 문자에도 적용됩니다.",
             "text_style_enable": "텍스트 스타일 사용",
             "text_style_translit": "키릴 문자 음역",
+            "case_title": "대소문자",
+            "case_subtext": "문장 첫머리의 대소문자를 바꾸고 실수로 켠 Caps Lock도 고칩니다: hELLO → HELLO, HEllo → HELLO",
+            "case_mode": "대소문자 모드",
+            "case_mode_upper": "항상 대문자로 시작",
+            "case_mode_lower": "항상 소문자로 시작",
+            "case_mode_swap": "대소문자 뒤집기",
             "text_style_translit_subtext": "러시아어와 우크라이나어 텍스트에도 라틴 문자 스타일이 적용됩니다.",
             "style_words": "특정 단어에만 스타일",
             "style_words_hint": "한 줄에 단어 하나. 비워 두면 텍스트 전체에 적용됩니다.",
@@ -2913,7 +2939,7 @@ class LocalizationManager:
             "action_back": "Retour",
             "chat_parts_title": "Éléments de mise en forme",
             "chat_parts_message": "Ce qui fonctionnera dans ce chat avec la configuration « {name} » :",
-            "chat_part_mask": "Masque, style de texte et kaomoji",
+            "chat_part_mask": "Masque, style de texte, casse et kaomoji",
             "chat_part_separator": "Séparateurs",
             "chat_part_cute": "Effets mignons",
             "chat_part_media": "Média joint",
@@ -2981,6 +3007,12 @@ class LocalizationManager:
             "text_style_subtext": "Ne change que le texte du message. Fancy, Bold, Gothic et Circled fonctionnent avec l’alphabet latin, L33T aussi avec le cyrillique.",
             "text_style_enable": "Activer le style du texte",
             "text_style_translit": "Translittérer le cyrillique",
+            "case_title": "Casse",
+            "case_subtext": "Change la casse en début de phrase et corrige un Verr. Maj accidentel : sALUT → SALUT, SAlut → SALUT.",
+            "case_mode": "Mode de casse",
+            "case_mode_upper": "Toujours commencer par une majuscule",
+            "case_mode_lower": "Toujours commencer par une minuscule",
+            "case_mode_swap": "Inverser la casse",
             "text_style_translit_subtext": "Les styles latins fonctionneront aussi avec le russe et l’ukrainien.",
             "style_words": "Styliser seulement certains mots",
             "style_words_hint": "Un mot par ligne. Liste vide : le style s’applique à tout le texte.",
@@ -6304,6 +6336,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Меняет шрифт самого сообщения: Fancy, Bold, Gothic, Circled и другие. Большинство стилей работают только с латиницей. "
          "Чтобы они работали и с русским текстом, включите «Транслитерировать кириллицу».\n\n"
          "Можно брать случайный стиль для каждого сообщения или применять стиль только к выбранным словам."),
+        ("Регистр",
+         "Тумблер «Регистр» в «Оформлении текста» меняет регистр букв. Выберите «Режим регистра»:\n• «Всегда с большой буквы» — каждое предложение начнётся с заглавной: привет. как дела? → Привет. Как дела?\n• «Всегда с маленькой буквы» — наоборот: Привет. Как дела? → привет. как дела? Слова капсом вроде NASA не меняются.\n• «Противоположный регистр» — первая буква каждого предложения меняется на противоположную: Привет → привет, привет → Привет.\n\nПока «Регистр» включён, плагин сам исправляет случайный Caps Lock. Если написать «пРИВЕЕЕТ», он поймёт, что вы хотели писать капсом, и отправит «ПРИВЕЕЕТ». Так же «ПРобейте» станет «ПРОБЕЙТЕ»: если в слове больше одной заглавной, значит, писали капсом. Ссылки, @упоминания, команды и код не меняются."),
         ("Разделители",
          "Ставят символы между словами: привет • как • дела.\n\n"
          "Выберите готовый набор или впишите свой через запятую. «Частота разделителей» решает, как часто они появляются: "
@@ -6399,6 +6433,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Changes the font of the message itself: Fancy, Bold, Gothic, Circled and more. Most styles only work with Latin letters. "
          "To use them with Cyrillic text, turn on “Transliterate Cyrillic”.\n\n"
          "You can pick a random style for every message or apply a style only to chosen words."),
+        ("Letter case",
+         "The “Letter case” switch in “Text appearance” changes the case of letters. Choose a “Case mode”:\n• “Always start with a capital” — every sentence starts with a capital: hi. how are you? → Hi. How are you?\n• “Always start lowercase” — the opposite: Hi. How are you? → hi. how are you? Words in caps like NASA stay as they are.\n• “Swap case” — the first letter of every sentence is flipped: Hello → hello, hello → Hello.\n\nWhile “Letter case” is on, the plugin also fixes an accidental Caps Lock. If you type “hELLOOO”, it understands that you meant caps and sends “HELLOOO”. Likewise “HEllo” becomes “HELLO”: more than one capital in a word means you were typing in caps. Links, @mentions, commands and code are not changed."),
         ("Separators",
          "Put symbols between words: hi • how • are • you.\n\n"
          "Choose a ready-made set or type your own, separated by commas. “Separator frequency” sets how often they appear: "
@@ -6491,6 +6527,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("テキストのスタイル",
          "メッセージ自体のフォントを変えます：Fancy、Bold、Gothic、Circled など。ほとんどのスタイルはラテン文字だけに対応しています。\n\n"
          "メッセージごとにランダムなスタイルを使ったり、選んだ単語だけにスタイルをかけたりできます。"),
+        ("大文字・小文字",
+         "「テキストの装飾」の「大文字・小文字」スイッチで、文字の大文字と小文字を変えられます。「大文字・小文字のモード」を選びます：\n• 「いつも大文字で始める」：どの文も大文字で始めます。hi. how are you? → Hi. How are you?\n• 「いつも小文字で始める」：その逆です。Hi. How are you? → hi. how are you? NASA のような大文字の単語はそのままです。\n• 「大文字と小文字を反転」：各文の最初の文字の大文字と小文字を入れ替えます。Hello → hello、hello → Hello\n\nオンのあいだは、うっかり Caps Lock も直します。「hELLOOO」と打つと大文字のつもりだったと判断し、「HELLOOO」で送ります。同様に「HEllo」は「HELLO」になります。1 つの単語に大文字が 2 つ以上あれば、大文字で書くつもりだったとみなします。リンク、@メンション、コマンド、コードは変わりません。"),
         ("区切り文字",
          "単語の間に記号を入れます：hi • how • are • you\n\n"
          "用意されたセットを選ぶか、カンマ区切りで自分の記号を入力します。「区切り文字の頻度」で出現する頻度を決めます。"
@@ -6580,6 +6618,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("텍스트 스타일",
          "메시지 자체의 글꼴을 바꿉니다: Fancy, Bold, Gothic, Circled 등. 대부분의 스타일은 라틴 문자에만 적용됩니다.\n\n"
          "메시지마다 무작위 스타일을 쓰거나 고른 단어에만 스타일을 적용할 수 있습니다."),
+        ("대소문자",
+         "“텍스트 꾸미기”의 “대소문자” 스위치로 글자의 대소문자를 바꿀 수 있습니다. “대소문자 모드”를 고르세요:\n• “항상 대문자로 시작”: 모든 문장을 대문자로 시작합니다. hi. how are you? → Hi. How are you?\n• “항상 소문자로 시작”: 그 반대입니다. Hi. How are you? → hi. how are you? NASA처럼 대문자로 쓴 단어는 그대로입니다.\n• “대소문자 뒤집기”: 각 문장 첫 글자의 대소문자를 바꿉니다. Hello → hello, hello → Hello\n\n켜져 있는 동안 실수로 켠 Caps Lock도 고칩니다. “hELLOOO”라고 쓰면 대문자로 쓰려던 것으로 보고 “HELLOOO”로 보냅니다. 마찬가지로 “HEllo”는 “HELLO”가 됩니다. 한 단어에 대문자가 두 개 이상이면 대문자로 쓰려던 것으로 봅니다. 링크, @멘션, 명령어, 코드는 바뀌지 않습니다."),
         ("구분자",
          "단어 사이에 기호를 넣습니다: hi • how • are • you\n\n"
          "준비된 세트를 고르거나 쉼표로 구분해 직접 입력합니다. “구분자 빈도”로 얼마나 자주 넣을지 정합니다. "
@@ -6670,6 +6710,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Change la police du message lui-même : Fancy, Bold, Gothic, Circled et d’autres. La plupart des styles ne fonctionnent "
          "qu’avec les lettres latines.\n\n"
          "Vous pouvez prendre un style au hasard pour chaque message ou n’appliquer le style qu’à certains mots."),
+        ("Casse",
+         "L’interrupteur « Casse » dans « Apparence du texte » change la casse des lettres. Choisissez un « Mode de casse » :\n• « Toujours commencer par une majuscule » — chaque phrase commence par une majuscule : salut. ça va ? → Salut. Ça va ?\n• « Toujours commencer par une minuscule » — l’inverse : Salut. Ça va ? → salut. ça va ? Les mots en capitales comme NASA ne changent pas.\n• « Inverser la casse » — la première lettre de chaque phrase change de casse : Salut → salut, salut → Salut.\n\nTant que « Casse » est activé, le plugin corrige aussi un Verr. Maj accidentel. Si vous tapez « sALUUUT », il comprend que vous vouliez écrire en capitales et envoie « SALUUUT ». De même, « SAlut » devient « SALUT » : plus d’une majuscule dans un mot veut dire que vous écriviez en capitales. Les liens, @mentions, commandes et le code ne changent pas."),
         ("Séparateurs",
          "Ajoutent des symboles entre les mots : salut • ça • va\n\n"
          "Choisissez un jeu tout prêt ou tapez le vôtre, séparé par des virgules. La « Fréquence des séparateurs » règle leur fréquence : "
@@ -8580,6 +8622,7 @@ APPEARANCE_FLAGS: Dict[str, bool] = {
     **{"md_" + _kind: True for _kind in ("bold", "italic", "strike", "spoiler", "mono", "quote")},
     **{"tag_" + _tag: True for _tag in MASK_TAG_NAMES},
     "text_styles": True,
+    "text_case": True,
     **{"style_" + _key: True for _key in STYLE_KEYS},
     "separator_spaces": True,
 }
@@ -9011,7 +9054,7 @@ class RuntimeSettings:
         "language", "chat_scope_enabled", "process_message", "process_media", "process_article", "process_edit",
         "process_edit_message", "process_edit_media", "process_edit_article", "skip_once_on_edit",
         "mask", "mask_parts", "mask_link", "markdown_enabled", "markdown_style", "markdown_wrap", "kaomoji_enabled", "text_style_enabled", "text_style",
-        "text_style_random", "text_style_translit", "style_only", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "regex_exceptions", "conditional_rules", "chat_type_rules",
+        "text_style_random", "text_style_translit", "style_only", "case_enabled", "case_mode", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "regex_exceptions", "conditional_rules", "chat_type_rules",
         "separator_enabled", "separators", "separator_count", "separator_chance", "separator_spaces", "separator_space_mode", "cute",
         "exceptions", "ignore_kinds", "ignore_emoji_only", "disabled_chats", "disabled_topics",
         "media_enabled", "media_path", "media_name", "media_mime", "raw",
@@ -9046,6 +9089,8 @@ class RuntimeSettings:
         style_ok = bool(random_style_pool()) if self.text_style_random else style_available(self.text_style)
         self.text_style_enabled = bool(get("text_style_enabled")) and FEATURES.on("text_styles") and style_ok
         self.text_style_translit = bool(get("text_style_translit"))
+        self.case_enabled = bool(get("case_enabled")) and FEATURES.on("text_case")
+        self.case_mode = clamp_int(get("case_mode"), CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1)
         self.style_only = frozenset(word.casefold() for word in parse_lines(get("style_words"))[:MAX_STYLE_WORDS])
         self.mask_rotation_enabled = bool(get("mask_rotation_enabled")) and FEATURES.on("mask_rotation")
         self.masks_list = tuple([item.strip() for item in as_text(get("masks_list")).splitlines() if item.strip() and is_valid_mask(item.strip())][:MAX_MASKS_IN_LIST])
@@ -9510,6 +9555,118 @@ def _leading_special_re(kinds: frozenset):
 _PLACEHOLDER_RE = re.compile("\uE000(\\d+)\uE001")
 
 
+CASE_UPPER_FIRST, CASE_LOWER_FIRST, CASE_SWAP = 0, 1, 2
+CASE_MODES = (CASE_UPPER_FIRST, CASE_LOWER_FIRST, CASE_SWAP)
+
+
+def _case_map(text: str, convert) -> str:
+    """Меняет регистр, не меняя длину текста: иначе съедут позиции жирного, ссылок и т. п."""
+    out = []
+    for char in text:
+        changed = convert(char)
+        out.append(changed if len(changed) == 1 else char)
+    return "".join(out)
+
+
+class CaseTransformation(Transformation):
+    """Регистр: сначала чинит случайный Caps Lock (пРИВЕТ → ПРИВЕТ), затем применяет режим."""
+    _TOKEN_RE = re.compile(r"\S+")
+    _WORD_RE = re.compile(r"[^\W\d_]+")
+    _PROTECTED_RE = re.compile("\uE000\\d+\uE001")
+
+    def __init__(self, settings: "RuntimeSettings"):
+        self.mode = settings.case_mode
+
+    @staticmethod
+    def _skip(token: str) -> bool:
+        # Ссылки, @упоминания, команды, #хэштеги, почта и код не трогаем.
+        return "`" in token or bool(CuteTransformation._SKIP_RE.search(token))
+
+    def _tokens(self, text: str):
+        for match in self._TOKEN_RE.finditer(text):
+            if not self._skip(match.group(0)):
+                yield match
+
+    # Названия, где несколько заглавных — часть написания.
+    _CAPS_KEEP = frozenset({"macos", "ipados", "watchos", "tvos", "visionos"})
+
+    @classmethod
+    def _caps_slip(cls, word: str) -> bool:
+        """Больше одной заглавной буквы в слове со строчными — значит, писали капсом:
+        пРИВЕТ, ПРобейте, hELLO. Слово целиком становится заглавным."""
+        upper = sum(1 for char in word if char.isupper())
+        if len(word) < 3 or upper < 2 or not any(char.islower() for char in word):
+            return False
+        if not word.isascii():
+            return True
+        # Латиница: iOS, mRNA, eSIM, DVDs, macOS — это не опечатки.
+        if len(word) <= 4 or word.casefold() in cls._CAPS_KEEP:
+            return False
+        # В латинских названиях вроде YouTube и PayPal заглавные разделены строчными —
+        # капсом считаем, только если две заглавные стоят подряд (hELLO, HEllo).
+        return any(word[i].isupper() and word[i + 1].isupper() for i in range(len(word) - 1))
+
+    _SENTENCE_END_RE = re.compile(r"[.!?…]+[\"'»”’)\]]*$")
+
+    def fix_caps(self, text: str) -> str:
+        chars = list(text)
+        for token in self._tokens(text):
+            for word in self._WORD_RE.finditer(token.group(0)):
+                value = word.group(0)
+                start = token.start() + word.start()
+                if self._caps_slip(value):
+                    chars[start:start + len(value)] = _case_map(value, str.upper)
+        return "".join(chars)
+
+    def _sentence_starts(self, text: str):
+        """Первое слово каждого предложения: (позиция, слово). Предложение начинается в начале
+        сообщения, после . ! ? … и после переноса строки. Если предложение начинается со ссылки,
+        упоминания или команды, его не трогаем. Эмодзи и знаки перед словом пропускаем."""
+        sentence_start = True
+        previous_end = 0
+        for match in self._TOKEN_RE.finditer(text):
+            token = match.group(0)
+            if "\n" in text[previous_end:match.start()]:
+                sentence_start = True
+            previous_end = match.end()
+            if sentence_start:
+                if self._skip(token) or self._PROTECTED_RE.search(token):
+                    sentence_start = False
+                else:
+                    word = self._WORD_RE.search(token)
+                    if word is not None:
+                        sentence_start = False
+                        yield match.start() + word.start(), word.group(0)
+            if self._SENTENCE_END_RE.search(token):
+                sentence_start = True
+
+    def _first_letter(self, word: str) -> Optional[str]:
+        first = word[0]
+        if self.mode == CASE_UPPER_FIRST:
+            # iPhone, iOS, eBay: у таких слов маленькая первая буква — часть названия.
+            if any(char.isupper() for char in word[1:]):
+                return None
+            return _case_map(first, str.upper)
+        if self.mode == CASE_LOWER_FIRST:
+            # Аббревиатуры и слова капсом (NASA, ПРИВЕТ) не ломаем.
+            if len(word) > 1 and word.isupper():
+                return None
+            return _case_map(first, str.lower)
+        if any(char.isupper() for char in word[1:]) or (len(word) > 1 and word.isupper()):
+            return None
+        return _case_map(first, str.swapcase)
+
+    def transform(self, text: str) -> str:
+        """Сначала чинит случайный Caps Lock, затем меняет первую букву каждого предложения."""
+        text = self.fix_caps(text)
+        chars = list(text)
+        for start, word in self._sentence_starts(text):
+            changed = self._first_letter(word)
+            if changed is not None:
+                chars[start] = changed
+        return "".join(chars)
+
+
 class CuteTransformation(Transformation):
     _SPLIT_RE = re.compile(r"([.!?…]+(?:[ \t]+|$))")
     _WORD_RE = re.compile(r"\w")
@@ -9770,6 +9927,9 @@ class TransformationPipeline:
         self.styling = False
         self._prepared_memo = None
         self._layout_memo = None
+        if settings.case_enabled:
+            # Регистр идёт первым: милые эффекты и маска уже работают с исправленным текстом.
+            self.transformations.append(CaseTransformation(settings))
         if settings.cute.active:
             self.transformations.append(CuteTransformation(settings))
         if settings.mask_is_active:
@@ -11100,7 +11260,7 @@ SCOPE_RESET_KEYS = ("process_message", "process_media", "process_article", "proc
                     "process_edit_media", "process_edit_article", "skip_once_on_edit")
 COMPONENT_KEYS = {
     "language": ("language",),
-    "mask": ("mask", "markdown_enabled", "markdown_style", "kaomoji_enabled", "text_style_enabled", "text_style", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines"),
+    "mask": ("mask", "markdown_enabled", "markdown_style", "kaomoji_enabled", "text_style_enabled", "text_style", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode"),
     "separator": ("separator_enabled", "custom_emojis", "emoji_count", "separator_frequency", "separator_spaces", "separator_space_mode"),
     "cute": CUTE_KEYS,
     "exceptions": ("exceptions", *SCOPE_RESET_KEYS, *IGNORE_KEYS, "ignore_emoji_only", "disabled_chats", "chat_scope_enabled", "regex_exceptions", "chat_type_rules"),
@@ -11216,6 +11376,10 @@ def validate_component(component: str, section: dict) -> bool:
         if "conditional_masks" in section and not isinstance(section["conditional_masks"], str):
             return False
         if "text_style_translit" in section and not isinstance(section["text_style_translit"], bool):
+            return False
+        if "case_enabled" in section and not isinstance(section["case_enabled"], bool):
+            return False
+        if "case_mode" in section and (not _is_int(section["case_mode"]) or section["case_mode"] not in range(len(CASE_MODES))):
             return False
         for text_key in ("style_words", "tag_lines"):
             if text_key in section and not isinstance(section[text_key], str):
@@ -11363,7 +11527,7 @@ def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
         if isinstance(styling, dict):
             values["text_style_enabled"], values["text_style"] = styling.get("enabled"), styling.get("value")
         for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode",
-                    "text_style_translit", "style_words", "tag_lines"):
+                    "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode"):
             if key in section:
                 values[key] = section[key]
         if "conditional_masks" in section:
@@ -13068,7 +13232,7 @@ class ConfigTransfer:
             params["text_style_enabled"], params["text_style"] = style["enabled"], style["value"]
         for key in ("mask", "markdown_style", "markdown_enabled", "text_style_enabled", "text_style"):
             self.settings.set(key, params[key])
-        for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines"):
+        for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode"):
             if key in section:
                 self.settings.set(key, section[key])
         if "conditional_masks" in section:
@@ -13572,6 +13736,8 @@ class ConfigTransfer:
                 "mask_rotation_mode": clamp_int(s.get("mask_rotation_mode"), 0, 0, 1),
                 "conditional_masks": as_text(s.get("conditional_masks")),
                 "text_style_translit": bool(s.get("text_style_translit")),
+                "case_enabled": bool(s.get("case_enabled")),
+                "case_mode": clamp_int(s.get("case_mode"), CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1),
                 "style_words": as_text(s.get("style_words")),
                 "tag_lines": as_text(s.get("tag_lines")),
             }
@@ -21328,7 +21494,7 @@ class PrefixfyPlugin(BasePlugin):
         items.append(Divider())
         for part in (
             self._settings_mask, self._settings_separator, self._settings_style,
-            self._settings_cute, self._settings_media,
+            self._settings_case, self._settings_cute, self._settings_media,
         ):
             body = self._section_body(part())
             if not body:
@@ -21344,6 +21510,8 @@ class PrefixfyPlugin(BasePlugin):
         if not settings.cute.active:
             return None
         cute = CuteTransformation(settings)
+        if settings.case_enabled:
+            sample = CaseTransformation(settings).transform(sample)
         saved = random.getstate()
         try:
             for _ in range(64):
@@ -21685,7 +21853,8 @@ class PrefixfyPlugin(BasePlugin):
             return {part: True for part in CHAT_PARTS}
         st = runtime.settings
         return {
-            "mask": bool(st.mask_is_active or st.mask_rotation_enabled or st.conditional_rules or st.kaomoji_enabled),
+            "mask": bool(st.mask_is_active or st.mask_rotation_enabled or st.conditional_rules or st.kaomoji_enabled
+                         or st.case_enabled),
             "separator": bool(st.separator_enabled),
             "cute": bool(st.cute.active),
             "media": bool(st.media_enabled),
@@ -22440,6 +22609,24 @@ class PrefixfyPlugin(BasePlugin):
                 ))
             items.append(self._switch("text_style_translit", tr("text_style_translit"), tr("text_style_translit_subtext"), "msg_text", True))
             items.append(Text(text=tr("style_words"), subtext=self._style_words_subtext(), icon="msg_edit", on_click=self._show_style_words_editor))
+        return items
+
+    def _settings_case(self) -> List[Any]:
+        if not FEATURES.on("text_case"):
+            return []
+        tr = self._tr
+        items: List[Any] = [
+            Header(text=tr("case_title")),
+            self._switch("case_enabled", tr("case_title"), tr("case_subtext"), self._icon("msg_text", "msg_edit"), True),
+        ]
+        if self.settings.get("case_enabled"):
+            items.append(Selector(
+                key="case_mode", text=tr("case_mode"),
+                default=clamp_int(self.settings.get("case_mode"), CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1),
+                items=[tr("case_mode_upper"), tr("case_mode_lower"), tr("case_mode_swap")],
+                icon=self._icon("msg_text", "msg_edit"),
+                on_change=lambda index: self.settings.set("case_mode", clamp_int(index, CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1)),
+            ))
         return items
 
     def _frequency_handler(self, key: str, default: int):
