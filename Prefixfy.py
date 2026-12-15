@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-63.2.0"
-__build__ = "BETA-63.2.0_20261216.3_140"
+__build__ = "BETA-63.2.0_20261216.4_140"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -713,7 +713,7 @@ class LocalizationManager:
             "restore_part_config": "Конфигурация «{name}»",
             "restore_part_active": "(была активной)",
             "restore_part_updates": "Настройки обновлений",
-            "restore_part_accounts": "Режим «Настройки по аккаунтам»",
+            "restore_part_accounts": "Аккаунты и чаты: режим по аккаунтам, конфигурации чатов и тем",
             "restore_part_counters": "Счётчики сообщений",
             "restore_part_backup": "Настройки резервного копирования (без пароля)",
             "restore_nothing": "Отметьте хотя бы одну часть",
@@ -954,9 +954,10 @@ class LocalizationManager:
             "channel_return_now": "Вернуться на стабильную версию сейчас",
             "channel_waiting_subtext": "Установлена бета {current}. Обновление придёт, когда выйдет стабильная сборка новее неё. Сейчас можно вернуться на {version}.",
             "channel_return_title": "Вернуться на стабильную версию?",
-            "channel_return_body": "Будет установлена стабильная версия {version}. Она старше текущей беты {current}, поэтому функции из беты могут пропасть.\n\nПеред установкой полная резервная копия (.pfx_backup) сохранится в папке плагина и отправится в «Избранное». Плагин перезапустится.",
+            "channel_return_body": "Будет установлена стабильная версия {version}. Она старше текущей беты {current}, поэтому функции из беты могут пропасть.\n\nПеред установкой можно сохранить полную резервную копию (.pfx_backup): она останется в папке плагина и придёт в «Избранное». Плагин перезапустится.",
             "channel_return_yes": "Вернуться",
             "channel_return_started": "Сохраняю резервную копию и устанавливаю стабильную версию…",
+            "channel_return_started_plain": "Устанавливаю стабильную версию…",
             "beta_revoked_found": "Доступ к бета-версии отозван. Устанавливаю стабильную версию {version}…",
             "status_beta_revoked": "не пройдена: доступ к бета-версии отозван",
             "gate_beta_revoked_subtext": "Доступ к бета-версии Prefixfy отозван. Плагин сам установит стабильную версию {version}, а до этого оформление отключено.",
@@ -1320,7 +1321,7 @@ class LocalizationManager:
             "restore_part_config": "Configuration “{name}”",
             "restore_part_active": "(was active)",
             "restore_part_updates": "Update settings",
-            "restore_part_accounts": "“Per-account settings” mode",
+            "restore_part_accounts": "Accounts and chats: per-account mode, chat and topic configurations",
             "restore_part_counters": "Message counters",
             "restore_part_backup": "Backup settings (without the password)",
             "restore_nothing": "Check at least one part",
@@ -1561,9 +1562,10 @@ class LocalizationManager:
             "channel_return_now": "Return to the stable version now",
             "channel_waiting_subtext": "Beta {current} is installed. The update arrives once a stable build newer than it is out. You can return to {version} now.",
             "channel_return_title": "Return to the stable version?",
-            "channel_return_body": "The stable version {version} will be installed. It’s older than the current beta {current}, so beta features may disappear.\n\nBefore installing, a full backup (.pfx_backup) is saved to the plugin folder and sent to Saved Messages. The plugin will restart.",
+            "channel_return_body": "The stable version {version} will be installed. It’s older than the current beta {current}, so beta features may disappear.\n\nBefore installing, you can save a full backup (.pfx_backup): it stays in the plugin folder and is sent to Saved Messages. The plugin will restart.",
             "channel_return_yes": "Return",
             "channel_return_started": "Saving a backup and installing the stable version…",
+            "channel_return_started_plain": "Installing the stable version…",
             "beta_revoked_found": "Beta access was revoked. Installing the stable version {version}…",
             "status_beta_revoked": "failed: beta access was revoked",
             "gate_beta_revoked_subtext": "Access to the Prefixfy beta was revoked. The plugin will install the stable version {version} itself; until then styling is off.",
@@ -1927,7 +1929,7 @@ class LocalizationManager:
             "restore_part_config": "設定セット「{name}」",
             "restore_part_active": "（使用中だった）",
             "restore_part_updates": "アップデートの設定",
-            "restore_part_accounts": "「アカウントごとの設定」モード",
+            "restore_part_accounts": "アカウントとチャット：アカウントごとのモード、チャットとトピックの設定セット",
             "restore_part_counters": "メッセージのカウンター",
             "restore_part_backup": "バックアップの設定（パスワードを除く）",
             "restore_nothing": "項目を 1 つ以上選んでください",
@@ -2168,9 +2170,10 @@ class LocalizationManager:
             "channel_return_now": "今すぐ安定版に戻す",
             "channel_waiting_subtext": "ベータ {current} がインストールされています。これより新しい安定版が出るとアップデートが届きます。今すぐ {version} に戻すこともできます。",
             "channel_return_title": "安定版に戻しますか？",
-            "channel_return_body": "安定版 {version} がインストールされます。現在のベータ {current} より古いため、ベータの機能がなくなる場合があります。\n\nインストール前に完全なバックアップ（.pfx_backup）がプラグインのフォルダーに保存され、「保存済みメッセージ」に送信されます。プラグインは再起動します。",
+            "channel_return_body": "安定版 {version} がインストールされます。現在のベータ {current} より古いため、ベータの機能がなくなる場合があります。\n\nインストール前に完全なバックアップ（.pfx_backup）を作成できます。プラグインのフォルダーに保存され、「保存済みメッセージ」に送信されます。プラグインは再起動します。",
             "channel_return_yes": "戻す",
             "channel_return_started": "バックアップを保存して安定版をインストールしています…",
+            "channel_return_started_plain": "安定版をインストールしています…",
             "beta_revoked_found": "ベータへのアクセスが取り消されました。安定版 {version} をインストールしています…",
             "status_beta_revoked": "失敗：ベータへのアクセスが取り消されました",
             "gate_beta_revoked_subtext": "Prefixfy ベータへのアクセスが取り消されました。プラグインが安定版 {version} を自動でインストールします。それまで装飾はオフです。",
@@ -2534,7 +2537,7 @@ class LocalizationManager:
             "restore_part_config": "구성 “{name}”",
             "restore_part_active": "(사용 중이었음)",
             "restore_part_updates": "업데이트 설정",
-            "restore_part_accounts": "‘계정별 설정’ 모드",
+            "restore_part_accounts": "계정과 채팅: 계정별 모드, 채팅과 주제의 구성",
             "restore_part_counters": "메시지 카운터",
             "restore_part_backup": "백업 설정(비밀번호 제외)",
             "restore_nothing": "항목을 하나 이상 선택하세요",
@@ -2775,9 +2778,10 @@ class LocalizationManager:
             "channel_return_now": "지금 안정 버전으로 돌아가기",
             "channel_waiting_subtext": "베타 {current}이(가) 설치되어 있습니다. 이보다 새로운 안정 빌드가 나오면 업데이트가 도착합니다. 지금 {version}(으)로 돌아갈 수도 있습니다.",
             "channel_return_title": "안정 버전으로 돌아갈까요?",
-            "channel_return_body": "안정 버전 {version}이(가) 설치됩니다. 현재 베타 {current}보다 오래된 버전이라 베타 기능이 사라질 수 있습니다.\n\n설치 전에 전체 백업(.pfx_backup)이 플러그인 폴더에 저장되고 '저장된 메시지'로 전송됩니다. 플러그인이 다시 시작됩니다.",
+            "channel_return_body": "안정 버전 {version}이(가) 설치됩니다. 현재 베타 {current}보다 오래된 버전이라 베타 기능이 사라질 수 있습니다.\n\n설치 전에 전체 백업(.pfx_backup)을 만들 수 있습니다. 플러그인 폴더에 저장되고 '저장된 메시지'로 전송됩니다. 플러그인이 다시 시작됩니다.",
             "channel_return_yes": "돌아가기",
             "channel_return_started": "백업을 저장하고 안정 버전을 설치하는 중…",
+            "channel_return_started_plain": "안정 버전을 설치하는 중…",
             "beta_revoked_found": "베타 접근 권한이 취소되었습니다. 안정 버전 {version}을(를) 설치하는 중…",
             "status_beta_revoked": "실패: 베타 접근 권한이 취소됨",
             "gate_beta_revoked_subtext": "Prefixfy 베타 접근 권한이 취소되었습니다. 플러그인이 안정 버전 {version}을(를) 직접 설치하며, 그때까지 꾸미기는 꺼집니다.",
@@ -3141,7 +3145,7 @@ class LocalizationManager:
             "restore_part_config": "Configuration « {name} »",
             "restore_part_active": "(était active)",
             "restore_part_updates": "Réglages des mises à jour",
-            "restore_part_accounts": "Mode « Réglages par compte »",
+            "restore_part_accounts": "Comptes et chats : mode par compte, configurations des chats et des sujets",
             "restore_part_counters": "Compteurs de messages",
             "restore_part_backup": "Réglages des sauvegardes (sans le mot de passe)",
             "restore_nothing": "Cochez au moins une partie",
@@ -3382,9 +3386,10 @@ class LocalizationManager:
             "channel_return_now": "Revenir à la version stable maintenant",
             "channel_waiting_subtext": "La bêta {current} est installée. La mise à jour arrivera dès qu’un build stable plus récent sortira. Vous pouvez revenir à {version} maintenant.",
             "channel_return_title": "Revenir à la version stable ?",
-            "channel_return_body": "La version stable {version} sera installée. Elle est plus ancienne que la bêta actuelle {current}, des fonctions de la bêta peuvent donc disparaître.\n\nAvant l’installation, une sauvegarde complète (.pfx_backup) est enregistrée dans le dossier du plugin et envoyée dans les Messages enregistrés. Le plugin redémarrera.",
+            "channel_return_body": "La version stable {version} sera installée. Elle est plus ancienne que la bêta actuelle {current}, des fonctions de la bêta peuvent donc disparaître.\n\nAvant l’installation, vous pouvez enregistrer une sauvegarde complète (.pfx_backup) : elle reste dans le dossier du plugin et est envoyée dans les Messages enregistrés. Le plugin redémarrera.",
             "channel_return_yes": "Revenir",
             "channel_return_started": "Enregistrement d’une sauvegarde et installation de la version stable…",
+            "channel_return_started_plain": "Installation de la version stable…",
             "beta_revoked_found": "L’accès à la bêta a été révoqué. Installation de la version stable {version}…",
             "status_beta_revoked": "échec : l’accès à la bêta a été révoqué",
             "gate_beta_revoked_subtext": "L’accès à la bêta de Prefixfy a été révoqué. Le plugin installera lui-même la version stable {version} ; d’ici là, la mise en forme est désactivée.",
@@ -15259,7 +15264,7 @@ class ConfigurationsManager:
             finally:
                 self.edit_uid = origin
 
-    def import_new_to_account(self, data, components, name, target):
+    def _check_import_allowed(self):
         if not self._setup_finished():
             raise ConfigurationError("initial setup is not finished")
         remote = getattr(self.plugin, "remote", None)
@@ -15269,6 +15274,71 @@ class ConfigurationsManager:
             raise ConfigurationError("plugin update required")
         if not FEATURES.on("config_import"):
             raise ConfigurationError("configuration import is switched off")
+
+    def restore_record(self, data, components, name, owner: Optional[int]) -> str:
+        """Восстановление из резервной копии: конфигурация ложится ровно туда, где лежала
+        (в общие или к своему аккаунту), без переключения и без создания конфигураций по умолчанию.
+        Аккаунт может быть и не вошедшим на этом устройстве: его конфигурации просто ждут его."""
+        self._check_import_allowed()
+        with self._lock:
+            if owner is not None:
+                if not self.accounts.has(owner) and len(self.accounts.uids()) >= MAX_ACCOUNT_PROFILES:
+                    raise ConfigurationError("too many account profiles")
+                if len(self.accounts.ids(owner)) >= MAX_ACCOUNT_PRESETS:
+                    raise ConfigurationError("too many configurations for the account")
+            if not self._save_active_checked():
+                raise ConfigurationSaveError("active configuration could not be saved")
+            name = self.normalize_name(name) or self.plugin._tr("config_imported_name")
+            previous = self._snapshot()
+            config_id = None
+            stored = False
+            try:
+                self._load_snapshot(SETTING_DEFAULTS)
+                self.plugin.transfer.apply_components(data, components)
+                config_id = self._new_id(owner)
+                baseline = self._snapshot_with_media(config_id, "baseline")
+                stored = self._store_record(config_id, {
+                    "name": name,
+                    "current": self._clone_with_media(baseline, config_id, "current"),
+                    "baseline": baseline,
+                    "origin": self.ORIGIN_IMPORTED,
+                })
+            finally:
+                # Живые настройки остаются как были: восстановленная запись не становится активной сама.
+                self._restore_live(previous)
+            if not stored:
+                if config_id:
+                    self._discard_record(config_id)
+                raise ConfigurationSaveError("restored configuration could not be stored")
+            if owner is not None and self.accounts.active_id(owner) is None:
+                self.accounts.set_active(owner, config_id)
+            self._write_index(owner)
+        if owner is None and "schedule" in components:
+            section = extract_component(data, "schedule")
+            if section is not None:
+                self.plugin.import_schedule_section(section, name)
+        return config_id
+
+    def restore_active(self, owner: Optional[int], config_id: str):
+        """После восстановления делает активной ту конфигурацию, что была активной в копии."""
+        with self._lock:
+            if self._record(config_id) is None or self._owner_of(config_id) != owner:
+                return
+            if owner is not None and self.accounts.pin(owner):
+                # Копия хранит конфигурации аккаунта — значит, аккаунт работал на своих, а не на общей.
+                self.accounts.set_pin(owner, None)
+            if self.edit_uid == owner:
+                self._activate(config_id)
+                return
+            if owner is None:
+                self.active_id = config_id
+            else:
+                self.accounts.set_active(owner, config_id)
+            self._write_index(owner)
+        self._refresh_ui()
+
+    def import_new_to_account(self, data, components, name, target):
+        self._check_import_allowed()
         present = set(self.plugin._accounts().values())
         if target == ACCT_COMMON:
             uid = None
@@ -15276,6 +15346,13 @@ class ConfigurationsManager:
             uid = target
         else:
             raise ConfigurationError("unknown import target")
+        if uid is not None and self.accounts.active_id(uid) is None:
+            # У аккаунта ещё нет своих конфигураций: кладём импорт прямо к нему,
+            # не создавая перед этим конфигурацию по умолчанию.
+            config_id = self.restore_record(data, components, name, uid)
+            self.restore_active(uid, config_id)
+            self.plugin.refresh_chat_menu_item()
+            return
         new_name = None
         with self._lock:
             if not self._save_active_checked():
@@ -17849,11 +17926,12 @@ class RemoteControl:
             return None
         return stable
 
-    def ota_return_stable(self) -> Tuple[str, Dict[str, Any]]:
+    def ota_return_stable(self, backup: bool = True, password: Optional[str] = None) -> Tuple[str, Dict[str, Any]]:
         state = self.stable_return_state()
         if state is None:
             return "ota_failed", {"reason": "no stable build"}
-        self.plugin._channel_backup()
+        if backup:
+            self.plugin._channel_backup(password)
         return self.ota_install(state, True, reinstall=True,
                                 before_apply=lambda: self.plugin._close_plugin_pages(keep_main=False, wait=True))
 
@@ -19444,6 +19522,28 @@ class BackupManager:
             self.plugin.log(f"Prefixfy backup active ids failed: {exc}")
         return active
 
+    def _chat_state(self) -> Dict[str, Any]:
+        """Индивидуальные настройки чатов: какая конфигурация в каком чате и теме,
+        какие части оформления там выключены и к какой общей конфигурации привязан аккаунт."""
+        plugin = self.plugin
+        state: Dict[str, Any] = {"bindings": {}, "parts": {}, "pins": {}}
+        try:
+            state["bindings"] = dict(plugin._chat_bindings())
+            state["parts"] = {key: {"c": cid, "off": [part for part in CHAT_PARTS if part in off]}
+                              for key, (cid, off) in plugin._chat_parts().items()}
+            accounts = plugin.configurations.accounts
+            with accounts._lock:
+                state["pins"] = {str(uid): cid for uid, cid in accounts._pins.items()}
+        except Exception as exc:
+            plugin.log(f"Prefixfy backup chat state failed: {exc}")
+        for key in ("bindings", "parts"):
+            state[key] = dict(list(state[key].items())[:MAX_IMPORTED_CHAT_BINDINGS])
+        # Часть копии ограничена по размеру: если чатов очень много, жертвуем частями оформления,
+        # чтобы копия гарантированно открылась.
+        if len(json.dumps(state, ensure_ascii=False).encode("utf-8")) > BACKUP_MAX_STATE // 2:
+            state["parts"] = {}
+        return state
+
     def state_parts(self) -> Dict[str, Dict[str, Any]]:
         plugin = self.plugin
         settings = plugin.settings
@@ -19453,7 +19553,9 @@ class BackupManager:
         target = self.target()
         return {
             "updates": {key: settings.get(key) for key in OTA_SETTING_DEFAULTS},
-            "accounts": {"enabled": bool(plugin.get_setting(ACCT_MODE_KEY, False))},
+            # Привязки чатов лежат в части «accounts»: старые версии плагина не знают новых частей
+            # и не открыли бы такую копию, а лишние поля в известной части они просто пропускают.
+            "accounts": {"enabled": bool(plugin.get_setting(ACCT_MODE_KEY, False)), "chats": self._chat_state()},
             "counters": counters,
             "backup": {"enabled": self.enabled(), "hours": self.hours(), "mode": self.mode(),
                        "target": target, "all_configs": self.config_ids() is None, "encrypted": self.encrypted(),
@@ -19474,7 +19576,8 @@ class BackupManager:
                 path = transfer.build_config_file(components, directory, config_id=config_id, name=record_name)
                 temps.append(path)
                 parts.append(({"id": f"c{index}", "kind": "config", "name": record_name[:128],
-                               "owner": configurations._owner_of(config_id), "active": config_id in active}, path))
+                               "owner": configurations._owner_of(config_id), "active": config_id in active,
+                               "cid": config_id}, path))
             for part_id, value in self.state_parts().items():
                 if states is not None and part_id not in states:
                     continue
@@ -19862,6 +19965,7 @@ class BackupRestore:
             present = set()
         early = [item for item in states if item[0] == "accounts"]
         states = [item for item in states if item[0] != "accounts"]
+        id_map: Dict[str, str] = {}
         for part_id, value in early:
             try:
                 if self.apply_state(part_id, value, present):
@@ -19871,18 +19975,24 @@ class BackupRestore:
             except Exception as exc:
                 failed += 1
                 plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
-        ordered = sorted(configs, key=lambda item: bool(item[0].get("active")))
         defaults = default_config_names()
         self._default_imports = []
-        for entry, data, components in ordered:
+        actives: Dict[Optional[int], str] = {}
+        # Копия — одно большое сохранение: каждая конфигурация возвращается к своему владельцу
+        # (общие — в общие, аккаунта — к аккаунту), и ничего лишнего не создаётся.
+        for entry, data, components in configs:
             try:
                 if not components:
                     failed += 1
                     continue
-                owner = entry.get("owner")
-                uid = owner if owner in present and self._account_sets_on() else None
+                uid = self._restore_owner(entry.get("owner"))
                 name = unique_name(entry["name"], self._target_names(uid))
-                plugin.configurations.import_new_to_account(data, components, name, uid if uid is not None else ACCT_COMMON)
+                config_id = plugin.configurations.restore_record(data, components, name, uid)
+                original = entry.get("cid")
+                if ConfigurationsManager._valid_id(original) and ConfigurationsManager._owner_of(original) == uid:
+                    id_map[original] = config_id
+                if entry.get("active"):
+                    actives[uid] = config_id
                 if uid is None and as_text(entry["name"]) in defaults:
                     self._default_imports.append((as_text(entry["name"]), name))
                 done += 1
@@ -19891,6 +20001,18 @@ class BackupRestore:
                 plugin.log(f"Prefixfy backup config restore failed: {exc}")
             finally:
                 self.transfer.discard_container_media(data)
+        for uid, config_id in actives.items():
+            try:
+                plugin.configurations.restore_active(uid, config_id)
+            except Exception as exc:
+                plugin.log(f"Prefixfy backup active configuration restore failed: {exc}")
+        for _part_id, value in early:
+            chats = value.get("chats") if isinstance(value, dict) else None
+            if isinstance(chats, dict):
+                try:
+                    self._apply_chat_state(chats, id_map)
+                except Exception as exc:
+                    plugin.log(f"Prefixfy backup chat settings restore failed: {exc}")
         if any(item[0].get("owner") is not None for item in configs) and self._account_sets_on():
             try:
                 plugin._acct_apply()
@@ -19906,6 +20028,50 @@ class BackupRestore:
                 failed += 1
                 plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
         return done, failed
+
+    def _apply_chat_state(self, chats: Dict[str, Any], id_map: Dict[str, str]):
+        """Возвращает привязки чатов, части оформления и привязки аккаунтов. Номера конфигураций
+        при восстановлении меняются, поэтому старые номера переводятся в новые; то, что ссылается
+        на невосстановленную конфигурацию, пропускается. Текущие привязки других чатов не трогаются."""
+        plugin = self.plugin
+        bindings_in, parts_in, pins_in = chats.get("bindings"), chats.get("parts"), chats.get("pins")
+        if isinstance(bindings_in, dict):
+            bindings = dict(plugin._chat_bindings())
+            for key, cid in list(bindings_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
+                norm = _normalize_chat_bind_key(as_text(key))
+                if norm is not None and isinstance(cid, str) and cid in id_map:
+                    bindings[norm] = id_map[cid]
+            plugin.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(bindings), reload_settings=False)
+        if isinstance(parts_in, dict):
+            parts = dict(plugin._chat_parts())
+            for key, item in list(parts_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
+                norm = _normalize_chat_bind_key(as_text(key))
+                if norm is None or not isinstance(item, dict) or not isinstance(item.get("off"), list):
+                    continue
+                cid = item.get("c", "")
+                if cid and cid not in id_map:
+                    continue
+                off = frozenset(part for part in item["off"] if part in CHAT_PARTS)
+                if off:
+                    parts[norm] = (id_map.get(cid, ""), off)
+            plugin.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts), reload_settings=False)
+        if isinstance(pins_in, dict):
+            accounts = plugin.configurations.accounts
+            for key, cid in list(pins_in.items())[:MAX_ACCOUNT_PROFILES]:
+                uid = AccountProfiles._canonical_uid(as_text(key))
+                target = id_map.get(cid) if isinstance(cid, str) else None
+                if uid is not None and target and ConfigurationsManager._owner_of(target) is None:
+                    accounts.set_pin(uid, target)
+        try:
+            plugin.runtime_manager.on_setting_changed()
+        except Exception:
+            pass
+
+    @staticmethod
+    def _restore_owner(owner) -> Optional[int]:
+        if isinstance(owner, int) and not isinstance(owner, bool) and 0 < owner <= 2 ** 53:
+            return owner
+        return None
 
     def apply_state(self, part_id: str, value: Dict[str, Any], present) -> bool:
         plugin = self.plugin
@@ -24045,6 +24211,7 @@ class PrefixfyPlugin(BasePlugin):
     _channel_return_running = False
 
     def _channel_return_confirm(self, *_):
+        """Как при сбросе: можно выбрать, делать ли резервную копию, и защитить её паролем."""
         remote = getattr(self, "remote", None)
         if remote is None or self._channel_return_running:
             return
@@ -24052,32 +24219,37 @@ class PrefixfyPlugin(BasePlugin):
         if state is None:
             self.reload_settings_ui()
             return
-        activity = self._dialog_activity()
-        if not activity:
-            return
         tr = self._tr
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(tr("channel_return_title"))
-        builder.set_message(tr("channel_return_body", version=remote.latest_version_of(state), current=as_text(__build__)))
 
-        def start(bld, which):
-            bld.dismiss()
-            self._channel_return_run()
+        def confirmed(_selected, backup):
+            if not backup:
+                self._channel_return_run(backup=False)
+                return True
 
-        builder.set_positive_button(tr("channel_return_yes"), start)
-        builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
-        self._show_builder(builder, red=("positive",))
+            def with_password(password):
+                self._channel_return_run(backup=True, password=password or None)
 
-    def _channel_return_run(self):
+            self._later(lambda: self.show_password_dialog(
+                tr("backup_once_password_title"), tr("backup_once_password_message"), with_password,
+                confirm=True, positive=tr("channel_return_yes"), allow_empty=True))
+            return True
+
+        self.show_checklist(
+            tr("channel_return_title"), [], confirmed,
+            message=tr("channel_return_body", version=remote.latest_version_of(state), current=as_text(__build__)),
+            extra=(tr("wipe_backup_saved"), True, True), positive=tr("channel_return_yes"), red=True,
+        )
+
+    def _channel_return_run(self, backup: bool = True, password: Optional[str] = None):
         remote = getattr(self, "remote", None)
         if remote is None or self._channel_return_running:
             return
         self._channel_return_running = True
-        self._toast("channel_return_started")
+        self._toast("channel_return_started" if backup else "channel_return_started_plain")
 
         def work():
             try:
-                kind, info = remote.ota_return_stable()
+                kind, info = remote.ota_return_stable(backup=backup, password=password)
                 trace_action("channel_return", result=kind)
                 self._toast(kind, **info)
                 if kind != "ota_installed":
@@ -24090,12 +24262,13 @@ class PrefixfyPlugin(BasePlugin):
 
         threading.Thread(target=work, name="PrefixfyChannelReturn", daemon=True).start()
 
-    def _channel_backup(self) -> Optional[str]:
+    def _channel_backup(self, password: Optional[str] = None) -> Optional[str]:
         path = None
         try:
             directory = os.path.join(get_plugins_dir(), CHANNEL_BACKUP_DIR)
             os.makedirs(directory, exist_ok=True)
-            path = self.backup.build_full(self.backup.candidates(), self.transfer.visible_components(), directory, None)
+            path = self.backup.build_full(self.backup.candidates(), self.transfer.visible_components(), directory,
+                                          password or None)
             kept = sorted((os.path.join(directory, name) for name in os.listdir(directory) if name.endswith(BACKUP_EXTENSION)),
                           key=lambda item: os.path.getmtime(item), reverse=True)
             for old in kept[CHANNEL_BACKUP_KEEP:]:
