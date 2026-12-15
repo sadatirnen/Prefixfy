@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-63.2.0"
-__build__ = "BETA-63.2.0_20261216.6_140"
+__build__ = "BETA-63.2.0_20261216.7_140"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -9647,6 +9647,13 @@ class CaseTransformation(Transformation):
     # Слова, которые человек сам пишет с заглавной посреди предложения. Только в памяти до перезапуска.
     _LEARNED: "OrderedDict[str, None]" = OrderedDict()
     _LEARNED_MAX = 512
+    # Сообщения оформляются в разных потоках (отправка, правка, песочница): память имён общая.
+    _LEARNED_LOCK = threading.Lock()
+
+    @classmethod
+    def _learned_snapshot(cls) -> List[str]:
+        with cls._LEARNED_LOCK:
+            return list(cls._LEARNED)
 
     _DIMINUTIVE_ENDINGS = ("ка", "ки", "ке", "ку", "кой", "очка", "очки", "очке", "очку", "очкой",
                            "ечка", "ечки", "ечке", "ечку", "ечкой", "енька", "еньки", "еньке", "еньку")
@@ -9691,9 +9698,10 @@ class CaseTransformation(Transformation):
         """Похоже ли слово на имя собственное: есть в словаре (с падежными формами), встречается
         с заглавной посреди предложения в этом сообщении или раньше."""
         folded = word.casefold()
-        if folded in context or folded in cls._LEARNED or folded in cls._name_forms():
+        learned = cls._learned_snapshot()
+        if folded in context or folded in learned or folded in cls._name_forms():
             return True
-        return cls._learned_match(folded, list(context) + list(cls._LEARNED))
+        return cls._learned_match(folded, list(context) + learned)
 
     def capitalize_names(self, text: str, context, skip_sentences=()) -> str:
         """Знакомые имена, написанные со строчной, получают заглавную: привет саша → привет Саша."""
@@ -9727,11 +9735,12 @@ class CaseTransformation(Transformation):
                 if self._skip(token):
                     first = False
                 previous = token
-        for folded in found:
-            self._LEARNED[folded] = None
-            self._LEARNED.move_to_end(folded)
-        while len(self._LEARNED) > self._LEARNED_MAX:
-            self._LEARNED.popitem(last=False)
+        with self._LEARNED_LOCK:
+            for folded in found:
+                self._LEARNED[folded] = None
+                self._LEARNED.move_to_end(folded)
+            while len(self._LEARNED) > self._LEARNED_MAX:
+                self._LEARNED.popitem(last=False)
         return found
 
     # Доля заглавных букв, начиная с которой предложение (или сообщение) считается набранным капсом.
