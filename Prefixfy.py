@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-63.2.0"
-__build__ = "BETA-63.2.0_20261216.5_140"
+__build__ = "BETA-63.2.0_20261216.6_140"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6356,7 +6356,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Можно брать случайный стиль для каждого сообщения или применять стиль только к выбранным словам."),
         ("Регистр",
          "Тумблер «Регистр» в «Оформлении текста» меняет регистр букв. Выберите «Режим регистра»:\n• «Всегда с большой буквы» — каждое предложение начнётся с заглавной: привет. как дела? → Привет. Как дела?\n• «Всегда с маленькой буквы» — наоборот: Привет. Как дела? → привет. как дела? Слова капсом вроде NASA не меняются.\n• «Противоположный регистр» — первая буква каждого предложения меняется на противоположную: Привет → привет, привет → Привет.\n"
-         "• «Заборчик» — заглавные и строчные чередуются по всему тексту, начиная с того, как вы написали первую букву: привет как дела → пРиВеТ кАк ДеЛа, Привет → ПрИвЕт.\n\nПока «Регистр» включён, плагин сам исправляет случайный Caps Lock. Если написать «пРИВЕЕЕТ», он поймёт, что вы хотели писать капсом, и отправит «ПРИВЕЕЕТ». «ПРобейте» с задержанным Shift тоже станет «ПРОБЕЙТЕ», а «я ХОЧУ ВНИМАНИЯ» — «Я ХОЧУ ВНИМАНИЯ». Аббревиатуры (NASA, СССР), названия (iPhone, YouTube) и имена (Юсуп, Москва) плагин узнаёт и не портит. Ссылки, @упоминания, команды и код не меняются."),
+         "• «Заборчик» — заглавные и строчные чередуются по всему тексту, начиная с того, как вы написали первую букву: привет как дела → пРиВеТ кАк ДеЛа, Привет → ПрИвЕт.\n\nПока «Регистр» включён, плагин сам исправляет случайный Caps Lock. Если написать «пРИВЕЕЕТ», он поймёт, что вы хотели писать капсом, и отправит «ПРИВЕЕЕТ». «ПРобейте» с задержанным Shift тоже станет «ПРОБЕЙТЕ», а «я ХОЧУ ВНИМАНИЯ» — «Я ХОЧУ ВНИМАНИЯ». Аббревиатуры (NASA, СССР), названия (iPhone, YouTube) и имена (Юсуп, Москва) плагин узнаёт и не портит, а знакомые имена сам пишет с заглавной: привет саша → привет Саша. Имя, которое вы хоть раз написали с заглавной, он запомнит до перезапуска Telegram. Ссылки, @упоминания, команды и код не меняются."),
         ("Разделители",
          "Ставят символы между словами: привет • как • дела.\n\n"
          "Выберите готовый набор или впишите свой через запятую. «Частота разделителей» решает, как часто они появляются: "
@@ -6454,7 +6454,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "You can pick a random style for every message or apply a style only to chosen words."),
         ("Letter case",
          "The “Letter case” switch in “Text appearance” changes the case of letters. Choose a “Case mode”:\n• “Always start with a capital” — every sentence starts with a capital: hi. how are you? → Hi. How are you?\n• “Always start lowercase” — the opposite: Hi. How are you? → hi. how are you? Words in caps like NASA stay as they are.\n• “Swap case” — the first letter of every sentence is flipped: Hello → hello, hello → Hello.\n"
-         "• “Alternating” — capitals and small letters alternate through the whole text, starting from how you typed the first letter: hello there → hElLo ThErE, Hello → HeLlO.\n\nWhile “Letter case” is on, the plugin also fixes an accidental Caps Lock. If you type “hELLOOO”, it understands that you meant caps and sends “HELLOOO”. “HEllo” typed with Shift held too long also becomes “HELLO”, and “i LOVE YOU” becomes “I LOVE YOU”. Abbreviations (NASA), names of products (iPhone, YouTube) and proper names (John, London) are recognised and left alone. Links, @mentions, commands and code are not changed."),
+         "• “Alternating” — capitals and small letters alternate through the whole text, starting from how you typed the first letter: hello there → hElLo ThErE, Hello → HeLlO.\n\nWhile “Letter case” is on, the plugin also fixes an accidental Caps Lock. If you type “hELLOOO”, it understands that you meant caps and sends “HELLOOO”. “HEllo” typed with Shift held too long also becomes “HELLO”, and “i LOVE YOU” becomes “I LOVE YOU”. Abbreviations (NASA), names of products (iPhone, YouTube) and proper names (John, London) are recognised and left alone, and familiar names get a capital by themselves: hi john → hi John. A name you once wrote with a capital is remembered until Telegram restarts. Links, @mentions, commands and code are not changed."),
         ("Separators",
          "Put symbols between words: hi • how • are • you.\n\n"
          "Choose a ready-made set or type your own, separated by commas. “Separator frequency” sets how often they appear: "
@@ -6549,7 +6549,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "メッセージごとにランダムなスタイルを使ったり、選んだ単語だけにスタイルをかけたりできます。"),
         ("大文字・小文字",
          "「テキストの装飾」の「大文字・小文字」スイッチで、文字の大文字と小文字を変えられます。「大文字・小文字のモード」を選びます：\n• 「いつも大文字で始める」：どの文も大文字で始めます。hi. how are you? → Hi. How are you?\n• 「いつも小文字で始める」：その逆です。Hi. How are you? → hi. how are you? NASA のような大文字の単語はそのままです。\n• 「大文字と小文字を反転」：各文の最初の文字の大文字と小文字を入れ替えます。Hello → hello、hello → Hello\n"
-         "• 「交互」：最初の文字の書き方を起点に、テキスト全体で大文字と小文字を交互にします。hello there → hElLo ThErE、Hello → HeLlO\n\nオンのあいだは、うっかり Caps Lock も直します。「hELLOOO」と打つと大文字のつもりだったと判断し、「HELLOOO」で送ります。Shift を長く押した「HEllo」も「HELLO」になり、「i LOVE YOU」は「I LOVE YOU」になります。略語（NASA）、製品名（iPhone、YouTube）、人名や地名（John、London）は見分けてそのままにします。リンク、@メンション、コマンド、コードは変わりません。"),
+         "• 「交互」：最初の文字の書き方を起点に、テキスト全体で大文字と小文字を交互にします。hello there → hElLo ThErE、Hello → HeLlO\n\nオンのあいだは、うっかり Caps Lock も直します。「hELLOOO」と打つと大文字のつもりだったと判断し、「HELLOOO」で送ります。Shift を長く押した「HEllo」も「HELLO」になり、「i LOVE YOU」は「I LOVE YOU」になります。略語（NASA）、製品名（iPhone、YouTube）、人名や地名（John、London）は見分けてそのままにし、知っている名前は自動で大文字にします：hi john → hi John。一度大文字で書いた名前は Telegram を再起動するまで覚えます。リンク、@メンション、コマンド、コードは変わりません。"),
         ("区切り文字",
          "単語の間に記号を入れます：hi • how • are • you\n\n"
          "用意されたセットを選ぶか、カンマ区切りで自分の記号を入力します。「区切り文字の頻度」で出現する頻度を決めます。"
@@ -6641,7 +6641,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "메시지마다 무작위 스타일을 쓰거나 고른 단어에만 스타일을 적용할 수 있습니다."),
         ("대소문자",
          "“텍스트 꾸미기”의 “대소문자” 스위치로 글자의 대소문자를 바꿀 수 있습니다. “대소문자 모드”를 고르세요:\n• “항상 대문자로 시작”: 모든 문장을 대문자로 시작합니다. hi. how are you? → Hi. How are you?\n• “항상 소문자로 시작”: 그 반대입니다. Hi. How are you? → hi. how are you? NASA처럼 대문자로 쓴 단어는 그대로입니다.\n• “대소문자 뒤집기”: 각 문장 첫 글자의 대소문자를 바꿉니다. Hello → hello, hello → Hello\n"
-         "• “번갈아”: 첫 글자를 쓴 방식에서 시작해 텍스트 전체의 대소문자를 번갈아 바꿉니다. hello there → hElLo ThErE, Hello → HeLlO\n\n켜져 있는 동안 실수로 켠 Caps Lock도 고칩니다. “hELLOOO”라고 쓰면 대문자로 쓰려던 것으로 보고 “HELLOOO”로 보냅니다. Shift를 오래 눌러 생긴 “HEllo”도 “HELLO”가 되고, “i LOVE YOU”는 “I LOVE YOU”가 됩니다. 약어(NASA), 제품 이름(iPhone, YouTube), 사람과 장소 이름(John, London)은 알아보고 그대로 둡니다. 링크, @멘션, 명령어, 코드는 바뀌지 않습니다."),
+         "• “번갈아”: 첫 글자를 쓴 방식에서 시작해 텍스트 전체의 대소문자를 번갈아 바꿉니다. hello there → hElLo ThErE, Hello → HeLlO\n\n켜져 있는 동안 실수로 켠 Caps Lock도 고칩니다. “hELLOOO”라고 쓰면 대문자로 쓰려던 것으로 보고 “HELLOOO”로 보냅니다. Shift를 오래 눌러 생긴 “HEllo”도 “HELLO”가 되고, “i LOVE YOU”는 “I LOVE YOU”가 됩니다. 약어(NASA), 제품 이름(iPhone, YouTube), 사람과 장소 이름(John, London)은 알아보고 그대로 두며, 아는 이름은 알아서 대문자로 씁니다: hi john → hi John. 한 번 대문자로 쓴 이름은 Telegram을 다시 시작할 때까지 기억합니다. 링크, @멘션, 명령어, 코드는 바뀌지 않습니다."),
         ("구분자",
          "단어 사이에 기호를 넣습니다: hi • how • are • you\n\n"
          "준비된 세트를 고르거나 쉼표로 구분해 직접 입력합니다. “구분자 빈도”로 얼마나 자주 넣을지 정합니다. "
@@ -6734,7 +6734,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Vous pouvez prendre un style au hasard pour chaque message ou n’appliquer le style qu’à certains mots."),
         ("Casse",
          "L’interrupteur « Casse » dans « Apparence du texte » change la casse des lettres. Choisissez un « Mode de casse » :\n• « Toujours commencer par une majuscule » — chaque phrase commence par une majuscule : salut. ça va ? → Salut. Ça va ?\n• « Toujours commencer par une minuscule » — l’inverse : Salut. Ça va ? → salut. ça va ? Les mots en capitales comme NASA ne changent pas.\n• « Inverser la casse » — la première lettre de chaque phrase change de casse : Salut → salut, salut → Salut.\n"
-         "• « Alternée » — majuscules et minuscules alternent dans tout le texte, en partant de la façon dont vous avez tapé la première lettre : salut toi → sAlUt ToI, Salut → SaLuT.\n\nTant que « Casse » est activé, le plugin corrige aussi un Verr. Maj accidentel. Si vous tapez « sALUUUT », il comprend que vous vouliez écrire en capitales et envoie « SALUUUT ». « SAlut » tapé avec Maj trop longtemps devient aussi « SALUT », et « i LOVE YOU » devient « I LOVE YOU ». Les sigles (NASA), les noms de produits (iPhone, YouTube) et les noms propres (Paris, Marie) sont reconnus et laissés tels quels. Les liens, @mentions, commandes et le code ne changent pas."),
+         "• « Alternée » — majuscules et minuscules alternent dans tout le texte, en partant de la façon dont vous avez tapé la première lettre : salut toi → sAlUt ToI, Salut → SaLuT.\n\nTant que « Casse » est activé, le plugin corrige aussi un Verr. Maj accidentel. Si vous tapez « sALUUUT », il comprend que vous vouliez écrire en capitales et envoie « SALUUUT ». « SAlut » tapé avec Maj trop longtemps devient aussi « SALUT », et « i LOVE YOU » devient « I LOVE YOU ». Les sigles (NASA), les noms de produits (iPhone, YouTube) et les noms propres (Paris, Marie) sont reconnus et laissés tels quels ; les noms connus prennent d’eux-mêmes une majuscule : salut marie → salut Marie. Un nom écrit une fois avec une majuscule est retenu jusqu’au redémarrage de Telegram. Les liens, @mentions, commandes et le code ne changent pas."),
         ("Séparateurs",
          "Ajoutent des symboles entre les mots : salut • ça • va\n\n"
          "Choisissez un jeu tout prêt ou tapez le vôtre, séparé par des virgules. La « Fréquence des séparateurs » règle leur fréquence : "
@@ -9641,45 +9641,73 @@ class CaseTransformation(Transformation):
     })
     # Имена собственные: режимы регистра не делают их строчными. Словарь — частые имена, города и страны;
     # падежные формы узнаются по окончаниям (Юсупа, Сашей, в Москве).
-    _PROPER_NAMES = frozenset(['alex', 'america', 'andrew', 'anna', 'anthony', 'april', 'august', 'barbara', 'berlin', 'brian', 'charles', 'china', 'chris', 'daniel', 'david', 'december', 'elizabeth', 'emily', 'emma', 'england', 'europe', 'february', 'france', 'friday', 'george', 'germany', 'i', 'jacob', 'james', 'january', 'japan', 'jennifer', 'jessica', 'john', 'joseph', 'joshua', 'july', 'june', 'karen', 'kate', 'kelly', 'kevin', 'korea', 'linda', 'lisa', 'london', 'march', 'mark', 'mary', 'matthew', 'michael', 'monday', 'moscow', 'nancy', 'nick', 'november', 'october', 'olivia', 'paris', 'patricia', 'paul', 'richard', 'robert', 'russia', 'ryan', 'sarah', 'saturday', 'seoul', 'september', 'sophia', 'steven', 'sunday', 'susan', 'thomas', 'thursday', 'timothy', 'tokyo', 'tuesday', 'wednesday', 'william', 'york', 'азамат', 'азербайджан', 'азия', 'айгерим', 'айдар', 'александр', 'александра', 'алексей', 'алена', 'али', 'алина', 'алиса', 'алия', 'алла', 'алматы', 'алёна', 'америка', 'амина', 'амир', 'анастасия', 'ангелина', 'англия', 'андрей', 'андрюша', 'анна', 'антон', 'антонина', 'аня', 'аркадий', 'армения', 'арсений', 'арслан', 'артем', 'артур', 'артём', 'асель', 'астана', 'африка', 'ахмад', 'ахмед', 'баку', 'барнаул', 'бахтияр', 'беларусь', 'бишкек', 'богдан', 'борис', 'вадим', 'валентин', 'валентина', 'валерий', 'валерия', 'ваня', 'варвара', 'варя', 'василий', 'вася', 'вероника', 'вика', 'виктор', 'виктория', 'виталий', 'витя', 'влад', 'владивосток', 'владимир', 'владислав', 'вова', 'волгоград', 'володя', 'воронеж', 'всеволод', 'вячеслав', 'галина', 'гена', 'геннадий', 'георгий', 'герман', 'германия', 'глеб', 'гоша', 'григорий', 'гриша', 'грозный', 'грузия', 'гульнара', 'гюльнара', 'давид', 'дамир', 'даниил', 'данил', 'даня', 'дарья', 'даша', 'денис', 'диана', 'дима', 'динара', 'дмитрий', 'ева', 'евгений', 'евгения', 'европа', 'егор', 'екатерина', 'екатеринбург', 'елена', 'елизавета', 'ереван', 'жамиля', 'жанна', 'женя', 'зарина', 'злата', 'зоя', 'иван', 'игорь', 'ижевск', 'ильдар', 'ильнур', 'илья', 'инна', 'ира', 'ирина', 'иркутск', 'ислам', 'испания', 'италия', 'казань', 'казахстан', 'калининград', 'камила', 'карина', 'катя', 'киев', 'кира', 'киргизия', 'кирилл', 'китай', 'коля', 'константин', 'корея', 'костя', 'краснодар', 'кристина', 'ксения', 'ксюша', 'лариса', 'лева', 'лейла', 'лена', 'леня', 'леонид', 'леша', 'лиза', 'лиля', 'люда', 'людмила', 'лёва', 'лёня', 'лёша', 'магомед', 'мадина', 'макс', 'максим', 'малика', 'маргарита', 'марина', 'мария', 'матвей', 'махачкала', 'маша', 'милана', 'минск', 'михаил', 'миша', 'москва', 'мурат', 'мурманск', 'мухаммад', 'надя', 'настя', 'наталья', 'наташа', 'никита', 'николай', 'нина', 'новосибирск', 'нурлан', 'оксана', 'олег', 'олеся', 'ольга', 'оля', 'омск', 'павел', 'паша', 'пермь', 'петербург', 'петр', 'петя', 'питер', 'полина', 'польша', 'пётр', 'раиса', 'расул', 'регина', 'ринат', 'рита', 'рома', 'россия', 'ростов', 'руслан', 'рустам', 'сабина', 'салават', 'самара', 'санкт-петербург', 'саратов', 'саша', 'света', 'светлана', 'семен', 'семён', 'сергей', 'сережа', 'серёжа', 'снежана', 'софия', 'софья', 'сочи', 'станислав', 'станислава', 'стас', 'степан', 'тагир', 'таджикистан', 'таисия', 'тамара', 'таня', 'татьяна', 'ташкент', 'тбилиси', 'тимофей', 'тимур', 'турция', 'тюмень', 'тёма', 'узбекистан', 'украина', 'ульяна', 'уфа', 'фарид', 'фатима', 'федор', 'федя', 'филипп', 'франция', 'фёдор', 'хабаровск', 'хасан', 'хусейн', 'шамиль', 'шура', 'эдуард', 'эльдар', 'эльмира', 'эрик', 'юлия', 'юля', 'юра', 'юрий', 'юсуп', 'юсуф', 'якуб', 'яна', 'япония', 'ярослав', 'ярославль', 'яша'])
+    _PROPER_NAMES = frozenset(['alex', 'america', 'andrew', 'anna', 'anthony', 'april', 'barbara', 'berlin', 'brian', 'camille', 'charles', 'china', 'chris', 'daniel', 'david', 'december', 'elizabeth', 'emily', 'emma', 'england', 'europe', 'february', 'france', 'friday', 'george', 'germany', 'i', 'jacob', 'james', 'january', 'japan', 'jean', 'jennifer', 'jessica', 'john', 'joseph', 'joshua', 'julie', 'july', 'june', 'karen', 'kate', 'kelly', 'kevin', 'korea', 'lea', 'linda', 'lisa', 'london', 'louis', 'lucas', 'lyon', 'léa', 'marie', 'mark', 'marseille', 'mary', 'matthew', 'michael', 'monday', 'moscow', 'nancy', 'nick', 'nicolas', 'november', 'october', 'olivia', 'paris', 'patricia', 'paul', 'pierre', 'richard', 'robert', 'russia', 'ryan', 'sarah', 'saturday', 'seoul', 'september', 'sophia', 'sophie', 'steven', 'sunday', 'susan', 'thomas', 'thursday', 'timothy', 'tokyo', 'tuesday', 'wednesday', 'william', 'york', 'азамат', 'азербайджан', 'азия', 'айгерим', 'айдар', 'александр', 'александра', 'алексей', 'алена', 'али', 'алина', 'алиса', 'алия', 'алла', 'алматы', 'алёна', 'америка', 'амина', 'амир', 'анастасия', 'ангелина', 'англия', 'андрей', 'андрюша', 'анна', 'антон', 'антонина', 'аня', 'аркадий', 'армения', 'арсений', 'арслан', 'артем', 'артур', 'артём', 'асель', 'астана', 'африка', 'ахмад', 'ахмед', 'баку', 'барнаул', 'бахтияр', 'беларусь', 'бишкек', 'богдан', 'борис', 'вадим', 'валентин', 'валентина', 'валерий', 'валерия', 'ваня', 'варвара', 'василий', 'вася', 'вероника', 'вика', 'виктор', 'виктория', 'виталий', 'витя', 'влад', 'владивосток', 'владимир', 'владислав', 'вова', 'волгоград', 'володя', 'воронеж', 'всеволод', 'вячеслав', 'галина', 'геннадий', 'георгий', 'герман', 'германия', 'глеб', 'гоша', 'григорий', 'гриша', 'грузия', 'гульнара', 'гюльнара', 'давид', 'дамир', 'даниил', 'данил', 'даня', 'дарья', 'даша', 'денис', 'диана', 'дима', 'динара', 'дмитрий', 'ева', 'евгений', 'евгения', 'европа', 'егор', 'екатерина', 'екатеринбург', 'елена', 'елизавета', 'ереван', 'жамиля', 'жанна', 'женя', 'зарина', 'злата', 'зоя', 'иван', 'игорь', 'ижевск', 'ильдар', 'ильнур', 'илья', 'инна', 'ира', 'ирина', 'иркутск', 'испания', 'италия', 'казань', 'казахстан', 'калининград', 'камила', 'карина', 'катя', 'киев', 'кира', 'киргизия', 'кирилл', 'китай', 'коля', 'константин', 'корея', 'костя', 'краснодар', 'кристина', 'ксения', 'ксюша', 'лариса', 'лева', 'лейла', 'лена', 'леня', 'леонид', 'леша', 'лиза', 'лиля', 'люда', 'людмила', 'лёва', 'лёня', 'лёша', 'магомед', 'мадина', 'макс', 'максим', 'малика', 'маргарита', 'марина', 'мария', 'матвей', 'махачкала', 'маша', 'милана', 'минск', 'михаил', 'миша', 'москва', 'мурат', 'мурманск', 'мухаммад', 'надя', 'настя', 'наталья', 'наташа', 'никита', 'николай', 'нина', 'новосибирск', 'нурлан', 'оксана', 'олег', 'олеся', 'ольга', 'оля', 'омск', 'павел', 'паша', 'пермь', 'петербург', 'петр', 'петя', 'питер', 'полина', 'польша', 'пётр', 'раиса', 'расул', 'регина', 'ринат', 'рита', 'россия', 'ростов', 'руслан', 'рустам', 'сабина', 'салават', 'самара', 'санкт-петербург', 'саратов', 'саша', 'света', 'светлана', 'семен', 'семён', 'сергей', 'сережа', 'серёжа', 'снежана', 'софия', 'софья', 'сочи', 'станислав', 'станислава', 'стас', 'степан', 'тагир', 'таджикистан', 'таисия', 'тамара', 'таня', 'татьяна', 'ташкент', 'тбилиси', 'тимофей', 'тимур', 'турция', 'тюмень', 'тёма', 'узбекистан', 'украина', 'ульяна', 'уфа', 'фарид', 'фатима', 'федор', 'федя', 'филипп', 'франция', 'фёдор', 'хабаровск', 'хасан', 'хусейн', 'шамиль', 'шура', 'эдуард', 'эльдар', 'эльмира', 'эрик', 'юлия', 'юля', 'юра', 'юрий', 'юсуп', 'юсуф', 'якуб', 'яна', 'япония', 'ярослав', 'ярославль', 'яша'])
     _NAME_ENDINGS = ("", "а", "я", "у", "ю", "ом", "ем", "ём", "ой", "ей", "е", "и", "ы", "ов", "ев", "ым", "им",
                      "ах", "ях", "ам", "ям", "ами", "ями", "s", "'s")
     # Слова, которые человек сам пишет с заглавной посреди предложения. Только в памяти до перезапуска.
     _LEARNED: "OrderedDict[str, None]" = OrderedDict()
     _LEARNED_MAX = 512
 
+    _DIMINUTIVE_ENDINGS = ("ка", "ки", "ке", "ку", "кой", "очка", "очки", "очке", "очку", "очкой",
+                           "ечка", "ечки", "ечке", "ечку", "ечкой", "енька", "еньки", "еньке", "еньку")
+    # Формы имён, совпадающие с обычными словами: «кати», «маши» (глаголы), «пашу», «саше».
+    _NAME_FORM_EXCLUDE = frozenset({"кати", "маши", "пашу", "паши", "саше", "васе", "вере", "женю", "тану"})
+
     @classmethod
-    def _name_stems(cls) -> Dict[str, List[str]]:
-        stems = getattr(cls, "_stems_cache", None)
-        if stems is None:
-            stems = {}
+    def _name_forms(cls) -> frozenset:
+        """Все формы словарных имён: сама форма и падежные окончания. Окончания добавляются
+        только к основам от четырёх букв, иначе «вас» стало бы «Вася», а «гены» — «Гена»."""
+        forms = getattr(cls, "_forms_cache", None)
+        if forms is None:
+            collected = set()
             for name in cls._PROPER_NAMES:
-                variants = {name}
-                if len(name) > 3 and name[-1] in "аяйь":
-                    variants.add(name[:-1])
-                for stem in variants:
-                    stems.setdefault(stem[:3], []).append(stem)
-            cls._stems_cache = stems
-        return stems
+                collected.add(name)
+                stem = name[:-1] if len(name) >= 3 and name[-1] in "аяйь" else name
+                if len(stem) >= 4:
+                    collected.update(stem + ending for ending in cls._NAME_ENDINGS if ending)
+                    if not name.isascii():
+                        # Уменьшительные: Людмилка, Дениска, Антошечка.
+                        collected.update(stem + ending for ending in cls._DIMINUTIVE_ENDINGS)
+                elif stem != name:
+                    # Короткие имена (Дима, Лена, Оля): только падежи, без форм, похожих на обычные слова.
+                    collected.update(stem + ending for ending in ("у", "ю", "ы", "и", "е", "ой", "ей"))
+            forms = cls._forms_cache = frozenset(collected - cls._NAME_FORM_EXCLUDE)
+        return forms
+
+    @classmethod
+    def _learned_match(cls, folded: str, known_words) -> bool:
+        """Другая форма уже знакомого слова: «у Людмилки» → «людмилка», «Каролины» → «Каролина»."""
+        if len(folded) < 4:
+            return False
+        for known in known_words:
+            if len(known) >= 4 and known[:3] == folded[:3]:
+                common = len(os.path.commonprefix([known, folded]))
+                if common >= 3 and common >= max(len(known), len(folded)) - 2:
+                    return True
+        return False
 
     @classmethod
     def _is_proper(cls, word: str, context=()) -> bool:
-        """Похоже ли слово на имя собственное: есть в словаре (с учётом окончаний), встречается
+        """Похоже ли слово на имя собственное: есть в словаре (с падежными формами), встречается
         с заглавной посреди предложения в этом сообщении или раньше."""
         folded = word.casefold()
-        if folded in context or folded in cls._LEARNED:
+        if folded in context or folded in cls._LEARNED or folded in cls._name_forms():
             return True
-        if len(folded) >= 4:
-            # Другая форма того же слова: «у Каролины» → «Каролина звонила».
-            for known in list(context) + list(cls._LEARNED):
-                if len(known) >= 4 and known[:3] == folded[:3]:
-                    common = len(os.path.commonprefix([known, folded]))
-                    if common >= max(len(known), len(folded)) - 2 and common >= 3:
-                        return True
-        for stem in cls._name_stems().get(folded[:3], ()):
-            if folded.startswith(stem) and folded[len(stem):] in cls._NAME_ENDINGS:
-                return True
-        return False
+        return cls._learned_match(folded, list(context) + list(cls._LEARNED))
+
+    def capitalize_names(self, text: str, context, skip_sentences=()) -> str:
+        """Знакомые имена, написанные со строчной, получают заглавную: привет саша → привет Саша."""
+        chars = list(text)
+        for index, tokens in enumerate(self._sentences(text)):
+            if index in skip_sentences:
+                continue
+            for match in tokens:
+                for start, word in self._words(match):
+                    if word.islower() and len(word) >= 2 and self._is_proper(word, context):
+                        chars[start] = _case_map(word[0], str.upper)
+                    elif word == "i" and match.group(0).strip(",.!?;:") == "i":
+                        chars[start] = "I"
+        return "".join(chars)
 
     def _capitalized_inside(self, text: str) -> set:
         """Слова с заглавной не в начале предложения — скорее всего, имена. Заодно запоминает их."""
@@ -9909,6 +9937,7 @@ class CaseTransformation(Transformation):
         if self.mode == CASE_FENCE:
             return self.fence(text)
         context = self._capitalized_inside(text)
+        text = self.capitalize_names(text, context, caps_sentences)
         chars = list(text)
         for start, word in self._sentence_starts(text, caps_sentences):
             changed = self._first_letter(word, context)
