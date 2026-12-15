@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-63.2.0"
-__build__ = "BETA-63.2.0_20261216.2_140"
+__build__ = "BETA-63.2.0_20261216.3_140"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -380,6 +380,7 @@ SETTING_DEFAULTS = {
     "separator_spaces": True,
     "separator_space_mode": 0,
     "separator_frequency": 4,
+    "separator_percent": 0,
     "exceptions": "",
     "ignore_code": True,
     "ignore_commands": True,
@@ -422,6 +423,8 @@ SETTING_DEFAULTS = {
     "cute_soft_sign": False,
     "cute_sentence_frequency": 2,
     "cute_word_frequency": 1,
+    "cute_sentence_percent": 0,
+    "cute_word_percent": 0,
     "cute_stretch_max": 0,
 }
 
@@ -614,6 +617,7 @@ class LocalizationManager:
             "separator_custom_title": "Свой набор",
             "separator_custom_message": "Введите разделители через запятую, например:\n•, ·, —, ~, |",
             "separator_frequency": "Частота разделителей",
+            "frequency_percent_subtext": "Вероятность в процентах, от 1 до 100",
             "separator_spaces": "Пробелы вокруг разделителя",
             "separator_spaces_subtext": "Если выключено, разделитель ставится вплотную к словам: привет•как•дела.",
             "separator_space_mode": "Где ставить пробелы",
@@ -1220,6 +1224,7 @@ class LocalizationManager:
             "separator_custom_title": "Custom set",
             "separator_custom_message": "Enter separators separated by commas, for example:\n•, ·, —, ~, |",
             "separator_frequency": "Separator frequency",
+            "frequency_percent_subtext": "Chance in percent, from 1 to 100",
             "separator_spaces": "Spaces around the separator",
             "separator_spaces_subtext": "When off, the separator sits right next to the words: hi•how•are•you.",
             "separator_space_mode": "Where to put spaces",
@@ -1826,6 +1831,7 @@ class LocalizationManager:
             "separator_custom_title": "カスタムセット",
             "separator_custom_message": "区切り文字をカンマで区切って入力してください。例：\n•, ·, —, ~, |",
             "separator_frequency": "区切り文字の頻度",
+            "frequency_percent_subtext": "確率（%）、1〜100",
             "separator_spaces": "区切り文字の前後にスペース",
             "separator_spaces_subtext": "オフにすると、区切り文字が単語にくっつきます：hi•how•are•you。",
             "separator_space_mode": "スペースの位置",
@@ -2432,6 +2438,7 @@ class LocalizationManager:
             "separator_custom_title": "사용자 세트",
             "separator_custom_message": "구분자를 쉼표로 나눠 입력하세요. 예:\n•, ·, —, ~, |",
             "separator_frequency": "구분자 빈도",
+            "frequency_percent_subtext": "확률(%), 1~100",
             "separator_spaces": "구분자 양옆 공백",
             "separator_spaces_subtext": "끄면 구분자가 단어에 바로 붙습니다: hi•how•are•you.",
             "separator_space_mode": "공백 위치",
@@ -3038,6 +3045,7 @@ class LocalizationManager:
             "separator_custom_title": "Jeu personnalisé",
             "separator_custom_message": "Saisissez les séparateurs séparés par des virgules, par exemple :\n•, ·, —, ~, |",
             "separator_frequency": "Fréquence des séparateurs",
+            "frequency_percent_subtext": "Probabilité en pourcentage, de 1 à 100",
             "separator_spaces": "Espaces autour du séparateur",
             "separator_spaces_subtext": "Désactivé : le séparateur est collé aux mots : salut•ça•va.",
             "separator_space_mode": "Où placer les espaces",
@@ -8948,7 +8956,6 @@ def has_language_choice() -> bool:
 
 
 FREQUENCY_STEPS = (0.10, 0.25, 0.50, 0.75, 1.00)
-FREQUENCY_ITEMS = tuple(f"{round(step * 100)}%" for step in FREQUENCY_STEPS)
 SEPARATOR_FREQUENCY_DEFAULT = len(FREQUENCY_STEPS) - 1
 CUTE_SENTENCE_FREQUENCY_DEFAULT = 2
 CUTE_WORD_FREQUENCY_DEFAULT = 1
@@ -8961,6 +8968,8 @@ CUTE_BOOL_KEYS = CUTE_EFFECT_KEYS + ("cute_actions_newline",)
 CUTE_INT_KEYS = {
     "cute_sentence_frequency": (CUTE_SENTENCE_FREQUENCY_DEFAULT, 0, len(FREQUENCY_STEPS) - 1),
     "cute_word_frequency": (CUTE_WORD_FREQUENCY_DEFAULT, 0, len(FREQUENCY_STEPS) - 1),
+    "cute_sentence_percent": (0, 0, 100),
+    "cute_word_percent": (0, 0, 100),
     "cute_stretch_max": (0, 0, 1),
 }
 CUTE_KEYS = ("cute_enabled",) + CUTE_BOOL_KEYS + tuple(CUTE_INT_KEYS)
@@ -8968,6 +8977,26 @@ CUTE_KEYS = ("cute_enabled",) + CUTE_BOOL_KEYS + tuple(CUTE_INT_KEYS)
 
 def frequency_step(value, default: int) -> float:
     return FREQUENCY_STEPS[clamp_int(value, default, 0, len(FREQUENCY_STEPS) - 1)]
+
+
+# Частота задаётся вручную в процентах (1–100). Старая настройка-ступенька остаётся для совместимости:
+# пока процент не задан (0), берётся значение ступеньки, а при вводе процента ступенька обновляется до ближайшей.
+FREQUENCY_PERCENT_KEYS = {
+    "separator_frequency": "separator_percent",
+    "cute_sentence_frequency": "cute_sentence_percent",
+    "cute_word_frequency": "cute_word_percent",
+}
+
+
+def frequency_percent(get, key: str, default: int) -> int:
+    percent = clamp_int(get(FREQUENCY_PERCENT_KEYS[key]), 0, 0, 100)
+    if percent >= 1:
+        return percent
+    return int(round(frequency_step(get(key), default) * 100))
+
+
+def nearest_frequency_step(percent: int) -> int:
+    return min(range(len(FREQUENCY_STEPS)), key=lambda index: abs(FREQUENCY_STEPS[index] * 100 - percent))
 
 
 CUTE_KAOMOJIS = (
@@ -9052,8 +9081,8 @@ class CuteOptions:
         self.enabled = bool(get("cute_enabled")) and FEATURES.on("cute_effects")
         for key in CUTE_BOOL_KEYS:
             setattr(self, key[5:], bool(get(key)))
-        self.sentence_p = frequency_step(get("cute_sentence_frequency"), CUTE_SENTENCE_FREQUENCY_DEFAULT)
-        self.word_p = frequency_step(get("cute_word_frequency"), CUTE_WORD_FREQUENCY_DEFAULT)
+        self.sentence_p = frequency_percent(get, "cute_sentence_frequency", CUTE_SENTENCE_FREQUENCY_DEFAULT) / 100.0
+        self.word_p = frequency_percent(get, "cute_word_frequency", CUTE_WORD_FREQUENCY_DEFAULT) / 100.0
         self.stretch_max = 2 if clamp_int(get("cute_stretch_max"), 0, 0, 1) == 0 else 3
         self.language = language if language in CUTE_ACTIONS else "en"
         self.active = self.enabled and any(getattr(self, key[5:]) for key in CUTE_EFFECT_KEYS)
@@ -9126,7 +9155,7 @@ class RuntimeSettings:
         self.separator_enabled = bool(get("separator_enabled"))
         self.separators = parse_separators(get("custom_emojis"))
         self.separator_count = clamp_int(get("emoji_count"), 1, 1, MAX_SEPARATOR_COUNT)
-        self.separator_chance = frequency_step(get("separator_frequency"), SEPARATOR_FREQUENCY_DEFAULT)
+        self.separator_chance = frequency_percent(get, "separator_frequency", SEPARATOR_FREQUENCY_DEFAULT) / 100.0
         spaces_on = FEATURES.on("separator_spaces")
         self.separator_spaces = bool(get("separator_spaces")) if spaces_on else True
         self.separator_space_mode = clamp_int(get("separator_space_mode"), 0, 0, 2) if spaces_on else 0
@@ -11291,7 +11320,7 @@ SCOPE_RESET_KEYS = ("process_message", "process_media", "process_article", "proc
 COMPONENT_KEYS = {
     "language": ("language",),
     "mask": ("mask", "markdown_enabled", "markdown_style", "kaomoji_enabled", "text_style_enabled", "text_style", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode"),
-    "separator": ("separator_enabled", "custom_emojis", "emoji_count", "separator_frequency", "separator_spaces", "separator_space_mode"),
+    "separator": ("separator_enabled", "custom_emojis", "emoji_count", "separator_frequency", "separator_percent", "separator_spaces", "separator_space_mode"),
     "cute": CUTE_KEYS,
     "exceptions": ("exceptions", *SCOPE_RESET_KEYS, *IGNORE_KEYS, "ignore_emoji_only", "disabled_chats", "chat_scope_enabled", "regex_exceptions", "chat_type_rules"),
     "media": ("attached_media_enabled", "attached_media_path", "attached_media_name", "attached_media_mime"),
@@ -11425,6 +11454,7 @@ def validate_component(component: str, section: dict) -> bool:
             and _is_int(count) and 1 <= count <= MAX_SEPARATOR_COUNT
             and isinstance(enabled, bool)
             and _is_int(frequency) and 0 <= frequency < len(FREQUENCY_STEPS)
+            and ("percent" not in section or (_is_int(section["percent"]) and 1 <= section["percent"] <= 100))
             and isinstance(section.get("spaces", True), bool)
             and _is_int(section.get("space_mode", 0)) and 0 <= section.get("space_mode", 0) <= 2
         )
@@ -13208,7 +13238,12 @@ class ConfigTransfer:
                     self.settings.set("separator_enabled", section.get("enabled", False))
                     self.settings.set("custom_emojis", section.get("values", DEFAULT_SEPARATORS))
                     self.settings.set("emoji_count", section.get("count", 1))
-                    self.settings.set("separator_frequency", section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT))
+                    if "percent" in section:
+                        self.settings.set("separator_percent", section["percent"])
+                        self.settings.set("separator_frequency", nearest_frequency_step(section["percent"]))
+                    else:
+                        self.settings.set("separator_percent", 0)
+                        self.settings.set("separator_frequency", section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT))
                     self.settings.set("separator_spaces", section.get("spaces", True))
                     self.settings.set("separator_space_mode", section.get("space_mode", 0))
                 elif component == "cute":
@@ -13777,6 +13812,7 @@ class ConfigTransfer:
                 "values": as_text(s.get("custom_emojis")),
                 "count": s.separator_count(),
                 "frequency": clamp_int(s.get("separator_frequency"), SEPARATOR_FREQUENCY_DEFAULT, 0, len(FREQUENCY_STEPS) - 1),
+                "percent": frequency_percent(s.get, "separator_frequency", SEPARATOR_FREQUENCY_DEFAULT),
                 "spaces": bool(s.get("separator_spaces")),
                 "space_mode": clamp_int(s.get("separator_space_mode"), 0, 0, 2),
             }
@@ -22659,16 +22695,24 @@ class PrefixfyPlugin(BasePlugin):
             ))
         return items
 
-    def _frequency_handler(self, key: str, default: int):
-        high = len(FREQUENCY_STEPS) - 1
-        return lambda index: self.settings.set(key, clamp_int(index, default, 0, high))
+    def _frequency_percent_change(self, key: str, default: int):
+        percent_key = FREQUENCY_PERCENT_KEYS[key]
+
+        def changed(new_value):
+            current = frequency_percent(self.settings.get, key, default)
+            value = clamp_int(new_value, current, 1, 100)
+            self.settings.set(percent_key, value)
+            # Старая ступенька — ближайшая к проценту: её читают более старые версии при импорте.
+            self.settings.set(key, nearest_frequency_step(value))
+        return changed
 
     def _frequency_selector(self, key: str, text: str, default: int) -> Any:
-        high = len(FREQUENCY_STEPS) - 1
-        return Selector(
-            key=key, text=text, default=clamp_int(self.settings.get(key), default, 0, high),
-            items=list(FREQUENCY_ITEMS), icon=self._icon("msg_timer", "msg_edit"),
-            on_change=self._frequency_handler(key, default),
+        """Частота вручную: число от 1 до 100 %."""
+        percent = frequency_percent(self.settings.get, key, default)
+        return Input(
+            key=FREQUENCY_PERCENT_KEYS[key], text=text, default=str(percent),
+            subtext=self._tr("frequency_percent_subtext"), icon=self._icon("msg_timer", "msg_edit"),
+            on_change=self._frequency_percent_change(key, default),
         )
 
     def _cute_switch(self, key: str, text: str, subtext: str = "", icon: str = "msg_palette", reload_settings: bool = False):
