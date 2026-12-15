@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-63.2.0"
-__build__ = "BETA-63.2.0_20261216.1_140"
+__build__ = "BETA-63.2.0_20261216.2_140"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -593,6 +593,7 @@ class LocalizationManager:
             "case_mode_upper": "Всегда с большой буквы",
             "case_mode_lower": "Всегда с маленькой буквы",
             "case_mode_swap": "Противоположный регистр",
+            "case_mode_fence": "Заборчик",
             "text_style_translit_subtext": "Латинские стили будут работать и с русским, и с украинским текстом.",
             "style_words": "Стиль только для отдельных слов",
             "style_words_hint": "По одному слову в строке. Пустой список — стиль для всего текста.",
@@ -1198,6 +1199,7 @@ class LocalizationManager:
             "case_mode_upper": "Always start with a capital",
             "case_mode_lower": "Always start lowercase",
             "case_mode_swap": "Swap case",
+            "case_mode_fence": "Alternating",
             "text_style_translit_subtext": "Latin styles will also work with Russian and Ukrainian text.",
             "style_words": "Style only certain words",
             "style_words_hint": "One word per line. An empty list styles the whole text.",
@@ -1803,6 +1805,7 @@ class LocalizationManager:
             "case_mode_upper": "いつも大文字で始める",
             "case_mode_lower": "いつも小文字で始める",
             "case_mode_swap": "大文字と小文字を反転",
+            "case_mode_fence": "交互",
             "text_style_translit_subtext": "ロシア語やウクライナ語のテキストにもラテン文字のスタイルが使えます。",
             "style_words": "特定の単語だけにスタイル",
             "style_words_hint": "1 行に 1 単語。空のままならテキスト全体に適用します。",
@@ -2408,6 +2411,7 @@ class LocalizationManager:
             "case_mode_upper": "항상 대문자로 시작",
             "case_mode_lower": "항상 소문자로 시작",
             "case_mode_swap": "대소문자 뒤집기",
+            "case_mode_fence": "번갈아",
             "text_style_translit_subtext": "러시아어와 우크라이나어 텍스트에도 라틴 문자 스타일이 적용됩니다.",
             "style_words": "특정 단어에만 스타일",
             "style_words_hint": "한 줄에 단어 하나. 비워 두면 텍스트 전체에 적용됩니다.",
@@ -3013,6 +3017,7 @@ class LocalizationManager:
             "case_mode_upper": "Toujours commencer par une majuscule",
             "case_mode_lower": "Toujours commencer par une minuscule",
             "case_mode_swap": "Inverser la casse",
+            "case_mode_fence": "Alternée",
             "text_style_translit_subtext": "Les styles latins fonctionneront aussi avec le russe et l’ukrainien.",
             "style_words": "Styliser seulement certains mots",
             "style_words_hint": "Un mot par ligne. Liste vide : le style s’applique à tout le texte.",
@@ -6337,7 +6342,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Чтобы они работали и с русским текстом, включите «Транслитерировать кириллицу».\n\n"
          "Можно брать случайный стиль для каждого сообщения или применять стиль только к выбранным словам."),
         ("Регистр",
-         "Тумблер «Регистр» в «Оформлении текста» меняет регистр букв. Выберите «Режим регистра»:\n• «Всегда с большой буквы» — каждое предложение начнётся с заглавной: привет. как дела? → Привет. Как дела?\n• «Всегда с маленькой буквы» — наоборот: Привет. Как дела? → привет. как дела? Слова капсом вроде NASA не меняются.\n• «Противоположный регистр» — первая буква каждого предложения меняется на противоположную: Привет → привет, привет → Привет.\n\nПока «Регистр» включён, плагин сам исправляет случайный Caps Lock. Если написать «пРИВЕЕЕТ», он поймёт, что вы хотели писать капсом, и отправит «ПРИВЕЕЕТ». Так же «ПРобейте» станет «ПРОБЕЙТЕ»: если в слове больше одной заглавной, значит, писали капсом. Ссылки, @упоминания, команды и код не меняются."),
+         "Тумблер «Регистр» в «Оформлении текста» меняет регистр букв. Выберите «Режим регистра»:\n• «Всегда с большой буквы» — каждое предложение начнётся с заглавной: привет. как дела? → Привет. Как дела?\n• «Всегда с маленькой буквы» — наоборот: Привет. Как дела? → привет. как дела? Слова капсом вроде NASA не меняются.\n• «Противоположный регистр» — первая буква каждого предложения меняется на противоположную: Привет → привет, привет → Привет.\n"
+         "• «Заборчик» — заглавные и строчные чередуются по всему тексту, начиная с того, как вы написали первую букву: привет как дела → пРиВеТ кАк ДеЛа, Привет → ПрИвЕт.\n\nПока «Регистр» включён, плагин сам исправляет случайный Caps Lock. Если написать «пРИВЕЕЕТ», он поймёт, что вы хотели писать капсом, и отправит «ПРИВЕЕЕТ». Так же «ПРобейте» станет «ПРОБЕЙТЕ»: если в слове больше одной заглавной, значит, писали капсом. Ссылки, @упоминания, команды и код не меняются."),
         ("Разделители",
          "Ставят символы между словами: привет • как • дела.\n\n"
          "Выберите готовый набор или впишите свой через запятую. «Частота разделителей» решает, как часто они появляются: "
@@ -6434,7 +6440,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "To use them with Cyrillic text, turn on “Transliterate Cyrillic”.\n\n"
          "You can pick a random style for every message or apply a style only to chosen words."),
         ("Letter case",
-         "The “Letter case” switch in “Text appearance” changes the case of letters. Choose a “Case mode”:\n• “Always start with a capital” — every sentence starts with a capital: hi. how are you? → Hi. How are you?\n• “Always start lowercase” — the opposite: Hi. How are you? → hi. how are you? Words in caps like NASA stay as they are.\n• “Swap case” — the first letter of every sentence is flipped: Hello → hello, hello → Hello.\n\nWhile “Letter case” is on, the plugin also fixes an accidental Caps Lock. If you type “hELLOOO”, it understands that you meant caps and sends “HELLOOO”. Likewise “HEllo” becomes “HELLO”: more than one capital in a word means you were typing in caps. Links, @mentions, commands and code are not changed."),
+         "The “Letter case” switch in “Text appearance” changes the case of letters. Choose a “Case mode”:\n• “Always start with a capital” — every sentence starts with a capital: hi. how are you? → Hi. How are you?\n• “Always start lowercase” — the opposite: Hi. How are you? → hi. how are you? Words in caps like NASA stay as they are.\n• “Swap case” — the first letter of every sentence is flipped: Hello → hello, hello → Hello.\n"
+         "• “Alternating” — capitals and small letters alternate through the whole text, starting from how you typed the first letter: hello there → hElLo ThErE, Hello → HeLlO.\n\nWhile “Letter case” is on, the plugin also fixes an accidental Caps Lock. If you type “hELLOOO”, it understands that you meant caps and sends “HELLOOO”. Likewise “HEllo” becomes “HELLO”: more than one capital in a word means you were typing in caps. Links, @mentions, commands and code are not changed."),
         ("Separators",
          "Put symbols between words: hi • how • are • you.\n\n"
          "Choose a ready-made set or type your own, separated by commas. “Separator frequency” sets how often they appear: "
@@ -6528,7 +6535,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "メッセージ自体のフォントを変えます：Fancy、Bold、Gothic、Circled など。ほとんどのスタイルはラテン文字だけに対応しています。\n\n"
          "メッセージごとにランダムなスタイルを使ったり、選んだ単語だけにスタイルをかけたりできます。"),
         ("大文字・小文字",
-         "「テキストの装飾」の「大文字・小文字」スイッチで、文字の大文字と小文字を変えられます。「大文字・小文字のモード」を選びます：\n• 「いつも大文字で始める」：どの文も大文字で始めます。hi. how are you? → Hi. How are you?\n• 「いつも小文字で始める」：その逆です。Hi. How are you? → hi. how are you? NASA のような大文字の単語はそのままです。\n• 「大文字と小文字を反転」：各文の最初の文字の大文字と小文字を入れ替えます。Hello → hello、hello → Hello\n\nオンのあいだは、うっかり Caps Lock も直します。「hELLOOO」と打つと大文字のつもりだったと判断し、「HELLOOO」で送ります。同様に「HEllo」は「HELLO」になります。1 つの単語に大文字が 2 つ以上あれば、大文字で書くつもりだったとみなします。リンク、@メンション、コマンド、コードは変わりません。"),
+         "「テキストの装飾」の「大文字・小文字」スイッチで、文字の大文字と小文字を変えられます。「大文字・小文字のモード」を選びます：\n• 「いつも大文字で始める」：どの文も大文字で始めます。hi. how are you? → Hi. How are you?\n• 「いつも小文字で始める」：その逆です。Hi. How are you? → hi. how are you? NASA のような大文字の単語はそのままです。\n• 「大文字と小文字を反転」：各文の最初の文字の大文字と小文字を入れ替えます。Hello → hello、hello → Hello\n"
+         "• 「交互」：最初の文字の書き方を起点に、テキスト全体で大文字と小文字を交互にします。hello there → hElLo ThErE、Hello → HeLlO\n\nオンのあいだは、うっかり Caps Lock も直します。「hELLOOO」と打つと大文字のつもりだったと判断し、「HELLOOO」で送ります。同様に「HEllo」は「HELLO」になります。1 つの単語に大文字が 2 つ以上あれば、大文字で書くつもりだったとみなします。リンク、@メンション、コマンド、コードは変わりません。"),
         ("区切り文字",
          "単語の間に記号を入れます：hi • how • are • you\n\n"
          "用意されたセットを選ぶか、カンマ区切りで自分の記号を入力します。「区切り文字の頻度」で出現する頻度を決めます。"
@@ -6619,7 +6627,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "메시지 자체의 글꼴을 바꿉니다: Fancy, Bold, Gothic, Circled 등. 대부분의 스타일은 라틴 문자에만 적용됩니다.\n\n"
          "메시지마다 무작위 스타일을 쓰거나 고른 단어에만 스타일을 적용할 수 있습니다."),
         ("대소문자",
-         "“텍스트 꾸미기”의 “대소문자” 스위치로 글자의 대소문자를 바꿀 수 있습니다. “대소문자 모드”를 고르세요:\n• “항상 대문자로 시작”: 모든 문장을 대문자로 시작합니다. hi. how are you? → Hi. How are you?\n• “항상 소문자로 시작”: 그 반대입니다. Hi. How are you? → hi. how are you? NASA처럼 대문자로 쓴 단어는 그대로입니다.\n• “대소문자 뒤집기”: 각 문장 첫 글자의 대소문자를 바꿉니다. Hello → hello, hello → Hello\n\n켜져 있는 동안 실수로 켠 Caps Lock도 고칩니다. “hELLOOO”라고 쓰면 대문자로 쓰려던 것으로 보고 “HELLOOO”로 보냅니다. 마찬가지로 “HEllo”는 “HELLO”가 됩니다. 한 단어에 대문자가 두 개 이상이면 대문자로 쓰려던 것으로 봅니다. 링크, @멘션, 명령어, 코드는 바뀌지 않습니다."),
+         "“텍스트 꾸미기”의 “대소문자” 스위치로 글자의 대소문자를 바꿀 수 있습니다. “대소문자 모드”를 고르세요:\n• “항상 대문자로 시작”: 모든 문장을 대문자로 시작합니다. hi. how are you? → Hi. How are you?\n• “항상 소문자로 시작”: 그 반대입니다. Hi. How are you? → hi. how are you? NASA처럼 대문자로 쓴 단어는 그대로입니다.\n• “대소문자 뒤집기”: 각 문장 첫 글자의 대소문자를 바꿉니다. Hello → hello, hello → Hello\n"
+         "• “번갈아”: 첫 글자를 쓴 방식에서 시작해 텍스트 전체의 대소문자를 번갈아 바꿉니다. hello there → hElLo ThErE, Hello → HeLlO\n\n켜져 있는 동안 실수로 켠 Caps Lock도 고칩니다. “hELLOOO”라고 쓰면 대문자로 쓰려던 것으로 보고 “HELLOOO”로 보냅니다. 마찬가지로 “HEllo”는 “HELLO”가 됩니다. 한 단어에 대문자가 두 개 이상이면 대문자로 쓰려던 것으로 봅니다. 링크, @멘션, 명령어, 코드는 바뀌지 않습니다."),
         ("구분자",
          "단어 사이에 기호를 넣습니다: hi • how • are • you\n\n"
          "준비된 세트를 고르거나 쉼표로 구분해 직접 입력합니다. “구분자 빈도”로 얼마나 자주 넣을지 정합니다. "
@@ -6711,7 +6720,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "qu’avec les lettres latines.\n\n"
          "Vous pouvez prendre un style au hasard pour chaque message ou n’appliquer le style qu’à certains mots."),
         ("Casse",
-         "L’interrupteur « Casse » dans « Apparence du texte » change la casse des lettres. Choisissez un « Mode de casse » :\n• « Toujours commencer par une majuscule » — chaque phrase commence par une majuscule : salut. ça va ? → Salut. Ça va ?\n• « Toujours commencer par une minuscule » — l’inverse : Salut. Ça va ? → salut. ça va ? Les mots en capitales comme NASA ne changent pas.\n• « Inverser la casse » — la première lettre de chaque phrase change de casse : Salut → salut, salut → Salut.\n\nTant que « Casse » est activé, le plugin corrige aussi un Verr. Maj accidentel. Si vous tapez « sALUUUT », il comprend que vous vouliez écrire en capitales et envoie « SALUUUT ». De même, « SAlut » devient « SALUT » : plus d’une majuscule dans un mot veut dire que vous écriviez en capitales. Les liens, @mentions, commandes et le code ne changent pas."),
+         "L’interrupteur « Casse » dans « Apparence du texte » change la casse des lettres. Choisissez un « Mode de casse » :\n• « Toujours commencer par une majuscule » — chaque phrase commence par une majuscule : salut. ça va ? → Salut. Ça va ?\n• « Toujours commencer par une minuscule » — l’inverse : Salut. Ça va ? → salut. ça va ? Les mots en capitales comme NASA ne changent pas.\n• « Inverser la casse » — la première lettre de chaque phrase change de casse : Salut → salut, salut → Salut.\n"
+         "• « Alternée » — majuscules et minuscules alternent dans tout le texte, en partant de la façon dont vous avez tapé la première lettre : salut toi → sAlUt ToI, Salut → SaLuT.\n\nTant que « Casse » est activé, le plugin corrige aussi un Verr. Maj accidentel. Si vous tapez « sALUUUT », il comprend que vous vouliez écrire en capitales et envoie « SALUUUT ». De même, « SAlut » devient « SALUT » : plus d’une majuscule dans un mot veut dire que vous écriviez en capitales. Les liens, @mentions, commandes et le code ne changent pas."),
         ("Séparateurs",
          "Ajoutent des symboles entre les mots : salut • ça • va\n\n"
          "Choisissez un jeu tout prêt ou tapez le vôtre, séparé par des virgules. La « Fréquence des séparateurs » règle leur fréquence : "
@@ -9555,8 +9565,8 @@ def _leading_special_re(kinds: frozenset):
 _PLACEHOLDER_RE = re.compile("\uE000(\\d+)\uE001")
 
 
-CASE_UPPER_FIRST, CASE_LOWER_FIRST, CASE_SWAP = 0, 1, 2
-CASE_MODES = (CASE_UPPER_FIRST, CASE_LOWER_FIRST, CASE_SWAP)
+CASE_UPPER_FIRST, CASE_LOWER_FIRST, CASE_SWAP, CASE_FENCE = 0, 1, 2, 3
+CASE_MODES = (CASE_UPPER_FIRST, CASE_LOWER_FIRST, CASE_SWAP, CASE_FENCE)
 
 
 def _case_map(text: str, convert) -> str:
@@ -9656,9 +9666,29 @@ class CaseTransformation(Transformation):
             return None
         return _case_map(first, str.swapcase)
 
+    def fence(self, text: str) -> str:
+        """Заборчик: буквы чередуются по всему тексту, начиная с регистра первой буквы
+        сообщения: привет как дела → пРиВеТ кАк ДеЛа, Привет → ПрИвЕт."""
+        chars = list(text)
+        upper: Optional[bool] = None
+        for token in self._tokens(text):
+            body = self._PROTECTED_RE.sub(lambda m: " " * len(m.group(0)), token.group(0))
+            for offset, char in enumerate(body):
+                if not char.isalpha() or char.upper() == char.lower():
+                    continue
+                if upper is None:
+                    upper = not char.isupper()
+                    continue
+                index = token.start() + offset
+                chars[index] = _case_map(char, str.upper if upper else str.lower)
+                upper = not upper
+        return "".join(chars)
+
     def transform(self, text: str) -> str:
         """Сначала чинит случайный Caps Lock, затем меняет первую букву каждого предложения."""
         text = self.fix_caps(text)
+        if self.mode == CASE_FENCE:
+            return self.fence(text)
         chars = list(text)
         for start, word in self._sentence_starts(text):
             changed = self._first_letter(word)
@@ -22623,7 +22653,7 @@ class PrefixfyPlugin(BasePlugin):
             items.append(Selector(
                 key="case_mode", text=tr("case_mode"),
                 default=clamp_int(self.settings.get("case_mode"), CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1),
-                items=[tr("case_mode_upper"), tr("case_mode_lower"), tr("case_mode_swap")],
+                items=[tr("case_mode_upper"), tr("case_mode_lower"), tr("case_mode_swap"), tr("case_mode_fence")],
                 icon=self._icon("msg_text", "msg_edit"),
                 on_change=lambda index: self.settings.set("case_mode", clamp_int(index, CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1)),
             ))
