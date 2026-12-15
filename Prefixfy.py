@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-63.1.0"
-__build__ = "RELEASE-63.1.0_20261214.2_140"
+__version__ = "RELEASE-63.2.0"
+__build__ = "RELEASE-63.2.0_20261216.1_141"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -380,6 +380,7 @@ SETTING_DEFAULTS = {
     "separator_spaces": True,
     "separator_space_mode": 0,
     "separator_frequency": 4,
+    "separator_percent": 0,
     "exceptions": "",
     "ignore_code": True,
     "ignore_commands": True,
@@ -393,6 +394,8 @@ SETTING_DEFAULTS = {
     "text_style": 0,
     "text_style_random": False,
     "text_style_translit": False,
+    "case_enabled": False,
+    "case_mode": 0,
     "style_words": "",
     "tag_lines": "",
     "mask_rotation_enabled": False,
@@ -420,6 +423,8 @@ SETTING_DEFAULTS = {
     "cute_soft_sign": False,
     "cute_sentence_frequency": 2,
     "cute_word_frequency": 1,
+    "cute_sentence_percent": 0,
+    "cute_word_percent": 0,
     "cute_stretch_max": 0,
 }
 
@@ -517,7 +522,7 @@ class LocalizationManager:
             "action_back": "Назад",
             "chat_parts_title": "Части оформления",
             "chat_parts_message": "Что будет работать в этом чате с конфигурацией «{name}»:",
-            "chat_part_mask": "Маска, стиль текста и каомодзи",
+            "chat_part_mask": "Маска, стиль текста, регистр и каомодзи",
             "chat_part_separator": "Разделители",
             "chat_part_cute": "Милые эффекты",
             "chat_part_media": "Прикреплённое медиа",
@@ -585,6 +590,13 @@ class LocalizationManager:
             "text_style_subtext": "Меняет только текст сообщения. Fancy, Bold, Gothic и Circled работают с латиницей, L33T — ещё и с кириллицей.",
             "text_style_enable": "Включить стиль текста",
             "text_style_translit": "Транслитерировать кириллицу",
+            "case_title": "Регистр",
+            "case_subtext": "Меняет регистр в начале предложений и сам исправляет случайный Caps Lock: пРИВЕТ → ПРИВЕТ, ПРобейте → ПРОБЕЙТЕ.",
+            "case_mode": "Режим регистра",
+            "case_mode_upper": "Всегда с большой буквы",
+            "case_mode_lower": "Всегда с маленькой буквы",
+            "case_mode_swap": "Противоположный регистр",
+            "case_mode_fence": "Заборчик",
             "text_style_translit_subtext": "Латинские стили будут работать и с русским, и с украинским текстом.",
             "style_words": "Стиль только для отдельных слов",
             "style_words_hint": "По одному слову в строке. Пустой список — стиль для всего текста.",
@@ -605,6 +617,7 @@ class LocalizationManager:
             "separator_custom_title": "Свой набор",
             "separator_custom_message": "Введите разделители через запятую, например:\n•, ·, —, ~, |",
             "separator_frequency": "Частота разделителей",
+            "frequency_percent_subtext": "Вероятность в процентах, от 1 до 100",
             "separator_spaces": "Пробелы вокруг разделителя",
             "separator_spaces_subtext": "Если выключено, разделитель ставится вплотную к словам: привет•как•дела.",
             "separator_space_mode": "Где ставить пробелы",
@@ -700,7 +713,7 @@ class LocalizationManager:
             "restore_part_config": "Конфигурация «{name}»",
             "restore_part_active": "(была активной)",
             "restore_part_updates": "Настройки обновлений",
-            "restore_part_accounts": "Режим «Настройки по аккаунтам»",
+            "restore_part_accounts": "Аккаунты и чаты: режим по аккаунтам, конфигурации чатов и тем",
             "restore_part_counters": "Счётчики сообщений",
             "restore_part_backup": "Настройки резервного копирования (без пароля)",
             "restore_nothing": "Отметьте хотя бы одну часть",
@@ -941,9 +954,10 @@ class LocalizationManager:
             "channel_return_now": "Вернуться на стабильную версию сейчас",
             "channel_waiting_subtext": "Установлена бета {current}. Обновление придёт, когда выйдет стабильная сборка новее неё. Сейчас можно вернуться на {version}.",
             "channel_return_title": "Вернуться на стабильную версию?",
-            "channel_return_body": "Будет установлена стабильная версия {version}. Она старше текущей беты {current}, поэтому функции из беты могут пропасть.\n\nПеред установкой полная резервная копия (.pfx_backup) сохранится в папке плагина и отправится в «Избранное». Плагин перезапустится.",
+            "channel_return_body": "Будет установлена стабильная версия {version}. Она старше текущей беты {current}, поэтому функции из беты могут пропасть.\n\nПеред установкой можно сохранить полную резервную копию (.pfx_backup): она останется в папке плагина и придёт в «Избранное». Плагин перезапустится.",
             "channel_return_yes": "Вернуться",
             "channel_return_started": "Сохраняю резервную копию и устанавливаю стабильную версию…",
+            "channel_return_started_plain": "Устанавливаю стабильную версию…",
             "beta_revoked_found": "Доступ к бета-версии отозван. Устанавливаю стабильную версию {version}…",
             "status_beta_revoked": "не пройдена: доступ к бета-версии отозван",
             "gate_beta_revoked_subtext": "Доступ к бета-версии Prefixfy отозван. Плагин сам установит стабильную версию {version}, а до этого оформление отключено.",
@@ -1116,7 +1130,7 @@ class LocalizationManager:
             "action_back": "Back",
             "chat_parts_title": "Appearance parts",
             "chat_parts_message": "What will work in this chat with the “{name}” configuration:",
-            "chat_part_mask": "Mask, text style and kaomoji",
+            "chat_part_mask": "Mask, text style, letter case and kaomoji",
             "chat_part_separator": "Separators",
             "chat_part_cute": "Cute effects",
             "chat_part_media": "Attached media",
@@ -1184,6 +1198,13 @@ class LocalizationManager:
             "text_style_subtext": "Changes only the message text. Fancy, Bold, Gothic and Circled work with Latin letters, L33T also with Cyrillic.",
             "text_style_enable": "Enable text style",
             "text_style_translit": "Transliterate Cyrillic",
+            "case_title": "Letter case",
+            "case_subtext": "Changes the case at the start of sentences and fixes accidental Caps Lock: hELLO → HELLO, HEllo → HELLO.",
+            "case_mode": "Case mode",
+            "case_mode_upper": "Always start with a capital",
+            "case_mode_lower": "Always start lowercase",
+            "case_mode_swap": "Swap case",
+            "case_mode_fence": "Alternating",
             "text_style_translit_subtext": "Latin styles will also work with Russian and Ukrainian text.",
             "style_words": "Style only certain words",
             "style_words_hint": "One word per line. An empty list styles the whole text.",
@@ -1204,6 +1225,7 @@ class LocalizationManager:
             "separator_custom_title": "Custom set",
             "separator_custom_message": "Enter separators separated by commas, for example:\n•, ·, —, ~, |",
             "separator_frequency": "Separator frequency",
+            "frequency_percent_subtext": "Chance in percent, from 1 to 100",
             "separator_spaces": "Spaces around the separator",
             "separator_spaces_subtext": "When off, the separator sits right next to the words: hi•how•are•you.",
             "separator_space_mode": "Where to put spaces",
@@ -1299,7 +1321,7 @@ class LocalizationManager:
             "restore_part_config": "Configuration “{name}”",
             "restore_part_active": "(was active)",
             "restore_part_updates": "Update settings",
-            "restore_part_accounts": "“Per-account settings” mode",
+            "restore_part_accounts": "Accounts and chats: per-account mode, chat and topic configurations",
             "restore_part_counters": "Message counters",
             "restore_part_backup": "Backup settings (without the password)",
             "restore_nothing": "Check at least one part",
@@ -1540,9 +1562,10 @@ class LocalizationManager:
             "channel_return_now": "Return to the stable version now",
             "channel_waiting_subtext": "Beta {current} is installed. The update arrives once a stable build newer than it is out. You can return to {version} now.",
             "channel_return_title": "Return to the stable version?",
-            "channel_return_body": "The stable version {version} will be installed. It’s older than the current beta {current}, so beta features may disappear.\n\nBefore installing, a full backup (.pfx_backup) is saved to the plugin folder and sent to Saved Messages. The plugin will restart.",
+            "channel_return_body": "The stable version {version} will be installed. It’s older than the current beta {current}, so beta features may disappear.\n\nBefore installing, you can save a full backup (.pfx_backup): it stays in the plugin folder and is sent to Saved Messages. The plugin will restart.",
             "channel_return_yes": "Return",
             "channel_return_started": "Saving a backup and installing the stable version…",
+            "channel_return_started_plain": "Installing the stable version…",
             "beta_revoked_found": "Beta access was revoked. Installing the stable version {version}…",
             "status_beta_revoked": "failed: beta access was revoked",
             "gate_beta_revoked_subtext": "Access to the Prefixfy beta was revoked. The plugin will install the stable version {version} itself; until then styling is off.",
@@ -1715,7 +1738,7 @@ class LocalizationManager:
             "action_back": "戻る",
             "chat_parts_title": "装飾の項目",
             "chat_parts_message": "設定セット「{name}」でこのチャットに適用する項目：",
-            "chat_part_mask": "マスク・文字スタイル・顔文字",
+            "chat_part_mask": "マスク・文字スタイル・大文字小文字・顔文字",
             "chat_part_separator": "区切り",
             "chat_part_cute": "かわいい効果",
             "chat_part_media": "添付メディア",
@@ -1783,6 +1806,13 @@ class LocalizationManager:
             "text_style_subtext": "変わるのはメッセージ本文だけです。Fancy・Bold・Gothic・Circled はラテン文字、L33T はキリル文字にも対応します。",
             "text_style_enable": "テキストのスタイルを有効にする",
             "text_style_translit": "キリル文字を翻字",
+            "case_title": "大文字・小文字",
+            "case_subtext": "文頭の大文字・小文字を変え、うっかり Caps Lock も直します：hELLO → HELLO、HEllo → HELLO",
+            "case_mode": "大文字・小文字のモード",
+            "case_mode_upper": "いつも大文字で始める",
+            "case_mode_lower": "いつも小文字で始める",
+            "case_mode_swap": "大文字と小文字を反転",
+            "case_mode_fence": "交互",
             "text_style_translit_subtext": "ロシア語やウクライナ語のテキストにもラテン文字のスタイルが使えます。",
             "style_words": "特定の単語だけにスタイル",
             "style_words_hint": "1 行に 1 単語。空のままならテキスト全体に適用します。",
@@ -1803,6 +1833,7 @@ class LocalizationManager:
             "separator_custom_title": "カスタムセット",
             "separator_custom_message": "区切り文字をカンマで区切って入力してください。例：\n•, ·, —, ~, |",
             "separator_frequency": "区切り文字の頻度",
+            "frequency_percent_subtext": "確率（%）、1〜100",
             "separator_spaces": "区切り文字の前後にスペース",
             "separator_spaces_subtext": "オフにすると、区切り文字が単語にくっつきます：hi•how•are•you。",
             "separator_space_mode": "スペースの位置",
@@ -1898,7 +1929,7 @@ class LocalizationManager:
             "restore_part_config": "設定セット「{name}」",
             "restore_part_active": "（使用中だった）",
             "restore_part_updates": "アップデートの設定",
-            "restore_part_accounts": "「アカウントごとの設定」モード",
+            "restore_part_accounts": "アカウントとチャット：アカウントごとのモード、チャットとトピックの設定セット",
             "restore_part_counters": "メッセージのカウンター",
             "restore_part_backup": "バックアップの設定（パスワードを除く）",
             "restore_nothing": "項目を 1 つ以上選んでください",
@@ -2139,9 +2170,10 @@ class LocalizationManager:
             "channel_return_now": "今すぐ安定版に戻す",
             "channel_waiting_subtext": "ベータ {current} がインストールされています。これより新しい安定版が出るとアップデートが届きます。今すぐ {version} に戻すこともできます。",
             "channel_return_title": "安定版に戻しますか？",
-            "channel_return_body": "安定版 {version} がインストールされます。現在のベータ {current} より古いため、ベータの機能がなくなる場合があります。\n\nインストール前に完全なバックアップ（.pfx_backup）がプラグインのフォルダーに保存され、「保存済みメッセージ」に送信されます。プラグインは再起動します。",
+            "channel_return_body": "安定版 {version} がインストールされます。現在のベータ {current} より古いため、ベータの機能がなくなる場合があります。\n\nインストール前に完全なバックアップ（.pfx_backup）を作成できます。プラグインのフォルダーに保存され、「保存済みメッセージ」に送信されます。プラグインは再起動します。",
             "channel_return_yes": "戻す",
             "channel_return_started": "バックアップを保存して安定版をインストールしています…",
+            "channel_return_started_plain": "安定版をインストールしています…",
             "beta_revoked_found": "ベータへのアクセスが取り消されました。安定版 {version} をインストールしています…",
             "status_beta_revoked": "失敗：ベータへのアクセスが取り消されました",
             "gate_beta_revoked_subtext": "Prefixfy ベータへのアクセスが取り消されました。プラグインが安定版 {version} を自動でインストールします。それまで装飾はオフです。",
@@ -2314,7 +2346,7 @@ class LocalizationManager:
             "action_back": "뒤로",
             "chat_parts_title": "꾸미기 항목",
             "chat_parts_message": "구성 “{name}”에서 이 채팅에 적용할 항목:",
-            "chat_part_mask": "마스크, 텍스트 스타일, 카오모지",
+            "chat_part_mask": "마스크, 텍스트 스타일, 대소문자, 카오모지",
             "chat_part_separator": "구분자",
             "chat_part_cute": "귀여운 효과",
             "chat_part_media": "첨부 미디어",
@@ -2382,6 +2414,13 @@ class LocalizationManager:
             "text_style_subtext": "메시지 본문만 바뀝니다. Fancy, Bold, Gothic, Circled는 라틴 문자에, L33T는 키릴 문자에도 적용됩니다.",
             "text_style_enable": "텍스트 스타일 사용",
             "text_style_translit": "키릴 문자 음역",
+            "case_title": "대소문자",
+            "case_subtext": "문장 첫머리의 대소문자를 바꾸고 실수로 켠 Caps Lock도 고칩니다: hELLO → HELLO, HEllo → HELLO",
+            "case_mode": "대소문자 모드",
+            "case_mode_upper": "항상 대문자로 시작",
+            "case_mode_lower": "항상 소문자로 시작",
+            "case_mode_swap": "대소문자 뒤집기",
+            "case_mode_fence": "번갈아",
             "text_style_translit_subtext": "러시아어와 우크라이나어 텍스트에도 라틴 문자 스타일이 적용됩니다.",
             "style_words": "특정 단어에만 스타일",
             "style_words_hint": "한 줄에 단어 하나. 비워 두면 텍스트 전체에 적용됩니다.",
@@ -2402,6 +2441,7 @@ class LocalizationManager:
             "separator_custom_title": "사용자 세트",
             "separator_custom_message": "구분자를 쉼표로 나눠 입력하세요. 예:\n•, ·, —, ~, |",
             "separator_frequency": "구분자 빈도",
+            "frequency_percent_subtext": "확률(%), 1~100",
             "separator_spaces": "구분자 양옆 공백",
             "separator_spaces_subtext": "끄면 구분자가 단어에 바로 붙습니다: hi•how•are•you.",
             "separator_space_mode": "공백 위치",
@@ -2497,7 +2537,7 @@ class LocalizationManager:
             "restore_part_config": "구성 “{name}”",
             "restore_part_active": "(사용 중이었음)",
             "restore_part_updates": "업데이트 설정",
-            "restore_part_accounts": "‘계정별 설정’ 모드",
+            "restore_part_accounts": "계정과 채팅: 계정별 모드, 채팅과 주제의 구성",
             "restore_part_counters": "메시지 카운터",
             "restore_part_backup": "백업 설정(비밀번호 제외)",
             "restore_nothing": "항목을 하나 이상 선택하세요",
@@ -2738,9 +2778,10 @@ class LocalizationManager:
             "channel_return_now": "지금 안정 버전으로 돌아가기",
             "channel_waiting_subtext": "베타 {current}이(가) 설치되어 있습니다. 이보다 새로운 안정 빌드가 나오면 업데이트가 도착합니다. 지금 {version}(으)로 돌아갈 수도 있습니다.",
             "channel_return_title": "안정 버전으로 돌아갈까요?",
-            "channel_return_body": "안정 버전 {version}이(가) 설치됩니다. 현재 베타 {current}보다 오래된 버전이라 베타 기능이 사라질 수 있습니다.\n\n설치 전에 전체 백업(.pfx_backup)이 플러그인 폴더에 저장되고 '저장된 메시지'로 전송됩니다. 플러그인이 다시 시작됩니다.",
+            "channel_return_body": "안정 버전 {version}이(가) 설치됩니다. 현재 베타 {current}보다 오래된 버전이라 베타 기능이 사라질 수 있습니다.\n\n설치 전에 전체 백업(.pfx_backup)을 만들 수 있습니다. 플러그인 폴더에 저장되고 '저장된 메시지'로 전송됩니다. 플러그인이 다시 시작됩니다.",
             "channel_return_yes": "돌아가기",
             "channel_return_started": "백업을 저장하고 안정 버전을 설치하는 중…",
+            "channel_return_started_plain": "안정 버전을 설치하는 중…",
             "beta_revoked_found": "베타 접근 권한이 취소되었습니다. 안정 버전 {version}을(를) 설치하는 중…",
             "status_beta_revoked": "실패: 베타 접근 권한이 취소됨",
             "gate_beta_revoked_subtext": "Prefixfy 베타 접근 권한이 취소되었습니다. 플러그인이 안정 버전 {version}을(를) 직접 설치하며, 그때까지 꾸미기는 꺼집니다.",
@@ -2913,7 +2954,7 @@ class LocalizationManager:
             "action_back": "Retour",
             "chat_parts_title": "Éléments de mise en forme",
             "chat_parts_message": "Ce qui fonctionnera dans ce chat avec la configuration « {name} » :",
-            "chat_part_mask": "Masque, style de texte et kaomoji",
+            "chat_part_mask": "Masque, style de texte, casse et kaomoji",
             "chat_part_separator": "Séparateurs",
             "chat_part_cute": "Effets mignons",
             "chat_part_media": "Média joint",
@@ -2981,6 +3022,13 @@ class LocalizationManager:
             "text_style_subtext": "Ne change que le texte du message. Fancy, Bold, Gothic et Circled fonctionnent avec l’alphabet latin, L33T aussi avec le cyrillique.",
             "text_style_enable": "Activer le style du texte",
             "text_style_translit": "Translittérer le cyrillique",
+            "case_title": "Casse",
+            "case_subtext": "Change la casse en début de phrase et corrige un Verr. Maj accidentel : sALUT → SALUT, SAlut → SALUT.",
+            "case_mode": "Mode de casse",
+            "case_mode_upper": "Toujours commencer par une majuscule",
+            "case_mode_lower": "Toujours commencer par une minuscule",
+            "case_mode_swap": "Inverser la casse",
+            "case_mode_fence": "Alternée",
             "text_style_translit_subtext": "Les styles latins fonctionneront aussi avec le russe et l’ukrainien.",
             "style_words": "Styliser seulement certains mots",
             "style_words_hint": "Un mot par ligne. Liste vide : le style s’applique à tout le texte.",
@@ -3001,6 +3049,7 @@ class LocalizationManager:
             "separator_custom_title": "Jeu personnalisé",
             "separator_custom_message": "Saisissez les séparateurs séparés par des virgules, par exemple :\n•, ·, —, ~, |",
             "separator_frequency": "Fréquence des séparateurs",
+            "frequency_percent_subtext": "Probabilité en pourcentage, de 1 à 100",
             "separator_spaces": "Espaces autour du séparateur",
             "separator_spaces_subtext": "Désactivé : le séparateur est collé aux mots : salut•ça•va.",
             "separator_space_mode": "Où placer les espaces",
@@ -3096,7 +3145,7 @@ class LocalizationManager:
             "restore_part_config": "Configuration « {name} »",
             "restore_part_active": "(était active)",
             "restore_part_updates": "Réglages des mises à jour",
-            "restore_part_accounts": "Mode « Réglages par compte »",
+            "restore_part_accounts": "Comptes et chats : mode par compte, configurations des chats et des sujets",
             "restore_part_counters": "Compteurs de messages",
             "restore_part_backup": "Réglages des sauvegardes (sans le mot de passe)",
             "restore_nothing": "Cochez au moins une partie",
@@ -3337,9 +3386,10 @@ class LocalizationManager:
             "channel_return_now": "Revenir à la version stable maintenant",
             "channel_waiting_subtext": "La bêta {current} est installée. La mise à jour arrivera dès qu’un build stable plus récent sortira. Vous pouvez revenir à {version} maintenant.",
             "channel_return_title": "Revenir à la version stable ?",
-            "channel_return_body": "La version stable {version} sera installée. Elle est plus ancienne que la bêta actuelle {current}, des fonctions de la bêta peuvent donc disparaître.\n\nAvant l’installation, une sauvegarde complète (.pfx_backup) est enregistrée dans le dossier du plugin et envoyée dans les Messages enregistrés. Le plugin redémarrera.",
+            "channel_return_body": "La version stable {version} sera installée. Elle est plus ancienne que la bêta actuelle {current}, des fonctions de la bêta peuvent donc disparaître.\n\nAvant l’installation, vous pouvez enregistrer une sauvegarde complète (.pfx_backup) : elle reste dans le dossier du plugin et est envoyée dans les Messages enregistrés. Le plugin redémarrera.",
             "channel_return_yes": "Revenir",
             "channel_return_started": "Enregistrement d’une sauvegarde et installation de la version stable…",
+            "channel_return_started_plain": "Installation de la version stable…",
             "beta_revoked_found": "L’accès à la bêta a été révoqué. Installation de la version stable {version}…",
             "status_beta_revoked": "échec : l’accès à la bêta a été révoqué",
             "gate_beta_revoked_subtext": "L’accès à la bêta de Prefixfy a été révoqué. Le plugin installera lui-même la version stable {version} ; d’ici là, la mise en forme est désactivée.",
@@ -6304,6 +6354,9 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Меняет шрифт самого сообщения: Fancy, Bold, Gothic, Circled и другие. Большинство стилей работают только с латиницей. "
          "Чтобы они работали и с русским текстом, включите «Транслитерировать кириллицу».\n\n"
          "Можно брать случайный стиль для каждого сообщения или применять стиль только к выбранным словам."),
+        ("Регистр",
+         "Тумблер «Регистр» в «Оформлении текста» меняет регистр букв. Выберите «Режим регистра»:\n• «Всегда с большой буквы» — каждое предложение начнётся с заглавной: привет. как дела? → Привет. Как дела?\n• «Всегда с маленькой буквы» — наоборот: Привет. Как дела? → привет. как дела? Слова капсом вроде NASA не меняются.\n• «Противоположный регистр» — первая буква каждого предложения меняется на противоположную: Привет → привет, привет → Привет.\n"
+         "• «Заборчик» — заглавные и строчные чередуются по всему тексту, начиная с того, как вы написали первую букву: привет как дела → пРиВеТ кАк ДеЛа, Привет → ПрИвЕт.\n\nПока «Регистр» включён, плагин сам исправляет случайный Caps Lock. Если написать «пРИВЕЕЕТ», он поймёт, что вы хотели писать капсом, и отправит «ПРИВЕЕЕТ». «ПРобейте» с задержанным Shift тоже станет «ПРОБЕЙТЕ», а «я ХОЧУ ВНИМАНИЯ» — «Я ХОЧУ ВНИМАНИЯ». Аббревиатуры (NASA, СССР), названия (iPhone, YouTube) и имена (Юсуп, Москва) плагин узнаёт и не портит, а знакомые имена сам пишет с заглавной: привет саша → привет Саша. Имя, которое вы хоть раз написали с заглавной, он запомнит до перезапуска Telegram. Ссылки, @упоминания, команды и код не меняются."),
         ("Разделители",
          "Ставят символы между словами: привет • как • дела.\n\n"
          "Выберите готовый набор или впишите свой через запятую. «Частота разделителей» решает, как часто они появляются: "
@@ -6399,6 +6452,9 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Changes the font of the message itself: Fancy, Bold, Gothic, Circled and more. Most styles only work with Latin letters. "
          "To use them with Cyrillic text, turn on “Transliterate Cyrillic”.\n\n"
          "You can pick a random style for every message or apply a style only to chosen words."),
+        ("Letter case",
+         "The “Letter case” switch in “Text appearance” changes the case of letters. Choose a “Case mode”:\n• “Always start with a capital” — every sentence starts with a capital: hi. how are you? → Hi. How are you?\n• “Always start lowercase” — the opposite: Hi. How are you? → hi. how are you? Words in caps like NASA stay as they are.\n• “Swap case” — the first letter of every sentence is flipped: Hello → hello, hello → Hello.\n"
+         "• “Alternating” — capitals and small letters alternate through the whole text, starting from how you typed the first letter: hello there → hElLo ThErE, Hello → HeLlO.\n\nWhile “Letter case” is on, the plugin also fixes an accidental Caps Lock. If you type “hELLOOO”, it understands that you meant caps and sends “HELLOOO”. “HEllo” typed with Shift held too long also becomes “HELLO”, and “i LOVE YOU” becomes “I LOVE YOU”. Abbreviations (NASA), names of products (iPhone, YouTube) and proper names (John, London) are recognised and left alone, and familiar names get a capital by themselves: hi john → hi John. A name you once wrote with a capital is remembered until Telegram restarts. Links, @mentions, commands and code are not changed."),
         ("Separators",
          "Put symbols between words: hi • how • are • you.\n\n"
          "Choose a ready-made set or type your own, separated by commas. “Separator frequency” sets how often they appear: "
@@ -6491,6 +6547,9 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("テキストのスタイル",
          "メッセージ自体のフォントを変えます：Fancy、Bold、Gothic、Circled など。ほとんどのスタイルはラテン文字だけに対応しています。\n\n"
          "メッセージごとにランダムなスタイルを使ったり、選んだ単語だけにスタイルをかけたりできます。"),
+        ("大文字・小文字",
+         "「テキストの装飾」の「大文字・小文字」スイッチで、文字の大文字と小文字を変えられます。「大文字・小文字のモード」を選びます：\n• 「いつも大文字で始める」：どの文も大文字で始めます。hi. how are you? → Hi. How are you?\n• 「いつも小文字で始める」：その逆です。Hi. How are you? → hi. how are you? NASA のような大文字の単語はそのままです。\n• 「大文字と小文字を反転」：各文の最初の文字の大文字と小文字を入れ替えます。Hello → hello、hello → Hello\n"
+         "• 「交互」：最初の文字の書き方を起点に、テキスト全体で大文字と小文字を交互にします。hello there → hElLo ThErE、Hello → HeLlO\n\nオンのあいだは、うっかり Caps Lock も直します。「hELLOOO」と打つと大文字のつもりだったと判断し、「HELLOOO」で送ります。Shift を長く押した「HEllo」も「HELLO」になり、「i LOVE YOU」は「I LOVE YOU」になります。略語（NASA）、製品名（iPhone、YouTube）、人名や地名（John、London）は見分けてそのままにし、知っている名前は自動で大文字にします：hi john → hi John。一度大文字で書いた名前は Telegram を再起動するまで覚えます。リンク、@メンション、コマンド、コードは変わりません。"),
         ("区切り文字",
          "単語の間に記号を入れます：hi • how • are • you\n\n"
          "用意されたセットを選ぶか、カンマ区切りで自分の記号を入力します。「区切り文字の頻度」で出現する頻度を決めます。"
@@ -6580,6 +6639,9 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("텍스트 스타일",
          "메시지 자체의 글꼴을 바꿉니다: Fancy, Bold, Gothic, Circled 등. 대부분의 스타일은 라틴 문자에만 적용됩니다.\n\n"
          "메시지마다 무작위 스타일을 쓰거나 고른 단어에만 스타일을 적용할 수 있습니다."),
+        ("대소문자",
+         "“텍스트 꾸미기”의 “대소문자” 스위치로 글자의 대소문자를 바꿀 수 있습니다. “대소문자 모드”를 고르세요:\n• “항상 대문자로 시작”: 모든 문장을 대문자로 시작합니다. hi. how are you? → Hi. How are you?\n• “항상 소문자로 시작”: 그 반대입니다. Hi. How are you? → hi. how are you? NASA처럼 대문자로 쓴 단어는 그대로입니다.\n• “대소문자 뒤집기”: 각 문장 첫 글자의 대소문자를 바꿉니다. Hello → hello, hello → Hello\n"
+         "• “번갈아”: 첫 글자를 쓴 방식에서 시작해 텍스트 전체의 대소문자를 번갈아 바꿉니다. hello there → hElLo ThErE, Hello → HeLlO\n\n켜져 있는 동안 실수로 켠 Caps Lock도 고칩니다. “hELLOOO”라고 쓰면 대문자로 쓰려던 것으로 보고 “HELLOOO”로 보냅니다. Shift를 오래 눌러 생긴 “HEllo”도 “HELLO”가 되고, “i LOVE YOU”는 “I LOVE YOU”가 됩니다. 약어(NASA), 제품 이름(iPhone, YouTube), 사람과 장소 이름(John, London)은 알아보고 그대로 두며, 아는 이름은 알아서 대문자로 씁니다: hi john → hi John. 한 번 대문자로 쓴 이름은 Telegram을 다시 시작할 때까지 기억합니다. 링크, @멘션, 명령어, 코드는 바뀌지 않습니다."),
         ("구분자",
          "단어 사이에 기호를 넣습니다: hi • how • are • you\n\n"
          "준비된 세트를 고르거나 쉼표로 구분해 직접 입력합니다. “구분자 빈도”로 얼마나 자주 넣을지 정합니다. "
@@ -6670,6 +6732,9 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "Change la police du message lui-même : Fancy, Bold, Gothic, Circled et d’autres. La plupart des styles ne fonctionnent "
          "qu’avec les lettres latines.\n\n"
          "Vous pouvez prendre un style au hasard pour chaque message ou n’appliquer le style qu’à certains mots."),
+        ("Casse",
+         "L’interrupteur « Casse » dans « Apparence du texte » change la casse des lettres. Choisissez un « Mode de casse » :\n• « Toujours commencer par une majuscule » — chaque phrase commence par une majuscule : salut. ça va ? → Salut. Ça va ?\n• « Toujours commencer par une minuscule » — l’inverse : Salut. Ça va ? → salut. ça va ? Les mots en capitales comme NASA ne changent pas.\n• « Inverser la casse » — la première lettre de chaque phrase change de casse : Salut → salut, salut → Salut.\n"
+         "• « Alternée » — majuscules et minuscules alternent dans tout le texte, en partant de la façon dont vous avez tapé la première lettre : salut toi → sAlUt ToI, Salut → SaLuT.\n\nTant que « Casse » est activé, le plugin corrige aussi un Verr. Maj accidentel. Si vous tapez « sALUUUT », il comprend que vous vouliez écrire en capitales et envoie « SALUUUT ». « SAlut » tapé avec Maj trop longtemps devient aussi « SALUT », et « i LOVE YOU » devient « I LOVE YOU ». Les sigles (NASA), les noms de produits (iPhone, YouTube) et les noms propres (Paris, Marie) sont reconnus et laissés tels quels ; les noms connus prennent d’eux-mêmes une majuscule : salut marie → salut Marie. Un nom écrit une fois avec une majuscule est retenu jusqu’au redémarrage de Telegram. Les liens, @mentions, commandes et le code ne changent pas."),
         ("Séparateurs",
          "Ajoutent des symboles entre les mots : salut • ça • va\n\n"
          "Choisissez un jeu tout prêt ou tapez le vôtre, séparé par des virgules. La « Fréquence des séparateurs » règle leur fréquence : "
@@ -8580,6 +8645,7 @@ APPEARANCE_FLAGS: Dict[str, bool] = {
     **{"md_" + _kind: True for _kind in ("bold", "italic", "strike", "spoiler", "mono", "quote")},
     **{"tag_" + _tag: True for _tag in MASK_TAG_NAMES},
     "text_styles": True,
+    "text_case": True,
     **{"style_" + _key: True for _key in STYLE_KEYS},
     "separator_spaces": True,
 }
@@ -8895,7 +8961,6 @@ def has_language_choice() -> bool:
 
 
 FREQUENCY_STEPS = (0.10, 0.25, 0.50, 0.75, 1.00)
-FREQUENCY_ITEMS = tuple(f"{round(step * 100)}%" for step in FREQUENCY_STEPS)
 SEPARATOR_FREQUENCY_DEFAULT = len(FREQUENCY_STEPS) - 1
 CUTE_SENTENCE_FREQUENCY_DEFAULT = 2
 CUTE_WORD_FREQUENCY_DEFAULT = 1
@@ -8908,6 +8973,8 @@ CUTE_BOOL_KEYS = CUTE_EFFECT_KEYS + ("cute_actions_newline",)
 CUTE_INT_KEYS = {
     "cute_sentence_frequency": (CUTE_SENTENCE_FREQUENCY_DEFAULT, 0, len(FREQUENCY_STEPS) - 1),
     "cute_word_frequency": (CUTE_WORD_FREQUENCY_DEFAULT, 0, len(FREQUENCY_STEPS) - 1),
+    "cute_sentence_percent": (0, 0, 100),
+    "cute_word_percent": (0, 0, 100),
     "cute_stretch_max": (0, 0, 1),
 }
 CUTE_KEYS = ("cute_enabled",) + CUTE_BOOL_KEYS + tuple(CUTE_INT_KEYS)
@@ -8915,6 +8982,26 @@ CUTE_KEYS = ("cute_enabled",) + CUTE_BOOL_KEYS + tuple(CUTE_INT_KEYS)
 
 def frequency_step(value, default: int) -> float:
     return FREQUENCY_STEPS[clamp_int(value, default, 0, len(FREQUENCY_STEPS) - 1)]
+
+
+# Частота задаётся вручную в процентах (1–100). Старая настройка-ступенька остаётся для совместимости:
+# пока процент не задан (0), берётся значение ступеньки, а при вводе процента ступенька обновляется до ближайшей.
+FREQUENCY_PERCENT_KEYS = {
+    "separator_frequency": "separator_percent",
+    "cute_sentence_frequency": "cute_sentence_percent",
+    "cute_word_frequency": "cute_word_percent",
+}
+
+
+def frequency_percent(get, key: str, default: int) -> int:
+    percent = clamp_int(get(FREQUENCY_PERCENT_KEYS[key]), 0, 0, 100)
+    if percent >= 1:
+        return percent
+    return int(round(frequency_step(get(key), default) * 100))
+
+
+def nearest_frequency_step(percent: int) -> int:
+    return min(range(len(FREQUENCY_STEPS)), key=lambda index: abs(FREQUENCY_STEPS[index] * 100 - percent))
 
 
 CUTE_KAOMOJIS = (
@@ -8999,8 +9086,8 @@ class CuteOptions:
         self.enabled = bool(get("cute_enabled")) and FEATURES.on("cute_effects")
         for key in CUTE_BOOL_KEYS:
             setattr(self, key[5:], bool(get(key)))
-        self.sentence_p = frequency_step(get("cute_sentence_frequency"), CUTE_SENTENCE_FREQUENCY_DEFAULT)
-        self.word_p = frequency_step(get("cute_word_frequency"), CUTE_WORD_FREQUENCY_DEFAULT)
+        self.sentence_p = frequency_percent(get, "cute_sentence_frequency", CUTE_SENTENCE_FREQUENCY_DEFAULT) / 100.0
+        self.word_p = frequency_percent(get, "cute_word_frequency", CUTE_WORD_FREQUENCY_DEFAULT) / 100.0
         self.stretch_max = 2 if clamp_int(get("cute_stretch_max"), 0, 0, 1) == 0 else 3
         self.language = language if language in CUTE_ACTIONS else "en"
         self.active = self.enabled and any(getattr(self, key[5:]) for key in CUTE_EFFECT_KEYS)
@@ -9011,7 +9098,7 @@ class RuntimeSettings:
         "language", "chat_scope_enabled", "process_message", "process_media", "process_article", "process_edit",
         "process_edit_message", "process_edit_media", "process_edit_article", "skip_once_on_edit",
         "mask", "mask_parts", "mask_link", "markdown_enabled", "markdown_style", "markdown_wrap", "kaomoji_enabled", "text_style_enabled", "text_style",
-        "text_style_random", "text_style_translit", "style_only", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "regex_exceptions", "conditional_rules", "chat_type_rules",
+        "text_style_random", "text_style_translit", "style_only", "case_enabled", "case_mode", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "regex_exceptions", "conditional_rules", "chat_type_rules",
         "separator_enabled", "separators", "separator_count", "separator_chance", "separator_spaces", "separator_space_mode", "cute",
         "exceptions", "ignore_kinds", "ignore_emoji_only", "disabled_chats", "disabled_topics",
         "media_enabled", "media_path", "media_name", "media_mime", "raw",
@@ -9046,6 +9133,8 @@ class RuntimeSettings:
         style_ok = bool(random_style_pool()) if self.text_style_random else style_available(self.text_style)
         self.text_style_enabled = bool(get("text_style_enabled")) and FEATURES.on("text_styles") and style_ok
         self.text_style_translit = bool(get("text_style_translit"))
+        self.case_enabled = bool(get("case_enabled")) and FEATURES.on("text_case")
+        self.case_mode = clamp_int(get("case_mode"), CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1)
         self.style_only = frozenset(word.casefold() for word in parse_lines(get("style_words"))[:MAX_STYLE_WORDS])
         self.mask_rotation_enabled = bool(get("mask_rotation_enabled")) and FEATURES.on("mask_rotation")
         self.masks_list = tuple([item.strip() for item in as_text(get("masks_list")).splitlines() if item.strip() and is_valid_mask(item.strip())][:MAX_MASKS_IN_LIST])
@@ -9071,7 +9160,7 @@ class RuntimeSettings:
         self.separator_enabled = bool(get("separator_enabled"))
         self.separators = parse_separators(get("custom_emojis"))
         self.separator_count = clamp_int(get("emoji_count"), 1, 1, MAX_SEPARATOR_COUNT)
-        self.separator_chance = frequency_step(get("separator_frequency"), SEPARATOR_FREQUENCY_DEFAULT)
+        self.separator_chance = frequency_percent(get, "separator_frequency", SEPARATOR_FREQUENCY_DEFAULT) / 100.0
         spaces_on = FEATURES.on("separator_spaces")
         self.separator_spaces = bool(get("separator_spaces")) if spaces_on else True
         self.separator_space_mode = clamp_int(get("separator_space_mode"), 0, 0, 2) if spaces_on else 0
@@ -9510,6 +9599,378 @@ def _leading_special_re(kinds: frozenset):
 _PLACEHOLDER_RE = re.compile("\uE000(\\d+)\uE001")
 
 
+CASE_UPPER_FIRST, CASE_LOWER_FIRST, CASE_SWAP, CASE_FENCE = 0, 1, 2, 3
+CASE_MODES = (CASE_UPPER_FIRST, CASE_LOWER_FIRST, CASE_SWAP, CASE_FENCE)
+
+
+def _case_map(text: str, convert) -> str:
+    """Меняет регистр, не меняя длину текста: иначе съедут позиции жирного, ссылок и т. п."""
+    out = []
+    for char in text:
+        changed = convert(char)
+        out.append(changed if len(changed) == 1 else char)
+    return "".join(out)
+
+
+class CaseTransformation(Transformation):
+    """Регистр: сначала понимает, где человек писал капсом, затем применяет режим.
+
+    Капс распознаётся по смыслу, а не по одной букве:
+    • опечатки Caps Lock в слове: «пРИВЕТ» (Caps Lock + Shift) и «ПРобейте» (Shift держали дольше);
+    • предложение, где почти все буквы заглавные, — капс целиком: «я ХОЧУ ВНИМАНИЯ» → «Я ХОЧУ ВНИМАНИЯ»;
+    • сообщение, почти целиком набранное капсом, — капс и в коротких строчных вставках: «ЖЕСТЬ. ок. ПОНЯЛ».
+    Не трогает аббревиатуры (NASA, СССР, МГУшник), названия (iPhone, YouTube, ChatGPT, ВКонтакте),
+    единицы (kHz, mAh), слова с цифрами (MP3, 4K), «заборчик» (ПрИвЕт) — их так пишут нарочно."""
+    _TOKEN_RE = re.compile(r"\S+")
+    _WORD_RE = re.compile(r"[^\W\d_]+")
+    _PROTECTED_RE = re.compile("\uE000\\d+\uE001")
+    _SENTENCE_END_RE = re.compile(r"[.!?…]+[\"'»”’)\]]*$")
+    _ELLIPSIS_RE = re.compile(r"(?:\.\.\.|…)[\"'»”’)\]]*$")
+    # Сокращения с точкой, после которых предложение не заканчивается.
+    _ABBREVIATIONS = frozenset({
+        "т.е", "т.к", "т.д", "т.п", "т.н", "т.ч", "др", "пр", "см", "г", "гг", "ул", "д", "кв", "им", "тыс", "млн",
+        "млрд", "руб", "коп", "стр", "рис", "напр", "ср", "англ", "e.g", "i.e", "etc", "vs", "mr", "mrs", "ms", "dr",
+        "st", "no", "approx", "p.s", "ps",
+    })
+    # Названия, где несколько заглавных — часть написания.
+    _CASE_KEEP = frozenset({
+        "macos", "ipados", "watchos", "tvos", "visionos", "ios", "iphone", "ipad", "imac", "icloud", "itunes",
+        "youtube", "tiktok", "paypal", "linkedin", "github", "gitlab", "whatsapp", "playstation", "chatgpt",
+        "openai", "deepl", "powerpoint", "javascript", "typescript", "macbook", "airpods", "onedrive", "dropbox",
+        "вконтакте", "вкусвилл", "мегафон", "сбербанк", "яндекс",
+    })
+    # Имена собственные: режимы регистра не делают их строчными. Словарь — частые имена, города и страны;
+    # падежные формы узнаются по окончаниям (Юсупа, Сашей, в Москве).
+    _PROPER_NAMES = frozenset(['alex', 'america', 'andrew', 'anna', 'anthony', 'april', 'barbara', 'berlin', 'brian', 'camille', 'charles', 'china', 'chris', 'daniel', 'david', 'december', 'elizabeth', 'emily', 'emma', 'england', 'europe', 'february', 'france', 'friday', 'george', 'germany', 'i', 'jacob', 'james', 'january', 'japan', 'jean', 'jennifer', 'jessica', 'john', 'joseph', 'joshua', 'julie', 'july', 'june', 'karen', 'kate', 'kelly', 'kevin', 'korea', 'lea', 'linda', 'lisa', 'london', 'louis', 'lucas', 'lyon', 'léa', 'marie', 'mark', 'marseille', 'mary', 'matthew', 'michael', 'monday', 'moscow', 'nancy', 'nick', 'nicolas', 'november', 'october', 'olivia', 'paris', 'patricia', 'paul', 'pierre', 'richard', 'robert', 'russia', 'ryan', 'sarah', 'saturday', 'seoul', 'september', 'sophia', 'sophie', 'steven', 'sunday', 'susan', 'thomas', 'thursday', 'timothy', 'tokyo', 'tuesday', 'wednesday', 'william', 'york', 'азамат', 'азербайджан', 'азия', 'айгерим', 'айдар', 'александр', 'александра', 'алексей', 'алена', 'али', 'алина', 'алиса', 'алия', 'алла', 'алматы', 'алёна', 'америка', 'амина', 'амир', 'анастасия', 'ангелина', 'англия', 'андрей', 'андрюша', 'анна', 'антон', 'антонина', 'аня', 'аркадий', 'армения', 'арсений', 'арслан', 'артем', 'артур', 'артём', 'асель', 'астана', 'африка', 'ахмад', 'ахмед', 'баку', 'барнаул', 'бахтияр', 'беларусь', 'бишкек', 'богдан', 'борис', 'вадим', 'валентин', 'валентина', 'валерий', 'валерия', 'ваня', 'варвара', 'василий', 'вася', 'вероника', 'вика', 'виктор', 'виктория', 'виталий', 'витя', 'влад', 'владивосток', 'владимир', 'владислав', 'вова', 'волгоград', 'володя', 'воронеж', 'всеволод', 'вячеслав', 'галина', 'геннадий', 'георгий', 'герман', 'германия', 'глеб', 'гоша', 'григорий', 'гриша', 'грузия', 'гульнара', 'гюльнара', 'давид', 'дамир', 'даниил', 'данил', 'даня', 'дарья', 'даша', 'денис', 'диана', 'дима', 'динара', 'дмитрий', 'ева', 'евгений', 'евгения', 'европа', 'егор', 'екатерина', 'екатеринбург', 'елена', 'елизавета', 'ереван', 'жамиля', 'жанна', 'женя', 'зарина', 'злата', 'зоя', 'иван', 'игорь', 'ижевск', 'ильдар', 'ильнур', 'илья', 'инна', 'ира', 'ирина', 'иркутск', 'испания', 'италия', 'казань', 'казахстан', 'калининград', 'камила', 'карина', 'катя', 'киев', 'кира', 'киргизия', 'кирилл', 'китай', 'коля', 'константин', 'корея', 'костя', 'краснодар', 'кристина', 'ксения', 'ксюша', 'лариса', 'лева', 'лейла', 'лена', 'леня', 'леонид', 'леша', 'лиза', 'лиля', 'люда', 'людмила', 'лёва', 'лёня', 'лёша', 'магомед', 'мадина', 'макс', 'максим', 'малика', 'маргарита', 'марина', 'мария', 'матвей', 'махачкала', 'маша', 'милана', 'минск', 'михаил', 'миша', 'москва', 'мурат', 'мурманск', 'мухаммад', 'надя', 'настя', 'наталья', 'наташа', 'никита', 'николай', 'нина', 'новосибирск', 'нурлан', 'оксана', 'олег', 'олеся', 'ольга', 'оля', 'омск', 'павел', 'паша', 'пермь', 'петербург', 'петр', 'петя', 'питер', 'полина', 'польша', 'пётр', 'раиса', 'расул', 'регина', 'ринат', 'рита', 'россия', 'ростов', 'руслан', 'рустам', 'сабина', 'салават', 'самара', 'санкт-петербург', 'саратов', 'саша', 'света', 'светлана', 'семен', 'семён', 'сергей', 'сережа', 'серёжа', 'снежана', 'софия', 'софья', 'сочи', 'станислав', 'станислава', 'стас', 'степан', 'тагир', 'таджикистан', 'таисия', 'тамара', 'таня', 'татьяна', 'ташкент', 'тбилиси', 'тимофей', 'тимур', 'турция', 'тюмень', 'тёма', 'узбекистан', 'украина', 'ульяна', 'уфа', 'фарид', 'фатима', 'федор', 'федя', 'филипп', 'франция', 'фёдор', 'хабаровск', 'хасан', 'хусейн', 'шамиль', 'шура', 'эдуард', 'эльдар', 'эльмира', 'эрик', 'юлия', 'юля', 'юра', 'юрий', 'юсуп', 'юсуф', 'якуб', 'яна', 'япония', 'ярослав', 'ярославль', 'яша'])
+    _NAME_ENDINGS = ("", "а", "я", "у", "ю", "ом", "ем", "ём", "ой", "ей", "е", "и", "ы", "ов", "ев", "ым", "им",
+                     "ах", "ях", "ам", "ям", "ами", "ями", "s", "'s")
+    # Слова, которые человек сам пишет с заглавной посреди предложения. Только в памяти до перезапуска.
+    _LEARNED: "OrderedDict[str, None]" = OrderedDict()
+    _LEARNED_MAX = 512
+    # Сообщения оформляются в разных потоках (отправка, правка, песочница): память имён общая.
+    _LEARNED_LOCK = threading.Lock()
+
+    @classmethod
+    def _learned_snapshot(cls) -> List[str]:
+        with cls._LEARNED_LOCK:
+            return list(cls._LEARNED)
+
+    _DIMINUTIVE_ENDINGS = ("ка", "ки", "ке", "ку", "кой", "очка", "очки", "очке", "очку", "очкой",
+                           "ечка", "ечки", "ечке", "ечку", "ечкой", "енька", "еньки", "еньке", "еньку")
+    # Формы имён, совпадающие с обычными словами: «кати», «маши» (глаголы), «пашу», «саше».
+    _NAME_FORM_EXCLUDE = frozenset({"кати", "маши", "пашу", "паши", "саше", "васе", "вере", "женю", "тану"})
+
+    @classmethod
+    def _name_forms(cls) -> frozenset:
+        """Все формы словарных имён: сама форма и падежные окончания. Окончания добавляются
+        только к основам от четырёх букв, иначе «вас» стало бы «Вася», а «гены» — «Гена»."""
+        forms = getattr(cls, "_forms_cache", None)
+        if forms is None:
+            collected = set()
+            for name in cls._PROPER_NAMES:
+                collected.add(name)
+                stem = name[:-1] if len(name) >= 3 and name[-1] in "аяйь" else name
+                if len(stem) >= 4:
+                    collected.update(stem + ending for ending in cls._NAME_ENDINGS if ending)
+                    if not name.isascii():
+                        # Уменьшительные: Людмилка, Дениска, Антошечка.
+                        collected.update(stem + ending for ending in cls._DIMINUTIVE_ENDINGS)
+                elif stem != name:
+                    # Короткие имена (Дима, Лена, Оля): только падежи, без форм, похожих на обычные слова.
+                    collected.update(stem + ending for ending in ("у", "ю", "ы", "и", "е", "ой", "ей"))
+            forms = cls._forms_cache = frozenset(collected - cls._NAME_FORM_EXCLUDE)
+        return forms
+
+    @classmethod
+    def _learned_match(cls, folded: str, known_words) -> bool:
+        """Другая форма уже знакомого слова: «у Людмилки» → «людмилка», «Каролины» → «Каролина»."""
+        if len(folded) < 4:
+            return False
+        for known in known_words:
+            if len(known) >= 4 and known[:3] == folded[:3]:
+                common = len(os.path.commonprefix([known, folded]))
+                if common >= 3 and common >= max(len(known), len(folded)) - 2:
+                    return True
+        return False
+
+    @classmethod
+    def _is_proper(cls, word: str, context=()) -> bool:
+        """Похоже ли слово на имя собственное: есть в словаре (с падежными формами), встречается
+        с заглавной посреди предложения в этом сообщении или раньше."""
+        folded = word.casefold()
+        learned = cls._learned_snapshot()
+        if folded in context or folded in learned or folded in cls._name_forms():
+            return True
+        return cls._learned_match(folded, list(context) + learned)
+
+    def capitalize_names(self, text: str, context, skip_sentences=()) -> str:
+        """Знакомые имена, написанные со строчной, получают заглавную: привет саша → привет Саша."""
+        chars = list(text)
+        for index, tokens in enumerate(self._sentences(text)):
+            if index in skip_sentences:
+                continue
+            for match in tokens:
+                for start, word in self._words(match):
+                    if (word.islower() and len(word) >= 2 and word not in self._COMMON_WORDS
+                            and self._is_proper(word, context)):
+                        chars[start] = _case_map(word[0], str.upper)
+                    elif word == "i" and match.group(0).strip(",.!?;:") == "i":
+                        chars[start] = "I"
+        return "".join(chars)
+
+    def _capitalized_inside(self, text: str) -> set:
+        """Слова с заглавной не в начале предложения — скорее всего, имена. Заодно запоминает их."""
+        found = set()
+        lowered = set()
+        for tokens in self._sentences(text):
+            first = True
+            previous = ""
+            for match in tokens:
+                token = match.group(0)
+                # После «)», «:» или эмодзи в чатах часто начинают новую мысль с заглавной — это не имя.
+                # Слово в начале цитаты («сказал «Привет»») тоже не имя.
+                after_word = (bool(self._WORD_RE.search(previous))
+                              and not previous.rstrip("\"'»”’").endswith((")", "(", ":", ";", "-", "—"))
+                              and not token.startswith(tuple(self._QUOTE_OPEN)))
+                for _start, word in self._words(match):
+                    folded = word.casefold()
+                    if word.islower():
+                        lowered.add(folded)
+                    if (not first and after_word and len(word) >= 3 and word[0].isupper() and word[1:].islower()
+                            and folded not in self._COMMON_WORDS):
+                        found.add(folded)
+                    first = False
+                    after_word = True
+                if self._skip(token):
+                    first = False
+                previous = token
+        # Если то же слово в этом сообщении встречается и со строчной, это не имя («Пока ... пока»).
+        found -= lowered
+        with self._LEARNED_LOCK:
+            for folded in found:
+                self._LEARNED[folded] = None
+                self._LEARNED.move_to_end(folded)
+            while len(self._LEARNED) > self._LEARNED_MAX:
+                self._LEARNED.popitem(last=False)
+        return found
+
+    # Частые слова, которые пишут с заглавной не потому, что это имя: вежливое «Вы/Вам», новая мысль
+    # без точки («ок Пока»), выделение («это Очень важно»). Их плагин не запоминает как имена.
+    _COMMON_WORDS = frozenset(['a', 'about', 'all', 'also', 'am', 'an', 'and', 'any', 'are', 'as', 'at', 'be', 'been', 'but', 'by', 'can', 'could', 'did', 'do', 'does', 'for', 'from', 'had', 'has', 'have', 'he', 'hello', 'her', 'hi', 'him', 'how', 'if', 'in', 'is', 'it', 'its', 'just', 'lol', 'me', 'my', 'no', 'not', 'of', 'ok', 'okay', 'on', 'only', 'or', 'our', 'please', 'really', 'she', 'should', 'so', 'some', 'sorry', 'thanks', 'that', 'the', 'their', 'them', 'then', 'these', 'they', 'this', 'those', 'to', 'too', 'very', 'was', 'we', 'well', 'were', 'what', 'when', 'where', 'which', 'who', 'why', 'will', 'with', 'would', 'yes', 'you', 'your', 'а', 'без', 'блин', 'более', 'бы', 'был', 'была', 'были', 'было', 'быстро', 'быть', 'в', 'вам', 'вами', 'вас', 'ваш', 'ваша', 'ваше', 'вашего', 'вашей', 'вашем', 'вашему', 'ваши', 'вашим', 'вашими', 'ваших', 'вашу', 'вдруг', 'ведь', 'весь', 'вечером', 'вместе', 'вообще', 'вот', 'впрочем', 'все', 'всегда', 'всего', 'всех', 'всю', 'всё', 'вчера', 'вы', 'где', 'говорил', 'да', 'давай', 'давно', 'даже', 'два', 'для', 'до', 'другой', 'думаю', 'его', 'ее', 'ей', 'ему', 'если', 'есть', 'еще', 'ещё', 'её', 'же', 'за', 'завтра', 'зачем', 'здесь', 'знаю', 'и', 'из', 'извини', 'или', 'им', 'иногда', 'их', 'к', 'каждый', 'как', 'какая', 'какой', 'когда', 'конечно', 'короче', 'который', 'кстати', 'кто', 'куда', 'ладно', 'ли', 'лучше', 'любой', 'между', 'меня', 'мне', 'много', 'может', 'можно', 'мой', 'моя', 'мы', 'на', 'наверное', 'над', 'надо', 'наконец', 'нас', 'не', 'него', 'нее', 'нельзя', 'нет', 'неё', 'ни', 'нибудь', 'никогда', 'ним', 'них', 'ничего', 'но', 'новый', 'ночью', 'ну', 'о', 'об', 'один', 'ок', 'окей', 'он', 'она', 'они', 'оно', 'опять', 'от', 'очень', 'перед', 'по', 'под', 'пожалуйста', 'пока', 'понял', 'поняла', 'после', 'потом', 'потому', 'почему', 'почти', 'правда', 'при', 'привет', 'про', 'прости', 'просто', 'раз', 'разве', 'реально', 'с', 'сам', 'самый', 'свою', 'себе', 'себя', 'сегодня', 'сейчас', 'сказал', 'сказала', 'скоро', 'слушай', 'снова', 'со', 'совсем', 'спасибо', 'так', 'такой', 'там', 'тебе', 'тебя', 'тем', 'теперь', 'типа', 'то', 'тогда', 'того', 'тоже', 'только', 'том', 'тот', 'точно', 'три', 'тут', 'ты', 'у', 'уж', 'уже', 'утром', 'хорошо', 'хоть', 'хотя', 'хочу', 'чего', 'чем', 'через', 'что', 'чтоб', 'чтобы', 'чуть', 'эти', 'этого', 'этой', 'этом', 'этот', 'эту', 'я'])
+    _QUOTE_OPEN = "«\"'„“‘(["
+
+    # Доля заглавных букв, начиная с которой предложение (или сообщение) считается набранным капсом.
+    _CAPS_SHARE = 0.7
+    _CAPS_MIN_LETTERS = 4
+
+    def __init__(self, settings: "RuntimeSettings"):
+        self.mode = settings.case_mode
+
+    @staticmethod
+    def _skip(token: str) -> bool:
+        # Ссылки, @упоминания, команды, #хэштеги, почта и код не трогаем.
+        return "`" in token or bool(CuteTransformation._SKIP_RE.search(token))
+
+    def _tokens(self, text: str):
+        for match in self._TOKEN_RE.finditer(text):
+            if not self._skip(match.group(0)):
+                yield match
+
+    def _words(self, match):
+        """Слова токена с позициями в тексте. Токены с цифрами (MP3, 4K, H2O) пропускаются целиком."""
+        token = match.group(0)
+        if self._skip(token) or any(char.isdigit() for char in token):
+            return
+        body = self._PROTECTED_RE.sub(lambda m: " " * len(m.group(0)), token)
+        for word in self._WORD_RE.finditer(body):
+            value = word.group(0)
+            if value.upper() != value.lower():
+                yield match.start() + word.start(), value
+
+    # ---------- опечатки в отдельных словах ----------
+
+    @classmethod
+    def _keep_as_is(cls, word: str) -> bool:
+        return word.casefold() in cls._CASE_KEEP
+
+    @classmethod
+    def _caps_slip(cls, word: str, sentence_start: bool) -> bool:
+        """Слово набрано с Caps Lock по ошибке, а хотели капсом.
+        • «пРИВЕТ», «hELLO»: первая маленькая, остальные большие (Caps Lock и Shift на первой букве);
+        • «ПРобейте», «HEllo»: две первые большие, остальные маленькие (Shift держали дольше)."""
+        if len(word) < 3 or cls._keep_as_is(word):
+            return False
+        latin = word.isascii()
+        if word[0].islower() and word[1:].isupper():
+            # iOS, mRNA, eSIM, kHz: короткие латинские слова так пишут нарочно.
+            return not (latin and len(word) <= 4)
+        if len(word) >= 5 and word[:2].isupper() and word[2:].islower():
+            # Латиница вроде DVDs, MBps, PCs — множественное число аббревиатур, не опечатка.
+            if latin and (len(word) <= 5 or word.endswith("s") and len(word) <= 6):
+                return False
+            # В середине предложения «ВКонтакте»-подобное чаще название; в начале — почти всегда опечатка.
+            return sentence_start or len(word) >= 6
+        return False
+
+    # ---------- предложения ----------
+
+    def _sentence_end(self, token: str, following: Optional[str]) -> bool:
+        if not self._SENTENCE_END_RE.search(token):
+            return False
+        core = token.rstrip("\"'»”’)]").rstrip(".!?…")
+        if token.rstrip("\"'»”’)]").endswith(".") and not token.rstrip("\"'»”’)]").endswith(".."):
+            if core.casefold() in self._ABBREVIATIONS:
+                return False
+        if self._ELLIPSIS_RE.search(token):
+            # «ну... может» — пауза, а не конец: новое предложение, только если дальше заглавная.
+            return bool(following) and following[:1].isupper()
+        return True
+
+    def _sentences(self, text: str) -> List[List[Any]]:
+        """Делит текст на предложения: списки токенов. Учитывает переносы строк, сокращения (т.е., г.)
+        и многоточие."""
+        matches = list(self._TOKEN_RE.finditer(text))
+        sentences: List[List[Any]] = []
+        current: List[Any] = []
+        previous_end = 0
+        for index, match in enumerate(matches):
+            if current and "\n" in text[previous_end:match.start()]:
+                sentences.append(current)
+                current = []
+            previous_end = match.end()
+            current.append(match)
+            following = None
+            if index + 1 < len(matches):
+                found = self._WORD_RE.search(matches[index + 1].group(0))
+                following = found.group(0) if found else None
+            if self._sentence_end(match.group(0), following):
+                sentences.append(current)
+                current = []
+        if current:
+            sentences.append(current)
+        return sentences
+
+    def _letter_stats(self, tokens) -> Tuple[int, int, int]:
+        """(букв всего, из них заглавных, длинных слов капсом). Аббревиатуры до 4 букв в обычном
+        тексте не делают предложение капсом, поэтому их заглавные считаются вполсилы."""
+        letters = upper = long_caps = 0
+        for match in tokens:
+            for _start, word in self._words(match):
+                cased = [char for char in word if char.upper() != char.lower()]
+                letters += len(cased)
+                capitals = sum(1 for char in cased if char.isupper())
+                if word.isupper() and len(word) <= 4:
+                    capitals = capitals / 2
+                if word.isupper() and len(word) >= 3:
+                    long_caps += 1
+                upper += capitals
+        return letters, upper, long_caps
+
+    def _is_caps(self, tokens) -> bool:
+        letters, upper, long_caps = self._letter_stats(tokens)
+        return letters >= self._CAPS_MIN_LETTERS and long_caps >= 1 and upper / letters >= self._CAPS_SHARE
+
+    def _upper_tokens(self, chars: List[str], tokens):
+        for match in tokens:
+            for start, word in self._words(match):
+                if not self._keep_as_is(word):
+                    chars[start:start + len(word)] = _case_map(word, str.upper)
+
+    def fix_caps(self, text: str) -> Tuple[str, set]:
+        """Исправляет капс. Возвращает текст и номера предложений, набранных капсом:
+        режимы регистра их первую букву не трогают."""
+        chars = list(text)
+        sentences = self._sentences(text)
+        for tokens in sentences:
+            first = True
+            for match in tokens:
+                for start, word in self._words(match):
+                    if self._caps_slip(word, first):
+                        chars[start:start + len(word)] = _case_map(word, str.upper)
+                    first = False
+                if self._skip(match.group(0)):
+                    first = False
+        text = "".join(chars)
+        sentences = self._sentences(text)
+        caps_sentences = {index for index, tokens in enumerate(sentences) if self._is_caps(tokens)}
+        # Если почти всё сообщение капсом, короткие строчные вставки («ок», «да») — тоже капс.
+        whole = [match for tokens in sentences for match in tokens]
+        if len(sentences) > 1 and self._is_caps(whole):
+            caps_sentences = set(range(len(sentences)))
+        chars = list(text)
+        for index in caps_sentences:
+            self._upper_tokens(chars, sentences[index])
+        return "".join(chars), caps_sentences
+
+    def _sentence_starts(self, text: str, skip_sentences=()):
+        """Первое слово каждого предложения: (позиция, слово). Если предложение начинается со ссылки,
+        упоминания или команды или набрано капсом, его не трогаем. Эмодзи и знаки перед словом пропускаем."""
+        for index, tokens in enumerate(self._sentences(text)):
+            if index in skip_sentences:
+                continue
+            for match in tokens:
+                token = match.group(0)
+                if self._skip(token) or self._PROTECTED_RE.search(token):
+                    break
+                word = self._WORD_RE.search(token)
+                if word is not None:
+                    yield match.start() + word.start(), word.group(0)
+                    break
+
+    def _first_letter(self, word: str, context=()) -> Optional[str]:
+        first = word[0]
+        if self._keep_as_is(word):
+            return None
+        if self.mode != CASE_UPPER_FIRST and first.isupper() and self._is_proper(word, context):
+            # «Юсуп болеет», «Москва холодная», «I think»: имя собственное остаётся с заглавной.
+            return None
+        if self.mode == CASE_UPPER_FIRST:
+            # iPhone, iOS, eBay: у таких слов маленькая первая буква — часть названия.
+            if any(char.isupper() for char in word[1:]):
+                return None
+            return _case_map(first, str.upper)
+        if self.mode == CASE_LOWER_FIRST:
+            # Аббревиатуры и слова капсом (NASA, ПРИВЕТ) не ломаем.
+            if len(word) > 1 and word.isupper():
+                return None
+            return _case_map(first, str.lower)
+        if any(char.isupper() for char in word[1:]) or (len(word) > 1 and word.isupper()):
+            return None
+        return _case_map(first, str.swapcase)
+
+    def fence(self, text: str) -> str:
+        """Заборчик: буквы чередуются по всему тексту, начиная с регистра первой буквы
+        сообщения: привет как дела → пРиВеТ кАк ДеЛа, Привет → ПрИвЕт."""
+        chars = list(text)
+        upper: Optional[bool] = None
+        for token in self._tokens(text):
+            body = self._PROTECTED_RE.sub(lambda m: " " * len(m.group(0)), token.group(0))
+            for offset, char in enumerate(body):
+                if not char.isalpha() or char.upper() == char.lower():
+                    continue
+                if upper is None:
+                    upper = not char.isupper()
+                    continue
+                index = token.start() + offset
+                chars[index] = _case_map(char, str.upper if upper else str.lower)
+                upper = not upper
+        return "".join(chars)
+
+    def transform(self, text: str) -> str:
+        """Сначала чинит случайный Caps Lock, затем меняет первую букву каждого предложения."""
+        text, caps_sentences = self.fix_caps(text)
+        if self.mode == CASE_FENCE:
+            return self.fence(text)
+        context = self._capitalized_inside(text)
+        text = self.capitalize_names(text, context, caps_sentences)
+        chars = list(text)
+        for start, word in self._sentence_starts(text, caps_sentences):
+            changed = self._first_letter(word, context)
+            if changed is not None:
+                chars[start] = changed
+        return "".join(chars)
+
+
 class CuteTransformation(Transformation):
     _SPLIT_RE = re.compile(r"([.!?…]+(?:[ \t]+|$))")
     _WORD_RE = re.compile(r"\w")
@@ -9770,6 +10231,9 @@ class TransformationPipeline:
         self.styling = False
         self._prepared_memo = None
         self._layout_memo = None
+        if settings.case_enabled:
+            # Регистр идёт первым: милые эффекты и маска уже работают с исправленным текстом.
+            self.transformations.append(CaseTransformation(settings))
         if settings.cute.active:
             self.transformations.append(CuteTransformation(settings))
         if settings.mask_is_active:
@@ -11100,8 +11564,8 @@ SCOPE_RESET_KEYS = ("process_message", "process_media", "process_article", "proc
                     "process_edit_media", "process_edit_article", "skip_once_on_edit")
 COMPONENT_KEYS = {
     "language": ("language",),
-    "mask": ("mask", "markdown_enabled", "markdown_style", "kaomoji_enabled", "text_style_enabled", "text_style", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines"),
-    "separator": ("separator_enabled", "custom_emojis", "emoji_count", "separator_frequency", "separator_spaces", "separator_space_mode"),
+    "mask": ("mask", "markdown_enabled", "markdown_style", "kaomoji_enabled", "text_style_enabled", "text_style", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode"),
+    "separator": ("separator_enabled", "custom_emojis", "emoji_count", "separator_frequency", "separator_percent", "separator_spaces", "separator_space_mode"),
     "cute": CUTE_KEYS,
     "exceptions": ("exceptions", *SCOPE_RESET_KEYS, *IGNORE_KEYS, "ignore_emoji_only", "disabled_chats", "chat_scope_enabled", "regex_exceptions", "chat_type_rules"),
     "media": ("attached_media_enabled", "attached_media_path", "attached_media_name", "attached_media_mime"),
@@ -11217,6 +11681,10 @@ def validate_component(component: str, section: dict) -> bool:
             return False
         if "text_style_translit" in section and not isinstance(section["text_style_translit"], bool):
             return False
+        if "case_enabled" in section and not isinstance(section["case_enabled"], bool):
+            return False
+        if "case_mode" in section and (not _is_int(section["case_mode"]) or section["case_mode"] not in range(len(CASE_MODES))):
+            return False
         for text_key in ("style_words", "tag_lines"):
             if text_key in section and not isinstance(section[text_key], str):
                 return False
@@ -11231,6 +11699,7 @@ def validate_component(component: str, section: dict) -> bool:
             and _is_int(count) and 1 <= count <= MAX_SEPARATOR_COUNT
             and isinstance(enabled, bool)
             and _is_int(frequency) and 0 <= frequency < len(FREQUENCY_STEPS)
+            and ("percent" not in section or (_is_int(section["percent"]) and 1 <= section["percent"] <= 100))
             and isinstance(section.get("spaces", True), bool)
             and _is_int(section.get("space_mode", 0)) and 0 <= section.get("space_mode", 0) <= 2
         )
@@ -11363,7 +11832,7 @@ def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
         if isinstance(styling, dict):
             values["text_style_enabled"], values["text_style"] = styling.get("enabled"), styling.get("value")
         for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode",
-                    "text_style_translit", "style_words", "tag_lines"):
+                    "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode"):
             if key in section:
                 values[key] = section[key]
         if "conditional_masks" in section:
@@ -13014,7 +13483,12 @@ class ConfigTransfer:
                     self.settings.set("separator_enabled", section.get("enabled", False))
                     self.settings.set("custom_emojis", section.get("values", DEFAULT_SEPARATORS))
                     self.settings.set("emoji_count", section.get("count", 1))
-                    self.settings.set("separator_frequency", section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT))
+                    if "percent" in section:
+                        self.settings.set("separator_percent", section["percent"])
+                        self.settings.set("separator_frequency", nearest_frequency_step(section["percent"]))
+                    else:
+                        self.settings.set("separator_percent", 0)
+                        self.settings.set("separator_frequency", section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT))
                     self.settings.set("separator_spaces", section.get("spaces", True))
                     self.settings.set("separator_space_mode", section.get("space_mode", 0))
                 elif component == "cute":
@@ -13068,7 +13542,7 @@ class ConfigTransfer:
             params["text_style_enabled"], params["text_style"] = style["enabled"], style["value"]
         for key in ("mask", "markdown_style", "markdown_enabled", "text_style_enabled", "text_style"):
             self.settings.set(key, params[key])
-        for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines"):
+        for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode"):
             if key in section:
                 self.settings.set(key, section[key])
         if "conditional_masks" in section:
@@ -13572,6 +14046,8 @@ class ConfigTransfer:
                 "mask_rotation_mode": clamp_int(s.get("mask_rotation_mode"), 0, 0, 1),
                 "conditional_masks": as_text(s.get("conditional_masks")),
                 "text_style_translit": bool(s.get("text_style_translit")),
+                "case_enabled": bool(s.get("case_enabled")),
+                "case_mode": clamp_int(s.get("case_mode"), CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1),
                 "style_words": as_text(s.get("style_words")),
                 "tag_lines": as_text(s.get("tag_lines")),
             }
@@ -13581,6 +14057,7 @@ class ConfigTransfer:
                 "values": as_text(s.get("custom_emojis")),
                 "count": s.separator_count(),
                 "frequency": clamp_int(s.get("separator_frequency"), SEPARATOR_FREQUENCY_DEFAULT, 0, len(FREQUENCY_STEPS) - 1),
+                "percent": frequency_percent(s.get, "separator_frequency", SEPARATOR_FREQUENCY_DEFAULT),
                 "spaces": bool(s.get("separator_spaces")),
                 "space_mode": clamp_int(s.get("separator_space_mode"), 0, 0, 2),
             }
@@ -15027,7 +15504,7 @@ class ConfigurationsManager:
             finally:
                 self.edit_uid = origin
 
-    def import_new_to_account(self, data, components, name, target):
+    def _check_import_allowed(self):
         if not self._setup_finished():
             raise ConfigurationError("initial setup is not finished")
         remote = getattr(self.plugin, "remote", None)
@@ -15037,6 +15514,71 @@ class ConfigurationsManager:
             raise ConfigurationError("plugin update required")
         if not FEATURES.on("config_import"):
             raise ConfigurationError("configuration import is switched off")
+
+    def restore_record(self, data, components, name, owner: Optional[int]) -> str:
+        """Восстановление из резервной копии: конфигурация ложится ровно туда, где лежала
+        (в общие или к своему аккаунту), без переключения и без создания конфигураций по умолчанию.
+        Аккаунт может быть и не вошедшим на этом устройстве: его конфигурации просто ждут его."""
+        self._check_import_allowed()
+        with self._lock:
+            if owner is not None:
+                if not self.accounts.has(owner) and len(self.accounts.uids()) >= MAX_ACCOUNT_PROFILES:
+                    raise ConfigurationError("too many account profiles")
+                if len(self.accounts.ids(owner)) >= MAX_ACCOUNT_PRESETS:
+                    raise ConfigurationError("too many configurations for the account")
+            if not self._save_active_checked():
+                raise ConfigurationSaveError("active configuration could not be saved")
+            name = self.normalize_name(name) or self.plugin._tr("config_imported_name")
+            previous = self._snapshot()
+            config_id = None
+            stored = False
+            try:
+                self._load_snapshot(SETTING_DEFAULTS)
+                self.plugin.transfer.apply_components(data, components)
+                config_id = self._new_id(owner)
+                baseline = self._snapshot_with_media(config_id, "baseline")
+                stored = self._store_record(config_id, {
+                    "name": name,
+                    "current": self._clone_with_media(baseline, config_id, "current"),
+                    "baseline": baseline,
+                    "origin": self.ORIGIN_IMPORTED,
+                })
+            finally:
+                # Живые настройки остаются как были: восстановленная запись не становится активной сама.
+                self._restore_live(previous)
+            if not stored:
+                if config_id:
+                    self._discard_record(config_id)
+                raise ConfigurationSaveError("restored configuration could not be stored")
+            if owner is not None and self.accounts.active_id(owner) is None:
+                self.accounts.set_active(owner, config_id)
+            self._write_index(owner)
+        if owner is None and "schedule" in components:
+            section = extract_component(data, "schedule")
+            if section is not None:
+                self.plugin.import_schedule_section(section, name)
+        return config_id
+
+    def restore_active(self, owner: Optional[int], config_id: str):
+        """После восстановления делает активной ту конфигурацию, что была активной в копии."""
+        with self._lock:
+            if self._record(config_id) is None or self._owner_of(config_id) != owner:
+                return
+            if owner is not None and self.accounts.pin(owner):
+                # Копия хранит конфигурации аккаунта — значит, аккаунт работал на своих, а не на общей.
+                self.accounts.set_pin(owner, None)
+            if self.edit_uid == owner:
+                self._activate(config_id)
+                return
+            if owner is None:
+                self.active_id = config_id
+            else:
+                self.accounts.set_active(owner, config_id)
+            self._write_index(owner)
+        self._refresh_ui()
+
+    def import_new_to_account(self, data, components, name, target):
+        self._check_import_allowed()
         present = set(self.plugin._accounts().values())
         if target == ACCT_COMMON:
             uid = None
@@ -15044,6 +15586,13 @@ class ConfigurationsManager:
             uid = target
         else:
             raise ConfigurationError("unknown import target")
+        if uid is not None and self.accounts.active_id(uid) is None:
+            # У аккаунта ещё нет своих конфигураций: кладём импорт прямо к нему,
+            # не создавая перед этим конфигурацию по умолчанию.
+            config_id = self.restore_record(data, components, name, uid)
+            self.restore_active(uid, config_id)
+            self.plugin.refresh_chat_menu_item()
+            return
         new_name = None
         with self._lock:
             if not self._save_active_checked():
@@ -17617,11 +18166,12 @@ class RemoteControl:
             return None
         return stable
 
-    def ota_return_stable(self) -> Tuple[str, Dict[str, Any]]:
+    def ota_return_stable(self, backup: bool = True, password: Optional[str] = None) -> Tuple[str, Dict[str, Any]]:
         state = self.stable_return_state()
         if state is None:
             return "ota_failed", {"reason": "no stable build"}
-        self.plugin._channel_backup()
+        if backup:
+            self.plugin._channel_backup(password)
         return self.ota_install(state, True, reinstall=True,
                                 before_apply=lambda: self.plugin._close_plugin_pages(keep_main=False, wait=True))
 
@@ -19212,6 +19762,28 @@ class BackupManager:
             self.plugin.log(f"Prefixfy backup active ids failed: {exc}")
         return active
 
+    def _chat_state(self) -> Dict[str, Any]:
+        """Индивидуальные настройки чатов: какая конфигурация в каком чате и теме,
+        какие части оформления там выключены и к какой общей конфигурации привязан аккаунт."""
+        plugin = self.plugin
+        state: Dict[str, Any] = {"bindings": {}, "parts": {}, "pins": {}}
+        try:
+            state["bindings"] = dict(plugin._chat_bindings())
+            state["parts"] = {key: {"c": cid, "off": [part for part in CHAT_PARTS if part in off]}
+                              for key, (cid, off) in plugin._chat_parts().items()}
+            accounts = plugin.configurations.accounts
+            with accounts._lock:
+                state["pins"] = {str(uid): cid for uid, cid in accounts._pins.items()}
+        except Exception as exc:
+            plugin.log(f"Prefixfy backup chat state failed: {exc}")
+        for key in ("bindings", "parts"):
+            state[key] = dict(list(state[key].items())[:MAX_IMPORTED_CHAT_BINDINGS])
+        # Часть копии ограничена по размеру: если чатов очень много, жертвуем частями оформления,
+        # чтобы копия гарантированно открылась.
+        if len(json.dumps(state, ensure_ascii=False).encode("utf-8")) > BACKUP_MAX_STATE // 2:
+            state["parts"] = {}
+        return state
+
     def state_parts(self) -> Dict[str, Dict[str, Any]]:
         plugin = self.plugin
         settings = plugin.settings
@@ -19221,7 +19793,9 @@ class BackupManager:
         target = self.target()
         return {
             "updates": {key: settings.get(key) for key in OTA_SETTING_DEFAULTS},
-            "accounts": {"enabled": bool(plugin.get_setting(ACCT_MODE_KEY, False))},
+            # Привязки чатов лежат в части «accounts»: старые версии плагина не знают новых частей
+            # и не открыли бы такую копию, а лишние поля в известной части они просто пропускают.
+            "accounts": {"enabled": bool(plugin.get_setting(ACCT_MODE_KEY, False)), "chats": self._chat_state()},
             "counters": counters,
             "backup": {"enabled": self.enabled(), "hours": self.hours(), "mode": self.mode(),
                        "target": target, "all_configs": self.config_ids() is None, "encrypted": self.encrypted(),
@@ -19242,7 +19816,8 @@ class BackupManager:
                 path = transfer.build_config_file(components, directory, config_id=config_id, name=record_name)
                 temps.append(path)
                 parts.append(({"id": f"c{index}", "kind": "config", "name": record_name[:128],
-                               "owner": configurations._owner_of(config_id), "active": config_id in active}, path))
+                               "owner": configurations._owner_of(config_id), "active": config_id in active,
+                               "cid": config_id}, path))
             for part_id, value in self.state_parts().items():
                 if states is not None and part_id not in states:
                     continue
@@ -19630,6 +20205,7 @@ class BackupRestore:
             present = set()
         early = [item for item in states if item[0] == "accounts"]
         states = [item for item in states if item[0] != "accounts"]
+        id_map: Dict[str, str] = {}
         for part_id, value in early:
             try:
                 if self.apply_state(part_id, value, present):
@@ -19639,18 +20215,24 @@ class BackupRestore:
             except Exception as exc:
                 failed += 1
                 plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
-        ordered = sorted(configs, key=lambda item: bool(item[0].get("active")))
         defaults = default_config_names()
         self._default_imports = []
-        for entry, data, components in ordered:
+        actives: Dict[Optional[int], str] = {}
+        # Копия — одно большое сохранение: каждая конфигурация возвращается к своему владельцу
+        # (общие — в общие, аккаунта — к аккаунту), и ничего лишнего не создаётся.
+        for entry, data, components in configs:
             try:
                 if not components:
                     failed += 1
                     continue
-                owner = entry.get("owner")
-                uid = owner if owner in present and self._account_sets_on() else None
+                uid = self._restore_owner(entry.get("owner"))
                 name = unique_name(entry["name"], self._target_names(uid))
-                plugin.configurations.import_new_to_account(data, components, name, uid if uid is not None else ACCT_COMMON)
+                config_id = plugin.configurations.restore_record(data, components, name, uid)
+                original = entry.get("cid")
+                if ConfigurationsManager._valid_id(original) and ConfigurationsManager._owner_of(original) == uid:
+                    id_map[original] = config_id
+                if entry.get("active"):
+                    actives[uid] = config_id
                 if uid is None and as_text(entry["name"]) in defaults:
                     self._default_imports.append((as_text(entry["name"]), name))
                 done += 1
@@ -19659,6 +20241,18 @@ class BackupRestore:
                 plugin.log(f"Prefixfy backup config restore failed: {exc}")
             finally:
                 self.transfer.discard_container_media(data)
+        for uid, config_id in actives.items():
+            try:
+                plugin.configurations.restore_active(uid, config_id)
+            except Exception as exc:
+                plugin.log(f"Prefixfy backup active configuration restore failed: {exc}")
+        for _part_id, value in early:
+            chats = value.get("chats") if isinstance(value, dict) else None
+            if isinstance(chats, dict):
+                try:
+                    self._apply_chat_state(chats, id_map)
+                except Exception as exc:
+                    plugin.log(f"Prefixfy backup chat settings restore failed: {exc}")
         if any(item[0].get("owner") is not None for item in configs) and self._account_sets_on():
             try:
                 plugin._acct_apply()
@@ -19674,6 +20268,50 @@ class BackupRestore:
                 failed += 1
                 plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
         return done, failed
+
+    def _apply_chat_state(self, chats: Dict[str, Any], id_map: Dict[str, str]):
+        """Возвращает привязки чатов, части оформления и привязки аккаунтов. Номера конфигураций
+        при восстановлении меняются, поэтому старые номера переводятся в новые; то, что ссылается
+        на невосстановленную конфигурацию, пропускается. Текущие привязки других чатов не трогаются."""
+        plugin = self.plugin
+        bindings_in, parts_in, pins_in = chats.get("bindings"), chats.get("parts"), chats.get("pins")
+        if isinstance(bindings_in, dict):
+            bindings = dict(plugin._chat_bindings())
+            for key, cid in list(bindings_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
+                norm = _normalize_chat_bind_key(as_text(key))
+                if norm is not None and isinstance(cid, str) and cid in id_map:
+                    bindings[norm] = id_map[cid]
+            plugin.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(bindings), reload_settings=False)
+        if isinstance(parts_in, dict):
+            parts = dict(plugin._chat_parts())
+            for key, item in list(parts_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
+                norm = _normalize_chat_bind_key(as_text(key))
+                if norm is None or not isinstance(item, dict) or not isinstance(item.get("off"), list):
+                    continue
+                cid = item.get("c", "")
+                if cid and cid not in id_map:
+                    continue
+                off = frozenset(part for part in item["off"] if part in CHAT_PARTS)
+                if off:
+                    parts[norm] = (id_map.get(cid, ""), off)
+            plugin.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts), reload_settings=False)
+        if isinstance(pins_in, dict):
+            accounts = plugin.configurations.accounts
+            for key, cid in list(pins_in.items())[:MAX_ACCOUNT_PROFILES]:
+                uid = AccountProfiles._canonical_uid(as_text(key))
+                target = id_map.get(cid) if isinstance(cid, str) else None
+                if uid is not None and target and ConfigurationsManager._owner_of(target) is None:
+                    accounts.set_pin(uid, target)
+        try:
+            plugin.runtime_manager.on_setting_changed()
+        except Exception:
+            pass
+
+    @staticmethod
+    def _restore_owner(owner) -> Optional[int]:
+        if isinstance(owner, int) and not isinstance(owner, bool) and 0 < owner <= 2 ** 53:
+            return owner
+        return None
 
     def apply_state(self, part_id: str, value: Dict[str, Any], present) -> bool:
         plugin = self.plugin
@@ -21328,7 +21966,7 @@ class PrefixfyPlugin(BasePlugin):
         items.append(Divider())
         for part in (
             self._settings_mask, self._settings_separator, self._settings_style,
-            self._settings_cute, self._settings_media,
+            self._settings_case, self._settings_cute, self._settings_media,
         ):
             body = self._section_body(part())
             if not body:
@@ -21344,6 +21982,8 @@ class PrefixfyPlugin(BasePlugin):
         if not settings.cute.active:
             return None
         cute = CuteTransformation(settings)
+        if settings.case_enabled:
+            sample = CaseTransformation(settings).transform(sample)
         saved = random.getstate()
         try:
             for _ in range(64):
@@ -21685,7 +22325,8 @@ class PrefixfyPlugin(BasePlugin):
             return {part: True for part in CHAT_PARTS}
         st = runtime.settings
         return {
-            "mask": bool(st.mask_is_active or st.mask_rotation_enabled or st.conditional_rules or st.kaomoji_enabled),
+            "mask": bool(st.mask_is_active or st.mask_rotation_enabled or st.conditional_rules or st.kaomoji_enabled
+                         or st.case_enabled),
             "separator": bool(st.separator_enabled),
             "cute": bool(st.cute.active),
             "media": bool(st.media_enabled),
@@ -22442,16 +23083,42 @@ class PrefixfyPlugin(BasePlugin):
             items.append(Text(text=tr("style_words"), subtext=self._style_words_subtext(), icon="msg_edit", on_click=self._show_style_words_editor))
         return items
 
-    def _frequency_handler(self, key: str, default: int):
-        high = len(FREQUENCY_STEPS) - 1
-        return lambda index: self.settings.set(key, clamp_int(index, default, 0, high))
+    def _settings_case(self) -> List[Any]:
+        if not FEATURES.on("text_case"):
+            return []
+        tr = self._tr
+        items: List[Any] = [
+            Header(text=tr("case_title")),
+            self._switch("case_enabled", tr("case_title"), tr("case_subtext"), self._icon("msg_text", "msg_edit"), True),
+        ]
+        if self.settings.get("case_enabled"):
+            items.append(Selector(
+                key="case_mode", text=tr("case_mode"),
+                default=clamp_int(self.settings.get("case_mode"), CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1),
+                items=[tr("case_mode_upper"), tr("case_mode_lower"), tr("case_mode_swap"), tr("case_mode_fence")],
+                icon=self._icon("msg_text", "msg_edit"),
+                on_change=lambda index: self.settings.set("case_mode", clamp_int(index, CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1)),
+            ))
+        return items
+
+    def _frequency_percent_change(self, key: str, default: int):
+        percent_key = FREQUENCY_PERCENT_KEYS[key]
+
+        def changed(new_value):
+            current = frequency_percent(self.settings.get, key, default)
+            value = clamp_int(new_value, current, 1, 100)
+            self.settings.set(percent_key, value)
+            # Старая ступенька — ближайшая к проценту: её читают более старые версии при импорте.
+            self.settings.set(key, nearest_frequency_step(value))
+        return changed
 
     def _frequency_selector(self, key: str, text: str, default: int) -> Any:
-        high = len(FREQUENCY_STEPS) - 1
-        return Selector(
-            key=key, text=text, default=clamp_int(self.settings.get(key), default, 0, high),
-            items=list(FREQUENCY_ITEMS), icon=self._icon("msg_timer", "msg_edit"),
-            on_change=self._frequency_handler(key, default),
+        """Частота вручную: число от 1 до 100 %."""
+        percent = frequency_percent(self.settings.get, key, default)
+        return Input(
+            key=FREQUENCY_PERCENT_KEYS[key], text=text, default=str(percent),
+            subtext=self._tr("frequency_percent_subtext"), icon=self._icon("msg_timer", "msg_edit"),
+            on_change=self._frequency_percent_change(key, default),
         )
 
     def _cute_switch(self, key: str, text: str, subtext: str = "", icon: str = "msg_palette", reload_settings: bool = False):
@@ -23784,6 +24451,7 @@ class PrefixfyPlugin(BasePlugin):
     _channel_return_running = False
 
     def _channel_return_confirm(self, *_):
+        """Как при сбросе: можно выбрать, делать ли резервную копию, и защитить её паролем."""
         remote = getattr(self, "remote", None)
         if remote is None or self._channel_return_running:
             return
@@ -23791,32 +24459,37 @@ class PrefixfyPlugin(BasePlugin):
         if state is None:
             self.reload_settings_ui()
             return
-        activity = self._dialog_activity()
-        if not activity:
-            return
         tr = self._tr
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(tr("channel_return_title"))
-        builder.set_message(tr("channel_return_body", version=remote.latest_version_of(state), current=as_text(__build__)))
 
-        def start(bld, which):
-            bld.dismiss()
-            self._channel_return_run()
+        def confirmed(_selected, backup):
+            if not backup:
+                self._channel_return_run(backup=False)
+                return True
 
-        builder.set_positive_button(tr("channel_return_yes"), start)
-        builder.set_negative_button(tr("action_cancel"), lambda bld, which: bld.dismiss())
-        self._show_builder(builder, red=("positive",))
+            def with_password(password):
+                self._channel_return_run(backup=True, password=password or None)
 
-    def _channel_return_run(self):
+            self._later(lambda: self.show_password_dialog(
+                tr("backup_once_password_title"), tr("backup_once_password_message"), with_password,
+                confirm=True, positive=tr("channel_return_yes"), allow_empty=True))
+            return True
+
+        self.show_checklist(
+            tr("channel_return_title"), [], confirmed,
+            message=tr("channel_return_body", version=remote.latest_version_of(state), current=as_text(__build__)),
+            extra=(tr("wipe_backup_saved"), True, True), positive=tr("channel_return_yes"), red=True,
+        )
+
+    def _channel_return_run(self, backup: bool = True, password: Optional[str] = None):
         remote = getattr(self, "remote", None)
         if remote is None or self._channel_return_running:
             return
         self._channel_return_running = True
-        self._toast("channel_return_started")
+        self._toast("channel_return_started" if backup else "channel_return_started_plain")
 
         def work():
             try:
-                kind, info = remote.ota_return_stable()
+                kind, info = remote.ota_return_stable(backup=backup, password=password)
                 trace_action("channel_return", result=kind)
                 self._toast(kind, **info)
                 if kind != "ota_installed":
@@ -23829,12 +24502,13 @@ class PrefixfyPlugin(BasePlugin):
 
         threading.Thread(target=work, name="PrefixfyChannelReturn", daemon=True).start()
 
-    def _channel_backup(self) -> Optional[str]:
+    def _channel_backup(self, password: Optional[str] = None) -> Optional[str]:
         path = None
         try:
             directory = os.path.join(get_plugins_dir(), CHANNEL_BACKUP_DIR)
             os.makedirs(directory, exist_ok=True)
-            path = self.backup.build_full(self.backup.candidates(), self.transfer.visible_components(), directory, None)
+            path = self.backup.build_full(self.backup.candidates(), self.transfer.visible_components(), directory,
+                                          password or None)
             kept = sorted((os.path.join(directory, name) for name in os.listdir(directory) if name.endswith(BACKUP_EXTENSION)),
                           key=lambda item: os.path.getmtime(item), reverse=True)
             for old in kept[CHANNEL_BACKUP_KEEP:]:
