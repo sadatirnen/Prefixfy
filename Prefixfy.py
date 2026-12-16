@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-63.3.0"
-__build__ = "BETA-63.3.0_20261216.11_141"
+__build__ = "BETA-63.3.0_20261216.12_141"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -10156,6 +10156,9 @@ _RU_FLEETING = {"день": "дн", "сон": "сн", "рот": "рт", "лоб"
                 "рынок": "рынк", "угол": "угл", "ноготь": "ногт", "пёс": "пс", "потолок": "потолк", "замок": "замк",
                 "кошелёк": "кошельк", "песок": "песк", "кружок": "кружк", "значок": "значк", "орёл": "орл",
                 "ребёнок": "ребёнк", "котёнок": "котёнк", "щенок": "щенк", "продавец": "продавц", "молодец": "молодц"}
+# Формы, совпадающие с другими частыми словами: «пол» → «поле», «сталь» → «стали», «мыло» → «мыла».
+_RU_FORM_STOP = frozenset("""поле поля полю полем полей полям стали стала мыла были дали вели жили шли лили пили били
+вина вину вины кора коры сели села мели мела дули""".split())
 RU_SLOTS = tuple((case, plural, False) for plural in (False, True) for case in range(6)) + ((3, False, True), (3, True, True))
 
 
@@ -10308,9 +10311,11 @@ def ru_context_cases(before: str) -> Optional[Tuple[int, ...]]:
     if cases is None:
         return None
     if prep in ("в", "во", "на"):
+        # Сначала самый вероятный падеж, следом второй допустимый: форма слова может его подтвердить
+        # («влюбился в кота» → винительный, хотя глагола движения нет).
         if any(_RU_MOTION_RE.match(word) for word in words[-4:-1]):
-            return (3,)
-        return (5,)
+            return (3, 5)
+        return (5, 3)
     return cases
 
 
@@ -10325,6 +10330,9 @@ def ru_pick_slot(candidates, context) -> Optional[Tuple[int, bool, bool]]:
             matched = [slot for case in context for slot in pool if slot[0] == case]
             if matched:
                 return matched[0]
+            # Форма не сходится с предлогом — так бывает у особых форм («на полу», «в лесу»): верим предлогу.
+            plural = bool(pool) and all(slot[1] for slot in pool)
+            return (context[0], plural, False)
         return pool[0] if pool else None
     if context:
         return (context[0], False, False)
@@ -10357,7 +10365,7 @@ def _dictionary_matcher(entries: Tuple[Tuple[str, str], ...], inflect: bool = Fa
             if forms:
                 for slot, form in forms.items():
                     key = form.casefold()
-                    if key == source.casefold():
+                    if key == source.casefold() or key in _RU_FORM_STOP or key in CaseTransformation._COMMON_WORDS:
                         continue
                     entry = forms_lookup.setdefault(key, (target, set()))
                     if entry[0] == target:
@@ -26919,6 +26927,11 @@ class PrefixfyPlugin(BasePlugin):
             self._advance_rotation(rotation_next)
             return HookResult(strategy=HookStrategy.CANCEL)
 
+        try:
+            # Словарь учится только на новых сообщениях: правка того же текста не считается вторым разом.
+            self._dictionary_learn(runtime, text)
+        except Exception as exc:
+            self.log(f"Prefixfy dictionary learning failed: {exc}")
         transformed = self._decorate_text(runtime, account, params, text, field == "caption", rotation_next)
         if transformed is None:
             self._count_used = False
@@ -27107,10 +27120,6 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy dictionary upkeep failed: {exc}")
 
     def _decorate_text(self, runtime: Runtime, account: int, params, text: str, is_caption: bool, rotation_next) -> Optional[str]:
-        try:
-            self._dictionary_learn(runtime, text)
-        except Exception as exc:
-            self.log(f"Prefixfy dictionary learning failed: {exc}")
         transformed, entities, body_offset = self._transform_text(runtime, text)
         entities = self._finalize_entities(account, params, entities, body_offset)
         if transformed == text and not entities:
