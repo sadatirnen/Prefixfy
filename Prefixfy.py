@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-63.2.0"
-__build__ = "RELEASE-63.2.0_20261216.1_141"
+__version__ = "RELEASE-63.3.0"
+__build__ = "RELEASE-63.3.0_20261216.2_142"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -276,6 +276,11 @@ MAX_CAPTURED_EMOJI = 20
 DEFAULT_EMOJI_FALLBACK = "⭐"
 MAX_MASKS_IN_LIST = 20
 MAX_STYLE_WORDS = 100
+MAX_DICTIONARY_ENTRIES = 300
+MAX_DICTIONARY_SOURCE = 64
+MAX_DICTIONARY_TARGET = 256
+MAX_DICTIONARY_SKIP = 500
+DICTIONARY_FORGET_DAYS = 30
 MAX_TAG_LINES = 50
 MAX_CHAT_COUNTS = 2000
 CHAT_COUNTS_KEY = "Prefixfy_chat_counts"
@@ -396,6 +401,11 @@ SETTING_DEFAULTS = {
     "text_style_translit": False,
     "case_enabled": False,
     "case_mode": 0,
+    "dictionary": "",
+    "dictionary_learn": True,
+    "dictionary_inflect": True,
+    "dictionary_skip": "",
+    "dictionary_usage": "",
     "style_words": "",
     "tag_lines": "",
     "mask_rotation_enabled": False,
@@ -597,6 +607,17 @@ class LocalizationManager:
             "case_mode_lower": "Всегда с маленькой буквы",
             "case_mode_swap": "Противоположный регистр",
             "case_mode_fence": "Заборчик",
+            "dictionary_title": "Словарь",
+            "dictionary_hint": "По одной записи в строке: «как пишете = как отправить». Регистр плагин подстроит сам: в начале предложения «Щас» станет «Сейчас». Одно слово без «=» будет всегда писаться именно так, например iPhone.",
+            "dictionary_placeholder": "щас = сейчас",
+            "dictionary_count": "Записей: {n}",
+            "dictionary_empty": "Пусто, нажмите, чтобы добавить",
+            "dictionary_limit": "Не больше {n} записей",
+            "dictionary_bad_line": "Строка {n}: нужна запись вида «щас = сейчас»",
+            "dictionary_inflect": "Склонять замены",
+            "dictionary_inflect_subtext": "Ставит замену в нужный падеж: «я в тг» → «я в Телеграме», «вижу кота» → «вижу собаку».",
+            "dictionary_learn": "Запоминать новые слова",
+            "dictionary_learn_subtext": "Сам добавляет в «Словарь» имена и названия, которые вы дважды написали по-своему (Каролина, ChatGPT), и убирает давно забытые.",
             "text_style_translit_subtext": "Латинские стили будут работать и с русским, и с украинским текстом.",
             "style_words": "Стиль только для отдельных слов",
             "style_words_hint": "По одному слову в строке. Пустой список — стиль для всего текста.",
@@ -1205,6 +1226,17 @@ class LocalizationManager:
             "case_mode_lower": "Always start lowercase",
             "case_mode_swap": "Swap case",
             "case_mode_fence": "Alternating",
+            "dictionary_title": "Dictionary",
+            "dictionary_hint": "One entry per line: “what you type = what to send”. Case is adjusted for you: at the start of a sentence “U” becomes “You”. A single word without “=” will always be written exactly like that, e.g. iPhone.",
+            "dictionary_placeholder": "u = you",
+            "dictionary_count": "Entries: {n}",
+            "dictionary_empty": "Empty, tap to add",
+            "dictionary_limit": "No more than {n} entries",
+            "dictionary_bad_line": "Line {n}: use the form “u = you”",
+            "dictionary_inflect": "Inflect replacements",
+            "dictionary_inflect_subtext": "Puts a Russian replacement into the right case: «я в тг» → «я в Телеграме».",
+            "dictionary_learn": "Remember new words",
+            "dictionary_learn_subtext": "Adds names and titles you wrote your way twice (Caroline, ChatGPT) to “Dictionary” and removes long-forgotten ones.",
             "text_style_translit_subtext": "Latin styles will also work with Russian and Ukrainian text.",
             "style_words": "Style only certain words",
             "style_words_hint": "One word per line. An empty list styles the whole text.",
@@ -1813,6 +1845,17 @@ class LocalizationManager:
             "case_mode_lower": "いつも小文字で始める",
             "case_mode_swap": "大文字と小文字を反転",
             "case_mode_fence": "交互",
+            "dictionary_title": "辞書",
+            "dictionary_hint": "1 行に 1 項目：「入力する語 = 送る語」。大文字・小文字は自動で合わせます。「=」のない単語は常にそのとおりに書きます（例：iPhone）。",
+            "dictionary_placeholder": "tg = Telegram",
+            "dictionary_count": "項目：{n}",
+            "dictionary_empty": "空です。タップして追加",
+            "dictionary_limit": "項目は {n} 個まで",
+            "dictionary_bad_line": "{n} 行目：「tg = Telegram」の形で書いてください",
+            "dictionary_inflect": "置き換えを活用させる",
+            "dictionary_inflect_subtext": "ロシア語の置き換えを正しい格にします：«я в тг» → «я в Телеграме»。",
+            "dictionary_learn": "新しい語を覚える",
+            "dictionary_learn_subtext": "自分の書き方で 2 回書いた名前や固有名詞（ChatGPT など）を「辞書」に追加し、長く使わない語は消します。",
             "text_style_translit_subtext": "ロシア語やウクライナ語のテキストにもラテン文字のスタイルが使えます。",
             "style_words": "特定の単語だけにスタイル",
             "style_words_hint": "1 行に 1 単語。空のままならテキスト全体に適用します。",
@@ -2421,6 +2464,17 @@ class LocalizationManager:
             "case_mode_lower": "항상 소문자로 시작",
             "case_mode_swap": "대소문자 뒤집기",
             "case_mode_fence": "번갈아",
+            "dictionary_title": "사전",
+            "dictionary_hint": "한 줄에 항목 하나: “입력하는 말 = 보낼 말”. 대소문자는 알아서 맞춥니다. “=” 없는 단어는 항상 그대로 씁니다(예: iPhone).",
+            "dictionary_placeholder": "tg = Telegram",
+            "dictionary_count": "항목: {n}개",
+            "dictionary_empty": "비어 있음, 눌러서 추가",
+            "dictionary_limit": "항목은 최대 {n}개",
+            "dictionary_bad_line": "{n}번째 줄: “tg = Telegram” 형식으로 쓰세요",
+            "dictionary_inflect": "바꾼 말 격변화하기",
+            "dictionary_inflect_subtext": "러시아어 바꾼 말을 알맞은 격으로 바꿉니다: «я в тг» → «я в Телеграме».",
+            "dictionary_learn": "새 단어 기억하기",
+            "dictionary_learn_subtext": "자기 방식으로 두 번 쓴 이름과 고유명사(ChatGPT 등)를 “사전”에 추가하고, 오래 안 쓴 말은 지웁니다.",
             "text_style_translit_subtext": "러시아어와 우크라이나어 텍스트에도 라틴 문자 스타일이 적용됩니다.",
             "style_words": "특정 단어에만 스타일",
             "style_words_hint": "한 줄에 단어 하나. 비워 두면 텍스트 전체에 적용됩니다.",
@@ -3029,6 +3083,17 @@ class LocalizationManager:
             "case_mode_lower": "Toujours commencer par une minuscule",
             "case_mode_swap": "Inverser la casse",
             "case_mode_fence": "Alternée",
+            "dictionary_title": "Dictionnaire",
+            "dictionary_hint": "Une entrée par ligne : « ce que vous tapez = ce qu’il faut envoyer ». La casse est ajustée : en début de phrase « Stp » devient « S’il te plaît ». Un mot seul sans « = » sera toujours écrit exactement ainsi, par ex. iPhone.",
+            "dictionary_placeholder": "stp = s’il te plaît",
+            "dictionary_count": "Entrées : {n}",
+            "dictionary_empty": "Vide, touchez pour ajouter",
+            "dictionary_limit": "{n} entrées au maximum",
+            "dictionary_bad_line": "Ligne {n} : utilisez la forme « stp = s’il te plaît »",
+            "dictionary_inflect": "Décliner les remplacements",
+            "dictionary_inflect_subtext": "Met un remplacement russe au bon cas : « я в тг » → « я в Телеграме ».",
+            "dictionary_learn": "Retenir les nouveaux mots",
+            "dictionary_learn_subtext": "Ajoute au « Dictionnaire » les noms et marques écrits deux fois à votre façon (Caroline, ChatGPT) et retire ceux oubliés depuis longtemps.",
             "text_style_translit_subtext": "Les styles latins fonctionneront aussi avec le russe et l’ukrainien.",
             "style_words": "Styliser seulement certains mots",
             "style_words_hint": "Un mot par ligne. Liste vide : le style s’applique à tout le texte.",
@@ -5507,6 +5572,48 @@ def parse_lines(raw) -> Tuple[str, ...]:
     return tuple(seen)
 
 
+_DICTIONARY_ARROWS = ("→", "=>", "->", "=")
+_DICTIONARY_BAD_RE = re.compile("[\uE000-\uF8FF]")
+
+
+def parse_dictionary(raw) -> Tuple[Tuple[Tuple[str, str], ...], Tuple[int, ...]]:
+    """Пользовательский словарь: «как пишете = как отправить», по записи в строке.
+    Строка без «=» — слово, которое всегда пишется именно так (iPhone). Возвращает записи
+    и номера строк с ошибками. Повторная запись для того же слова заменяет прежнюю."""
+    entries: Dict[str, Tuple[str, str]] = {}
+    bad: List[int] = []
+    for number, line in enumerate(as_text(raw).splitlines(), 1):
+        line = line.strip()
+        if not line:
+            continue
+        source = target = None
+        for arrow in _DICTIONARY_ARROWS:
+            if arrow in line:
+                source, _, target = line.partition(arrow)
+                break
+        if source is None:
+            source = target = line
+        source = " ".join(source.split())
+        target = target.strip()
+        if (not source or not target or len(source) > MAX_DICTIONARY_SOURCE or len(target) > MAX_DICTIONARY_TARGET
+                or (len(source) < 2 and not source.isalnum()) or "\n" in target
+                or _DICTIONARY_BAD_RE.search(source + target)):
+            bad.append(number)
+            continue
+        key = source.casefold()
+        entries.pop(key, None)
+        entries[key] = (source, target)
+    return tuple(entries.values()), tuple(bad)
+
+
+def dictionary_text(raw) -> str:
+    """Записи словаря в виде для редактора: «щас = сейчас», одно слово — как есть."""
+    lines = []
+    for source, target in parse_dictionary(raw)[0]:
+        lines.append(source if source == target else f"{source} = {target}")
+    return "\n".join(lines)
+
+
 def parse_separators(raw) -> Tuple[str, ...]:
     items = tuple(item.strip() for item in as_text(raw).split(",") if item.strip())
     return items or tuple(DEFAULT_SEPARATORS.split(", "))
@@ -6357,6 +6464,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("Регистр",
          "Тумблер «Регистр» в «Оформлении текста» меняет регистр букв. Выберите «Режим регистра»:\n• «Всегда с большой буквы» — каждое предложение начнётся с заглавной: привет. как дела? → Привет. Как дела?\n• «Всегда с маленькой буквы» — наоборот: Привет. Как дела? → привет. как дела? Слова капсом вроде NASA не меняются.\n• «Противоположный регистр» — первая буква каждого предложения меняется на противоположную: Привет → привет, привет → Привет.\n"
          "• «Заборчик» — заглавные и строчные чередуются по всему тексту, начиная с того, как вы написали первую букву: привет как дела → пРиВеТ кАк ДеЛа, Привет → ПрИвЕт.\n\nПока «Регистр» включён, плагин сам исправляет случайный Caps Lock. Если написать «пРИВЕЕЕТ», он поймёт, что вы хотели писать капсом, и отправит «ПРИВЕЕЕТ». «ПРобейте» с задержанным Shift тоже станет «ПРОБЕЙТЕ», а «я ХОЧУ ВНИМАНИЯ» — «Я ХОЧУ ВНИМАНИЯ». Аббревиатуры (NASA, СССР), названия (iPhone, YouTube) и имена (Юсуп, Москва) плагин узнаёт и не портит, а знакомые имена сам пишет с заглавной: привет саша → привет Саша. Имя, которое вы хоть раз написали с заглавной, он запомнит до перезапуска Telegram. Ссылки, @упоминания, команды и код не меняются."),
+        ("Словарь",
+         "В настройках «Регистра» есть «Словарь»: он заменяет слова на те, что вы задали, и работает, пока «Регистр» включён. Нажмите «Словарь» и пишите по одной записи в строке: «как пишете = как отправить». Например:\n• щас = сейчас\n• тг = Telegram\n• спс = спасибо\n\nСлово ищется целиком и без учёта регистра, а регистр замены плагин подстроит сам: в начале предложения «Щас» станет «Сейчас», а «ЩАС» капсом — «СЕЙЧАС». Если в замене есть заглавные внутри слова (iPhone, Telegram), она всегда пишется ровно так, как в словаре.\n\nЕсли написать одно слово без «=», плагин будет всегда писать его именно так: запись «iPhone» превратит и «iphone», и «IPHONE» в «iPhone». Можно заменять и фразы из нескольких слов. Ссылки, @упоминания, команды, хэштеги и код словарь не трогает. Словарь хранится в конфигурации, поэтому у разных конфигураций он может быть свой.\n\nТумблер «Запоминать новые слова» (включён сразу) добавляет слова в словарь без вас: имена, которые вы пишете с заглавной посреди фразы (Людмилка), и названия с заглавными внутри (ChatGPT). Слово попадёт в словарь, когда вы напишете его так в двух разных сообщениях. Добавленное можно поправить или удалить в «Словаре»; удалённое слово плагин больше не добавит.\n\nСлова, которые плагин добавил сам, он и уберёт, если вы не писали их 30 дней, в которые что-то отправляли (дни без сообщений не считаются). Если слово снова понадобится, оно добавится заново. Записи, которые вы вписали сами, не убираются никогда.\n\nТумблер «Склонять замены» (включён сразу) ставит замену в нужный падеж. Плагин смотрит, в какой форме вы написали слово и какой перед ним предлог: с записью «тг = Телеграм» «я в тг» станет «я в Телеграме», «пиши в тг» — «пиши в Телеграм», «нет тг» — «нет Телеграма»; с записью «кот = собака» «вижу кота» станет «вижу собаку», а «с котом» — «с собакой». Склоняются только русские однословные замены; латиница, сокращения и несклоняемые слова (Вконтакте, кафе) остаются как вписаны. Падеж определяется по простым правилам, поэтому изредка возможна ошибка — тогда тумблер можно выключить."),
         ("Разделители",
          "Ставят символы между словами: привет • как • дела.\n\n"
          "Выберите готовый набор или впишите свой через запятую. «Частота разделителей» решает, как часто они появляются: "
@@ -6455,6 +6564,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("Letter case",
          "The “Letter case” switch in “Text appearance” changes the case of letters. Choose a “Case mode”:\n• “Always start with a capital” — every sentence starts with a capital: hi. how are you? → Hi. How are you?\n• “Always start lowercase” — the opposite: Hi. How are you? → hi. how are you? Words in caps like NASA stay as they are.\n• “Swap case” — the first letter of every sentence is flipped: Hello → hello, hello → Hello.\n"
          "• “Alternating” — capitals and small letters alternate through the whole text, starting from how you typed the first letter: hello there → hElLo ThErE, Hello → HeLlO.\n\nWhile “Letter case” is on, the plugin also fixes an accidental Caps Lock. If you type “hELLOOO”, it understands that you meant caps and sends “HELLOOO”. “HEllo” typed with Shift held too long also becomes “HELLO”, and “i LOVE YOU” becomes “I LOVE YOU”. Abbreviations (NASA), names of products (iPhone, YouTube) and proper names (John, London) are recognised and left alone, and familiar names get a capital by themselves: hi john → hi John. A name you once wrote with a capital is remembered until Telegram restarts. Links, @mentions, commands and code are not changed."),
+        ("Dictionary",
+         "The “Letter case” settings include a “Dictionary”: it replaces words with the ones you set and works while “Letter case” is on. Tap “Dictionary” and write one entry per line: “what you type = what to send”. For example:\n• u = you\n• tg = Telegram\n• thx = thanks\n\nWords are matched whole and regardless of case, and the plugin adjusts the case of the replacement: at the start of a sentence “U” becomes “You”, and “THX” in caps becomes “THANKS”. If the replacement has capitals inside the word (iPhone, Telegram), it is always written exactly as in the dictionary.\n\nA single word without “=” is always written exactly like that: the entry “iPhone” turns “iphone” and “IPHONE” into “iPhone”. You can also replace phrases of several words. Links, @mentions, commands, hashtags and code are left alone. The dictionary is stored in the configuration, so each configuration can have its own.\n\nThe “Remember new words” switch (on by default) adds words without you: names you write with a capital in the middle of a sentence (Ludmila) and titles with capitals inside (ChatGPT). A word is added once you write it that way in two different messages. You can fix or remove added words in “Dictionary”; a removed word won’t be added again.\n\nWords the plugin added by itself are removed again if you haven’t written them on 30 days when you sent anything (days without messages don’t count). If you need the word again, it will be added again. Entries you wrote yourself are never removed.\n\nThe “Inflect replacements” switch (on by default) puts a Russian replacement into the right grammatical case: the plugin looks at the form of the word you typed and at the preposition before it. Only one-word Russian replacements are inflected; Latin words, abbreviations and indeclinable words stay as written. Simple rules decide the case, so a mistake is possible now and then — you can turn the switch off."),
         ("Separators",
          "Put symbols between words: hi • how • are • you.\n\n"
          "Choose a ready-made set or type your own, separated by commas. “Separator frequency” sets how often they appear: "
@@ -6550,6 +6661,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("大文字・小文字",
          "「テキストの装飾」の「大文字・小文字」スイッチで、文字の大文字と小文字を変えられます。「大文字・小文字のモード」を選びます：\n• 「いつも大文字で始める」：どの文も大文字で始めます。hi. how are you? → Hi. How are you?\n• 「いつも小文字で始める」：その逆です。Hi. How are you? → hi. how are you? NASA のような大文字の単語はそのままです。\n• 「大文字と小文字を反転」：各文の最初の文字の大文字と小文字を入れ替えます。Hello → hello、hello → Hello\n"
          "• 「交互」：最初の文字の書き方を起点に、テキスト全体で大文字と小文字を交互にします。hello there → hElLo ThErE、Hello → HeLlO\n\nオンのあいだは、うっかり Caps Lock も直します。「hELLOOO」と打つと大文字のつもりだったと判断し、「HELLOOO」で送ります。Shift を長く押した「HEllo」も「HELLO」になり、「i LOVE YOU」は「I LOVE YOU」になります。略語（NASA）、製品名（iPhone、YouTube）、人名や地名（John、London）は見分けてそのままにし、知っている名前は自動で大文字にします：hi john → hi John。一度大文字で書いた名前は Telegram を再起動するまで覚えます。リンク、@メンション、コマンド、コードは変わりません。"),
+        ("辞書",
+         "「大文字・小文字」の設定には「辞書」があり、「大文字・小文字」がオンのあいだ、決めた語に置き換えます。「辞書」を開き、1 行に 1 項目ずつ「入力する語 = 送る語」と書きます。例：\n• tg = Telegram\n• thx = thanks\n\n単語は大文字・小文字を区別せず、まるごと一致したときだけ置き換えます。置き換え後の大文字・小文字は自動で合わせますが、単語の中に大文字がある語（iPhone、Telegram）は辞書のとおりに書きます。\n\n「=」のない単語だけを書くと、その語は常にそのとおりに書かれます。「iPhone」と書けば iphone も IPHONE も iPhone になります。複数の単語からなるフレーズも置き換えられます。リンク、@メンション、コマンド、ハッシュタグ、コードは変えません。辞書は設定セットごとに保存されます。\n\n「新しい語を覚える」（最初からオン）では、文の途中で大文字で書く名前や、単語の中に大文字がある固有名詞（ChatGPT）を自動で辞書に追加します。2 つの別のメッセージで同じ書き方をしたら追加されます。追加された語は「辞書」で直したり消したりでき、消した語は二度と追加されません。\n\n自動で追加された語は、メッセージを送った日のうち 30 日間使わなければ自動で消えます（送信のない日は数えません）。また使えば再び追加されます。自分で書いた項目は消えません。\n\n「置き換えを活用させる」（最初からオン）は、入力した語の形と前置詞を見て、ロシア語の 1 語の置き換えを正しい格にします。ラテン文字や略語、格変化しない語はそのままです。単純な規則で判断するため、まれに誤ることがあります。その場合はオフにしてください。"),
         ("区切り文字",
          "単語の間に記号を入れます：hi • how • are • you\n\n"
          "用意されたセットを選ぶか、カンマ区切りで自分の記号を入力します。「区切り文字の頻度」で出現する頻度を決めます。"
@@ -6642,6 +6755,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("대소문자",
          "“텍스트 꾸미기”의 “대소문자” 스위치로 글자의 대소문자를 바꿀 수 있습니다. “대소문자 모드”를 고르세요:\n• “항상 대문자로 시작”: 모든 문장을 대문자로 시작합니다. hi. how are you? → Hi. How are you?\n• “항상 소문자로 시작”: 그 반대입니다. Hi. How are you? → hi. how are you? NASA처럼 대문자로 쓴 단어는 그대로입니다.\n• “대소문자 뒤집기”: 각 문장 첫 글자의 대소문자를 바꿉니다. Hello → hello, hello → Hello\n"
          "• “번갈아”: 첫 글자를 쓴 방식에서 시작해 텍스트 전체의 대소문자를 번갈아 바꿉니다. hello there → hElLo ThErE, Hello → HeLlO\n\n켜져 있는 동안 실수로 켠 Caps Lock도 고칩니다. “hELLOOO”라고 쓰면 대문자로 쓰려던 것으로 보고 “HELLOOO”로 보냅니다. Shift를 오래 눌러 생긴 “HEllo”도 “HELLO”가 되고, “i LOVE YOU”는 “I LOVE YOU”가 됩니다. 약어(NASA), 제품 이름(iPhone, YouTube), 사람과 장소 이름(John, London)은 알아보고 그대로 두며, 아는 이름은 알아서 대문자로 씁니다: hi john → hi John. 한 번 대문자로 쓴 이름은 Telegram을 다시 시작할 때까지 기억합니다. 링크, @멘션, 명령어, 코드는 바뀌지 않습니다."),
+        ("사전",
+         "“대소문자” 설정에는 “사전”이 있어, “대소문자”가 켜져 있는 동안 단어를 정해 둔 말로 바꿉니다. “사전”을 열고 한 줄에 하나씩 “입력하는 말 = 보낼 말”로 쓰세요. 예:\n• tg = Telegram\n• thx = thanks\n\n단어는 대소문자 구분 없이 통째로 일치할 때만 바뀝니다. 바뀐 말의 대소문자는 알아서 맞추지만, 단어 안에 대문자가 있는 말(iPhone, Telegram)은 사전에 적힌 그대로 씁니다.\n\n“=” 없이 단어만 쓰면 그 단어는 항상 그대로 씁니다. “iPhone”이라고 쓰면 iphone도 IPHONE도 iPhone이 됩니다. 여러 단어로 된 구절도 바꿀 수 있습니다. 링크, @멘션, 명령어, 해시태그, 코드는 바꾸지 않습니다. 사전은 구성마다 따로 저장됩니다.\n\n“새 단어 기억하기”(기본으로 켜짐)를 사용하면 문장 중간에 대문자로 쓰는 이름과 단어 안에 대문자가 있는 고유명사(ChatGPT)를 알아서 사전에 추가합니다. 서로 다른 두 메시지에서 같은 방식으로 쓰면 추가됩니다. 추가된 말은 “사전”에서 고치거나 지울 수 있고, 지운 말은 다시 추가되지 않습니다.\n\n자동으로 추가된 말은 메시지를 보낸 날 기준으로 30일 동안 쓰지 않으면 알아서 빠집니다(메시지를 안 보낸 날은 세지 않습니다). 다시 쓰면 다시 추가됩니다. 직접 쓴 항목은 지워지지 않습니다.\n\n“바꾼 말 격변화하기”(기본으로 켜짐)는 입력한 단어의 형태와 앞의 전치사를 보고 러시아어 한 단어 바꾼 말을 알맞은 격으로 바꿉니다. 라틴 문자, 약어, 격변화하지 않는 말은 그대로 둡니다. 간단한 규칙으로 판단하므로 가끔 틀릴 수 있으니, 그럴 때는 끄면 됩니다."),
         ("구분자",
          "단어 사이에 기호를 넣습니다: hi • how • are • you\n\n"
          "준비된 세트를 고르거나 쉼표로 구분해 직접 입력합니다. “구분자 빈도”로 얼마나 자주 넣을지 정합니다. "
@@ -6735,6 +6850,8 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("Casse",
          "L’interrupteur « Casse » dans « Apparence du texte » change la casse des lettres. Choisissez un « Mode de casse » :\n• « Toujours commencer par une majuscule » — chaque phrase commence par une majuscule : salut. ça va ? → Salut. Ça va ?\n• « Toujours commencer par une minuscule » — l’inverse : Salut. Ça va ? → salut. ça va ? Les mots en capitales comme NASA ne changent pas.\n• « Inverser la casse » — la première lettre de chaque phrase change de casse : Salut → salut, salut → Salut.\n"
          "• « Alternée » — majuscules et minuscules alternent dans tout le texte, en partant de la façon dont vous avez tapé la première lettre : salut toi → sAlUt ToI, Salut → SaLuT.\n\nTant que « Casse » est activé, le plugin corrige aussi un Verr. Maj accidentel. Si vous tapez « sALUUUT », il comprend que vous vouliez écrire en capitales et envoie « SALUUUT ». « SAlut » tapé avec Maj trop longtemps devient aussi « SALUT », et « i LOVE YOU » devient « I LOVE YOU ». Les sigles (NASA), les noms de produits (iPhone, YouTube) et les noms propres (Paris, Marie) sont reconnus et laissés tels quels ; les noms connus prennent d’eux-mêmes une majuscule : salut marie → salut Marie. Un nom écrit une fois avec une majuscule est retenu jusqu’au redémarrage de Telegram. Les liens, @mentions, commandes et le code ne changent pas."),
+        ("Dictionnaire",
+         "Les réglages « Casse » comprennent un « Dictionnaire » : il remplace les mots par ceux que vous avez choisis tant que « Casse » est activée. Touchez « Dictionnaire » et écrivez une entrée par ligne : « ce que vous tapez = ce qu’il faut envoyer ». Par exemple :\n• stp = s’il te plaît\n• tg = Telegram\n• mdr = mort de rire\n\nLes mots sont reconnus entiers, sans tenir compte de la casse, et la casse du remplacement est ajustée : en début de phrase « Stp » devient « S’il te plaît », et « MDR » en majuscules devient « MORT DE RIRE ». Si le remplacement contient des majuscules à l’intérieur du mot (iPhone, Telegram), il est toujours écrit exactement comme dans le dictionnaire.\n\nUn mot seul sans « = » est toujours écrit exactement ainsi : l’entrée « iPhone » transforme « iphone » et « IPHONE » en « iPhone ». Vous pouvez aussi remplacer des expressions de plusieurs mots. Les liens, @mentions, commandes, hashtags et le code ne sont pas modifiés. Le dictionnaire est enregistré dans la configuration : chaque configuration peut avoir le sien.\n\nL’interrupteur « Retenir les nouveaux mots » (activé par défaut) ajoute des mots sans vous : les noms que vous écrivez avec une majuscule en milieu de phrase (Ludmila) et les marques avec des majuscules à l’intérieur (ChatGPT). Un mot est ajouté dès que vous l’écrivez ainsi dans deux messages différents. Vous pouvez corriger ou supprimer les mots ajoutés dans « Dictionnaire » ; un mot supprimé ne sera plus ajouté.\n\nLes mots ajoutés automatiquement sont retirés si vous ne les avez pas écrits pendant 30 jours où vous avez envoyé des messages (les jours sans message ne comptent pas). S’il vous resservent, ils seront ajoutés à nouveau. Les entrées que vous avez écrites vous-même ne sont jamais retirées.\n\nL’interrupteur « Décliner les remplacements » (activé par défaut) met un remplacement russe au bon cas : le plugin regarde la forme du mot tapé et la préposition qui le précède. Seuls les remplacements russes d’un seul mot sont déclinés ; l’alphabet latin, les abréviations et les mots invariables restent tels quels. Le cas est choisi par des règles simples : une erreur reste possible, vous pouvez alors désactiver l’interrupteur."),
         ("Séparateurs",
          "Ajoutent des symboles entre les mots : salut • ça • va\n\n"
          "Choisissez un jeu tout prêt ou tapez le vôtre, séparé par des virgules. La « Fréquence des séparateurs » règle leur fréquence : "
@@ -8646,6 +8763,7 @@ APPEARANCE_FLAGS: Dict[str, bool] = {
     **{"tag_" + _tag: True for _tag in MASK_TAG_NAMES},
     "text_styles": True,
     "text_case": True,
+    "text_dictionary": True,
     **{"style_" + _key: True for _key in STYLE_KEYS},
     "separator_spaces": True,
 }
@@ -9098,7 +9216,7 @@ class RuntimeSettings:
         "language", "chat_scope_enabled", "process_message", "process_media", "process_article", "process_edit",
         "process_edit_message", "process_edit_media", "process_edit_article", "skip_once_on_edit",
         "mask", "mask_parts", "mask_link", "markdown_enabled", "markdown_style", "markdown_wrap", "kaomoji_enabled", "text_style_enabled", "text_style",
-        "text_style_random", "text_style_translit", "style_only", "case_enabled", "case_mode", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "regex_exceptions", "conditional_rules", "chat_type_rules",
+        "text_style_random", "text_style_translit", "style_only", "case_enabled", "case_mode", "dictionary", "dictionary_learn", "dictionary_inflect", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "regex_exceptions", "conditional_rules", "chat_type_rules",
         "separator_enabled", "separators", "separator_count", "separator_chance", "separator_spaces", "separator_space_mode", "cute",
         "exceptions", "ignore_kinds", "ignore_emoji_only", "disabled_chats", "disabled_topics",
         "media_enabled", "media_path", "media_name", "media_mime", "raw",
@@ -9136,6 +9254,10 @@ class RuntimeSettings:
         self.case_enabled = bool(get("case_enabled")) and FEATURES.on("text_case")
         self.case_mode = clamp_int(get("case_mode"), CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1)
         self.style_only = frozenset(word.casefold() for word in parse_lines(get("style_words"))[:MAX_STYLE_WORDS])
+        self.dictionary = (parse_dictionary(get("dictionary"))[0][:MAX_DICTIONARY_ENTRIES]
+                           if self.case_enabled and FEATURES.on("text_dictionary") else ())
+        self.dictionary_inflect = bool(get("dictionary_inflect"))
+        self.dictionary_learn = self.case_enabled and FEATURES.on("text_dictionary") and bool(get("dictionary_learn"))
         self.mask_rotation_enabled = bool(get("mask_rotation_enabled")) and FEATURES.on("mask_rotation")
         self.masks_list = tuple([item.strip() for item in as_text(get("masks_list")).splitlines() if item.strip() and is_valid_mask(item.strip())][:MAX_MASKS_IN_LIST])
         if bool(get("mask_rotation_enabled")) and not self.mask_rotation_enabled and self.masks_list and not self.mask.strip():
@@ -9765,6 +9887,52 @@ class CaseTransformation(Transformation):
 
     def __init__(self, settings: "RuntimeSettings"):
         self.mode = settings.case_mode
+        # Слова-образцы из словаря с заглавной (Людмилка) — знакомые имена: их падежные формы
+        # («у людмилки») тоже получат заглавную.
+        self.known = frozenset(source.casefold() for source, target in getattr(settings, "dictionary", ())
+                               if source == target and target[:1].isupper())
+
+    @staticmethod
+    def _mixed_case(word: str) -> bool:
+        """Название с заглавными внутри: iPhone, ChatGPT, YouTube. Не капс, не «заборчик»."""
+        if len(word) < 3 or word.isupper() or word.islower() or (word[0].isupper() and word[1:].islower()):
+            return False
+        changes = sum(1 for left, right in zip(word, word[1:]) if left.isupper() != right.isupper())
+        return changes / (len(word) - 1) <= 0.5
+
+    def spelling_candidates(self, text: str) -> List[str]:
+        """Слова, которые человек пишет по-особенному: имена с заглавной посреди предложения
+        и названия с заглавными внутри. Ничего не запоминает — это решает словарь."""
+        names: Dict[str, str] = {}
+        mixed: Dict[str, str] = {}
+        lowered = set()
+        for tokens in self._sentences(text):
+            if self._is_caps(tokens):
+                continue
+            first = True
+            previous = ""
+            for match in tokens:
+                token = match.group(0)
+                after_word = (bool(self._WORD_RE.search(previous))
+                              and not previous.rstrip("\"'»”’").endswith((")", "(", ":", ";", "-", "—"))
+                              and not token.startswith(tuple(self._QUOTE_OPEN)))
+                for _start, word in self._words(match):
+                    folded = word.casefold()
+                    if word.islower():
+                        lowered.add(folded)
+                    if self._mixed_case(word) and not self._caps_slip(word, first):
+                        mixed.setdefault(folded, word)
+                    elif (not first and after_word and len(word) >= 3 and word[0].isupper() and word[1:].islower()
+                            and folded not in self._COMMON_WORDS and folded not in self._name_forms()):
+                        names.setdefault(folded, word)
+                    first = False
+                    after_word = True
+                if self._skip(token):
+                    first = False
+                previous = token
+        for folded in lowered:
+            names.pop(folded, None)
+        return list(mixed.values()) + list(names.values())
 
     @staticmethod
     def _skip(token: str) -> bool:
@@ -9961,7 +10129,7 @@ class CaseTransformation(Transformation):
         text, caps_sentences = self.fix_caps(text)
         if self.mode == CASE_FENCE:
             return self.fence(text)
-        context = self._capitalized_inside(text)
+        context = self._capitalized_inside(text) | self.known
         text = self.capitalize_names(text, context, caps_sentences)
         chars = list(text)
         for start, word in self._sentence_starts(text, caps_sentences):
@@ -9969,6 +10137,469 @@ class CaseTransformation(Transformation):
             if changed is not None:
                 chars[start] = changed
         return "".join(chars)
+
+
+# ---------- Склонение замен из словаря ----------
+# Небольшой словоизменитель для русских существительных: без сторонних библиотек, по окончаниям.
+# Падежи: 0 им., 1 род., 2 дат., 3 вин., 4 тв., 5 предл. Слот — (падеж, множественное, одушевлённое).
+_RU_LETTERS_RE = re.compile(r"^[А-Яа-яЁё]+$")
+_RU_VOWELS = set("аеёиоуыэюяАЕЁИОУЫЭЮЯ")
+_RU_SIBILANT = set("жшщчц")
+_RU_HUSHING = set("гкхжшщч")
+_RU_FEM_SOFT = frozenset("""ночь дверь тетрадь жизнь площадь лошадь мышь соль боль роль цель сеть связь смерть речь вещь
+мысль печать кровать морковь любовь осень тень печь обувь грудь кровь пыль ложь рожь дочь мать степь цепь медь сталь
+ткань грань дань лень лесть месть честь часть власть страсть снасть пасть масть шерсть горсть кисть кость гость
+область новость радость скорость область помощь мощь сирень сельдь тетрадь даль ель моль модель дробь бровь мебель
+мель нить нефть ртуть суть церковь щель ось высь глушь тушь брешь фальшь""".split()) - {"гость"}
+_RU_FLEETING = {"день": "дн", "сон": "сн", "рот": "рт", "лоб": "лб", "лёд": "льд", "звонок": "звонк", "подарок": "подарк",
+                "кусок": "куск", "конец": "конц", "отец": "отц", "палец": "пальц", "ветер": "ветр", "огонь": "огн",
+                "рынок": "рынк", "угол": "угл", "ноготь": "ногт", "пёс": "пс", "потолок": "потолк", "замок": "замк",
+                "кошелёк": "кошельк", "песок": "песк", "кружок": "кружк", "значок": "значк", "орёл": "орл",
+                "ребёнок": "ребёнк", "котёнок": "котёнк", "щенок": "щенк", "продавец": "продавц", "молодец": "молодц"}
+# Формы, совпадающие с другими частыми словами: «пол» → «поле», «сталь» → «стали», «мыло» → «мыла».
+_RU_FORM_STOP = frozenset("""поле поля полю полем полей полям стали стала мыла были дали вели жили шли лили пили били
+вина вину вины кора коры сели села мели мела дули""".split())
+RU_SLOTS = tuple((case, plural, False) for plural in (False, True) for case in range(6)) + ((3, False, True), (3, True, True))
+
+
+def _ru_gen_pl_fem(stem: str) -> str:
+    """Род. мн. с нулевым окончанием: тачка → тачек, кукла → кукол, копейка → копеек."""
+    if len(stem) >= 2 and stem[-1] in "клнр" and stem[-2] not in _RU_VOWELS:
+        if stem[-2] in "йь":
+            return stem[:-2] + "е" + stem[-1]
+        if stem[-2] in "гкх" or stem[-1] not in "кн":
+            return stem[:-1] + "о" + stem[-1]
+        return stem[:-1] + "е" + stem[-1]
+    return stem
+
+
+def ru_paradigm(word: str):
+    """Тип склонения слова в именительном падеже или None, если слово не склоняется
+    (латиница, аббревиатура, «кафе», «Токио», слова с заглавными внутри)."""
+    if not _RU_LETTERS_RE.match(word) or len(word) < 3 or not any(char in _RU_VOWELS for char in word):
+        return None
+    if any(char.isupper() for char in word[1:]):
+        return None
+    low = word.lower()
+    if low.endswith("ия"):
+        return "ia"
+    if low.endswith("ие"):
+        return "ie"
+    if low.endswith("ий"):
+        return "iy"
+    last = low[-1]
+    if last == "а":
+        return "a"
+    if last == "я":
+        return None if low.endswith("мя") else "ya"
+    if last == "й":
+        return "y"
+    if last in "оеё":
+        # Имена собственные на -о/-е обычно не склоняются: Токио, Вконтакте, Шевченко.
+        return None if word[0].isupper() else ("o" if last == "о" else "e")
+    if last == "ь":
+        if low in _RU_FEM_SOFT or low.endswith(("ость", "есть")) or low[-2] in "жшщч":
+            return "fs"
+        return "ms"
+    if last in "иуыэю":
+        return None
+    return "m"
+
+
+def ru_forms(word: str) -> Optional[Dict[Tuple[int, bool, bool], str]]:
+    """Все формы слова по слотам. Окончания дописываются к основе как есть, регистр основы сохраняется."""
+    kind = ru_paradigm(word)
+    if kind is None:
+        return None
+    low = word.lower()
+    if kind == "m":
+        stem = word
+        if low in _RU_FLEETING:
+            stem = word[:1] + _RU_FLEETING[low][1:] if word[:1].isupper() else _RU_FLEETING[low]
+        y = "и" if stem[-1].lower() in _RU_HUSHING else "ы"
+        om = "ем" if stem[-1].lower() == "ц" else "ом"
+        ov = "ей" if stem[-1].lower() in "жшщч" else ("ев" if stem[-1].lower() == "ц" else "ов")
+        sg = [word, stem + "а", stem + "у", word, stem + om, stem + "е"]
+        pl = [stem + y, stem + ov, stem + "ам", stem + y, stem + "ами", stem + "ах"]
+    elif kind in ("ms", "y", "iy"):
+        stem = word[:-1]
+        if kind == "ms" and low in _RU_FLEETING:
+            stem = _RU_FLEETING[low]
+        loc = "и" if kind == "iy" else "е"
+        gen_pl = "ей" if kind == "ms" else "ев"
+        sg = [word, stem + "я", stem + "ю", word, stem + "ем", stem + loc]
+        pl = [stem + "и", stem + gen_pl, stem + "ям", stem + "и", stem + "ями", stem + "ях"]
+    elif kind == "a":
+        stem = word[:-1]
+        y = "и" if stem[-1].lower() in _RU_HUSHING else "ы"
+        oy = "ей" if stem[-1].lower() in _RU_SIBILANT else "ой"
+        sg = [word, stem + y, stem + "е", stem + "у", stem + oy, stem + "е"]
+        pl = [stem + y, _ru_gen_pl_fem(stem), stem + "ам", stem + y, stem + "ами", stem + "ах"]
+    elif kind == "ya":
+        stem = word[:-1]
+        gen_pl = stem + ("й" if stem[-1] in _RU_VOWELS else "ь")
+        sg = [word, stem + "и", stem + "е", stem + "ю", stem + "ей", stem + "е"]
+        pl = [stem + "и", gen_pl, stem + "ям", stem + "и", stem + "ями", stem + "ях"]
+    elif kind == "ia":
+        stem = word[:-1]
+        sg = [word, stem + "и", stem + "и", stem + "ю", stem + "ей", stem + "и"]
+        pl = [stem + "и", stem + "й", stem + "ям", stem + "и", stem + "ями", stem + "ях"]
+    elif kind == "fs":
+        stem = word[:-1]
+        hush = stem[-1].lower() in "жшщч"
+        sg = [word, stem + "и", stem + "и", word, stem + "ью", stem + "и"]
+        pl = [stem + "и", stem + "ей", stem + ("ам" if hush else "ям"), stem + "и", stem + ("ами" if hush else "ями"),
+              stem + ("ах" if hush else "ях")]
+    elif kind == "o":
+        stem = word[:-1]
+        sg = [word, stem + "а", stem + "у", word, stem + "ом", stem + "е"]
+        pl = [stem + "а", _ru_gen_pl_fem(stem), stem + "ам", stem + "а", stem + "ами", stem + "ах"]
+    elif kind == "e":
+        stem = word[:-1]
+        if stem[-1].lower() in _RU_SIBILANT:
+            sg = [word, stem + "а", stem + "у", word, stem + "ем", stem + "е"]
+            pl = [stem + "а", _ru_gen_pl_fem(stem), stem + "ам", stem + "а", stem + "ами", stem + "ах"]
+        else:
+            sg = [word, stem + "я", stem + "ю", word, stem + "ем", stem + "е"]
+            pl = [stem + "я", stem + "ей", stem + "ям", stem + "я", stem + "ями", stem + "ях"]
+    else:  # ie
+        stem = word[:-1]
+        sg = [word, stem + "я", stem + "ю", word, stem + "ем", stem + "и"]
+        pl = [stem + "я", stem + "й", stem + "ям", stem + "я", stem + "ями", stem + "ях"]
+    forms = {}
+    for case in range(6):
+        forms[(case, False, False)] = sg[case]
+        forms[(case, True, False)] = pl[case]
+    # Одушевлённый винительный: мужской род в ед. и все слова во мн. — как родительный (вижу кота, котов, собак).
+    forms[(3, False, True)] = sg[1] if kind in ("m", "ms", "y", "iy") else sg[3]
+    forms[(3, True, True)] = pl[1]
+    return forms
+
+
+# Предлоги и слова, после которых падеж известен.
+_RU_PREP_CASES = {}
+for _words, _cases in (
+        ("без безо для до из изо от ото у около после вокруг кроме возле мимо среди против напротив вместо ради "
+         "из-за из-под вдоль внутри вне нет нету", (1,)),
+        ("к ко благодаря согласно навстречу", (2,)),
+        ("про через сквозь", (3,)),
+        ("о об обо при", (5,)),
+        ("в во на", (5, 3)),
+        ("с со", (4, 1)),
+        ("за под над перед между подо надо передо", (4, 3)),
+        ("по", (2,)),
+):
+    for _word in _words.split():
+        _RU_PREP_CASES[_word] = _cases
+del _words, _cases, _word
+# Глаголы направления: «пиши в тг», «зайди на сайт» — после «в»/«на» винительный, а не предложный.
+_RU_MOTION_RE = re.compile(
+    r"^(?:за(?:йд|йт|ход|хож|шл|ш[её]л|кин|кид|лез|лей|лив|груз|кач|беж|ед|ех)|ид(?!е)|пой[дт]|пош[её]?л|у(?:йд|ш[её]?л)|"
+    r"вы(?:йд|ш[её]?л|ход|кла|лож|лож)|пере(?:йд|йт|ход|хож|сл|шл|ед|ех|кин|кид)|при(?:ход|ш[её]?л|ду|д[её]т|йд|сл|ед|ех|бег)|"
+    r"в(?:ход|ойд|ойт|ош[её]?л|ступ|лез)|н?а?пиш|написа|писа|с?кин|с?кид|отправ|присл|добав|загруз|верн|возвра|"
+    r"езд|езж|еду|ед[её]м|ед[её]т|ед[её]шь|едут|еха|поед|поех|бег|сбег|сбеж|лезь)",
+    re.IGNORECASE)
+
+
+def ru_context_cases(before: str) -> Optional[Tuple[int, ...]]:
+    """Падежи, которые допускает начало фразы перед словом: «в тг» → предл./вин., «нет тг» → род."""
+    words = re.findall(r"[А-Яа-яЁё]+(?:-[А-Яа-яЁё]+)?", before[-60:])
+    if not words or not re.search(r"[А-Яа-яЁё]+(?:-[А-Яа-яЁё]+)?[\s ]*$", before):
+        return None
+    prep = words[-1].lower()
+    cases = _RU_PREP_CASES.get(prep)
+    if cases is None:
+        return None
+    if prep in ("в", "во", "на"):
+        # Сначала самый вероятный падеж, следом второй допустимый: форма слова может его подтвердить
+        # («влюбился в кота» → винительный, хотя глагола движения нет).
+        if any(_RU_MOTION_RE.match(word) for word in words[-4:-1]):
+            return (3, 5)
+        return (5, 3)
+    return cases
+
+
+def ru_pick_slot(candidates, context) -> Optional[Tuple[int, bool, bool]]:
+    """Выбирает слот: сначала то, что подходит и к форме слова, и к предлогу; потом форма слова; потом предлог."""
+    order = [(0, False, False), (3, False, False), (3, False, True), (1, False, False), (2, False, False),
+             (4, False, False), (5, False, False), (0, True, False), (3, True, False), (3, True, True),
+             (1, True, False), (2, True, False), (4, True, False), (5, True, False)]
+    if candidates:
+        pool = [slot for slot in order if slot in candidates]
+        if context:
+            matched = [slot for case in context for slot in pool if slot[0] == case]
+            if matched:
+                return matched[0]
+            # Форма не сходится с предлогом — так бывает у особых форм («на полу», «в лесу»): верим предлогу.
+            plural = bool(pool) and all(slot[1] for slot in pool)
+            return (context[0], plural, False)
+        return pool[0] if pool else None
+    if context:
+        return (context[0], False, False)
+    return None
+
+
+def ru_inflect(target: str, slot) -> str:
+    """Ставит однословную замену в нужную форму; если она не склоняется — оставляет как есть."""
+    if slot is None or slot == (0, False, False) or " " in target.strip():
+        return target
+    forms = ru_forms(target)
+    if not forms:
+        return target
+    return forms.get(slot, target)
+
+
+@lru_cache(maxsize=16)
+def _dictionary_matcher(entries: Tuple[Tuple[str, str], ...], inflect: bool = False):
+    """Одно регулярное выражение на весь словарь. Длинные записи проверяются раньше коротких,
+    чтобы «в общем» не перехватывалось записью «в». Слова ищутся целиком, без учёта регистра.
+    Со склонением в поиск попадают и падежные формы исходного слова («кота», «котом» для «кот = собака»):
+    lookup хранит для формы замену и слоты, которые эта форма может означать."""
+    lookup: Dict[str, Tuple[str, Optional[frozenset]]] = {}
+    forms_lookup: Dict[str, Tuple[str, set]] = {}
+    sources = []
+    for source, target in entries:
+        sources.append(source)
+        if inflect and source != target and " " not in source and " " not in target.strip():
+            forms = ru_forms(source)
+            if forms:
+                for slot, form in forms.items():
+                    key = form.casefold()
+                    if key == source.casefold() or key in _RU_FORM_STOP or key in CaseTransformation._COMMON_WORDS:
+                        continue
+                    entry = forms_lookup.setdefault(key, (target, set()))
+                    if entry[0] == target:
+                        entry[1].add(slot)
+    for source, target in sorted(entries, key=lambda entry: -len(entry[0])):
+        slots = None
+        if inflect and source != target and " " not in source:
+            forms = ru_forms(source)
+            if forms:
+                slots = frozenset(slot for slot, form in forms.items() if form.casefold() == source.casefold())
+        lookup.setdefault(source.casefold(), (target, slots))
+        lookup.setdefault(source.lower(), (target, slots))
+    for key, (target, slots) in forms_lookup.items():
+        if key not in lookup:
+            lookup[key] = (target, frozenset(slots))
+            sources.append(key)
+    parts = []
+    for source in sorted(set(sources), key=lambda item: -len(item)):
+        body = r"\s+".join(re.escape(piece) for piece in source.split())
+        if source[0].isalnum() or source[0] == "_":
+            body = r"(?<!\w)" + body
+        if source[-1].isalnum() or source[-1] == "_":
+            body += r"(?!\w)"
+        parts.append(body)
+    if not parts:
+        return None, lookup
+    return re.compile("|".join(parts), re.IGNORECASE), lookup
+
+
+class DictionaryTransformation(Transformation):
+    """Пользовательский словарь: щас → сейчас, тг → Telegram, айфон → iPhone.
+    Регистр найденного слова переносится на замену: в начале предложения «Щас» станет «Сейчас»,
+    капсом «ЩАС» — «СЕЙЧАС». Если в замене есть заглавные внутри (iPhone, Telegram), она пишется
+    ровно так, как в словаре. Ссылки, @упоминания, команды, хэштеги, почту и код словарь не трогает."""
+    _TOKEN_RE = re.compile(r"\S+")
+    _PROTECTED_RE = re.compile("\uE000\\d+\uE001")
+    _LINK_RE = re.compile(r"`|://|(?<!\w)www\.|\w@\w|(?<!\w)[@#/$]\w|\w\.[A-Za-z]{2,}(?![^\W\d_])")
+
+    def __init__(self, settings: "RuntimeSettings"):
+        self.inflect = bool(getattr(settings, "dictionary_inflect", False))
+        self.matcher, self.lookup = _dictionary_matcher(tuple(settings.dictionary), self.inflect)
+
+    def _blocked(self, text: str) -> List[Tuple[int, int]]:
+        blocked = [match.span() for match in self._PROTECTED_RE.finditer(text)]
+        for match in self._TOKEN_RE.finditer(text):
+            if self._LINK_RE.search(match.group(0)):
+                blocked.append(match.span())
+        return blocked
+
+    @staticmethod
+    def cased(found: str, target: str) -> str:
+        if " ".join(found.split()).casefold() == target.casefold():
+            # Запись-образец («iPhone» без «=»): слово всегда пишется ровно так, даже капсом.
+            return target
+        letters = [char for char in found if char.upper() != char.lower()]
+        if not letters:
+            return target
+        target_letters = [char for char in target if char.upper() != char.lower()]
+        plain = bool(target_letters) and all(char.islower() for char in target_letters)
+        if len(letters) >= 3 and all(char.isupper() for char in letters):
+            # Слово капсом: «ЩАС» → «СЕЙЧАС». Короткие «ТГ», «ИИ» — скорее сокращения, их не растягиваем.
+            return _case_map(target, str.upper)
+        if letters[0].isupper() and plain:
+            for index, char in enumerate(target):
+                if char.upper() != char.lower():
+                    return target[:index] + _case_map(char, str.upper) + target[index + 1:]
+        return target
+
+    def transform(self, text: str) -> str:
+        if self.matcher is None or not text:
+            return text
+        blocked = None
+
+        def replace(match):
+            nonlocal blocked
+            found = match.group(0)
+            if blocked is None:
+                blocked = self._blocked(text)
+            start, end = match.span()
+            if any(start < b_end and b_start < end for b_start, b_end in blocked):
+                return found
+            key = " ".join(found.split())
+            hit = self.lookup.get(key.casefold())
+            if hit is None:
+                hit = self.lookup.get(key.lower())
+            if hit is None:
+                return found
+            target, slots = hit
+            if self.inflect and key.casefold() != target.casefold():
+                # Склонение по контексту: форма найденного слова и предлог перед ним («в тг» → «в Телеграме»).
+                slot = ru_pick_slot(slots, ru_context_cases(text[:start]))
+                target = ru_inflect(target, slot)
+            return self.cased(found, target)
+
+        return self.matcher.sub(replace, text)
+
+
+class DictionaryLearner:
+    """Сам пополняет словарь. Слово попадает туда, когда человек написал его по-особенному
+    (Людмилка, ChatGPT) в двух разных сообщениях: так случайное выделение («это Важно») не запомнится.
+    Счётчики живут в памяти до перезапуска, у каждой конфигурации свои."""
+    SEEN_NEEDED = 2
+    MAX_TRACKED = 1024
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._seen: "OrderedDict[Tuple[str, str], int]" = OrderedDict()
+        self._last: Dict[str, str] = {}
+
+    def note(self, config_id: str, text: str, words: List[str]) -> List[str]:
+        """Отмечает слова сообщения и возвращает те, что набрали нужное число раз."""
+        ready = []
+        digest = hashlib.sha1(text.encode("utf-8", "surrogatepass")).hexdigest()
+        with self._lock:
+            if self._last.get(config_id) == digest:
+                # То же сообщение второй раз (правка без изменений, повторная отправка) — не считаем.
+                return []
+            self._last[config_id] = digest
+            for word in words:
+                key = (config_id, word)
+                count = self._seen.pop(key, 0) + 1
+                if count >= self.SEEN_NEEDED:
+                    ready.append(word)
+                    continue
+                self._seen[key] = count
+            while len(self._seen) > self.MAX_TRACKED:
+                self._seen.popitem(last=False)
+        return ready
+
+    def forget(self, config_id: Optional[str] = None):
+        with self._lock:
+            if config_id is None:
+                self._seen.clear()
+                self._last.clear()
+                return
+            for key in [key for key in self._seen if key[0] == config_id]:
+                del self._seen[key]
+            self._last.pop(config_id, None)
+
+
+DICTIONARY_LEARNER = DictionaryLearner()
+
+
+def dictionary_new_words(raw, words: List[str], skip="") -> List[str]:
+    """Слова, которых ещё нет в словаре: ни как записи, ни как другой формы знакомого имени.
+    Слова, которые человек сам удалил из словаря, обратно не добавляются."""
+    entries = parse_dictionary(raw)[0]
+    known = {source.casefold() for source, _ in entries} | {word.casefold() for word in parse_lines(skip)}
+    names = [source.casefold() for source, target in entries if source == target and target[:1].isupper()]
+    fresh = []
+    for word in words:
+        folded = word.casefold()
+        if folded in known:
+            continue
+        if word[:1].isupper() and word[1:].islower() and CaseTransformation._learned_match(folded, names):
+            continue
+        known.add(folded)
+        if word[:1].isupper() and word[1:].islower():
+            names.append(folded)
+        fresh.append(word)
+    return fresh
+
+
+def dictionary_usage_load(raw) -> Dict[str, Any]:
+    """Учёт слов, которые словарь добавил сам: day — последний календарный день с отправкой,
+    n — сколько было таких дней, w — для каждого слова номер дня, когда им пользовались в последний раз."""
+    usage = {"day": 0, "n": 0, "w": {}}
+    try:
+        data = json.loads(as_text(raw) or "{}")
+    except Exception:
+        return usage
+    if not isinstance(data, dict):
+        return usage
+    usage["day"] = clamp_int(data.get("day"), 0, 0, 10 ** 7)
+    usage["n"] = clamp_int(data.get("n"), 0, 0, 10 ** 7)
+    words = data.get("w")
+    if isinstance(words, dict):
+        usage["w"] = {as_text(key).casefold(): clamp_int(value, 0, 0, usage["n"])
+                      for key, value in list(words.items())[:MAX_DICTIONARY_ENTRIES] if as_text(key)}
+    return usage
+
+
+def dictionary_usage_step(dictionary_raw, usage_raw, tokens, today: int, added=()) -> Tuple[str, str]:
+    """Один шаг ухода за словарём на отправленное сообщение: новые слова, отметка использованных,
+    уборка тех, что не встречались DICTIONARY_FORGET_DAYS дней с отправками. Считаются только дни,
+    когда человек что-то отправлял, — за отпуск без Telegram словарь не опустеет.
+    Трогаются только слова, добавленные автоматически; свои записи человек убирает сам."""
+    usage = dictionary_usage_load(usage_raw)
+    entries = list(parse_dictionary(dictionary_raw)[0])
+    if today != usage["day"]:
+        usage["day"] = today
+        usage["n"] += 1
+    day = usage["n"]
+    words = usage["w"]
+    present = {source.casefold() for source, target in entries if source == target}
+    for key in [key for key in words if key not in present]:
+        # Человек удалил или переделал запись — это уже не автоматическое слово.
+        del words[key]
+    room = MAX_DICTIONARY_ENTRIES - len(entries)
+    for word in added:
+        if room <= 0:
+            break
+        folded = word.casefold()
+        if folded in {source.casefold() for source, _ in entries}:
+            continue
+        entries.append((word, word))
+        words[folded] = day
+        room -= 1
+    tokens = {token.casefold() for token in tokens}
+    for key in words:
+        if key in tokens or (len(key) >= 4 and any(CaseTransformation._learned_match(token, [key]) for token in tokens)):
+            words[key] = day
+    stale = {key for key, seen in words.items() if day - seen >= DICTIONARY_FORGET_DAYS}
+    if stale:
+        entries = [entry for entry in entries if not (entry[0] == entry[1] and entry[0].casefold() in stale)]
+        for key in stale:
+            del words[key]
+    text = "\n".join(source if source == target else f"{source} = {target}" for source, target in entries)
+    return text, json.dumps(usage, ensure_ascii=False, separators=(",", ":"))
+
+
+def text_fixers(settings: "RuntimeSettings") -> List[Transformation]:
+    """Регистр и словарь в нужном порядке. Словарь идёт после регистра, чтобы слова из него
+    остались ровно такими, как в словаре; при «Заборчике» — до него, чтобы забор шёл по всему тексту."""
+    fixers: List[Transformation] = []
+    case = CaseTransformation(settings) if settings.case_enabled else None
+    dictionary = DictionaryTransformation(settings) if settings.dictionary else None
+    if dictionary is not None and dictionary.matcher is None:
+        dictionary = None
+    if case is not None and case.mode == CASE_FENCE:
+        fixers = [dictionary, case]
+    else:
+        fixers = [case, dictionary]
+    return [item for item in fixers if item is not None]
 
 
 class CuteTransformation(Transformation):
@@ -10231,9 +10862,9 @@ class TransformationPipeline:
         self.styling = False
         self._prepared_memo = None
         self._layout_memo = None
-        if settings.case_enabled:
-            # Регистр идёт первым: милые эффекты и маска уже работают с исправленным текстом.
-            self.transformations.append(CaseTransformation(settings))
+        # Регистр и словарь идут первыми: милые эффекты и маска уже работают с исправленным текстом.
+        for transformation in text_fixers(settings):
+            self.transformations.append(transformation)
         if settings.cute.active:
             self.transformations.append(CuteTransformation(settings))
         if settings.mask_is_active:
@@ -11564,7 +12195,8 @@ SCOPE_RESET_KEYS = ("process_message", "process_media", "process_article", "proc
                     "process_edit_media", "process_edit_article", "skip_once_on_edit")
 COMPONENT_KEYS = {
     "language": ("language",),
-    "mask": ("mask", "markdown_enabled", "markdown_style", "kaomoji_enabled", "text_style_enabled", "text_style", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode"),
+    "mask": ("mask", "markdown_enabled", "markdown_style", "kaomoji_enabled", "text_style_enabled", "text_style", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode", "dictionary", "dictionary_learn", "dictionary_skip", "dictionary_usage",
+             "dictionary_inflect"),
     "separator": ("separator_enabled", "custom_emojis", "emoji_count", "separator_frequency", "separator_percent", "separator_spaces", "separator_space_mode"),
     "cute": CUTE_KEYS,
     "exceptions": ("exceptions", *SCOPE_RESET_KEYS, *IGNORE_KEYS, "ignore_emoji_only", "disabled_chats", "chat_scope_enabled", "regex_exceptions", "chat_type_rules"),
@@ -11685,7 +12317,10 @@ def validate_component(component: str, section: dict) -> bool:
             return False
         if "case_mode" in section and (not _is_int(section["case_mode"]) or section["case_mode"] not in range(len(CASE_MODES))):
             return False
-        for text_key in ("style_words", "tag_lines"):
+        for flag_key in ("dictionary_learn", "dictionary_inflect"):
+            if flag_key in section and not isinstance(section[flag_key], bool):
+                return False
+        for text_key in ("style_words", "tag_lines", "dictionary", "dictionary_skip", "dictionary_usage"):
             if text_key in section and not isinstance(section[text_key], str):
                 return False
         if "mask_rotation_mode" in section and (not _is_int(section["mask_rotation_mode"]) or section["mask_rotation_mode"] not in (0, 1)):
@@ -11832,7 +12467,8 @@ def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
         if isinstance(styling, dict):
             values["text_style_enabled"], values["text_style"] = styling.get("enabled"), styling.get("value")
         for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode",
-                    "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode"):
+                    "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode", "dictionary",
+                    "dictionary_learn", "dictionary_skip", "dictionary_usage", "dictionary_inflect"):
             if key in section:
                 values[key] = section[key]
         if "conditional_masks" in section:
@@ -13542,7 +14178,8 @@ class ConfigTransfer:
             params["text_style_enabled"], params["text_style"] = style["enabled"], style["value"]
         for key in ("mask", "markdown_style", "markdown_enabled", "text_style_enabled", "text_style"):
             self.settings.set(key, params[key])
-        for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode"):
+        for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode", "dictionary", "dictionary_learn", "dictionary_skip",
+                    "dictionary_usage", "dictionary_inflect"):
             if key in section:
                 self.settings.set(key, section[key])
         if "conditional_masks" in section:
@@ -14048,6 +14685,11 @@ class ConfigTransfer:
                 "text_style_translit": bool(s.get("text_style_translit")),
                 "case_enabled": bool(s.get("case_enabled")),
                 "case_mode": clamp_int(s.get("case_mode"), CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1),
+                "dictionary": as_text(s.get("dictionary")),
+                "dictionary_learn": bool(s.get("dictionary_learn", True)),
+                "dictionary_inflect": bool(s.get("dictionary_inflect", True)),
+                "dictionary_skip": as_text(s.get("dictionary_skip")),
+                "dictionary_usage": as_text(s.get("dictionary_usage")),
                 "style_words": as_text(s.get("style_words")),
                 "tag_lines": as_text(s.get("tag_lines")),
             }
@@ -21982,8 +22624,8 @@ class PrefixfyPlugin(BasePlugin):
         if not settings.cute.active:
             return None
         cute = CuteTransformation(settings)
-        if settings.case_enabled:
-            sample = CaseTransformation(settings).transform(sample)
+        for fixer in text_fixers(settings):
+            sample = fixer.transform(sample)
         saved = random.getstate()
         try:
             for _ in range(64):
@@ -22326,7 +22968,7 @@ class PrefixfyPlugin(BasePlugin):
         st = runtime.settings
         return {
             "mask": bool(st.mask_is_active or st.mask_rotation_enabled or st.conditional_rules or st.kaomoji_enabled
-                         or st.case_enabled),
+                         or st.case_enabled or st.dictionary),
             "separator": bool(st.separator_enabled),
             "cute": bool(st.cute.active),
             "media": bool(st.media_enabled),
@@ -23096,10 +23738,44 @@ class PrefixfyPlugin(BasePlugin):
                 key="case_mode", text=tr("case_mode"),
                 default=clamp_int(self.settings.get("case_mode"), CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1),
                 items=[tr("case_mode_upper"), tr("case_mode_lower"), tr("case_mode_swap"), tr("case_mode_fence")],
-                icon=self._icon("msg_text", "msg_edit"),
+                icon=self._icon("msg_customize", "msg_edit"),
                 on_change=lambda index: self.settings.set("case_mode", clamp_int(index, CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1)),
             ))
+            if FEATURES.on("text_dictionary"):
+                items.append(Text(text=tr("dictionary_title"), subtext=self._dictionary_subtext(), icon=self._icon("msg_list", "msg_document"),
+                                  on_click=self._show_dictionary_editor))
+                items.append(self._switch("dictionary_inflect", tr("dictionary_inflect"), tr("dictionary_inflect_subtext"),
+                                          self._icon("msg_language", "msg_edit"), False))
+                items.append(self._switch("dictionary_learn", tr("dictionary_learn"), tr("dictionary_learn_subtext"),
+                                          self._icon("msg_recent", "msg_edit"), False))
         return items
+
+    def _dictionary_subtext(self) -> str:
+        count = len(parse_dictionary(self.settings.get("dictionary"))[0])
+        return self._tr("dictionary_count", n=count) if count else self._tr("dictionary_empty")
+
+    def _show_dictionary_editor(self, view=None):
+        def save(value, editor):
+            entries, bad = parse_dictionary(value)
+            if bad:
+                editor.setError(self._tr("dictionary_bad_line", n=bad[0]))
+                return False
+            if len(entries) > MAX_DICTIONARY_ENTRIES:
+                editor.setError(self._tr("dictionary_limit", n=MAX_DICTIONARY_ENTRIES))
+                return False
+            removed = ({source.casefold() for source, _ in parse_dictionary(self.settings.get("dictionary"))[0]}
+                       - {source.casefold() for source, _ in entries})
+            skip = [word for word in parse_lines(self.settings.get("dictionary_skip"))
+                    if word.casefold() not in {source.casefold() for source, _ in entries}]
+            skip = list(dict.fromkeys(skip + sorted(removed)))[-MAX_DICTIONARY_SKIP:]
+            with self.settings.batch():
+                self.settings.set("dictionary_skip", "\n".join(skip))
+                self.settings.set("dictionary", dictionary_text(value), reload_settings=True)
+
+        self.show_text_dialog(
+            self._tr("dictionary_title"), save, message=self._tr("dictionary_hint"),
+            text=dictionary_text(self.settings.get("dictionary")), hint=self._tr("dictionary_placeholder"), multiline=True,
+        )
 
     def _frequency_percent_change(self, key: str, default: int):
         percent_key = FREQUENCY_PERCENT_KEYS[key]
@@ -26251,6 +26927,11 @@ class PrefixfyPlugin(BasePlugin):
             self._advance_rotation(rotation_next)
             return HookResult(strategy=HookStrategy.CANCEL)
 
+        try:
+            # Словарь учится только на новых сообщениях: правка того же текста не считается вторым разом.
+            self._dictionary_learn(runtime, text)
+        except Exception as exc:
+            self.log(f"Prefixfy dictionary learning failed: {exc}")
         transformed = self._decorate_text(runtime, account, params, text, field == "caption", rotation_next)
         if transformed is None:
             self._count_used = False
@@ -26387,6 +27068,56 @@ class PrefixfyPlugin(BasePlugin):
             children.append(article_plain_node(text[pos:]))
         parent.text = article_concat_node(children)
         return True
+
+    def _dictionary_learn(self, runtime: Runtime, text: str):
+        """Пополнение словаря: смотрит, как человек пишет слова в отправленном сообщении."""
+        settings = runtime.settings
+        if not settings.dictionary_learn or not text:
+            return
+        prepared = runtime.pipeline._prepare(text)
+        if prepared is None:
+            return
+        words = CaseTransformation(settings).spelling_candidates(prepared[0])
+        config_id = runtime.config_id
+        ready = DICTIONARY_LEARNER.note(config_id, prepared[0], words) if words else []
+        tokens = set(re.findall(r"\w{3,}", prepared[0]))
+        run_on_ui_thread(lambda: self._dictionary_maintain(config_id, ready, tokens))
+
+    def _dictionary_maintain(self, config_id: str, words: List[str], tokens):
+        """Добавляет новые слова, отмечает использованные и убирает давно забытые."""
+        try:
+            configs = getattr(self, "configurations", None)
+            live = configs is None or config_id == configs.live_config_id()
+            if live:
+                current = {key: self.settings.get(key) for key in ("dictionary", "dictionary_skip", "dictionary_usage")}
+            else:
+                record = configs._record(config_id)
+                if record is None:
+                    return
+                current = dict(record.get("current") or {})
+            raw, usage = as_text(current.get("dictionary")), as_text(current.get("dictionary_usage"))
+            fresh = dictionary_new_words(raw, words, as_text(current.get("dictionary_skip"))) if words else []
+            updated, usage_updated = dictionary_usage_step(raw, usage, tokens, _date.today().toordinal(), fresh)
+            changes = {}
+            if updated != dictionary_text(raw):
+                changes["dictionary"] = updated
+            if usage_updated != usage:
+                changes["dictionary_usage"] = usage_updated
+            if not changes:
+                return
+            if live:
+                with self.settings.batch():
+                    for key, value in changes.items():
+                        self.settings.set(key, value)
+            else:
+                with configs._lock:
+                    record = configs._record(config_id)
+                    if record is not None:
+                        configs._sync_params(config_id, "current", {**(record.get("current") or {}), **changes})
+            if "dictionary" in changes:
+                self.log(f"Prefixfy dictionary updated for {config_id}: +{len(fresh)}")
+        except Exception as exc:
+            self.log(f"Prefixfy dictionary upkeep failed: {exc}")
 
     def _decorate_text(self, runtime: Runtime, account: int, params, text: str, is_caption: bool, rotation_next) -> Optional[str]:
         transformed, entities, body_offset = self._transform_text(runtime, text)
