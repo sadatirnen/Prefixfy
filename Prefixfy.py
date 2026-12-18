@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-64.0.0"
-__build__ = "BETA-64.0.0_20261219.1_142"
+__build__ = "BETA-64.0.0_20261219.2_142"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -5563,6 +5563,27 @@ def rename_schedule_target(raw, old_name: str, new_name: str) -> Tuple[str, bool
     return "\n".join(lines), changed
 
 
+def remap_schedule_targets(raw, name_map: Dict[str, str]) -> str:
+    if not raw or not name_map:
+        return as_text(raw)
+    lookup = {
+        as_text(k).strip().casefold(): " ".join(as_text(sanitize_text(as_text(v))).split())
+        for k, v in name_map.items()
+        if as_text(k).strip() and as_text(v).strip()
+    }
+    if not lookup:
+        return as_text(raw)
+    lines = []
+    for line in as_text(raw).splitlines():
+        head, sep, tail = line.partition("=")
+        if sep:
+            mapped = lookup.get(tail.strip().casefold())
+            if mapped:
+                line = f"{head}= {mapped}"
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def parse_lines(raw) -> Tuple[str, ...]:
     seen = {}
     for line in as_text(raw).splitlines():
@@ -6113,9 +6134,14 @@ def copy_file_limited(source: str, target: str, limit: int):
 def unique_name(base: str, taken, ignore: str = "") -> str:
     used = {as_text(item).strip().casefold() for item in taken}
     used.discard(as_text(ignore).strip().casefold())
+    base = as_text(base).strip()
+    if len(base) > MAX_CONFIG_NAME_LENGTH:
+        base = base[:MAX_CONFIG_NAME_LENGTH].strip()
     name, number = base, 2
     while name.strip().casefold() in used:
-        name = f"{base} {number}"
+        suffix = f" {number}"
+        stem = base[:max(1, MAX_CONFIG_NAME_LENGTH - len(suffix))].rstrip()
+        name = f"{stem}{suffix}"
         number += 1
     return name
 
@@ -12317,9 +12343,23 @@ def validate_component(component: str, section: dict) -> bool:
         return True
     if component == "schedule":
         chats, rules = section.get("chats", {}), section.get("rules", "")
+        parts = section.get("parts")
+        parts_ok = (
+            parts is None
+            or (
+                isinstance(parts, dict) and len(parts) <= 4096
+                and all(
+                    isinstance(k, str) and _normalize_chat_bind_key(k, allow_account=False) is not None
+                    and isinstance(v, dict) and isinstance(v.get("config", ""), str) and isinstance(v.get("off", []), list)
+                    for k, v in parts.items()
+                )
+            )
+        )
         return (
             isinstance(chats, dict) and len(chats) <= 4096
-            and all(isinstance(k, str) and _CHAT_KEY_RE.fullmatch(k) and isinstance(v, str) for k, v in chats.items())
+            and all(isinstance(k, str) and _normalize_chat_bind_key(k, allow_account=False) is not None and isinstance(v, str)
+                    for k, v in chats.items())
+            and parts_ok
             and isinstance(rules, str) and len(rules) <= 64 * 1024 and isinstance(section.get("source", ""), str)
         )
     if component == "media":
@@ -12413,11 +12453,14 @@ def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
         if "conditional_masks" in section:
             values["conditional_masks"] = clean_conditional_masks(section["conditional_masks"])
     elif component == "separator":
+        default_percent = int(round(frequency_step(SETTING_DEFAULTS["separator_frequency"], SEPARATOR_FREQUENCY_DEFAULT) * 100))
+        percent = section.get("percent")
         values.update({
             "separator_enabled": section.get("enabled", False),
             "custom_emojis": section.get("values", DEFAULT_SEPARATORS),
             "emoji_count": section.get("count", 1),
-            "separator_frequency": section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT),
+            "separator_frequency": nearest_frequency_step(percent) if "percent" in section else section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT),
+            "separator_percent": 0 if ("percent" not in section or percent == default_percent) else percent,
             "separator_spaces": section.get("spaces", True),
             "separator_space_mode": section.get("space_mode", 0),
         })
@@ -12453,7 +12496,7 @@ def classify_component(data: dict, component: str) -> str:
         if section is None or not validate_component(component, section):
             return IMPORT_ABSENT
         if component == "schedule":
-            return IMPORT_USEFUL if (section.get("chats") or as_text(section.get("rules", "")).strip()) else IMPORT_DEFAULT
+            return IMPORT_USEFUL if (section.get("chats") or section.get("parts") or as_text(section.get("rules", "")).strip()) else IMPORT_DEFAULT
         if component == "media":
             return IMPORT_USEFUL if (section.get("enabled", False) and as_text(section.get("file", ""))) else IMPORT_DEFAULT
         values = _section_setting_values(component, section)
@@ -12605,11 +12648,11 @@ EXPORT_MAGIC = b"PFXEXP01"
 BACKUP_VERSION = 1
 BACKUP_HEADER = struct.Struct(">8sBBHI")
 BACKUP_MAX_MANIFEST = 256 * 1024
-BACKUP_MAX_PARTS = 64
+BACKUP_MAX_PARTS = 256
 BACKUP_MAX_BYTES = 1536 * 1024 * 1024
 BACKUP_MAX_STATE = 256 * 1024
 BACKUP_STATE_PARTS = ("updates", "accounts", "counters", "backup")
-_BACKUP_PART_ID_RE = re.compile(r"(?:c[0-9]{1,2}|updates|accounts|counters|backup)")
+_BACKUP_PART_ID_RE = re.compile(r"(?:c[0-9]{1,4}|updates|accounts|counters|backup)")
 
 
 class BackupFormatError(ConfigurationError):
@@ -14030,6 +14073,127 @@ class ConfigTransfer:
         finally:
             self.discard_container_media(data)
 
+    def build_snapshot_from_components(self, data: dict, components, base: Optional[dict] = None,
+                                       media_dir: Optional[str] = None, config_id: Optional[str] = None) -> Tuple[Dict[str, Any], Optional[str]]:
+        pending = {}
+        for component in components:
+            section = extract_component(data, component)
+            if section is None or not validate_component(component, section):
+                raise ConfigurationError("missing or invalid component: " + component)
+            pending[component] = section
+
+        values = dict(SETTING_DEFAULTS)
+        if isinstance(base, dict):
+            for key in ConfigurationsManager.CONFIG_KEYS:
+                if key in base:
+                    values[key] = ConfigurationsManager._coerce(key, base[key])
+
+        sealed_media: Optional[str] = None
+        try:
+            media = pending.get("media")
+            if media is not None:
+                if media.get("enabled", False):
+                    path = media.get("_media_path")
+                    if not path or not is_import_temp(path) or not os.path.isfile(path) or os.path.getsize(path) > MAX_MEDIA_BYTES:
+                        raise ConfigurationError("media file is missing from container")
+                    raw_name = media.get("name") or os.path.basename(media.get("file", ""))
+                    try:
+                        name, mime, default_target = self._prepare_media_target(raw_name, media.get("mime"))
+                    except ValueError as exc:
+                        raise ConfigurationError(str(exc)) from exc
+                    if media_dir and config_id:
+                        ensure_dir_exists(media_dir)
+                        ext = safe_extension(default_target) or ".bin"
+                        target = os.path.join(media_dir, f"{config_id}-baseline{ext}")
+                        seal_media_file(path, target)
+                        sealed_media = target
+                    else:
+                        target = ""
+                    values["attached_media_path"] = target
+                    values["attached_media_name"] = name
+                    values["attached_media_mime"] = mime
+                    values["attached_media_enabled"] = True
+                else:
+                    values["attached_media_enabled"] = False
+                    values["attached_media_path"] = ""
+                    values["attached_media_name"] = ""
+                    values["attached_media_mime"] = ""
+
+            for component, section in pending.items():
+                if component == "language":
+                    values["language"] = section["value"]
+                elif component == "mask":
+                    if "markdown_enabled" in section:
+                        markdown_enabled = section["markdown_enabled"]
+                        markdown_style = section.get("markdown_style", values["markdown_style"])
+                    elif "markdown_style" in section:
+                        markdown_style = section["markdown_style"]
+                        markdown_enabled = markdown_style != 1
+                    elif "markdown" in section:
+                        markdown_enabled, markdown_style = section["markdown"], 0
+                    else:
+                        markdown_enabled, markdown_style = values["markdown_enabled"], values["markdown_style"]
+                    if markdown_style == 1:
+                        markdown_style = 0
+                    values["mask"] = section["value"]
+                    values["markdown_enabled"] = markdown_enabled
+                    values["markdown_style"] = markdown_style
+                    style = section.get("style")
+                    if isinstance(style, dict):
+                        values["text_style_enabled"] = style["enabled"]
+                        values["text_style"] = style["value"]
+                    for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list",
+                                "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines",
+                                "case_enabled", "case_mode", "dictionary", "dictionary_learn", "dictionary_skip",
+                                "dictionary_usage", "dictionary_inflect"):
+                        if key in section:
+                            values[key] = section[key]
+                    if "conditional_masks" in section:
+                        values["conditional_masks"] = clean_conditional_masks(section["conditional_masks"])
+                elif component == "separator":
+                    values["separator_enabled"] = section.get("enabled", False)
+                    values["custom_emojis"] = section.get("values", DEFAULT_SEPARATORS)
+                    values["emoji_count"] = section.get("count", 1)
+                    if "percent" in section:
+                        values["separator_percent"] = section["percent"]
+                        values["separator_frequency"] = nearest_frequency_step(section["percent"])
+                    else:
+                        values["separator_percent"] = 0
+                        values["separator_frequency"] = section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT)
+                    values["separator_spaces"] = section.get("spaces", True)
+                    values["separator_space_mode"] = section.get("space_mode", 0)
+                elif component == "cute":
+                    for key in CUTE_KEYS:
+                        values[key] = section.get(key, SETTING_DEFAULTS[key])
+                elif component == "exceptions":
+                    values["exceptions"] = section.get("values", "")
+                    scope = section.get("chat_scope")
+                    if isinstance(scope, dict):
+                        scope_enabled = scope.get("mode") == "exceptions"
+                        chats = scope.get("chats", section.get("disabled_chats", ""))
+                    else:
+                        scope_enabled = bool(section.get("chat_scope_enabled", True))
+                        chats = section.get("disabled_chats", "")
+                    values["disabled_chats"] = chats
+                    values["chat_scope_enabled"] = scope_enabled
+                    values["ignore_emoji_only"] = section.get("ignore_emoji_only", SETTING_DEFAULTS["ignore_emoji_only"])
+                    for key in IGNORE_KEYS:
+                        values[key] = section.get(key, SETTING_DEFAULTS[key])
+                    for key in SCOPE_RESET_KEYS:
+                        if key in section:
+                            values[key] = section[key]
+                    if "regex_exceptions" in section:
+                        values["regex_exceptions"] = clean_regex_exceptions(section["regex_exceptions"])
+                    if "chat_type_rules" in section:
+                        values["chat_type_rules"] = dump_chat_type_rules(parse_chat_type_rules(section["chat_type_rules"]))
+            coerced = {key: ConfigurationsManager._coerce(key, values.get(key, SETTING_DEFAULTS[key]))
+                       for key in ConfigurationsManager.CONFIG_KEYS}
+            return coerced, sealed_media
+        except BaseException:
+            if sealed_media:
+                discard_file(sealed_media)
+            raise
+
     def apply_components(self, data: dict, components):
         pending = {}
         for component in components:
@@ -14278,17 +14442,25 @@ class ConfigTransfer:
 
     def build_bundle_file(self, items, password: Optional[str], directory: str) -> str:
         configurations = self.plugin.configurations
+        configurations.flush_dirty()
         stamp = time.strftime("%Y%m%d_%H%M%S")
         final = os.path.join(directory, f"Prefixfy_configs_{stamp}_{uuid.uuid4().hex[:4]}{EXPORT_EXTENSION}")
         temps: List[str] = []
         try:
             parts = []
-            for index, (config_id, name, components, _password) in enumerate(items[:self.EXPORT_MAX_CONFIGS]):
-                label = (as_text(name).strip() or self._tr("config_imported_name"))[:128]
+            part_index = 0
+            for config_id, name, components, _password in items[:self.EXPORT_MAX_CONFIGS]:
+                if config_id is not None and configurations._record(config_id) is None:
+                    continue
+                record_name = as_text((configurations._record(config_id) or {}).get("name")) if config_id else ""
+                label = (ConfigurationsManager.normalize_name(record_name or name) or self._tr("config_imported_name") or "Prefixfy")[:128]
                 path = self.build_config_file(components, directory, config_id=config_id, name=label)
                 temps.append(path)
-                parts.append(({"id": f"c{index}", "kind": "config", "name": label,
-                               "owner": configurations._owner_of(config_id), "active": False}, path))
+                parts.append(({"id": f"c{part_index}", "kind": "config", "name": label,
+                               "owner": None, "active": False}, path))
+                part_index += 1
+            if not parts:
+                raise ValueError("no configurations available to export")
             pack_backup_file(final, parts, password, purpose="export")
             return final
         except BaseException:
@@ -14589,13 +14761,18 @@ class ConfigTransfer:
 
     def _export_source(self, config_id):
         configurations = self.plugin.configurations
-        if not config_id or config_id == configurations.scope_active_id():
+        if not config_id:
             return None
+        configurations.flush_dirty()
         with configurations._lock:
+            if (config_id == configurations.scope_active_id()
+                    and configurations._owner_of(config_id) == configurations.edit_uid
+                    and configurations._autosave_dirty):
+                return None
             record = configurations._record(config_id)
             if not record:
                 raise ValueError("configuration is not available")
-            return _SnapshotSettings(record.get("current"))
+            return _SnapshotSettings(dict(record.get("current") or {}))
 
     def selected_data(self, components, media_ready: Optional[bool] = None, source=None, config_id=None, config_name=None) -> dict:
         s = source if source is not None else self.settings
@@ -14606,8 +14783,11 @@ class ConfigTransfer:
         if "language" in components:
             data["language"] = {"value": s.language_index()}
         if "mask" in components:
+            raw_mask = as_text(s.get("mask"))
+            if raw_mask and not is_valid_mask(raw_mask):
+                raw_mask = MASK_PLACEHOLDER
             data["mask"] = {
-                "value": as_text(s.get("mask")),
+                "value": raw_mask,
                 "markdown": s.markdown_enabled(),
                 "markdown_enabled": s.markdown_enabled(),
                 "markdown_style": s.markdown_style_value(),
@@ -14633,9 +14813,10 @@ class ConfigTransfer:
                 "tag_lines": as_text(s.get("tag_lines")),
             }
         if "separator" in components:
+            sep_values = as_text(s.get("custom_emojis"))
             data["separator"] = {
                 "enabled": bool(s.get("separator_enabled")),
-                "values": as_text(s.get("custom_emojis")),
+                "values": sep_values if sep_values.strip() else DEFAULT_SEPARATORS,
                 "count": s.separator_count(),
                 "frequency": clamp_int(s.get("separator_frequency"), SEPARATOR_FREQUENCY_DEFAULT, 0, len(FREQUENCY_STEPS) - 1),
                 "percent": frequency_percent(s.get, "separator_frequency", SEPARATOR_FREQUENCY_DEFAULT),
@@ -14680,7 +14861,8 @@ class ConfigTransfer:
         source = self._export_source(config_id)
         ensure_dir_exists(directory)
         self._prune_old_exports(directory)
-        media_ready = "media" in components and self.media_exists(source)
+        reader = source if source is not None else self.settings
+        media_ready = "media" in components and bool(reader.get("attached_media_enabled")) and self.media_exists(source)
         config = self.selected_data(
             components, media_ready=media_ready, source=source, config_id=config_id,
             config_name=name,
@@ -15459,6 +15641,12 @@ class ConfigurationsManager:
         if not self._save_active_checked():
             raise ConfigurationSaveError("active configuration could not be saved")
 
+    def flush_dirty(self) -> bool:
+        with self._lock:
+            if not self._autosave_dirty:
+                return True
+            return self._save_active_checked()
+
     def schedule_autosave(self):
         if self._loading:
             return
@@ -15686,6 +15874,31 @@ class ConfigurationsManager:
         if len(self.accounts.ids(uid)) >= MAX_ACCOUNT_PRESETS:
             raise ConfigurationError("too many configurations for the account")
 
+    def _store_imported_record(self, data, components, name: str, owner: Optional[int]) -> str:
+        config_id = self._new_id(owner)
+        baseline, sealed_media = self.plugin.transfer.build_snapshot_from_components(
+            data, components, base=SETTING_DEFAULTS, media_dir=self.media_dir, config_id=config_id,
+        )
+        try:
+            current = self._clone_with_media(baseline, config_id, "current")
+            stored = self._store_record(config_id, {
+                "name": name,
+                "current": current,
+                "baseline": baseline,
+                "origin": self.ORIGIN_IMPORTED,
+            })
+        except BaseException:
+            self._discard_record(config_id)
+            if sealed_media and os.path.isfile(sealed_media):
+                discard_file(sealed_media)
+            raise
+        if not stored:
+            self._discard_record(config_id)
+            if sealed_media and os.path.isfile(sealed_media):
+                discard_file(sealed_media)
+            raise ConfigurationSaveError("imported configuration could not be stored")
+        return config_id
+
     def create_from_import(self, data, components, name=None):
         with self._lock:
             uid = self.edit_uid
@@ -15693,31 +15906,14 @@ class ConfigurationsManager:
             if name and self.is_name_taken(name):
                 raise ConfigurationError("configuration name is already taken")
             self._require_saved()
-            self._ensure_account_preset(uid, avoid=[name] if name else [])
+            if uid is not None:
+                if not self.accounts.has(uid) and len(self.accounts.uids()) >= MAX_ACCOUNT_PROFILES:
+                    raise ConfigurationError("too many account profiles")
+                if len(self.accounts.ids(uid)) >= MAX_ACCOUNT_PRESETS:
+                    raise ConfigurationError("too many configurations for the account")
             if not name:
                 name = unique_name(self.plugin._tr("config_imported_name"), self.selector_items())
-            previous = self._snapshot()
-            config_id = None
-            try:
-                self._load_snapshot(SETTING_DEFAULTS)
-                self.plugin.transfer.apply_components(data, components)
-                config_id = self._new_id(uid)
-                baseline = self._snapshot_with_media(config_id, "baseline")
-                stored = self._store_record(config_id, {
-                    "name": name,
-                    "current": self._clone_with_media(baseline, config_id, "current"),
-                    "baseline": baseline,
-                    "origin": self.ORIGIN_IMPORTED,
-                })
-            except Exception:
-                if config_id:
-                    self._discard_record(config_id)
-                self._restore_live(previous)
-                raise
-            if not stored:
-                self._discard_record(config_id)
-                self._restore_live(previous)
-                raise ConfigurationSaveError("imported configuration could not be stored")
+            config_id = self._store_imported_record(data, components, name, uid)
             self._activate(config_id)
 
     def is_imported(self, config_id: Optional[str] = None) -> bool:
@@ -15789,6 +15985,8 @@ class ConfigurationsManager:
                 if config_id not in records:
                     return False
                 base = self.normalize_name(name)[:MAX_CONFIG_NAME_LENGTH - 4].strip()
+                if not base:
+                    return True
                 taken = [as_text(data.get("name", cid)) for cid, data in list(records.items()) if cid != config_id]
                 return self.rename(config_id, unique_name(base, taken))
             finally:
@@ -16096,10 +16294,11 @@ class ConfigurationsManager:
         if not FEATURES.on("config_import"):
             raise ConfigurationError("configuration import is switched off")
 
-    def restore_record(self, data, components, name, owner: Optional[int]) -> str:
+    def restore_record(self, data, components, name, owner: Optional[int], apply_schedule: bool = True) -> str:
         """Восстановление из резервной копии: конфигурация ложится ровно туда, где лежала
-        (в общие или к своему аккаунту), без переключения и без создания конфигураций по умолчанию.
-        Аккаунт может быть и не вошедшим на этом устройстве: его конфигурации просто ждут его."""
+        (в общие или к своему аккаунту), без переключения, без изменения живых настроек
+        и без создания конфигураций по умолчанию. Аккаунт может быть и не вошедшим на этом
+        устройстве: его конфигурации просто ждут его."""
         self._check_import_allowed()
         with self._lock:
             if owner is not None:
@@ -16107,40 +16306,18 @@ class ConfigurationsManager:
                     raise ConfigurationError("too many account profiles")
                 if len(self.accounts.ids(owner)) >= MAX_ACCOUNT_PRESETS:
                     raise ConfigurationError("too many configurations for the account")
-            if not self._save_active_checked():
-                raise ConfigurationSaveError("active configuration could not be saved")
             name = self.normalize_name(name) or self.plugin._tr("config_imported_name")
-            previous = self._snapshot()
-            config_id = None
-            stored = False
-            try:
-                self._load_snapshot(SETTING_DEFAULTS)
-                self.plugin.transfer.apply_components(data, components)
-                config_id = self._new_id(owner)
-                baseline = self._snapshot_with_media(config_id, "baseline")
-                stored = self._store_record(config_id, {
-                    "name": name,
-                    "current": self._clone_with_media(baseline, config_id, "current"),
-                    "baseline": baseline,
-                    "origin": self.ORIGIN_IMPORTED,
-                })
-            finally:
-                # Живые настройки остаются как были: восстановленная запись не становится активной сама.
-                self._restore_live(previous)
-            if not stored:
-                if config_id:
-                    self._discard_record(config_id)
-                raise ConfigurationSaveError("restored configuration could not be stored")
+            config_id = self._store_imported_record(data, components, name, owner)
             if owner is not None and self.accounts.active_id(owner) is None:
                 self.accounts.set_active(owner, config_id)
             self._write_index(owner)
-        if owner is None and "schedule" in components:
+        if apply_schedule and owner is None and "schedule" in components:
             section = extract_component(data, "schedule")
             if section is not None:
                 self.plugin.import_schedule_section(section, name)
         return config_id
 
-    def restore_active(self, owner: Optional[int], config_id: str):
+    def restore_active(self, owner: Optional[int], config_id: str, reload_live: bool = True):
         """После восстановления делает активной ту конфигурацию, что была активной в копии."""
         with self._lock:
             if self._record(config_id) is None or self._owner_of(config_id) != owner:
@@ -16148,7 +16325,7 @@ class ConfigurationsManager:
             if owner is not None and self.accounts.pin(owner):
                 # Копия хранит конфигурации аккаунта — значит, аккаунт работал на своих, а не на общей.
                 self.accounts.set_pin(owner, None)
-            if self.edit_uid == owner:
+            if reload_live and self.edit_uid == owner:
                 self._activate(config_id)
                 return
             if owner is None:
@@ -16156,7 +16333,62 @@ class ConfigurationsManager:
             else:
                 self.accounts.set_active(owner, config_id)
             self._write_index(owner)
+        if reload_live:
+            self._refresh_ui()
+
+    def sync_after_restore(self):
+        with self._lock:
+            self._autosave_dirty = False
+            self.edit_uid = self.resolve_target()
+            try:
+                self._load_snapshot(self._target_snapshot())
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy live settings sync after restore failed: {exc}")
+            self._write_live_marker()
+            self._collect_orphan_media()
+        self.plugin.runtime_manager.rebuild()
         self._refresh_ui()
+
+    def drop_setup_default(self, imports: List[Tuple[str, str, str]], restored_ids: set) -> bool:
+        renamed: List[Tuple[str, str]] = []
+        with self._lock:
+            record = self.configurations.get("default")
+            if record is None or self.active_id == "default" or "default" in restored_ids:
+                return False
+            with self.accounts._lock:
+                if any(cid == "default" for cid in self.accounts._pins.values()):
+                    return False
+            tomb = self._bury("default")
+            removed = self.configurations.pop("default", None)
+            if removed is None:
+                return False
+            self._failed_writes = {m for m in self._failed_writes if m[0] != "default"}
+            self._write_index(None)
+            if tomb:
+                shutil.rmtree(tomb, ignore_errors=True)
+            self._remove_media_of(removed)
+            self.generation += 1
+            for original, assigned, target_id in imports:
+                if not original or original == assigned:
+                    continue
+                item = self.configurations.get(target_id)
+                if item is None or as_text(item.get("name")) != assigned:
+                    continue
+                taken = {as_text(rec.get("name", cid)).strip().casefold()
+                         for cid, rec in self.configurations.items() if cid != target_id}
+                norm_orig = self.normalize_name(original)
+                if not norm_orig or norm_orig.casefold() in taken:
+                    continue
+                item["name"] = norm_orig
+                if self._write_name(target_id):
+                    renamed.append((assigned, norm_orig))
+                else:
+                    item["name"] = assigned
+        for old_name, new_name in renamed:
+            self.plugin.rename_in_schedule(old_name, new_name)
+        self.plugin.prune_chat_bindings()
+        self._refresh_ui()
+        return True
 
     def import_new_to_account(self, data, components, name, target):
         self._check_import_allowed()
@@ -16167,32 +16399,17 @@ class ConfigurationsManager:
             uid = target
         else:
             raise ConfigurationError("unknown import target")
-        if uid is not None and self.accounts.active_id(uid) is None:
-            # У аккаунта ещё нет своих конфигураций: кладём импорт прямо к нему,
-            # не создавая перед этим конфигурацию по умолчанию.
-            config_id = self.restore_record(data, components, name, uid)
-            self.restore_active(uid, config_id)
-            self.plugin.refresh_chat_menu_item()
-            return
-        new_name = None
         with self._lock:
-            if not self._save_active_checked():
-                raise ConfigurationSaveError("active configuration could not be saved")
-            origin = self.edit_uid
-            try:
-                self._switch_live(uid)
-                self.create_from_import(data, components, name=name)
-                if uid is None:
-                    new_name = as_text((self.configurations.get(self.active_id) or {}).get("name"))
-            finally:
-                try:
-                    self._switch_live(origin)
-                except Exception as exc:
-                    self.plugin.log(f"Prefixfy live set restore after import failed: {exc}")
-        if uid is None and "schedule" in components:
-            section = extract_component(data, "schedule")
-            if section is not None:
-                self.plugin.import_schedule_section(section, new_name)
+            self._require_saved()
+            name = self.normalize_name(name)
+            records = self.configurations if uid is None else self.accounts.bucket(uid)
+            taken = [as_text(rec.get("name", cid)) for cid, rec in records.items()]
+            if name and name.casefold() in {item.strip().casefold() for item in taken}:
+                raise ConfigurationError("configuration name is already taken")
+            if not name:
+                name = unique_name(self.plugin._tr("config_imported_name"), taken)
+        config_id = self.restore_record(data, components, name, uid, apply_schedule=(uid is None))
+        self.restore_active(uid, config_id, reload_live=True)
         self.plugin.refresh_chat_menu_item()
 
     def request_add(self, view=None):
@@ -20134,6 +20351,7 @@ class BackupManager:
 
     def candidates(self) -> List[Tuple[str, str]]:
         configurations = self.plugin.configurations
+        configurations.flush_dirty()
         found = []
         with configurations._lock:
             for config_id, record in configurations._all_records():
@@ -20314,10 +20532,16 @@ class BackupManager:
                 raise
             return "ok"
         sent = 0
+        attempted = 0
+        self.plugin.configurations.flush_dirty()
         for config_id, name in selected:
             path = None
             try:
-                record_name = as_text((self.plugin.configurations._record(config_id) or {}).get("name")) or name
+                record = self.plugin.configurations._record(config_id)
+                if record is None:
+                    continue
+                attempted += 1
+                record_name = as_text(record.get("name")) or name
                 path = transfer.build_config_file(components, directory, config_id=config_id, name=record_name,
                                                   password=password)
                 send_document(target["dialog"], path, caption="", account=target["account"])
@@ -20327,18 +20551,21 @@ class BackupManager:
                 if path:
                     discard_file(path)
                 self.plugin.log(f"Prefixfy backup of {config_id} failed: {exc}")
-        return "ok" if sent == len(selected) else ("partial" if sent else "failed")
+        if not attempted:
+            return "configs"
+        return "ok" if sent == attempted else ("partial" if sent else "failed")
 
     def _active_ids(self) -> set:
         configurations = self.plugin.configurations
         active = set()
         try:
-            if configurations.active_id:
-                active.add(configurations.active_id)
-            for uid in configurations.accounts.uids():
-                current = configurations.accounts.active_id(uid)
-                if current:
-                    active.add(current)
+            with configurations._lock:
+                if configurations.active_id:
+                    active.add(configurations.active_id)
+                for uid in configurations.accounts.uids():
+                    current = configurations.accounts.active_id(uid)
+                    if current:
+                        active.add(current)
         except Exception as exc:
             self.plugin.log(f"Prefixfy backup active ids failed: {exc}")
         return active
@@ -20372,33 +20599,48 @@ class BackupManager:
             counters = plugin._counter_data()
             counters = {"total": counters["total"], "chats": dict(counters["chats"])}
         target = self.target()
+        selected_ids = self.config_ids()
+        backup_state: Dict[str, Any] = {
+            "enabled": self.enabled(), "hours": self.hours(), "mode": self.mode(),
+            "target": target, "all_configs": selected_ids is None, "encrypted": self.encrypted(),
+            "parts_off": [item for item in as_text(plugin.get_setting(BACKUP_PARTS_OFF_KEY, "")).split(",") if item],
+        }
+        if selected_ids is not None:
+            backup_state["config_ids"] = list(selected_ids)
         return {
             "updates": {key: settings.get(key) for key in OTA_SETTING_DEFAULTS},
             # Привязки чатов лежат в части «accounts»: старые версии плагина не знают новых частей
             # и не открыли бы такую копию, а лишние поля в известной части они просто пропускают.
             "accounts": {"enabled": bool(plugin.get_setting(ACCT_MODE_KEY, False)), "chats": self._chat_state()},
             "counters": counters,
-            "backup": {"enabled": self.enabled(), "hours": self.hours(), "mode": self.mode(),
-                       "target": target, "all_configs": self.config_ids() is None, "encrypted": self.encrypted(),
-                       "parts_off": [item for item in as_text(plugin.get_setting(BACKUP_PARTS_OFF_KEY, "")).split(",") if item]},
+            "backup": backup_state,
         }
 
     def build_full(self, selected, components, directory: str, password: Optional[str],
                    states: Optional[Tuple[str, ...]] = None) -> str:
         transfer, configurations = self.plugin.transfer, self.plugin.configurations
-        active = self._active_ids()
+        configurations.flush_dirty()
+        with configurations._lock:
+            active = self._active_ids()
+            snapshot_items = []
+            for config_id, name in selected[:BACKUP_MAX_PARTS - len(BACKUP_STATE_PARTS)]:
+                record = configurations._record(config_id)
+                if record is None:
+                    continue
+                raw_name = as_text(record.get("name")) or as_text(name)
+                clean_name = (ConfigurationsManager.normalize_name(raw_name)
+                              or self.plugin._tr("config_imported_name") or "Prefixfy")[:128]
+                snapshot_items.append((config_id, clean_name, configurations._owner_of(config_id), config_id in active))
         temps: List[str] = []
         parts: List[Tuple[Dict[str, Any], str]] = []
         stamp = time.strftime("%Y%m%d_%H%M%S")
         final = os.path.join(directory, f"Prefixfy_backup_{stamp}_{uuid.uuid4().hex[:4]}{BACKUP_EXTENSION}")
         try:
-            for index, (config_id, name) in enumerate(selected[:BACKUP_MAX_PARTS - len(BACKUP_STATE_PARTS)]):
-                record_name = as_text((configurations._record(config_id) or {}).get("name")) or name
+            for index, (config_id, record_name, owner, is_active) in enumerate(snapshot_items):
                 path = transfer.build_config_file(components, directory, config_id=config_id, name=record_name)
                 temps.append(path)
                 parts.append(({"id": f"c{index}", "kind": "config", "name": record_name[:128],
-                               "owner": configurations._owner_of(config_id), "active": config_id in active,
-                               "cid": config_id}, path))
+                               "owner": owner, "active": is_active, "cid": config_id}, path))
             for part_id, value in self.state_parts().items():
                 if states is not None and part_id not in states:
                     continue
@@ -20407,6 +20649,8 @@ class BackupManager:
                     json.dump(value, handle, ensure_ascii=False)
                 temps.append(path)
                 parts.append(({"id": part_id, "kind": "state"}, path))
+            if not parts:
+                raise ValueError("no backup parts available")
             pack_backup_file(final, parts, password)
             return final
         except BaseException:
@@ -20425,6 +20669,8 @@ class BackupRestore:
         self._file_secrets: Dict[str, Any] = {}
         self.restoring = False
         self._pending_target = None
+        self._default_imports: List[Tuple[str, str, str]] = []
+        self._restored_ids: set = set()
 
     @property
     def transfer(self):
@@ -20564,21 +20810,21 @@ class BackupRestore:
             discard_file(session["path"])
             session["own"] = False
 
-    def part_label(self, entry: Dict[str, Any]) -> str:
+    def part_label(self, entry: Dict[str, Any], exported: bool = False) -> str:
         if entry["kind"] == "state":
             return self._tr("restore_part_" + entry["id"])
         label = self._tr("restore_part_config", name=entry["name"])
-        if entry.get("owner") is not None:
+        if not exported and entry.get("owner") is not None:
             label = self._tr("backup_account_marker", name=label, id=entry["owner"])
-        if entry.get("active"):
+        if not exported and entry.get("active"):
             label += " " + self._tr("restore_part_active")
         return label
 
     def _show_parts(self, session):
         layout, info = session["layout"], session["info"]
-        rows = [(self.part_label(entry), True, True) for entry, _ in layout]
-        when = time.strftime("%d.%m.%Y %H:%M", time.localtime(info["created"])) if info["created"] else "—"
         exported = info.get("purpose") == "export"
+        rows = [(self.part_label(entry, exported=exported), True, True) for entry, _ in layout]
+        when = time.strftime("%d.%m.%Y %H:%M", time.localtime(info["created"])) if info["created"] else "—"
         message = self._tr("restore_export_message" if exported else "restore_message", date=when,
                            build=info["build"] or "—")
 
@@ -20613,8 +20859,9 @@ class BackupRestore:
                     data = self.transfer.read_container(part)
                 finally:
                     discard_file(part)
+                detected = tuple(c for c in detect_components(data) if c in visible)
                 status = classify_components(data)
-                components = tuple(c for c in detect_components(data) if c in visible and status.get(c) == IMPORT_USEFUL)
+                components = tuple(c for c in detected if c != "schedule" or status.get(c) == IMPORT_USEFUL)
                 configs.append((entry, data, components))
                 if components:
                     links += collect_import_links(data, components)
@@ -20625,16 +20872,72 @@ class BackupRestore:
             self.plugin.log(f"Prefixfy backup read failed: {exc}")
             self._toast("restore_invalid" if isinstance(exc, ConfigurationError) else "restore_failed", fragment)
             return
+        exported = session["info"].get("purpose") == "export"
         self._close(session)
         if links:
-            exported = session["info"].get("purpose") == "export"
             run_on_ui_thread(lambda: self._confirm_links(links, configs, states, fragment, exported))
             return
-        self._apply(configs, states, fragment)
+        self._proceed_apply(configs, states, fragment, exported, from_ui=False)
 
     def _discard(self, configs):
         for _entry, data, _components in configs:
             self.transfer.discard_container_media(data)
+
+    def _proceed_apply(self, configs, states, fragment, exported: bool = False, from_ui: bool = False):
+        if exported and configs and self._account_sets_on():
+            run_on_ui_thread(lambda: self._ask_export_target(configs, states, fragment))
+            return
+        if from_ui:
+            threading.Thread(
+                target=self._apply, args=(configs, states, fragment),
+                kwargs={"exported": exported, "export_target": None},
+                name="PrefixfyRestore", daemon=True,
+            ).start()
+        else:
+            self._apply(configs, states, fragment, exported=exported, export_target=None)
+
+    def _ask_export_target(self, configs, states, fragment):
+        plugin = self.plugin
+        activity = plugin._dialog_activity(fragment)
+        if not activity:
+            self._discard(configs)
+            self._toast("config_import_failed", fragment)
+            return
+        accounts = plugin._accounts()
+        choices: List[Any] = [ACCT_COMMON] + list(accounts.values())
+        labels = [self._tr("account_import_common")] + [plugin._acct_label(slot, uid, mark=True) for slot, uid in accounts.items()]
+        current = ACCT_COMMON if plugin.configurations.edit_uid is None else plugin.configurations.edit_uid
+        labels = [("✓ " if choice == current else "") + label for choice, label in zip(choices, labels)]
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("account_import_title"))
+        guard = DismissGuard(lambda: (self._discard(configs), self._toast("config_import_cancelled", fragment)))
+
+        def picked(bld, which):
+            guard.mark()
+            bld.dismiss()
+            if 0 <= which < len(choices):
+                choice = choices[which]
+                target_uid = None if choice == ACCT_COMMON else choice
+                threading.Thread(
+                    target=self._apply, args=(configs, states, fragment),
+                    kwargs={"exported": True, "export_target": target_uid},
+                    name="PrefixfyRestore", daemon=True,
+                ).start()
+            else:
+                self._discard(configs)
+
+        def cancelled(bld, which):
+            guard.mark()
+            bld.dismiss()
+            self._discard(configs)
+            self._toast("config_import_cancelled", fragment)
+
+        builder.set_items(labels, picked)
+        builder.set_negative_button(self._tr("action_cancel"), cancelled)
+        if not plugin._show_builder(builder, guard):
+            guard.mark()
+            self._discard(configs)
+            self._toast("config_import_failed", fragment)
 
     def _confirm_links(self, links, configs, states, fragment, exported: bool = False):
         activity = self.plugin._dialog_activity(fragment)
@@ -20651,8 +20954,7 @@ class BackupRestore:
 
         def accepted(bld, which):
             bld.dismiss()
-            threading.Thread(target=self._apply, args=(configs, states, fragment), name="PrefixfyRestore",
-                             daemon=True).start()
+            self._proceed_apply(configs, states, fragment, exported, from_ui=True)
 
         def declined(bld, which):
             bld.dismiss()
@@ -20700,33 +21002,18 @@ class BackupRestore:
             records = configurations.configurations if uid is None else configurations.accounts.bucket(uid)
             return [as_text((record or {}).get("name")) for record in records.values()]
 
-    _default_imports: List[Tuple[str, str]] = []
-
     def _drop_fresh_default(self):
-        configurations = self.plugin.configurations
         imports, self._default_imports = self._default_imports, []
+        restored_ids, self._restored_ids = self._restored_ids, set()
         try:
-            if configurations.edit_uid is not None:
-                return
-            record = configurations.configurations.get("default")
-            if record is None or configurations._owner_of("default") is not None or configurations.active_id == "default":
-                return
-            if not configurations.delete_many(["default"], quiet=True):
-                return
-            trace_action("restore", dropped_default=True)
-            for original, assigned in imports:
-                if original == assigned:
-                    continue
-                for config_id, item in list(configurations.configurations.items()):
-                    if as_text((item or {}).get("name")) == assigned:
-                        configurations.rename(config_id, original)
-                        break
+            if self.plugin.configurations.drop_setup_default(imports, restored_ids):
+                trace_action("restore", dropped_default=True)
         except Exception as exc:
             self.plugin.log(f"Prefixfy default configuration cleanup after restore failed: {exc}")
 
-    def _apply(self, configs, states, fragment):
+    def _apply(self, configs, states, fragment, exported: bool = False, export_target: Optional[int] = None):
         in_setup = self.setup_window()
-        if self.transfer._import_locked(fragment, setup_restore=True):
+        if self.transfer._import_locked(fragment, setup_restore=not exported):
             if not setup_busy(self.plugin):
                 self._toast("config_import_locked", fragment)
             self._discard(configs)
@@ -20738,20 +21025,22 @@ class BackupRestore:
                 self._discard(configs)
                 return
             plugin._setup_restoring = True
-        self.restoring = in_setup
+        self.restoring = in_setup and not exported
         try:
-            done, failed = self._apply_parts(configs, states)
+            done, failed = self._apply_parts(configs, states, exported=exported, export_target=export_target)
         finally:
             self.restoring = False
             plugin._setup_restoring = False
-        trace_action("restore", done=done, failed=failed, setup=in_setup)
+        trace_action("restore", done=done, failed=failed, setup=in_setup, exported=exported)
         skip_wizard = False
-        if in_setup and done and self.setup_window():
+        if not exported and in_setup and done and self.setup_window():
             try:
                 plugin._setup_set_stage(SETUP_STAGE_COUNT, reload_settings=False)
                 skip_wizard = True
             except Exception as exc:
                 plugin.log(f"Prefixfy setup stage after restore failed: {exc}")
+        if skip_wizard:
+            self._drop_fresh_default()
         try:
             plugin.refresh_chat_menu_item()
         except Exception:
@@ -20760,8 +21049,6 @@ class BackupRestore:
         pending, self._pending_target = self._pending_target, None
         if pending is not None:
             run_on_ui_thread(lambda: self._confirm_target(pending, fragment))
-        if skip_wizard and self._default_imports:
-            self._drop_fresh_default()
         if skip_wizard:
             self._toast("setup_restored", fragment)
             plugin._setup_restored = True
@@ -20776,46 +21063,55 @@ class BackupRestore:
         else:
             self._toast("restore_done", fragment, n=done)
 
-    def _apply_parts(self, configs, states) -> Tuple[int, int]:
+    def _apply_parts(self, configs, states, exported: bool = False, export_target: Optional[int] = None) -> Tuple[int, int]:
         plugin = self.plugin
+        configurations = plugin.configurations
         done = failed = 0
         self._pending_target = None
+        self._default_imports = []
+        self._restored_ids = set()
         try:
             present = set(plugin._accounts().values())
         except Exception:
             present = set()
-        early = [item for item in states if item[0] == "accounts"]
-        states = [item for item in states if item[0] != "accounts"]
+        configurations.flush_dirty()
+        early = [item for item in states if item[0] == "accounts"] if not exported else []
+        other_states = [item for item in states if item[0] != "accounts"] if not exported else []
         id_map: Dict[str, str] = {}
-        for part_id, value in early:
-            try:
-                if self.apply_state(part_id, value, present):
-                    done += 1
-                else:
-                    failed += 1
-            except Exception as exc:
-                failed += 1
-                plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
         defaults = default_config_names()
-        self._default_imports = []
         actives: Dict[Optional[int], str] = {}
+        restored_owners: set = set()
+        shared_renames: Dict[str, str] = {}
+        schedule_sections: List[dict] = []
         # Копия — одно большое сохранение: каждая конфигурация возвращается к своему владельцу
-        # (общие — в общие, аккаунта — к аккаунту), и ничего лишнего не создаётся.
+        # (общие — в общие, аккаунта — к аккаунту), без трогания живых настроек на лету.
+        # При импорте .pfx_export все конфигурации ложатся в выбранную пользователем область.
         for entry, data, components in configs:
             try:
                 if not components:
                     failed += 1
                     continue
-                uid = self._restore_owner(entry.get("owner"))
-                name = unique_name(entry["name"], self._target_names(uid))
-                config_id = plugin.configurations.restore_record(data, components, name, uid)
+                uid = export_target if exported else self._restore_owner(entry.get("owner"))
+                orig_name = as_text(entry["name"])
+                name = unique_name(orig_name, self._target_names(uid))
+                config_id = configurations.restore_record(data, components, name, uid, apply_schedule=False)
+                self._restored_ids.add(config_id)
+                restored_owners.add(uid)
                 original = entry.get("cid")
-                if ConfigurationsManager._valid_id(original) and ConfigurationsManager._owner_of(original) == uid:
+                if (not exported and ConfigurationsManager._valid_id(original)
+                        and ConfigurationsManager._owner_of(original) == uid and original not in id_map):
                     id_map[original] = config_id
-                if entry.get("active"):
+                if not exported and entry.get("active"):
                     actives[uid] = config_id
-                if uid is None and as_text(entry["name"]) in defaults:
-                    self._default_imports.append((as_text(entry["name"]), name))
+                if uid is None:
+                    if orig_name and orig_name.casefold() not in shared_renames:
+                        shared_renames[orig_name.casefold()] = name
+                    if orig_name in defaults:
+                        self._default_imports.append((orig_name, name, config_id))
+                    if "schedule" in components:
+                        section = extract_component(data, "schedule")
+                        if section is not None:
+                            schedule_sections.append(section)
                 done += 1
             except Exception as exc:
                 failed += 1
@@ -20824,30 +21120,68 @@ class BackupRestore:
                 self.transfer.discard_container_media(data)
         for uid, config_id in actives.items():
             try:
-                plugin.configurations.restore_active(uid, config_id)
+                configurations.restore_active(uid, config_id, reload_live=False)
             except Exception as exc:
                 plugin.log(f"Prefixfy backup active configuration restore failed: {exc}")
-        for _part_id, value in early:
+        accounts_state_applied = False
+        chats_restored = False
+        for part_id, value in early:
+            try:
+                if self.apply_state(part_id, value, present, id_map=id_map):
+                    done += 1
+                    accounts_state_applied = True
+                else:
+                    failed += 1
+            except Exception as exc:
+                failed += 1
+                plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
             chats = value.get("chats") if isinstance(value, dict) else None
             if isinstance(chats, dict):
                 try:
                     self._apply_chat_state(chats, id_map)
+                    chats_restored = True
                 except Exception as exc:
                     plugin.log(f"Prefixfy backup chat settings restore failed: {exc}")
-        if any(item[0].get("owner") is not None for item in configs) and self._account_sets_on():
+        if (not exported and not accounts_state_applied
+                and any(uid is not None and uid in present for uid in restored_owners)
+                and plugin._acct_available() and not plugin.get_setting(ACCT_MODE_KEY, False)):
             try:
-                plugin._acct_apply()
+                plugin.set_setting(ACCT_MODE_KEY, True, reload_settings=False)
             except Exception as exc:
-                plugin.log(f"Prefixfy account mode refresh after restore failed: {exc}")
-        for part_id, value in states:
+                plugin.log(f"Prefixfy account mode auto-enable after restore failed: {exc}")
+        if schedule_sections:
+            merged_chats: Dict[str, str] = {}
+            merged_parts: Dict[str, Any] = {}
+            merged_rules = ""
+            for section in schedule_sections:
+                if isinstance(section.get("chats"), dict):
+                    merged_chats.update(section["chats"])
+                if isinstance(section.get("parts"), dict):
+                    merged_parts.update(section["parts"])
+                if not merged_rules and as_text(section.get("rules", "")).strip():
+                    merged_rules = as_text(section.get("rules", ""))
             try:
-                if self.apply_state(part_id, value, present):
+                plugin.import_schedule_section(
+                    {"chats": merged_chats, "parts": merged_parts, "rules": merged_rules, "source": ""},
+                    name_map=shared_renames,
+                    apply_chats=not chats_restored,
+                )
+            except Exception as exc:
+                plugin.log(f"Prefixfy backup schedule restore failed: {exc}")
+        for part_id, value in other_states:
+            try:
+                if self.apply_state(part_id, value, present, id_map=id_map):
                     done += 1
                 else:
                     failed += 1
             except Exception as exc:
                 failed += 1
                 plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
+        if done:
+            try:
+                configurations.sync_after_restore()
+            except Exception as exc:
+                plugin.log(f"Prefixfy live state sync after restore failed: {exc}")
         return done, failed
 
     def _apply_chat_state(self, chats: Dict[str, Any], id_map: Dict[str, str]):
@@ -20860,8 +21194,13 @@ class BackupRestore:
             bindings = dict(plugin._chat_bindings())
             for key, cid in list(bindings_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
                 norm = _normalize_chat_bind_key(as_text(key))
-                if norm is not None and isinstance(cid, str) and cid in id_map:
-                    bindings[norm] = id_map[cid]
+                if norm is None or not isinstance(cid, str) or cid not in id_map:
+                    continue
+                mapped = id_map[cid]
+                uid_text, sep, _rest = norm.partition(":")
+                key_uid = int(uid_text) if sep else None
+                if plugin._binding_allowed(key_uid, mapped):
+                    bindings[norm] = mapped
             plugin.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(bindings), reload_settings=False)
         if isinstance(parts_in, dict):
             parts = dict(plugin._chat_parts())
@@ -20872,9 +21211,14 @@ class BackupRestore:
                 cid = item.get("c", "")
                 if cid and cid not in id_map:
                     continue
+                mapped = id_map.get(cid, "") if cid else ""
+                uid_text, sep, _rest = norm.partition(":")
+                key_uid = int(uid_text) if sep else None
+                if mapped and not plugin._binding_allowed(key_uid, mapped):
+                    continue
                 off = frozenset(part for part in item["off"] if part in CHAT_PARTS)
                 if off:
-                    parts[norm] = (id_map.get(cid, ""), off)
+                    parts[norm] = (mapped, off)
             plugin.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts), reload_settings=False)
         if isinstance(pins_in, dict):
             accounts = plugin.configurations.accounts
@@ -20894,7 +21238,7 @@ class BackupRestore:
             return owner
         return None
 
-    def apply_state(self, part_id: str, value: Dict[str, Any], present) -> bool:
+    def apply_state(self, part_id: str, value: Dict[str, Any], present, id_map: Optional[Dict[str, str]] = None) -> bool:
         plugin = self.plugin
         if part_id == "updates":
             settings = plugin.settings
@@ -20917,7 +21261,6 @@ class BackupRestore:
             if not isinstance(value.get("enabled"), bool):
                 return False
             plugin.set_setting(ACCT_MODE_KEY, value["enabled"], reload_settings=False)
-            plugin._acct_apply()
             return True
         if part_id == "counters":
             total, chats = value.get("total"), value.get("chats")
@@ -20944,6 +21287,9 @@ class BackupRestore:
                                                               BACKUP_MODE_FULL), reload_settings=False)
             if value.get("all_configs") is True:
                 backup.set_config_ids(None)
+            elif isinstance(value.get("config_ids"), list) and id_map:
+                remapped = [id_map[cid] for cid in value["config_ids"] if isinstance(cid, str) and cid in id_map]
+                backup.set_config_ids(remapped or None)
             parts_off = value.get("parts_off")
             if isinstance(parts_off, list):
                 known = set(backup.part_keys())
@@ -22356,10 +22702,10 @@ class PrefixfyPlugin(BasePlugin):
     def export_schedule_section(self, config_id: Optional[str] = None) -> dict:
         configs = self.configurations
         chats = {}
-        for dialog, config_id in self._chat_bindings().items():
+        for dialog, bound_cid in self._chat_bindings().items():
             if ":" in dialog:
                 continue
-            record = configs.configurations.get(config_id)
+            record = configs.configurations.get(bound_cid)
             if record:
                 chats[dialog] = as_text(record.get("name"))
         parts = {}
@@ -22382,45 +22728,56 @@ class PrefixfyPlugin(BasePlugin):
         self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(kept_parts))
         self.set_setting(SCHEDULE_KEY, "")
 
-    def import_schedule_section(self, section: dict, new_name: Optional[str] = None):
+    def import_schedule_section(self, section: dict, new_name: Optional[str] = None,
+                                name_map: Optional[Dict[str, str]] = None, apply_chats: bool = True):
         configs = self.configurations
         if not isinstance(section, dict):
             return
         source = as_text(section.get("source")).strip()
-        mapping = dict(self._chat_bindings())
-        chats = section.get("chats")
-        for dialog, name in (list(chats.items())[:MAX_IMPORTED_CHAT_BINDINGS] if isinstance(chats, dict) else ()):
-            norm = _normalize_chat_bind_key(str(dialog))
-            if norm is None or ":" in norm:
-                continue
-            name = as_text(name).strip()
-            target = new_name if new_name and source and name.casefold() == source.casefold() else name
-            config_id = configs.find_id_by_name(target)
-            if config_id:
-                mapping[norm] = config_id
-        self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(mapping))
-        parts_in = section.get("parts")
-        if isinstance(parts_in, dict):
-            parts = dict(self._chat_parts())
-            for dialog, item in list(parts_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
+        lookup = {as_text(k).strip().casefold(): as_text(v).strip()
+                  for k, v in (name_map or {}).items() if as_text(k).strip() and as_text(v).strip()}
+        if new_name and source and source.casefold() not in lookup:
+            lookup[source.casefold()] = as_text(new_name).strip()
+
+        def resolve_name(raw_name: str) -> str:
+            cleaned = as_text(raw_name).strip()
+            return lookup.get(cleaned.casefold(), cleaned) if cleaned else ""
+
+        if apply_chats:
+            mapping = dict(self._chat_bindings())
+            chats = section.get("chats")
+            for dialog, name in (list(chats.items())[:MAX_IMPORTED_CHAT_BINDINGS] if isinstance(chats, dict) else ()):
                 norm = _normalize_chat_bind_key(str(dialog))
-                if norm is None or ":" in norm or not isinstance(item, dict) or not isinstance(item.get("off"), list):
+                if norm is None or ":" in norm:
                     continue
-                name = as_text(item.get("config")).strip()
-                part_cid = ""
-                if name:
-                    target = new_name if new_name and source and name.casefold() == source.casefold() else name
-                    part_cid = configs.find_id_by_name(target) or ""
-                    if not part_cid:
+                target = resolve_name(name)
+                config_id = configs.find_id_by_name(target) if target else None
+                if config_id:
+                    mapping[norm] = config_id
+            self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(mapping))
+            parts_in = section.get("parts")
+            if isinstance(parts_in, dict):
+                parts = dict(self._chat_parts())
+                for dialog, item in list(parts_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
+                    norm = _normalize_chat_bind_key(str(dialog))
+                    if norm is None or ":" in norm or not isinstance(item, dict) or not isinstance(item.get("off"), list):
                         continue
-                off = frozenset(part for part in item["off"] if part in CHAT_PARTS)
-                if off:
-                    parts[norm] = (part_cid, off)
-            self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts))
+                    name = as_text(item.get("config")).strip()
+                    part_cid = ""
+                    if name:
+                        part_cid = configs.find_id_by_name(resolve_name(name)) or ""
+                        if not part_cid:
+                            continue
+                    off = frozenset(part for part in item["off"] if part in CHAT_PARTS)
+                    if off:
+                        parts[norm] = (part_cid, off)
+                self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts))
         rules = as_text(section.get("rules", ""))
-        if new_name and source:
-            rules = rename_schedule_target(rules, source, new_name)[0]
-        self.set_setting(SCHEDULE_KEY, clean_schedule_text(rules))
+        if lookup:
+            rules = remap_schedule_targets(rules, lookup)
+        cleaned_rules = clean_schedule_text(rules)
+        if cleaned_rules or name_map is None:
+            self.set_setting(SCHEDULE_KEY, cleaned_rules)
 
     _acc_cache = (0.0, {})
 
