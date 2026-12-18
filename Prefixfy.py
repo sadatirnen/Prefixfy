@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-64.0.0"
-__build__ = "BETA-64.0.0_20261219.3_142"
+__build__ = "BETA-64.0.0_20261219.4_142"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6239,6 +6239,7 @@ def header_release():
     _TEXT_CARD_VIEWS.clear()
     pill_release()
     sandbox_release()
+    card_snow_release()
 
 
 def _header_pause_on_detach(root, animators):
@@ -7267,6 +7268,8 @@ def _fill_header(root, context, list_view, current_account, resources_provider):
             mode = _header_background(context, root, list_view, resources_provider)
         except Exception:
             mode = None
+        if list_view is not None:
+            card_snow_attach(list_view, "main", resources_provider)
         if festive("header_snow"):
             try:
                 snow_light = None if mode is None else mode == "light"
@@ -8288,6 +8291,8 @@ def _create_sandbox_view(context, list_view=None, current_account=None, class_gu
         preview, fallback_in, fallback_out = _build_sandbox_fallback(context, resources_provider)
 
     card.addView(preview, fparams(-1, -2))
+    if list_view is not None:
+        card_snow_attach(list_view, "appearance", resources_provider)
     thumb = _sandbox_thumb_view(context, card, fparams)
     if native and festive("sandbox_snow"):
         _sandbox_snow_attach(preview, resources_provider)
@@ -8394,12 +8399,318 @@ def _sandbox_snow_draw(param):
         effect.onDraw(view, canvas)
 
 
-NEW_YEAR_FLAGS = ("header_snow", "sandbox_snow", "sandbox_new_year")
+NEW_YEAR_FLAGS = ("header_snow", "sandbox_snow", "sandbox_new_year", "card_snow")
 
 
 def festive(flag: str) -> bool:
     """Новогодний флаг действует только в сезон: с 1 декабря до 11 января по системному времени."""
     return flag in NEW_YEAR_FLAGS and FEATURES.on(flag) and holiday_season()
+
+
+# ---------- Снег на карточках настроек (новогоднее украшение) ----------
+# Ровный статичный сугроб на верхнем крае каждой карточки и еле видимое голубое свечение льда под ним.
+# Рисуется картинкой в оверлее списка: оверлей не участвует в раскладке и нажатиях, а позиции сугробов
+# обновляются перед каждой отрисовкой, пока страница плагина на экране. На чужие списки Telegram
+# ничего не вешается, поэтому чаты не замедляются.
+CARD_SNOW_INSET_DP = 12          # отступ карточки от края списка
+CARD_SNOW_RADIUS_DP = 20         # скругление углов карточки
+CARD_SNOW_RISE_DP = 5            # насколько сугроб выступает над краем
+CARD_SNOW_THICK_DP = (4, 10)     # толщина снега на самой карточке
+CARD_SNOW_GLOW_DP = 10           # высота свечения льда под снегом
+CARD_SNOW_ICE = 0xFF7CC8FF
+CARD_SNOW_KEEP = 6
+_CARD_SNOW_GAP_CELLS = frozenset(("HeaderCell", "ShadowSectionCell", "TextInfoPrivacyCell", "DividerCell",
+                                  "GraySectionCell", "EmptyCell"))
+_CARD_SNOW: "OrderedDict[int, Dict[str, Any]]" = OrderedDict()
+_CARD_SNOW_BITMAPS: "OrderedDict[Tuple[int, int, int, bool], Any]" = OrderedDict()
+
+
+def _card_snow_noise(rng: random.Random, lumps: float = 1.0):
+    waves = [(rng.uniform(1.0, 2.2), rng.uniform(0, math.tau), rng.uniform(0.5, 1.0)),
+             (rng.uniform(3.0, 5.5), rng.uniform(0, math.tau), rng.uniform(0.35, 0.6)),
+             (rng.uniform(7.0, 11.0) * lumps, rng.uniform(0, math.tau), rng.uniform(0.3, 0.5)),
+             (rng.uniform(14.0, 19.0) * lumps, rng.uniform(0, math.tau), rng.uniform(0.12, 0.25))]
+    total = sum(amp for _freq, _phase, amp in waves)
+
+    def value(t: float) -> float:
+        return 0.5 + 0.5 * sum(amp * math.sin(math.tau * freq * t + phase) for freq, phase, amp in waves) / total
+
+    return value
+
+
+def card_snow_geometry(width: int, radius: int, seed: int, dp=lambda value: int(round(value * 3))):
+    """Контуры сугроба в координатах картинки: верх (над краем карточки) и низ (на карточке).
+    Возвращает (верхние точки, нижние точки, y края карточки, высота картинки, толщина у края)."""
+    rng = random.Random(seed)
+    top_noise, low_noise = _card_snow_noise(rng), _card_snow_noise(rng, 1.4)
+    rise, thin, thick = dp(CARD_SNOW_RISE_DP), dp(CARD_SNOW_THICK_DP[0]), dp(CARD_SNOW_THICK_DP[1])
+    pad = dp(3)
+    edge = pad + rise
+    height = edge + thick + dp(CARD_SNOW_GLOW_DP) + pad
+    radius = max(1, min(radius, width // 2))
+    step = max(2, dp(3))
+    xs = list(range(0, width, step)) + [width]
+    upper, lower = [], []
+    for x in xs:
+        side = min(x, width - x)
+        if side < radius:
+            offset = radius - side
+            card_y = edge + radius - math.sqrt(max(0.0, radius * radius - offset * offset))
+        else:
+            card_y = float(edge)
+        # К углам сугроб тоньше и тянется по закруглению, а у самого края карточки сходит на нет.
+        taper = min(1.0, 0.3 + 0.7 * side / radius) * min(1.0, side / max(1.0, radius * 0.25))
+        t = x / max(1, width)
+        upper.append((float(x), card_y - (rise * (0.35 + 0.65 * top_noise(t))) * taper))
+        lower.append((float(x), card_y + (thin + (thick - thin) * low_noise(t)) * taper))
+    return upper, lower, edge, height, thick
+
+
+def _card_snow_bitmap(width: int, radius: int, seed: int, light: bool):
+    key = (width, radius, seed, light)
+    bitmap = _CARD_SNOW_BITMAPS.get(key)
+    if bitmap is not None:
+        _CARD_SNOW_BITMAPS.move_to_end(key)
+        return bitmap
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    upper, lower, edge, height, thick = card_snow_geometry(width, radius, seed, dp)
+    bitmap_cls = find_class("android.graphics.Bitmap")
+    canvas_cls = find_class("android.graphics.Canvas")
+    paint_cls = find_class("android.graphics.Paint")
+    path_cls = find_class("android.graphics.Path")
+    bitmap = bitmap_cls.createBitmap(int(width), int(height), find_class("android.graphics.Bitmap$Config").ARGB_8888)
+    canvas = canvas_cls(bitmap)
+
+    # Лёд: еле видимое голубое свечение, обрезанное по скруглённой карточке.
+    card = path_cls()
+    rect_cls = find_class("android.graphics.RectF")
+    card.addRoundRect(rect_cls(0.0, float(edge), float(width), float(edge + radius * 2 + height)), float(radius), float(radius),
+                      find_class("android.graphics.Path$Direction").CW)
+    canvas.save()
+    canvas.clipPath(card)
+    glow = paint_cls(1)
+    from java import jarray, jint
+    colors = jarray(jint)([_with_alpha(CARD_SNOW_ICE, 0x2E if light else 0x38), _with_alpha(CARD_SNOW_ICE, 0x00)])
+    glow.setShader(find_class("android.graphics.LinearGradient")(
+        0.0, float(edge + dp(CARD_SNOW_THICK_DP[0]) * 0.6), 0.0, float(edge + thick + dp(CARD_SNOW_GLOW_DP)),
+        colors, None, find_class("android.graphics.Shader$TileMode").CLAMP))
+    canvas.drawRect(0.0, float(edge), float(width), float(height), glow)
+    canvas.restore()
+
+    # Сугроб.
+    snow = path_cls()
+    snow.moveTo(*upper[0])
+    for point in upper[1:]:
+        snow.lineTo(*point)
+    for point in reversed(lower):
+        snow.lineTo(*point)
+    snow.close()
+    fill = paint_cls(1)
+    fill.setColor(_signed_argb(0xFFFFFFFF))
+    try:
+        # Объём: низ сугроба чуть голубее верха, как у настоящего снега в тени.
+        shade = jarray(jint)([_signed_argb(0xFFFFFFFF), _signed_argb(0xFFE6F0FA if light else 0xFFDCE8F4)])
+        fill.setShader(find_class("android.graphics.LinearGradient")(
+            0.0, float(edge - dp(CARD_SNOW_RISE_DP)), 0.0, float(edge + thick), shade, None,
+            find_class("android.graphics.Shader$TileMode").CLAMP))
+    except Exception:
+        pass
+    try:
+        # На светлой теме снег лежит на белой карточке: голубовато-серая тень отделяет его от фона.
+        fill.setShadowLayer(float(dp(2)), 0.0, float(dp(1)), _signed_argb(0x665A7EA8 if light else 0x66000000))
+    except Exception:
+        pass
+    canvas.drawPath(snow, fill)
+
+    _CARD_SNOW_BITMAPS[key] = bitmap
+    while len(_CARD_SNOW_BITMAPS) > 32:
+        _CARD_SNOW_BITMAPS.popitem(last=False)
+    return bitmap
+
+
+def _card_snow_kind(child) -> str:
+    """gap — заголовок, разделитель или подпись между карточками; header — шапка плагина;
+    sandbox — песочница (снег на её фоне); card — строка внутри карточки."""
+    key = int(child.hashCode())
+    if key in _HEADER_VIEWS:
+        return "header"
+    if key in _SANDBOX_VIEWS:
+        return "sandbox"
+    try:
+        name = as_text(child.getClass().getSimpleName())
+    except Exception:
+        name = ""
+    if name in _CARD_SNOW_GAP_CELLS:
+        return "gap"
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    if int(child.getHeight()) < dp(14):
+        return "gap"
+    return "card"
+
+
+def _card_snow_layout(entry) -> None:
+    list_view = entry["list"]
+    if not festive("card_snow"):
+        _card_snow_clear(entry)
+        return
+    dp = find_class("org.telegram.messenger.AndroidUtilities").dp
+    children = []
+    for index in range(int(list_view.getChildCount())):
+        child = list_view.getChildAt(index)
+        if child is not None and int(child.getVisibility()) == 0:
+            children.append(child)
+    children.sort(key=lambda view: int(view.getTop()))
+    wanted: Dict[Any, Tuple[int, int, int, int]] = {}
+    previous = None
+    for child in children:
+        kind = _card_snow_kind(child)
+        try:
+            position = int(list_view.getChildAdapterPosition(child))
+        except Exception:
+            position = -1
+        if kind == "sandbox":
+            sandbox = _SANDBOX_VIEWS.get(int(child.hashCode())) or {}
+            preview = sandbox.get("preview")
+            card = preview.getParent() if preview is not None else None
+            if card is not None:
+                left = int(child.getLeft()) + int(card.getLeft())
+                top = int(child.getTop()) + int(card.getTop())
+                wanted[("sandbox", position)] = (left, top, int(card.getWidth()), dp(18))
+        elif kind == "card":
+            starts = previous in ("gap", "header", "sandbox") or (previous is None and position == 0)
+            if starts:
+                inset = dp(CARD_SNOW_INSET_DP)
+                left = int(child.getLeft()) + inset
+                width = int(child.getWidth()) - inset * 2
+                if width > dp(60):
+                    wanted[("card", position)] = (left, int(child.getTop()), width, dp(CARD_SNOW_RADIUS_DP))
+        previous = kind
+    overlay = list_view.getOverlay()
+    drawables = entry["drawables"]
+    for key in [key for key in drawables if key not in wanted]:
+        try:
+            overlay.remove(drawables.pop(key)[0])
+        except Exception:
+            drawables.pop(key, None)
+    for key, (left, top, width, radius) in wanted.items():
+        seed = int(hashlib.md5(repr((entry["page"], key)).encode("utf-8")).hexdigest()[:8], 16)
+        held = drawables.get(key)
+        if held is None or held[1] != (width, radius, seed):
+            if held is not None:
+                try:
+                    overlay.remove(held[0])
+                except Exception:
+                    pass
+            bitmap = _card_snow_bitmap(width, radius, seed, entry["light"])
+            drawable = find_class("android.graphics.drawable.BitmapDrawable")(list_view.getResources(), bitmap)
+            overlay.add(drawable)
+            held = [drawable, (width, radius, seed), None]
+            drawables[key] = held
+        edge = dp(3) + dp(CARD_SNOW_RISE_DP)
+        bounds = (left, top - edge, left + width, top - edge + int(held[0].getBitmap().getHeight()))
+        if held[2] != bounds:
+            held[0].setBounds(*bounds)
+            held[2] = bounds
+
+
+def _card_snow_clear(entry) -> None:
+    drawables = entry.get("drawables") or {}
+    try:
+        overlay = entry["list"].getOverlay()
+    except Exception:
+        overlay = None
+    for held in list(drawables.values()):
+        try:
+            if overlay is not None:
+                overlay.remove(held[0])
+        except Exception:
+            pass
+    drawables.clear()
+
+
+def card_snow_attach(list_view, page: str = "", provider=None) -> None:
+    """Подключает снег к списку страницы настроек. Повторный вызов для того же списка ничего не делает."""
+    if list_view is None or not festive("card_snow"):
+        return
+    try:
+        key = int(list_view.hashCode())
+        entry = _CARD_SNOW.get(key)
+        if entry is not None and entry["list"].equals(list_view):
+            if page and not entry["page"]:
+                entry["page"] = page
+            return
+        from java import dynamic_proxy
+        predraw_class = find_class("android.view.ViewTreeObserver$OnPreDrawListener")
+        attach_class = find_class("android.view.View$OnAttachStateChangeListener")
+        entry = {"list": list_view, "page": page, "drawables": {}, "light": _header_is_light(provider),
+                 "observer": None}
+
+        class _PreDraw(dynamic_proxy(predraw_class)):
+            def onPreDraw(self):
+                try:
+                    _card_snow_layout(entry)
+                except Exception:
+                    pass
+                return True
+
+        listener = _PreDraw()
+
+        def start():
+            try:
+                observer = list_view.getViewTreeObserver()
+                observer.addOnPreDrawListener(listener)
+                entry["observer"] = observer
+            except Exception:
+                pass
+
+        def stop():
+            observer = entry.get("observer")
+            try:
+                if observer is not None and observer.isAlive():
+                    observer.removeOnPreDrawListener(listener)
+                else:
+                    list_view.getViewTreeObserver().removeOnPreDrawListener(listener)
+            except Exception:
+                pass
+            entry["observer"] = None
+
+        class _Attach(dynamic_proxy(attach_class)):
+            # Слушатель живёт, только пока страница на экране: Telegram снимает с экрана фрагменты под верхним.
+            def onViewAttachedToWindow(self, view):
+                start()
+
+            def onViewDetachedFromWindow(self, view):
+                stop()
+
+        watcher = _Attach()
+        list_view.addOnAttachStateChangeListener(watcher)
+        entry.update(listener=listener, watcher=watcher, start=start, stop=stop)
+        _CARD_SNOW[key] = entry
+        while len(_CARD_SNOW) > CARD_SNOW_KEEP:
+            _card_snow_drop(_CARD_SNOW.popitem(last=False)[1])
+        if list_view.isAttachedToWindow():
+            start()
+        list_view.invalidate()
+    except Exception:
+        pass
+
+
+def _card_snow_drop(entry) -> None:
+    try:
+        entry["stop"]()
+    except Exception:
+        pass
+    try:
+        entry["list"].removeOnAttachStateChangeListener(entry["watcher"])
+    except Exception:
+        pass
+    _card_snow_clear(entry)
+
+
+def card_snow_release() -> None:
+    while _CARD_SNOW:
+        _card_snow_drop(_CARD_SNOW.popitem(last=False)[1])
+    _CARD_SNOW_BITMAPS.clear()
 
 
 def _sandbox_thumb_view(context, card, fparams):
@@ -8766,6 +9077,7 @@ FEATURE_FLAGS: Dict[str, bool] = {
     "header_snow": True,
     "uninstall_wipe": True,
     "sandbox_snow": True,
+    "card_snow": True,
     "sandbox_new_year": True,
     "backup": True,
     "export_any_chat": True,
@@ -22107,6 +22419,16 @@ class PrefixfyPlugin(BasePlugin):
                 cls = cls.getSuperclass()
         return None
 
+    def _card_snow_page(self, alias: str):
+        """Снег на карточках открытой страницы плагина (её список берём у верхнего фрагмента)."""
+        try:
+            fragment = get_last_fragment()
+            if fragment is None or "plugin" not in as_text(fragment.getClass().getName()).lower():
+                return
+            card_snow_attach(self._java_member(fragment, "listView"), alias)
+        except Exception as exc:
+            self.log(f"Prefixfy card snow failed: {exc}")
+
     def _refresh_visible_page(self):
         try:
             fragment = get_last_fragment()
@@ -26077,6 +26399,9 @@ class PrefixfyPlugin(BasePlugin):
     def create_settings(self) -> List[Any]:
         self._pill_included = False
         self._header_override = None
+        if festive("card_snow"):
+            for delay in (120, 600):
+                run_on_ui_thread(lambda: self._card_snow_page("main"), delay)
         items = self._smooth_switches(self._create_settings_items())
         if not self._pill_included:
             _pill_hide_all()
@@ -26271,6 +26596,9 @@ class PrefixfyPlugin(BasePlugin):
                     return [Divider(text=tr("page_locked"))]
             if alias in PAGES_OPEN_WHEN_BLOCKED:
                 run_on_ui_thread(lambda: self._mark_open_page(alias))
+            if festive("card_snow"):
+                for delay in (120, 600):
+                    run_on_ui_thread(lambda: self._card_snow_page(alias), delay)
             items = self._smooth_switches(list(builder() or []))
             return items or [Divider(text=tr("page_empty"))]
         except Exception as exc:
