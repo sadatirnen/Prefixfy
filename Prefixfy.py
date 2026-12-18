@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-63.3.0"
-__build__ = "RELEASE-63.3.0_20261216.2_142"
+__version__ = "RELEASE-64.0.0"
+__build__ = "RELEASE-64.0.0_20261219.1_143"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -458,11 +458,11 @@ MEDIA_EXTENSIONS = frozenset({
 
 class LocalizationManager:
     LANGUAGE_ITEMS = {
-        "ru": ["Русский", "Английский", "Японский", "Корейский", "Французский"],
-        "en": ["Russian", "English", "Japanese", "Korean", "French"],
-        "ja": ["ロシア語", "英語", "日本語", "韓国語", "フランス語"],
-        "ko": ["러시아어", "영어", "일본어", "한국어", "프랑스어"],
-        "fr": ["Russe", "Anglais", "Japonais", "Coréen", "Français"],
+        "ru": ["Русский", "Английский", "Японский", "Корейский", "Французский (Квебек)"],
+        "en": ["Russian", "English", "Japanese", "Korean", "French (Quebec)"],
+        "ja": ["ロシア語", "英語", "日本語", "韓国語", "フランス語（ケベック）"],
+        "ko": ["러시아어", "영어", "일본어", "한국어", "프랑스어(퀘벡)"],
+        "fr": ["Russe", "Anglais", "Japonais", "Coréen", "Français (Québec)"],
     }
 
     STRINGS = {
@@ -512,8 +512,8 @@ class LocalizationManager:
             "plugin_enable": "Режим чёрного списка",
             "plugin_enable_subtext": "Вкл: плагин работает везде, кроме чатов из списка. Выкл: только в чатах из списка (белый список).",
             "language": "Язык",
-            "language_auto": "Язык как в Telegram",
-            "language_auto_subtext": "Берётся язык интерфейса Telegram. Выключите, чтобы выбрать вручную.",
+            "language_auto": "Язык как на устройстве",
+            "language_auto_subtext": "Сначала язык системы телефона, а если плагин его не знает — язык Telegram. Выключите, чтобы выбрать вручную.",
             "scope_message": "Сообщения",
             "scope_media": "Подписи к медиа",
             "scope_edit": "При редактировании",
@@ -1131,8 +1131,8 @@ class LocalizationManager:
             "plugin_enable": "Blacklist mode",
             "plugin_enable_subtext": "On: the plugin works everywhere except chats in the list. Off: only in chats from the list (whitelist).",
             "language": "Language",
-            "language_auto": "Same as Telegram",
-            "language_auto_subtext": "Uses the Telegram interface language. Turn off to choose manually.",
+            "language_auto": "Same as the device",
+            "language_auto_subtext": "Uses your phone’s system language first, or the Telegram language if the plugin doesn’t know it. Turn off to choose manually.",
             "scope_message": "Messages",
             "scope_media": "Media captions",
             "scope_edit": "When editing",
@@ -1750,8 +1750,8 @@ class LocalizationManager:
             "plugin_enable": "ブラックリストモード",
             "plugin_enable_subtext": "オン：リスト内のチャット以外のすべてで動作。オフ：リスト内のチャットだけで動作（ホワイトリスト）。",
             "language": "言語",
-            "language_auto": "Telegram と同じ言語",
-            "language_auto_subtext": "Telegram の表示言語を使います。手動で選ぶ場合はオフにしてください。",
+            "language_auto": "端末と同じ言語",
+            "language_auto_subtext": "まず端末のシステム言語を使い、プラグインが対応していなければ Telegram の言語を使います。手動で選ぶ場合はオフにしてください。",
             "scope_message": "メッセージ",
             "scope_media": "メディアのキャプション",
             "scope_edit": "編集時",
@@ -2369,8 +2369,8 @@ class LocalizationManager:
             "plugin_enable": "블랙리스트 모드",
             "plugin_enable_subtext": "켜짐: 목록에 있는 채팅을 제외한 모든 곳에서 작동. 꺼짐: 목록에 있는 채팅에서만 작동 (화이트리스트).",
             "language": "언어",
-            "language_auto": "Telegram과 같은 언어",
-            "language_auto_subtext": "Telegram 인터페이스 언어를 사용합니다. 직접 고르려면 끄세요.",
+            "language_auto": "기기와 같은 언어",
+            "language_auto_subtext": "먼저 휴대폰 시스템 언어를 쓰고, 플러그인이 모르는 언어면 Telegram 언어를 씁니다. 직접 고르려면 끄세요.",
             "scope_message": "메시지",
             "scope_media": "미디어 캡션",
             "scope_edit": "편집할 때",
@@ -2952,21 +2952,21 @@ class LocalizationManager:
             "action_next": "Suivant",
             "error_operation_failed": "Une erreur est survenue",
             "section_scope": "Où il agit",
-            "section_language": "Langue du plugin",
+            "section_language": "Langue du plugiciel",
             "section_configurations": "Configurations",
             "section_appearance": "Apparence du texte",
             "section_settings": "Réglages",
             "page_general": "Général",
             "updated_banner": "Mise à jour terminée",
             "welcome_ok": "Compris",
-            "welcome_banner": "Merci d’avoir installé Prefixfy !",
-            "page_work": "Configurations et discussions",
+            "welcome_banner": "Merci d’avoir installé Prefixfy!",
+            "page_work": "Configurations et conversations",
             "header_version": "Version",
             "header_channel_release": "Stable",
             "header_channel_beta": "Bêta",
             "header_status_latest": "C’est la dernière version",
             "header_status_update": "Mise à jour requise",
-            "header_status_ready": "Presque prêt, redémarrez le plugin",
+            "header_status_ready": "Presque prêt, redémarrez le plugiciel",
             "header_status_failed": "Vérification échouée",
             "header_status_denied": "Accès refusé",
             "header_status_pending": "Vérification…",
@@ -2986,43 +2986,43 @@ class LocalizationManager:
             "section_updates": "Réglages des mises à jour",
             "section_cute": "Effets mignons",
             "plugin_enable": "Mode liste noire",
-            "plugin_enable_subtext": "Activé : le plugin agit partout sauf dans les chats de la liste. Désactivé : uniquement dans les chats de la liste (liste blanche).",
+            "plugin_enable_subtext": "Activé : le plugiciel agit partout sauf dans les conversations de la liste. Désactivé : seulement dans les conversations de la liste (liste blanche).",
             "language": "Langue",
-            "language_auto": "Comme dans Telegram",
-            "language_auto_subtext": "Utilise la langue de l’interface de Telegram. Désactivez pour choisir vous-même.",
+            "language_auto": "Comme sur l’appareil",
+            "language_auto_subtext": "Utilise d’abord la langue du système de votre cellulaire; si le plugiciel ne la connaît pas, celle de Telegram. Désactivez pour choisir vous-même.",
             "scope_message": "Messages",
             "scope_media": "Légendes des médias",
             "scope_edit": "Lors de la modification",
             "scope_edit_subtext": "Mettre en forme les messages modifiés. Le texte déjà mis en forme ne change pas.",
             "skip_once_expired": "Saut expiré : le prochain message sera mis en forme",
-            "chat_config_menu": "Configuration de ce chat",
-            "chat_config_auto": "Principale (selon le planning)",
-            "chat_config_saved": "Configuration du chat enregistrée",
-            "chat_scope_title": "Appliquer où ?",
+            "chat_config_menu": "Configuration de cette conversation",
+            "chat_config_auto": "Principale (selon l’horaire)",
+            "chat_config_saved": "Configuration de la conversation enregistrée",
+            "chat_scope_title": "Appliquer où?",
             "chat_scope_topic": "Seulement dans ce sujet",
             "chat_scope_topic_named": "Seulement dans le sujet « {name} »",
-            "chat_scope_chat": "Dans tout le chat",
+            "chat_scope_chat": "Dans toute la conversation",
             "topic_config_menu": "Configuration de ce sujet",
-            "topic_config_inherit": "Comme le chat : {name}",
-            "topic_config_reset": "Le sujet utilise de nouveau la configuration du chat",
+            "topic_config_inherit": "Comme la conversation : {name}",
+            "topic_config_reset": "Le sujet utilise de nouveau la configuration de la conversation",
             "action_back": "Retour",
             "chat_parts_title": "Éléments de mise en forme",
-            "chat_parts_message": "Ce qui fonctionnera dans ce chat avec la configuration « {name} » :",
+            "chat_parts_message": "Ce qui fonctionnera dans cette conversation avec la configuration « {name} » :",
             "chat_part_mask": "Masque, style de texte, casse et kaomoji",
             "chat_part_separator": "Séparateurs",
             "chat_part_cute": "Effets mignons",
             "chat_part_media": "Média joint",
             "chat_part_off_in_config": "désactivé dans la configuration",
-            "chat_parts_exclude": "Exclure le chat",
-            "chat_parts_saved": "Éléments de mise en forme du chat enregistrés",
-            "chat_parts_excluded": "Chat exclu pour cette configuration",
-            "chat_config_reset": "Le chat utilise de nouveau la configuration principale",
+            "chat_parts_exclude": "Exclure la conversation",
+            "chat_parts_saved": "Éléments de mise en forme de la conversation enregistrés",
+            "chat_parts_excluded": "Conversation exclue pour cette configuration",
+            "chat_config_reset": "La conversation utilise de nouveau la configuration principale",
             "skip_once_menu": "Ne pas mettre en forme le prochain message",
             "skip_once_on": "Le prochain message partira sans mise en forme",
             "skip_once_off": "Saut annulé",
-            "chat_types": "Types de chats",
-            "chat_types_hint": "Mettre en forme uniquement dans les types de chats choisis.",
-            "chat_types_all": "Tous les chats",
+            "chat_types": "Types de conversations",
+            "chat_types_hint": "Mettre en forme seulement dans les types de conversations choisis.",
+            "chat_types_all": "Toutes les conversations",
             "chat_types_none": "Choisissez au moins un type",
             "chat_type_private": "Privés",
             "chat_type_bot": "Bots",
@@ -3038,23 +3038,23 @@ class LocalizationManager:
             "markdown_style": "Style Markdown",
             "markdown_style_subtext": "Marqueurs dans le masque ou un seul style pour tout le masque.",
             "kaomoji_enabled": "Kaomoji",
-            "kaomoji_enabled_subtext": "Remplace les commandes comme /shrug, /cat, /hug par des kaomoji dans le masque et le chat.",
+            "kaomoji_enabled_subtext": "Remplace les commandes comme /shrug, /cat, /hug par des kaomoji dans le masque et dans la conversation.",
             "markdown_style_pick": "Style",
             "md_manual": "Marqueurs manuels",
             "md_bold": "Tout le masque en gras",
             "md_italic": "Tout le masque en italique",
             "md_strike": "Tout le masque barré",
-            "md_spoiler": "Tout le masque en spoiler",
+            "md_spoiler": "Tout le masque en divulgâcheur",
             "md_mono": "Tout le masque en monospace",
             "mask_rotation": "Rotation des masques",
-            "mask_rotation_subtext": "Utiliser les masques de la liste au lieu du principal. Le masque du chat est prioritaire.",
+            "mask_rotation_subtext": "Utiliser les masques de la liste au lieu du principal. Le masque de la conversation a la priorité.",
             "masks_list": "Liste des masques",
             "masks_list_count": "Masques : {n}",
             "masks_list_empty": "Un masque par ligne",
             "masks_list_hint": "Un masque par ligne, chacun avec exactement un [text].",
             "masks_list_invalid": "Chaque masque doit contenir exactement un [text]",
             "masks_list_limit": "{n} masques au maximum",
-            "mask_tags_hint": "Balises : [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — nom de la personne à qui vous répondez ; [chatcount] — numéro de votre message dans ce chat ; [battery] — niveau de batterie ; [moon] — phase de la lune ; [line] — une ligne au hasard de votre liste ; [since:2026-12-31] / [until:2026-12-31] — jours écoulés / restants ; [quote] — début du message auquel vous répondez ; [countdown:2026-12-31 18:00] — temps restant avant un moment ; [weather] / [weather:Paris] — température depuis wttr.in (Internet requis).",
+            "mask_tags_hint": "Balises : [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — nom de la personne à qui vous répondez; [chatcount] — numéro de votre message dans cette conversation; [battery] — niveau de la pile; [moon] — phase de la lune; [line] — une ligne au hasard de votre liste; [since:2026-12-31] / [until:2026-12-31] — jours écoulés / restants; [quote] — début du message auquel vous répondez; [countdown:2026-12-31 18:00] — temps restant avant un moment; [weather] / [weather:Montréal] — température depuis wttr.in (Internet requis).",
             "mask_rotation_mode": "Ordre de rotation",
             "mask_rotation_mode_random": "Au hasard",
             "mask_rotation_mode_sequential": "À tour de rôle",
@@ -3077,19 +3077,19 @@ class LocalizationManager:
             "text_style_enable": "Activer le style du texte",
             "text_style_translit": "Translittérer le cyrillique",
             "case_title": "Casse",
-            "case_subtext": "Change la casse en début de phrase et corrige un Verr. Maj accidentel : sALUT → SALUT, SAlut → SALUT.",
+            "case_subtext": "Change la casse en début de phrase et corrige un Verr. maj. accidentel : sALUT → SALUT, SAlut → SALUT.",
             "case_mode": "Mode de casse",
             "case_mode_upper": "Toujours commencer par une majuscule",
             "case_mode_lower": "Toujours commencer par une minuscule",
             "case_mode_swap": "Inverser la casse",
             "case_mode_fence": "Alternée",
             "dictionary_title": "Dictionnaire",
-            "dictionary_hint": "Une entrée par ligne : « ce que vous tapez = ce qu’il faut envoyer ». La casse est ajustée : en début de phrase « Stp » devient « S’il te plaît ». Un mot seul sans « = » sera toujours écrit exactement ainsi, par ex. iPhone.",
-            "dictionary_placeholder": "stp = s’il te plaît",
+            "dictionary_hint": "Une entrée par ligne : « ce que vous tapez = ce qu’il faut envoyer ». La casse est ajustée : en début de phrase, « Tsé » devient « Tu sais ». Un mot seul sans « = » sera toujours écrit exactement ainsi, par exemple iPhone.",
+            "dictionary_placeholder": "tsé = tu sais",
             "dictionary_count": "Entrées : {n}",
             "dictionary_empty": "Vide, touchez pour ajouter",
             "dictionary_limit": "{n} entrées au maximum",
-            "dictionary_bad_line": "Ligne {n} : utilisez la forme « stp = s’il te plaît »",
+            "dictionary_bad_line": "Ligne {n} : utilisez la forme « tsé = tu sais »",
             "dictionary_inflect": "Décliner les remplacements",
             "dictionary_inflect_subtext": "Met un remplacement russe au bon cas : « я в тг » → « я в Телеграме ».",
             "dictionary_learn": "Retenir les nouveaux mots",
@@ -3122,20 +3122,20 @@ class LocalizationManager:
             "separator_space_left": "À gauche seulement",
             "separator_space_right": "À droite seulement",
             "cute_enabled": "Activer les effets mignons",
-            "cute_enabled_subtext": "Kaomoji, UwU, actions et décorations. Les liens, @mentions, #hashtags et le code ne changent pas.",
+            "cute_enabled_subtext": "Kaomoji, UwU, actions et décorations. Les liens, @mentions, #mots-clics et le code ne changent pas.",
             "section_debug": "Débogage",
             "debug_enabled": "Débogage activé",
             "debug_already": "Inutile, le débogage est déjà activé",
             "debug_start": "Démarrer l’enregistrement",
-            "debug_start_subtext": "Enregistre toutes les actions du plugin : touches, changements de réglages, dialogues, notifications, traitement des messages (longueurs seulement, sans texte) et le journal interne. Les valeurs de réglages modifiées et les ID de chats y figurent : vérifiez-le avant de l’envoyer à qui que ce soit.",
+            "debug_start_subtext": "Enregistre toutes les actions du plugiciel : touches, changements de réglages, dialogues, notifications, traitement des messages (longueurs seulement, sans texte) et le journal interne. Les valeurs de réglages modifiées et les ID des conversations y figurent : vérifiez-le avant de l’envoyer à qui que ce soit.",
             "debug_stop": "Arrêter l’enregistrement",
             "debug_recording": "Enregistrement · {amount}",
             "debug_log": "Journal de débogage",
             "debug_log_subtext": "{amount}. Touchez pour enregistrer, supprimer ou reprendre l’enregistrement.",
             "debug_amount": "{lines} lignes, {size}",
-            "debug_actions_message": "Enregistrement arrêté ({amount}). Que faire du journal ?",
+            "debug_actions_message": "Enregistrement arrêté ({amount}). Que faire du journal?",
             "debug_to_saved": "Envoyer dans les Messages enregistrés",
-            "debug_to_chat": "Vers un autre chat",
+            "debug_to_chat": "Vers une autre conversation",
             "debug_to_device": "Enregistrer sur l’appareil",
             "debug_delete": "Supprimer le journal",
             "debug_continue": "Reprendre l’enregistrement",
@@ -3148,11 +3148,11 @@ class LocalizationManager:
             "debug_failed": "L’action sur le journal a échoué",
             "section_backup": "Sauvegardes",
             "backup_enabled": "Sauvegardes automatiques",
-            "backup_enabled_subtext": "Le plugin envoie les configurations choisies dans le chat choisi à l’intervalle défini. Fonctionne tant que Telegram est ouvert.",
-            "backup_target": "Chat des sauvegardes",
-            "backup_target_none": "Aucun — touchez pour choisir",
-            "backup_target_chat": "Chat {id}",
-            "backup_target_saved": "Chat des sauvegardes enregistré",
+            "backup_enabled_subtext": "Le plugiciel envoie les configurations choisies dans la conversation choisie à l’intervalle défini. Fonctionne tant que Telegram est ouvert.",
+            "backup_target": "Conversation des sauvegardes",
+            "backup_target_none": "Aucune — touchez pour choisir",
+            "backup_target_chat": "Conversation {id}",
+            "backup_target_saved": "Conversation des sauvegardes enregistrée",
             "backup_interval": "Fréquence",
             "backup_hours": "Toutes les {n} h",
             "backup_configs": "Configurations à sauvegarder",
@@ -3166,11 +3166,11 @@ class LocalizationManager:
             "backup_password_change": "Changer le mot de passe",
             "backup_once_password_title": "Mot de passe de cette sauvegarde",
             "backup_once_password_message": "Définissez un mot de passe pour chiffrer la sauvegarde. Laissez le champ vide pour une sauvegarde sans mot de passe. Retenez-le : sans lui, la sauvegarde ne peut pas être ouverte.",
-            "backup_password_missing": "Mot de passe indisponible (par ex. après une réinitialisation) — redéfinissez-le, sinon les sauvegardes ne sont pas envoyées.",
+            "backup_password_missing": "Mot de passe non disponible (par exemple après une réinitialisation) — définissez-le de nouveau, sinon les sauvegardes ne sont pas envoyées.",
             "backup_password_title": "Mot de passe des sauvegardes",
             "backup_password_message": "Toutes les sauvegardes automatiques seront chiffrées avec. Retenez-le : sans lui, impossible d’ouvrir une sauvegarde, et il ne peut pas être récupéré.",
             "backup_password_saved": "Mot de passe enregistré",
-            "backup_password_unavailable": "Impossible de stocker le mot de passe de façon sûre sur cet appareil, chiffrement désactivé",
+            "backup_password_unavailable": "Impossible de stocker le mot de passe de façon sécuritaire sur cet appareil, chiffrement désactivé",
             "backup_now": "Sauvegarder maintenant",
             "backup_manual": "Créer une sauvegarde",
             "backup_parts": "Éléments de la sauvegarde",
@@ -3178,8 +3178,8 @@ class LocalizationManager:
             "backup_parts_hint": "Choisissez ce qu’il faut enregistrer dans la sauvegarde. Les éléments de configuration sont enregistrés pour chaque configuration choisie.",
             "backup_parts_none": "Choisissez au moins un élément de configuration",
             "backup_manual_configs_hint": "Choisissez les configurations à inclure dans la sauvegarde.",
-            "backup_manual_subtext": "Une copie complète de toutes les configurations et réglages — dans les Messages enregistrés, une autre discussion ou la mémoire de l’appareil",
-            "backup_manual_title": "Où enregistrer la sauvegarde ?",
+            "backup_manual_subtext": "Une copie complète de toutes les configurations et de tous les réglages — dans les Messages enregistrés, une autre conversation ou la mémoire de l’appareil",
+            "backup_manual_title": "Où enregistrer la sauvegarde?",
             "backup_manual_building": "Création de la sauvegarde…",
             "backup_manual_saved": "La sauvegarde a été enregistrée sur l’appareil",
             "backup_manual_failed": "Impossible de créer la sauvegarde",
@@ -3190,27 +3190,27 @@ class LocalizationManager:
             "backup_last": "Dernière : {when}",
             "backup_last_never": "Aucune sauvegarde pour l’instant",
             "backup_next": "prochaine : {when}",
-            "backup_err_blocked": "échec : le plugin est bloqué pour le moment",
-            "backup_err_target": "échec : aucun chat choisi",
-            "backup_err_account": "échec : le compte depuis lequel le chat a été choisi est indisponible — choisissez à nouveau le chat",
-            "backup_err_password": "échec : mot de passe indisponible — redéfinissez-le",
+            "backup_err_blocked": "échec : le plugiciel est bloqué pour le moment",
+            "backup_err_target": "échec : aucune conversation choisie",
+            "backup_err_account": "échec : le compte depuis lequel la conversation a été choisie n’est pas disponible — choisissez de nouveau la conversation",
+            "backup_err_password": "échec : mot de passe non disponible — définissez-le de nouveau",
             "backup_err_configs": "échec : aucune configuration sélectionnée",
             "backup_err_failed": "impossible d’envoyer la sauvegarde",
             "backup_err_partial": "toutes les configurations n’ont pas été envoyées",
-            "config_export_to_chat": "Vers un autre chat",
-            "chat_pick_failed": "Impossible d’ouvrir le choix du chat",
+            "config_export_to_chat": "Vers une autre conversation",
+            "chat_pick_failed": "Impossible d’ouvrir le choix de la conversation",
             "backup_mode": "Que sauvegarder",
             "backup_mode_configs": "Par configuration (fichiers séparés)",
             "backup_mode_full": "Tout l’état dans un seul fichier (.pfx_backup)",
             "restore_title": "Restaurer une sauvegarde",
-            "restore_message": "Sauvegarde du {date}, version {build}.\n\nCochez ce qu’il faut restaurer. Les configurations sont ajoutées comme nouvelles ; les autres parties remplacent vos réglages actuels.",
+            "restore_message": "Sauvegarde du {date}, version {build}.\n\nCochez ce qu’il faut restaurer. Les configurations sont ajoutées comme nouvelles; les autres parties remplacent vos réglages actuels.",
             "restore_action": "Restaurer",
             "restore_password_title": "Le fichier est protégé par un mot de passe",
             "restore_password_message": "Saisissez le mot de passe utilisé pour chiffrer le fichier.",
             "restore_part_config": "Configuration « {name} »",
             "restore_part_active": "(était active)",
             "restore_part_updates": "Réglages des mises à jour",
-            "restore_part_accounts": "Comptes et chats : mode par compte, configurations des chats et des sujets",
+            "restore_part_accounts": "Comptes et conversations : mode par compte, configurations des conversations et des sujets",
             "restore_part_counters": "Compteurs de messages",
             "restore_part_backup": "Réglages des sauvegardes (sans le mot de passe)",
             "restore_nothing": "Cochez au moins une partie",
@@ -3218,11 +3218,11 @@ class LocalizationManager:
             "restore_partial": "Restauré : {done}, échec : {failed}",
             "restore_failed": "Impossible de restaurer la sauvegarde",
             "restore_invalid": "Le fichier est endommagé ou n’est pas une sauvegarde Prefixfy",
-            "restore_unavailable": "La restauration n’est pas disponible pour le moment",
-            "import_kind_title": "Qu’importer ?",
+            "restore_unavailable": "La restauration n’est pas disponible pour l’instant",
+            "import_kind_title": "Qu’importer?",
             "import_kind_config": "Une configuration (.prefixfy)",
             "import_kind_backup": "Une sauvegarde (.pfx_backup)",
-            "config_export_layout_title": "Comment exporter ?",
+            "config_export_layout_title": "Comment exporter?",
             "config_export_layout_files": "Fichiers séparés ({n}, .prefixfy)",
             "config_export_layout_bundle": "Un seul fichier (.pfx_export)",
             "config_export_encrypt_bundle": "Chiffrer tout le fichier avec un mot de passe",
@@ -3233,10 +3233,10 @@ class LocalizationManager:
             "cute_word_frequency": "Fréquence des effets de mot",
             "cute_kaomoji": "Kaomoji en fin de phrase (◕‿◕)",
             "cute_sparkles": "Étincelles autour de la phrase ✨",
-            "cute_exclamations": "Exclamations mignonnes (! → !✨)",
-            "cute_punctuation": "Ponctuation mignonne (. → .~, ? → ?✨)",
+            "cute_exclamations": "Exclamations mignonnes (! →!✨)",
+            "cute_punctuation": "Ponctuation mignonne (. → .~,? →?✨)",
             "cute_uwu_suffixes": "Terminaisons UwU (nya~, owo)",
-            "cute_actions": "Actions mignonnes (*fait un câlin*)",
+            "cute_actions": "Actions mignonnes (*fait un colleux*)",
             "cute_actions_newline": "Actions sur une nouvelle ligne",
             "cute_lowercase": "Minuscules uniquement",
             "cute_uwu_speak": "Parler UwU (r/l → w, р/л → в)",
@@ -3264,38 +3264,38 @@ class LocalizationManager:
             "ignore_mentions": "Ne pas toucher aux mentions",
             "ignore_mentions_subtext": "Les @username restent tels quels. Un message qui commence par une mention n’est pas mis en forme.",
             "ignore_links": "Ne pas toucher aux liens",
-            "ignore_links_subtext": "Les liens, adresses de sites et e-mails restent tels quels. Un message qui n’est qu’un lien n’est pas mis en forme.",
-            "ignore_hashtags": "Ne pas toucher aux #hashtags",
-            "ignore_hashtags_subtext": "Les #hashtags restent tels quels.",
+            "ignore_links_subtext": "Les liens, adresses de sites et courriels restent tels quels. Un message qui n’est qu’un lien n’est pas mis en forme.",
+            "ignore_hashtags": "Ne pas toucher aux #mots-clics",
+            "ignore_hashtags_subtext": "Les #mots-clics restent tels quels.",
             "ignore_cashtags": "Ne pas toucher aux $cashtags",
             "ignore_cashtags_subtext": "$TON, $BTC et similaires restent tels quels.",
             "ignore_segments": "À ne pas toucher",
             "ignore_segments_hint": "Cochez les parties du message à laisser telles quelles.",
             "ignore_segments_count": "Activés : {n} sur {total}",
             "scope_targets": "Quoi mettre en forme",
-            "scope_targets_hint": "Choisissez où le plugin applique la mise en forme.",
+            "scope_targets_hint": "Choisissez où le plugiciel applique la mise en forme.",
             "scope_edit_targets": "Réglages de modification",
             "scope_edit_targets_hint": "Choisissez quoi mettre en forme lors de la modification d'un message.",
-            "exceptions_chat_menu": "Exceptions : ajouter ou retirer le chat",
-            "exceptions_chat_added": "Chat ajouté aux exceptions",
-            "exceptions_chat_removed": "Chat retiré des exceptions",
-            "exceptions_chat_now_off": "Prefixfy ne décore plus les messages dans ce chat",
-            "exceptions_chat_now_on": "Prefixfy décore de nouveau les messages dans ce chat",
-            "exceptions_chat_other_config": "La liste a été modifiée, mais ce chat suit une autre configuration (liaison de chat, planning ou réglages du compte)",
-            "exceptions_count": "Règles : {n}, chats : {m}",
+            "exceptions_chat_menu": "Exceptions : ajouter ou retirer la conversation",
+            "exceptions_chat_added": "Conversation ajoutée aux exceptions",
+            "exceptions_chat_removed": "Conversation retirée des exceptions",
+            "exceptions_chat_now_off": "Prefixfy ne décore plus les messages dans cette conversation",
+            "exceptions_chat_now_on": "Prefixfy décore de nouveau les messages dans cette conversation",
+            "exceptions_chat_other_config": "La liste a été modifiée, mais cette conversation suit une autre configuration (liaison de conversation, horaire ou réglages du compte)",
+            "exceptions_count": "Règles : {n}, conversations : {m}",
             "capture_custom_emoji": "Obtenir le code d’un Premium Emoji",
-            "capture_custom_emoji_enabled": "Envoyez dans ce chat un message avec un Premium Emoji — il ne partira pas, le plugin affichera les codes. Actif 5 minutes",
+            "capture_custom_emoji_enabled": "Envoyez dans cette conversation un message avec un Premium Emoji — il ne partira pas, le plugiciel affichera les codes. Actif 5 minutes",
             "capture_custom_emoji_disabled": "Capture du code Premium Emoji annulée",
             "capture_result_title": "Code du Premium Emoji",
             "capture_result_copy": "Copier",
             "capture_result_copied": "Code copié",
-            "capture_custom_emoji_hint": "Premium Emoji dans un masque : (id|🙂), où 🙂 est un emoji ordinaire pour ceux qui n’ont pas Premium. Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu du chat.",
-            "schedule": "Planning des configurations",
+            "capture_custom_emoji_hint": "Premium Emoji dans un masque : (id|🙂), où 🙂 est un emoji ordinaire pour les personnes qui n’ont pas Premium. Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu de la conversation.",
+            "schedule": "Horaire des configurations",
             "schedule_empty": "Non défini",
             "schedule_count": "Règles : {n}",
-            "schedule_message": "Une règle par ligne : condition = configuration.\nConditions : heure HH:MM-HH:MM ou moment de la journée (matin 05–12, après-midi 12–17, soir 17–23, nuit 23–05, ou plage comme « matin-soir ») ; jours (mon-fri, sat,sun, weekend, weekdays) ; date AAAA-MM-JJ, JJ.MM.AAAA ou JJ.MM (chaque année), « .. » pour une plage ; type de chat (private, bot, group, channel) ; « chat ID » ; « account ID » ; « random N% » (tiré à chaque message).\nCombinez les conditions avec and, or, not et des parenthèses ; sans mot entre elles, « and » est sous-entendu. « else » est la règle pour tous les autres cas. Les mots russes и, или, не, иначе fonctionnent aussi.\nLes règles avec date l’emportent, « else » est vérifiée en dernier, et à égalité la première règle qui correspond gagne. Les jours et dates d’un intervalle qui passe minuit se rapportent au jour où il a commencé. Les chats ayant leur propre configuration ne suivent pas le planning.",
-            "schedule_hint": "22:00-07:00 = Nuit\n09:00-18:00 mon-fri = Travail\n(31.12 or 01.01) and not channel = Fête\ngroup and soir = Calme\nchat -1001234567890 = Spécial\nrandom 20% = Fun\nelse = Défaut",
-            "schedule_saved": "Planning enregistré",
+            "schedule_message": "Une règle par ligne : condition = configuration.\nConditions : heure HH:MM-HH:MM ou moment de la journée (matin 05–12, après-midi 12–17, soir 17–23, nuit 23–05, ou plage comme « matin-soir »); jours (mon-fri, sat,sun, weekend, weekdays); date AAAA-MM-JJ, JJ.MM.AAAA ou JJ.MM (chaque année), « .. » pour une plage; type de conversation (private, bot, group, channel); « chat ID »; « account ID »; « random N% » (tiré à chaque message).\nCombinez les conditions avec and, or, not et des parenthèses; sans mot entre elles, « and » est sous-entendu. « else » est la règle pour tous les autres cas. Les mots russes и, или, не, иначе fonctionnent aussi.\nLes règles avec une date l’emportent, « else » est vérifiée en dernier et, à égalité, la première règle qui correspond l’emporte. Les jours et les dates d’un intervalle qui passe minuit se rapportent au jour où il a commencé. Les conversations qui ont leur propre configuration ne suivent pas l’horaire.",
+            "schedule_hint": "22:00-07:00 = Nuit\n09:00-18:00 mon-fri = Travail\n(31.12 or 01.01) and not channel = Fêtes\ngroup and soir = Calme\nchat -1001234567890 = Spécial\nrandom 20% = Le fun\nelse = Défaut",
+            "schedule_saved": "Horaire enregistré",
             "schedule_error": "Ligne {n} : {reason}",
             "schedule_err_format": "format attendu : condition = configuration",
             "schedule_err_time": "heure invalide",
@@ -3312,17 +3312,17 @@ class LocalizationManager:
             "config_import": "Importer",
             "config_export": "Exporter",
             "config_reset": "Rétablir les valeurs par défaut",
-            "config_reset_to_plugin": "Ignorer les valeurs importées : revenir aux réglages standard du plugin",
-            "config_reset_to_plugin_unavailable": "Indisponible : cette configuration a été créée dans le plugin, la réinitialisation la ramène déjà à son état d’origine.",
+            "config_reset_to_plugin": "Ignorer les valeurs importées : revenir aux réglages standard du plugiciel",
+            "config_reset_to_plugin_unavailable": "Non disponible : cette configuration a été créée dans le plugiciel, la réinitialisation la ramène déjà à son état d’origine.",
             "config_active": "Configuration active",
             "config_new": "Nouvelle configuration",
             "config_new_subtext": "Un jeu de réglages séparé. Il devient actif dès sa création.",
             "config_name_hint": "Nom de la configuration",
             "config_new_source_title": "Base de la nouvelle configuration",
-            "config_new_source_message": "Sur quoi la baser ? Sans choix, les réglages par défaut sont utilisés.",
+            "config_new_source_message": "Sur quoi la baser? Sans choix, les réglages par défaut sont utilisés.",
             "config_new_copy_current": "Copier les réglages de la configuration actuelle",
             "config_delete": "Supprimer la configuration",
-            "config_delete_confirm": "Supprimer la configuration « {name} » ?",
+            "config_delete_confirm": "Supprimer la configuration « {name} »?",
             "config_delete_none": "Aucune configuration inactive à supprimer",
             "config_imported_name": "Configuration importée",
             "config_rename": "Renommer la configuration",
@@ -3338,9 +3338,9 @@ class LocalizationManager:
             "config_parts_message": "Choisissez les parties à utiliser ({n} disponibles).",
             "config_part_mask": "Masque",
             "config_part_separator": "Séparateurs",
-            "config_part_exceptions": "Exceptions et chats",
-            "config_part_exceptions_reset": "Exceptions, chats et portée",
-            "config_part_language": "Langue du plugin",
+            "config_part_exceptions": "Exceptions et conversations",
+            "config_part_exceptions_reset": "Exceptions, conversations et portée",
+            "config_part_language": "Langue du plugiciel",
             "config_part_media": "Média",
             "config_import_done": "Configuration importée",
             "config_import_take_name_title": "Nom de la configuration",
@@ -3356,13 +3356,13 @@ class LocalizationManager:
             "config_save_failed": "Impossible d’enregistrer la configuration",
             "config_export_done": "Configuration exportée",
             "config_export_failed": "Impossible d’exporter la configuration",
-            "config_export_destination_title": "Où enregistrer ?",
+            "config_export_destination_title": "Où enregistrer?",
             "config_export_to_saved": "Dans les Messages enregistrés du compte actuel",
             "config_export_to_device": "Dans la mémoire de l’appareil",
             "config_restored": "Valeurs choisies réinitialisées",
             "config_parts_none": "Choisissez au moins une partie",
-            "config_export_select": "Quelles configurations exporter ?",
-            "config_export_select_subtext": "Jusqu’à {n}. Vous choisirez ensuite les parties de chacune. Si plusieurs sont choisies, les fichiers sont envoyés dans un chat : Messages enregistrés ou un autre.",
+            "config_export_select": "Quelles configurations exporter?",
+            "config_export_select_subtext": "Jusqu’à {n}. Vous choisirez ensuite les parties de chacune. Si plusieurs sont choisies, les fichiers sont envoyés dans une conversation : Messages enregistrés ou une autre.",
             "config_shared_marker": "partagée",
             "config_export_parts_title": "Parties : {name}",
             "config_export_parts_progress": "Configuration {i} sur {n}",
@@ -3395,7 +3395,7 @@ class LocalizationManager:
             "config_default_name": "Configuration par défaut",
             "config_numbered_name": "Configuration {n}",
             "config_actions_subtext": "Choisir les parties à utiliser",
-            "config_part_schedule": "Liaisons des chats et planning",
+            "config_part_schedule": "Liaisons des conversations et horaire",
             "config_part_cute": "Effets mignons",
             "media_attachment": "Média",
             "media_attachment_enable": "Joindre un média",
@@ -3405,7 +3405,7 @@ class LocalizationManager:
             "media_import": "Choisir un média",
             "media_delete": "Supprimer le média",
             "media_delete_subtext": "Retirer le fichier choisi de Prefixfy.",
-            "media_delete_confirm": "Supprimer le média « {name} » ? Le fichier sera retiré de Prefixfy définitivement.",
+            "media_delete_confirm": "Supprimer le média « {name} »? Le fichier sera retiré de Prefixfy définitivement.",
             "media_imported": "Média ajouté",
             "media_deleted": "Média supprimé",
             "media_import_failed": "Impossible d’ajouter le média",
@@ -3418,10 +3418,10 @@ class LocalizationManager:
             "account_reset": "Revenir aux réglages partagés",
             "account_reset_subtext": "Supprimer les réglages propres de ce compte.",
             "account_reset_title": "Réinitialiser les réglages du compte",
-            "account_reset_confirm": "Supprimer les réglages propres de ce compte ainsi que ses configurations ? Le compte utilisera de nouveau les réglages partagés.",
+            "account_reset_confirm": "Supprimer les réglages propres de ce compte ainsi que ses configurations? Le compte utilisera de nouveau les réglages partagés.",
             "account_reset_button": "Réinitialiser",
             "account_reset_done": "Le compte utilise de nouveau les réglages partagés",
-            "account_import_title": "Où appliquer la configuration ?",
+            "account_import_title": "Où appliquer la configuration?",
             "account_import_all": "À tous les comptes",
             "account_import_common": "Aux réglages partagés (comptes sans réglages propres)",
             "check_now": "Rechercher des mises à jour",
@@ -3431,8 +3431,8 @@ class LocalizationManager:
             "check_failed": "Échec de la vérification. Vérifiez votre connexion et réessayez.",
             "ota_auto": "Mise à jour automatique",
             "ota_restart": "Redémarrage automatique",
-            "ota_restart_subtext": "Le plugin redémarre dès que la mise à jour est téléchargée et installée, sans le bouton Redémarrer.",
-            "ota_auto_subtext": "Le plugin télécharge et installe lui-même les mises à jour en vérifiant la signature et les sommes de contrôle.",
+            "ota_restart_subtext": "Le plugiciel redémarre dès que la mise à jour est téléchargée et installée, sans le bouton Redémarrer.",
+            "ota_auto_subtext": "Le plugiciel télécharge et installe lui-même les mises à jour en vérifiant la signature et les sommes de contrôle.",
             "ota_mode": "Quand mettre à jour",
             "ota_mode_available": "Dès la sortie",
             "ota_mode_time": "À l’heure choisie",
@@ -3444,20 +3444,20 @@ class LocalizationManager:
             "ota_time_invalid": "Saisissez l’heure au format HH:MM, par exemple 04:00",
             "ota_disabled": "Mises à jour à distance désactivées",
             "ota_installed": "Prefixfy {version} installé. Redémarrage…",
-            "ota_restart_manual": "Prefixfy {version} installé. Désactivez puis réactivez le plugin pour l’appliquer.",
-            "ota_modified_found": "Le fichier du plugin a été modifié. Installation de la version officielle {version}…",
+            "ota_restart_manual": "Prefixfy {version} installé. Désactivez puis réactivez le plugiciel pour l’appliquer.",
+            "ota_modified_found": "Le fichier du plugiciel a été modifié. Installation de la version officielle {version}…",
             "update_channel": "Mises à jour bêta",
             "update_channel_subtext": "Nouvelles versions avant leur sortie. Elles peuvent être instables.",
             "channel_return_now": "Revenir à la version stable maintenant",
-            "channel_waiting_subtext": "La bêta {current} est installée. La mise à jour arrivera dès qu’un build stable plus récent sortira. Vous pouvez revenir à {version} maintenant.",
-            "channel_return_title": "Revenir à la version stable ?",
-            "channel_return_body": "La version stable {version} sera installée. Elle est plus ancienne que la bêta actuelle {current}, des fonctions de la bêta peuvent donc disparaître.\n\nAvant l’installation, vous pouvez enregistrer une sauvegarde complète (.pfx_backup) : elle reste dans le dossier du plugin et est envoyée dans les Messages enregistrés. Le plugin redémarrera.",
+            "channel_waiting_subtext": "La bêta {current} est installée. La mise à jour arrivera dès qu’une version stable plus récente sortira. Vous pouvez revenir à {version} maintenant.",
+            "channel_return_title": "Revenir à la version stable?",
+            "channel_return_body": "La version stable {version} sera installée. Elle est plus ancienne que la bêta actuelle {current}, des fonctions de la bêta peuvent donc disparaître.\n\nAvant l’installation, vous pouvez enregistrer une sauvegarde complète (.pfx_backup) : elle reste dans le dossier du plugiciel et est envoyée dans les Messages enregistrés. Le plugiciel redémarrera.",
             "channel_return_yes": "Revenir",
             "channel_return_started": "Enregistrement d’une sauvegarde et installation de la version stable…",
             "channel_return_started_plain": "Installation de la version stable…",
             "beta_revoked_found": "L’accès à la bêta a été révoqué. Installation de la version stable {version}…",
             "status_beta_revoked": "échec : l’accès à la bêta a été révoqué",
-            "gate_beta_revoked_subtext": "L’accès à la bêta de Prefixfy a été révoqué. Le plugin installera lui-même la version stable {version} ; d’ici là, la mise en forme est désactivée.",
+            "gate_beta_revoked_subtext": "L’accès à la bêta de Prefixfy a été révoqué. Le plugiciel installera lui-même la version stable {version}; d’ici là, la mise en forme est désactivée.",
             "ota_failed": "Échec de la mise à jour : {reason}",
             "ota_busy": "Une mise à jour est déjà en cours",
             "ota_reload": "Redémarrer",
@@ -3465,70 +3465,70 @@ class LocalizationManager:
             "check_update_found": "Prefixfy {version} est disponible. Touchez « Télécharger » sous « Mise à jour requise ».",
             "ota_dl_changelog": "Nouveautés",
             "ota_dl_changelog_none": "Le développeur n’a fourni aucune information",
-            "changelog_footer": "Entre autres, une mise à jour du plugin peut aussi inclure :\n• des fonctions nouvelles et/ou améliorées\n• des optimisations supplémentaires\n• une sécurité et une stabilité renforcées",
+            "changelog_footer": "Entre autres, une mise à jour du plugiciel peut aussi inclure :\n• des fonctions nouvelles ou améliorées\n• des optimisations supplémentaires\n• une sécurité et une stabilité renforcées",
             "ota_dl_confirm": "Télécharger et installer",
             "ota_dl_title": "Mise à jour de Prefixfy",
             "ota_dl_size": "Taille",
-            "ota_dl_warning": "En données mobiles, votre opérateur peut facturer le trafic. Le Wi-Fi est préférable.",
+            "ota_dl_warning": "Sur les données cellulaires, votre fournisseur peut facturer l’utilisation. Le Wi-Fi est préférable.",
             "ota_unit_kb": "Ko",
             "ota_unit_mb": "Mo",
-            "gate_update_required_subtext": "Installez la version officielle de Prefixfy {version}. D’ici là, le plugin ne met pas les messages en forme.",
+            "gate_update_required_subtext": "Installez la version officielle de Prefixfy {version}. D’ici là, le plugiciel ne met pas les messages en forme.",
             "gate_verify_required_subtext": "La version n’a pas pu être vérifiée, la mise en forme est désactivée. Vérifiez votre connexion.",
-            "gate_account_blocked_subtext": "Un des comptes de cet appareil figure sur la liste noire de Prefixfy. Le plugin est désactivé.",
-            "about_plugin": "À propos du plugin",
+            "gate_account_blocked_subtext": "Un des comptes de cet appareil figure sur la liste noire de Prefixfy. Le plugiciel est désactivé.",
+            "about_plugin": "À propos du plugiciel",
             "about_title": "À propos de Prefixfy",
             "about_version": "Version",
             "about_build_date": "Date de sortie",
             "about_build_number": "Numéro de mise à jour du jour",
             "about_serial": "Numéro de série",
-            "about_build_label": "Numéro de build",
+            "about_build_label": "Numéro de compilation",
             "about_channel": "Canal de publication",
             "about_channel_release": "Version stable",
             "about_channel_beta": "Version bêta",
-            "about_latest": "Dernier build officiel",
+            "about_latest": "Dernière compilation officielle",
             "about_unknown": "inconnu",
-            "about_note": "Ces informations proviennent de l’étiquette de build du fichier du plugin.",
-            "status_ok": "réussie : le build correspond à la version officielle",
+            "about_note": "Ces informations proviennent de l’étiquette de compilation du fichier du plugiciel.",
+            "status_ok": "réussie : la compilation correspond à la version officielle",
             "status_pending": "pas encore effectuée",
             "status_soft": "non confirmée : les fonctions supplémentaires sont suspendues",
             "status_blacklisted": "refusée : un compte est sur liste noire",
-            "status_no_key": "échouée : ce build n’a pas de clé de mise à jour",
-            "status_integrity": "non confirmée : le fichier du plugin n’a pas pu être lu",
-            "status_outdated": "échouée : le build est obsolète, une nouvelle version est sortie",
-            "status_modified": "échouée : le build a été modifié",
-            "gate_modified_subtext": "Le fichier Prefixfy diffère de la version officielle {version}. Le plugin installera lui-même le build officiel ; d’ici là, la mise en forme est désactivée.",
-            "gate_soft_subtext": "Le build ne peut pas être vérifié pour l’instant, seule la mise en forme de base fonctionne. Vérifiez votre connexion : tout revient après une vérification réussie.",
+            "status_no_key": "échouée : cette compilation n’a pas de clé de mise à jour",
+            "status_integrity": "non confirmée : le fichier du plugiciel n’a pas pu être lu",
+            "status_outdated": "échouée : la compilation est désuète, une nouvelle version est sortie",
+            "status_modified": "échouée : la compilation a été modifiée",
+            "gate_modified_subtext": "Le fichier Prefixfy diffère de la version officielle {version}. Le plugiciel installera lui-même la compilation officielle; d’ici là, la mise en forme est désactivée.",
+            "gate_soft_subtext": "La compilation ne peut pas être vérifiée pour l’instant, seule la mise en forme de base fonctionne. Vérifiez votre connexion : tout revient après une vérification réussie.",
             "gate_bypass_note": "Cette fonction ne lève pas le blocage.",
             "wipe_row": "Supprimer les données",
             "docs_row": "Documentation",
-            "wipe_title": "Supprimer les données de Prefixfy ?",
-            "wipe_body": "Toutes les données du plugin seront supprimées : configurations et réglages des comptes, réglages partagés, médias, fichiers importés et cache de vérification. Le plugin redémarre et commence par l’assistant de configuration, comme après l’installation.\n\nSi le plugin est obsolète, la dernière version est d’abord installée, puis les données sont supprimées.\n\n« Arrêter d’utiliser le plugin » le désactive en plus : seul le bouton « Reprendre » reste. Aucune mise à jour n’est téléchargée dans ce cas.",
-            "wipe_opt_out": "Arrêter d’utiliser le plugin",
-            "wipe_confirm_clean": "Tous les fichiers et réglages du plugin seront supprimés. Le plugin redémarre plusieurs fois (c’est normal) et commence par l’assistant de configuration. Les configurations et médias seront perdus définitivement : exportez d’abord ce que vous voulez garder.",
+            "wipe_title": "Supprimer les données de Prefixfy?",
+            "wipe_body": "Toutes les données du plugiciel seront supprimées : configurations et réglages des comptes, réglages partagés, médias, fichiers importés et cache de vérification. Le plugiciel redémarre et commence par l’assistant de configuration, comme après l’installation.\n\nSi le plugiciel est désuet, la dernière version est d’abord installée, puis les données sont supprimées.\n\n« Arrêter d’utiliser le plugiciel » le désactive en plus : seul le bouton « Reprendre » reste. Aucune mise à jour n’est téléchargée dans ce cas.",
+            "wipe_opt_out": "Arrêter d’utiliser le plugiciel",
+            "wipe_confirm_clean": "Tous les fichiers et réglages du plugiciel seront supprimés. Le plugiciel redémarre plusieurs fois (c’est normal) et commence par l’assistant de configuration. Les configurations et médias seront perdus définitivement : exportez d’abord ce que vous voulez garder.",
             "wipe_confirm_title": "Confirmer la suppression",
-            "wipe_confirm_out": "Tous les fichiers et réglages du plugin seront supprimés, puis le plugin se désactivera. C’est irréversible.",
+            "wipe_confirm_out": "Tous les fichiers et réglages du plugiciel seront supprimés, puis le plugiciel se désactivera. C’est irréversible.",
             "wipe_confirm_btn": "Supprimer",
             "wipe_backup_saved": "Créer une sauvegarde dans les Messages enregistrés",
             "wipe_backup_failed": "Impossible de créer la sauvegarde. Rien n’a été supprimé.",
             "wipe_started": "Préparation de la suppression…",
-            "wipe_started_multi": "Préparation de la suppression… Le plugin va redémarrer plusieurs fois.",
+            "wipe_started_multi": "Préparation de la suppression… Le plugiciel va redémarrer plusieurs fois.",
             "wipe_halt": "Nettoyage en cours",
-            "wipe_halt_subtext": "Le plugin va redémarrer encore une fois et repartir de zéro.",
+            "wipe_halt_subtext": "Le plugiciel va redémarrer encore une fois et repartir de zéro.",
             "wipe_updating": "Mise à jour vers {version}, puis suppression des données…",
-            "wipe_reinstalling": "Réinstallation du build {version}, puis suppression des données…",
-            "wipe_update_failed": "Impossible de mettre à jour le plugin : {reason}. Rien n’a été supprimé.",
-            "wipe_restart_manual": "Désactivez puis réactivez le plugin pour terminer la suppression.",
+            "wipe_reinstalling": "Réinstallation de la compilation {version}, puis suppression des données…",
+            "wipe_update_failed": "Impossible de mettre à jour le plugiciel : {reason}. Rien n’a été supprimé.",
+            "wipe_restart_manual": "Désactivez puis réactivez le plugiciel pour terminer la suppression.",
             "wipe_failed": "Impossible de préparer la suppression. Rien n’a été supprimé.",
-            "wipe_done": "Données supprimées, le plugin est reparti de zéro",
+            "wipe_done": "Données supprimées, le plugiciel est reparti de zéro",
             "resume_title": "Reprendre",
             "resume_subtext": "Prefixfy est désactivé et ne conserve aucune donnée. Touchez pour recommencer.",
-            "resume_confirm_title": "Reprendre Prefixfy ?",
-            "resume_confirm_body": "Le plugin démarre comme s’il venait d’être installé, avec les réglages par défaut.",
+            "resume_confirm_title": "Reprendre Prefixfy?",
+            "resume_confirm_body": "Le plugiciel démarre comme s’il venait d’être installé, avec les réglages par défaut.",
             "resume_btn": "Reprendre",
             "resume_done": "Prefixfy fonctionne de nouveau",
-            "resume_failed": "Impossible de démarrer le plugin. Désactivez-le puis réactivez-le.",
-            "wipe_auto_reset_done": "Les données du plugin étaient endommagées, il a donc été réinitialisé",
-            "wipe_auto_reset_loop": "Les données du plugin sont de nouveau endommagées. Une réinitialisation automatique a déjà eu lieu aujourd’hui, elle n’est donc pas répétée : seuls les réglages internes ont été réinitialisés. Si le problème persiste, utilisez « Supprimer les données ».",
+            "resume_failed": "Impossible de démarrer le plugiciel. Désactivez-le puis réactivez-le.",
+            "wipe_auto_reset_done": "Les données du plugiciel étaient endommagées, il a donc été réinitialisé",
+            "wipe_auto_reset_loop": "Les données du plugiciel sont de nouveau endommagées. Une réinitialisation automatique a déjà eu lieu aujourd’hui, elle n’est donc pas répétée : seuls les réglages internes ont été réinitialisés. Si le problème persiste, utilisez « Supprimer les données ».",
             "setup_step_1": "Étape 2 sur 4 : langue",
             "setup_step_2": "Étape 3 sur 4 : apparence",
             "setup_step_3": "Étape 4 sur 4 : mises à jour",
@@ -3537,29 +3537,29 @@ class LocalizationManager:
             "setup_back": "Retour",
             "setup_back_subtext": "Revenir à l’étape {step} sur 4",
             "setup_finish": "Terminer la configuration",
-            "setup_finish_subtext": "Le plugin recherche des mises à jour, les installe s’il y en a et ouvre tous les réglages.",
+            "setup_finish_subtext": "Le plugiciel recherche des mises à jour, les installe s’il y en a et ouvre tous les réglages.",
             "setup_checking": "Vérification du compte…",
             "setup_checking_subtext": "Demande de la liste noire au serveur. Cela prend quelques secondes.",
             "setup_done": "Configuration initiale terminée",
-            "setup_almost_update": "Presque terminé, il ne reste qu’à mettre à jour le plugin",
-            "setup_finish_update_subtext": "La version {version} est disponible : après la vérification, le plugin se met à jour et ouvre tous les réglages.",
+            "setup_almost_update": "Presque terminé, il ne reste qu’à mettre à jour le plugiciel",
+            "setup_finish_update_subtext": "La version {version} est disponible : après la vérification, le plugiciel se met à jour et ouvre tous les réglages.",
             "setup_step_0": "Étape 1 sur 4 : démarrage",
             "setup_start_new": "Je suis un nouvel utilisateur",
-            "setup_start_new_subtext": "Configurer le plugin de zéro : langue, apparence et mises à jour.",
+            "setup_start_new_subtext": "Configurer le plugiciel de zéro : langue, apparence et mises à jour.",
             "setup_start_restore": "Restaurer depuis une sauvegarde",
-            "setup_start_restore_subtext": "Choisir un fichier .pfx_backup sur l’appareil. Tant que cette étape est ouverte, vous pouvez aussi toucher un fichier de sauvegarde dans un chat.",
+            "setup_start_restore_subtext": "Choisir un fichier .pfx_backup sur l’appareil. Tant que cette étape est ouverte, vous pouvez aussi toucher un fichier de sauvegarde dans une conversation.",
             "setup_restored": "Données restaurées, fin de la configuration…",
             "setup_restore_hint": "Une sauvegarde se restaure à la première étape de la configuration — revenez-y avec « Retour »",
-            "restore_target_title": "Chat des sauvegardes",
-            "restore_target_message": "Cette sauvegarde indique un chat pour les sauvegardes automatiques : {chat} (ID {id}).\n\nSi vous l’autorisez, le plugin y enverra vos configurations selon le calendrier. N’autorisez que s’il s’agit de votre chat et de votre sauvegarde.",
+            "restore_target_title": "Conversation des sauvegardes",
+            "restore_target_message": "Cette sauvegarde indique une conversation pour les sauvegardes automatiques : {chat} (ID {id}).\n\nSi vous l’autorisez, le plugiciel y enverra vos configurations selon l’horaire. N’autorisez que s’il s’agit de votre conversation et de votre sauvegarde.",
             "restore_target_allow": "Autoriser",
             "restore_target_deny": "Ne pas envoyer",
             "import_kind_export": "Un lot de configurations (.pfx_export)",
             "backup_target_saved_messages": "Messages enregistrés",
-            "sandbox_incoming": "Tu as déjà vu le nouvel épisode ?",
-            "sandbox_default_sample": "Pas encore, je le regarde ce soir après le boulot. Surtout, pas de spoilers ! On en parle juste après, promis.",
-            "sandbox_ny_incoming": "On fait une bûche cette année ou on s’en passe ?",
-            "sandbox_ny_sample": "Sans bûche, ce n’est pas le Nouvel An ! Je m’occupe du biscuit, toi tu apportes juste le chocolat. Et n’oublie pas les clémentines, on ne peut pas s’en passer.",
+            "sandbox_incoming": "T’as-tu vu le nouvel épisode?",
+            "sandbox_default_sample": "Pas encore, je l’écoute à soir après la job. Surtout, pas de divulgâcheurs! On s’en jase juste après, promis.",
+            "sandbox_ny_incoming": "On fait une tourtière cette année ou on s’en passe?",
+            "sandbox_ny_sample": "Voyons donc, sans tourtière c’est pas le temps des Fêtes! Je m’occupe de la pâte, toi t’apportes juste le ketchup aux fruits. Pis oublie pas les clémentines, on peut pas s’en passer.",
         },
     }
 
@@ -3589,6 +3589,61 @@ class LocalizationManager:
             return None
         base = cls.LANGUAGE_ALIASES.get(code) or cls.LANGUAGE_ALIASES.get(code.split("_", 1)[0]) or code.split("_", 1)[0]
         return base if base in cls.SUPPORTED_AUTO and language_enabled(base) else None
+
+    def _system_locale_codes(self) -> List[str]:
+        """Языки системы устройства в порядке предпочтения. Telegram подменяет Locale.getDefault()
+        своим языком, поэтому берём конфигурацию системы (Resources.getSystem()), а запасной вариант —
+        язык системы, который Telegram запомнил при запуске (LocaleController.systemDefaultLocale)."""
+        codes: List[str] = []
+
+        def add(locale):
+            try:
+                code = as_text(locale.getLanguage() if locale is not None else "").strip().lower()
+            except Exception:
+                return
+            if code and code not in codes:
+                codes.append(code)
+
+        try:
+            resources = find_class("android.content.res.Resources")
+            config = resources.getSystem().getConfiguration() if resources is not None else None
+            if config is not None:
+                try:
+                    locales = config.getLocales()
+                    for index in range(int(locales.size())):
+                        add(locales.get(index))
+                except Exception:
+                    add(getattr(config, "locale", None))
+        except Exception as exc:
+            self.plugin.log(f"System language detection failed: {exc}")
+        if not codes:
+            try:
+                locale_class = find_class("org.telegram.messenger.LocaleController")
+                controller = locale_class.getInstance() if locale_class is not None else None
+                remembered = None
+                if controller is not None:
+                    getter = getattr(controller, "getSystemDefaultLocale", None)
+                    remembered = getter() if callable(getter) else getattr(controller, "systemDefaultLocale", None)
+                add(remembered)
+            except Exception:
+                pass
+        return codes
+
+    def _detect_system_language(self) -> Optional[str]:
+        """Основной язык системы: если плагин его знает — он; русскоязычные регионы (uk, kk…) — русский."""
+        codes = self._system_locale_codes()
+        if not codes:
+            return None
+        found = self._match_language(codes[0])
+        if found:
+            return found
+        if codes[0] in self.RU_LIKE_CODES and language_enabled("ru"):
+            return "ru"
+        return None
+
+    def _detect_auto_language(self) -> Optional[str]:
+        """Сначала язык системы устройства, затем язык Telegram."""
+        return self._detect_system_language() or self._detect_interface_language()
 
     def _detect_interface_language(self) -> Optional[str]:
         try:
@@ -3628,7 +3683,7 @@ class LocalizationManager:
             return "ru"
         now = time.monotonic()
         if self._auto_language is None or now - self._auto_checked > self.AUTO_LANGUAGE_TTL:
-            detected = self._detect_interface_language()
+            detected = self._detect_auto_language()
             self._auto_checked = now
             if detected is not None:
                 self._auto_language = detected
@@ -5563,6 +5618,27 @@ def rename_schedule_target(raw, old_name: str, new_name: str) -> Tuple[str, bool
     return "\n".join(lines), changed
 
 
+def remap_schedule_targets(raw, name_map: Dict[str, str]) -> str:
+    if not raw or not name_map:
+        return as_text(raw)
+    lookup = {
+        as_text(k).strip().casefold(): " ".join(as_text(sanitize_text(as_text(v))).split())
+        for k, v in name_map.items()
+        if as_text(k).strip() and as_text(v).strip()
+    }
+    if not lookup:
+        return as_text(raw)
+    lines = []
+    for line in as_text(raw).splitlines():
+        head, sep, tail = line.partition("=")
+        if sep:
+            mapped = lookup.get(tail.strip().casefold())
+            if mapped:
+                line = f"{head}= {mapped}"
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def parse_lines(raw) -> Tuple[str, ...]:
     seen = {}
     for line in as_text(raw).splitlines():
@@ -6113,9 +6189,14 @@ def copy_file_limited(source: str, target: str, limit: int):
 def unique_name(base: str, taken, ignore: str = "") -> str:
     used = {as_text(item).strip().casefold() for item in taken}
     used.discard(as_text(ignore).strip().casefold())
+    base = as_text(base).strip()
+    if len(base) > MAX_CONFIG_NAME_LENGTH:
+        base = base[:MAX_CONFIG_NAME_LENGTH].strip()
     name, number = base, 2
     while name.strip().casefold() in used:
-        name = f"{base} {number}"
+        suffix = f" {number}"
+        stem = base[:max(1, MAX_CONFIG_NAME_LENGTH - len(suffix))].rstrip()
+        name = f"{stem}{suffix}"
         number += 1
     return name
 
@@ -6816,102 +6897,41 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
     ),
     "fr": (
         ("Ce que fait Prefixfy",
-         "Prefixfy met en forme vos messages au moment de l’envoi. Vous écrivez comme d’habitude, et le plugin ajoute un cadre (masque) "
-         "autour du texte, des séparateurs entre les mots, des effets mignons ou un fichier. Votre correspondant reçoit le message déjà mis en forme.\n\n"
-         "Tous les réglages de mise en forme sont rangés dans une configuration. Vous pouvez en avoir plusieurs, par exemple une pour les amis "
-         "et une pour le travail."),
+         "Prefixfy met en forme vos messages au moment de l’envoi. Vous écrivez comme d’habitude, et le plugiciel ajoute un cadre (masque) autour du texte, des séparateurs entre les mots, des effets mignons ou un fichier. La personne avec qui vous jasez reçoit le message déjà mis en forme.\n\nTous les réglages de mise en forme sont rangés dans une configuration. Vous pouvez en avoir plusieurs, par exemple une pour les amis et une pour le travail."),
         ("Pour commencer",
-         "1. Ouvrez « Apparence du texte ».\n"
-         "2. Touchez « Texte du masque » et écrivez à quoi doit ressembler le message. Mettez [text] à la place de votre texte. "
-         "Par exemple : ✨ [text] ✨\n"
-         "3. Regardez l’exemple en haut de la section : c’est ce que verra votre correspondant. Touchez l’exemple pour voir une autre variante.\n"
-         "4. Envoyez un message dans n’importe quel chat. Il partira déjà mis en forme."),
+         "1. Ouvrez « Apparence du texte ».\n2. Touchez « Texte du masque » et écrivez à quoi le message doit ressembler. Mettez [text] à la place de votre texte. Par exemple : ✨ [text] ✨\n3. Regardez l’exemple en haut de la section : c’est ce que l’autre personne verra. Touchez l’exemple pour voir une autre variante.\n4. Envoyez un message dans n’importe quelle conversation. Il partira déjà mis en forme."),
         ("Masque",
-         "Le masque est un modèle de message. Le plugin remplace [text] par votre texte. Le masque doit contenir [text] une seule fois.\n\n"
-         "Vous pouvez ajouter des balises au masque, le plugin les remplit tout seul :\n"
-         "• [time] — l’heure, [date] — la date, [weekday] — le jour de la semaine\n"
-         "• [chat] — le nom du chat, [reply] — le nom de la personne à qui vous répondez\n"
-         "• [battery] — la batterie, [random_emoji] — un emoji au hasard\n"
-         "• [line] — une ligne au hasard de votre liste\n"
-         "La liste complète des balises s’affiche dans l’éditeur du masque.\n\n"
-         "Exemple : le masque [text] · [time] transforme « Salut » en « Salut · 14:05 ».\n\n"
-         "[text: lien] transforme votre texte en lien. Pour mettre le masque en gras, en italique, etc., ouvrez « Style Markdown ».\n\n"
-         "Un Premium Emoji s’écrit dans le masque ainsi : (id|🙂). Les personnes sans Premium voient l’emoji normal 🙂. "
-         "Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu du chat (⋮ → « Plugins »)."),
+         "Le masque est un modèle de message. Le plugiciel remplace [text] par votre texte. Le masque doit contenir [text] une seule fois.\n\nVous pouvez ajouter des balises au masque, le plugiciel les remplit tout seul :\n• [time] — l’heure, [date] — la date, [weekday] — le jour de la semaine\n• [chat] — le nom de la conversation, [reply] — le nom de la personne à qui vous répondez\n• [battery] — le niveau de la pile, [random_emoji] — un emoji au hasard\n• [line] — une ligne au hasard de votre liste\nLa liste complète des balises s’affiche dans l’éditeur du masque.\n\nExemple : le masque [text] · [time] transforme « Salut » en « Salut · 14:05 ».\n\n[text: lien] transforme votre texte en lien. Pour mettre le masque en gras, en italique, etc., ouvrez « Style Markdown ».\n\nUn Premium Emoji s’écrit ainsi dans le masque : (id|🙂). Les personnes sans Premium voient l’emoji ordinaire 🙂. Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu de la conversation (⋮ → « Plugins »)."),
         ("Plusieurs masques",
-         "« Rotation des masques » : chaque message prend un masque de la liste, dans l’ordre ou au hasard. "
-         "Dans la « Liste des masques », écrivez un masque par ligne.\n\n"
-         "« Masques selon le contenu » : un masque à part pour les messages contenant un certain texte. C’est pour les utilisateurs avancés : "
-         "une règle s’écrit « expression régulière => masque », par exemple : ^salut => 👋 [text]"),
+         "« Rotation des masques » : chaque message prend un masque de la liste, dans l’ordre ou au hasard. Dans la « Liste des masques », écrivez un masque par ligne.\n\n« Masques selon le contenu » : un masque à part pour les messages qui contiennent un certain texte. C’est pour les utilisateurs avancés : une règle s’écrit « expression régulière => masque », par exemple : ^salut => 👋 [text]"),
         ("Style du texte",
-         "Change la police du message lui-même : Fancy, Bold, Gothic, Circled et d’autres. La plupart des styles ne fonctionnent "
-         "qu’avec les lettres latines.\n\n"
-         "Vous pouvez prendre un style au hasard pour chaque message ou n’appliquer le style qu’à certains mots."),
+         "Change la police du message lui-même : Fancy, Bold, Gothic, Circled et d’autres. La plupart des styles fonctionnent seulement avec les lettres latines.\n\nVous pouvez prendre un style au hasard pour chaque message ou appliquer le style à certains mots seulement."),
         ("Casse",
-         "L’interrupteur « Casse » dans « Apparence du texte » change la casse des lettres. Choisissez un « Mode de casse » :\n• « Toujours commencer par une majuscule » — chaque phrase commence par une majuscule : salut. ça va ? → Salut. Ça va ?\n• « Toujours commencer par une minuscule » — l’inverse : Salut. Ça va ? → salut. ça va ? Les mots en capitales comme NASA ne changent pas.\n• « Inverser la casse » — la première lettre de chaque phrase change de casse : Salut → salut, salut → Salut.\n"
-         "• « Alternée » — majuscules et minuscules alternent dans tout le texte, en partant de la façon dont vous avez tapé la première lettre : salut toi → sAlUt ToI, Salut → SaLuT.\n\nTant que « Casse » est activé, le plugin corrige aussi un Verr. Maj accidentel. Si vous tapez « sALUUUT », il comprend que vous vouliez écrire en capitales et envoie « SALUUUT ». « SAlut » tapé avec Maj trop longtemps devient aussi « SALUT », et « i LOVE YOU » devient « I LOVE YOU ». Les sigles (NASA), les noms de produits (iPhone, YouTube) et les noms propres (Paris, Marie) sont reconnus et laissés tels quels ; les noms connus prennent d’eux-mêmes une majuscule : salut marie → salut Marie. Un nom écrit une fois avec une majuscule est retenu jusqu’au redémarrage de Telegram. Les liens, @mentions, commandes et le code ne changent pas."),
+         "L’interrupteur « Casse » dans « Apparence du texte » change la casse des lettres. Choisissez un « Mode de casse » :\n• « Toujours commencer par une majuscule » — chaque phrase commence par une majuscule : salut. ça va? → Salut. Ça va?\n• « Toujours commencer par une minuscule » — l’inverse : Salut. Ça va? → salut. ça va? Les mots en capitales comme NASA ne changent pas.\n• « Inverser la casse » — la première lettre de chaque phrase change de casse : Salut → salut, salut → Salut.\n• « Alternée » — majuscules et minuscules alternent dans tout le texte, en partant de la façon dont vous avez tapé la première lettre : salut toi → sAlUt ToI, Salut → SaLuT.\n\nTant que « Casse » est activé, le plugiciel corrige aussi un Verr. maj. accidentel. Si vous tapez « sALUUUT », il comprend que vous vouliez écrire en capitales et envoie « SALUUUT ». « SAlut », tapé en tenant Maj trop longtemps, devient aussi « SALUT », et « i LOVE YOU » devient « I LOVE YOU ». Les sigles (NASA), les noms de produits (iPhone, YouTube) et les noms propres (Montréal, Marie) sont reconnus et laissés tels quels; les noms connus prennent d’eux-mêmes une majuscule : salut marie → salut Marie. Un nom écrit une fois avec une majuscule est retenu jusqu’au redémarrage de Telegram. Les liens, @mentions, commandes et le code ne changent pas."),
         ("Dictionnaire",
-         "Les réglages « Casse » comprennent un « Dictionnaire » : il remplace les mots par ceux que vous avez choisis tant que « Casse » est activée. Touchez « Dictionnaire » et écrivez une entrée par ligne : « ce que vous tapez = ce qu’il faut envoyer ». Par exemple :\n• stp = s’il te plaît\n• tg = Telegram\n• mdr = mort de rire\n\nLes mots sont reconnus entiers, sans tenir compte de la casse, et la casse du remplacement est ajustée : en début de phrase « Stp » devient « S’il te plaît », et « MDR » en majuscules devient « MORT DE RIRE ». Si le remplacement contient des majuscules à l’intérieur du mot (iPhone, Telegram), il est toujours écrit exactement comme dans le dictionnaire.\n\nUn mot seul sans « = » est toujours écrit exactement ainsi : l’entrée « iPhone » transforme « iphone » et « IPHONE » en « iPhone ». Vous pouvez aussi remplacer des expressions de plusieurs mots. Les liens, @mentions, commandes, hashtags et le code ne sont pas modifiés. Le dictionnaire est enregistré dans la configuration : chaque configuration peut avoir le sien.\n\nL’interrupteur « Retenir les nouveaux mots » (activé par défaut) ajoute des mots sans vous : les noms que vous écrivez avec une majuscule en milieu de phrase (Ludmila) et les marques avec des majuscules à l’intérieur (ChatGPT). Un mot est ajouté dès que vous l’écrivez ainsi dans deux messages différents. Vous pouvez corriger ou supprimer les mots ajoutés dans « Dictionnaire » ; un mot supprimé ne sera plus ajouté.\n\nLes mots ajoutés automatiquement sont retirés si vous ne les avez pas écrits pendant 30 jours où vous avez envoyé des messages (les jours sans message ne comptent pas). S’il vous resservent, ils seront ajoutés à nouveau. Les entrées que vous avez écrites vous-même ne sont jamais retirées.\n\nL’interrupteur « Décliner les remplacements » (activé par défaut) met un remplacement russe au bon cas : le plugin regarde la forme du mot tapé et la préposition qui le précède. Seuls les remplacements russes d’un seul mot sont déclinés ; l’alphabet latin, les abréviations et les mots invariables restent tels quels. Le cas est choisi par des règles simples : une erreur reste possible, vous pouvez alors désactiver l’interrupteur."),
+         "Les réglages « Casse » comprennent un « Dictionnaire » : tant que « Casse » est activée, il remplace les mots par ceux que vous avez choisis. Touchez « Dictionnaire » et écrivez une entrée par ligne : « ce que vous tapez = ce qu’il faut envoyer ». Par exemple :\n• tsé = tu sais\n• tg = Telegram\n• pis = puis\n\nLes mots sont reconnus en entier, sans tenir compte de la casse, et la casse du remplacement est ajustée : en début de phrase, « Tsé » devient « Tu sais », et « TSÉ » en majuscules devient « TU SAIS ». Si le remplacement contient des majuscules à l’intérieur du mot (iPhone, Telegram), il est toujours écrit exactement comme dans le dictionnaire.\n\nUn mot seul sans « = » est toujours écrit exactement ainsi : l’entrée « iPhone » transforme « iphone » et « IPHONE » en « iPhone ». Vous pouvez aussi remplacer des expressions de plusieurs mots. Les liens, @mentions, commandes, #mots-clics et le code ne sont pas modifiés. Le dictionnaire est enregistré dans la configuration : chaque configuration peut avoir le sien.\n\nL’interrupteur « Retenir les nouveaux mots » (activé par défaut) ajoute des mots sans vous : les noms que vous écrivez avec une majuscule au milieu d’une phrase (Ludmila) et les marques avec des majuscules à l’intérieur (ChatGPT). Un mot est ajouté dès que vous l’écrivez ainsi dans deux messages différents. Vous pouvez corriger ou supprimer les mots ajoutés dans « Dictionnaire »; un mot supprimé ne sera plus ajouté.\n\nLes mots ajoutés automatiquement sont retirés si vous ne les avez pas écrits pendant 30 jours où vous avez envoyé des messages (les jours sans message ne comptent pas). Si vous en avez de nouveau besoin, ils seront ajoutés de nouveau. Les entrées que vous avez écrites vous-même ne sont jamais retirées.\n\nL’interrupteur « Décliner les remplacements » (activé par défaut) met un remplacement russe au bon cas : le plugiciel regarde la forme du mot tapé et la préposition qui le précède. Seuls les remplacements russes d’un seul mot sont déclinés; l’alphabet latin, les abréviations et les mots invariables restent tels quels. Le cas est choisi selon des règles simples : une erreur reste possible, et vous pouvez alors désactiver l’interrupteur."),
         ("Séparateurs",
-         "Ajoutent des symboles entre les mots : salut • ça • va\n\n"
-         "Choisissez un jeu tout prêt ou tapez le vôtre, séparé par des virgules. La « Fréquence des séparateurs » règle leur fréquence : "
-         "100 % veut dire entre chaque paire de mots. Vous pouvez aussi régler les espaces autour du séparateur."),
+         "Ajoutent des symboles entre les mots : salut • ça • va\n\nChoisissez un jeu tout prêt ou tapez le vôtre, séparé par des virgules. La « Fréquence des séparateurs » règle leur fréquence : 100 % veut dire entre chaque paire de mots. Vous pouvez aussi régler les espaces autour du séparateur."),
         ("Effets mignons",
-         "Rendent le texte mignon : kaomoji (◕‿◕) en fin de phrase, étoiles ✨, bégaiement (s-salut), voyelles étirées, parler UwU et plus encore.\n\n"
-         "Activez les effets qui vous plaisent et réglez la fréquence : plus elle est haute, plus l’effet apparaît souvent. "
-         "Les liens, @mentions, #hashtags et le code ne sont jamais modifiés."),
+         "Rendent le texte mignon : kaomoji (◕‿◕) en fin de phrase, étoiles ✨, bégaiement (s-salut), voyelles étirées, parler UwU et plus encore.\n\nActivez les effets qui vous plaisent et réglez la fréquence : plus elle est élevée, plus l’effet apparaît souvent. Les liens, @mentions, #mots-clics et le code ne sont jamais modifiés."),
         ("Commandes kaomoji",
-         "Avec « Kaomoji » activé, les commandes du message deviennent des kaomoji. Par exemple, /shrug devient ¯\\_(ツ)_/¯, "
-         "et il y a aussi /cat, /hug et bien d’autres."),
+         "Avec « Kaomoji » activé, les commandes du message deviennent des kaomoji. Par exemple, /shrug devient ¯\\_(ツ)_/¯, et il y a aussi /cat, /hug et bien d’autres."),
         ("Média",
-         "Le plugin peut joindre le même fichier, par exemple une image, à chaque message. "
-         "Dans la section « Média », touchez « Choisir un média », puis activez « Joindre un média »."),
-        ("Où le plugin agit",
-         "Tout se trouve dans « Configurations et discussions » → « Où il agit » :\n"
-         "• « Mode liste noire ». Activé : le plugin agit partout sauf dans les chats exclus. Désactivé : seulement dans les chats de la liste.\n"
-         "• « Types de chats » : privés, bots, groupes, canaux.\n"
-         "• « Quoi mettre en forme » : messages, légendes des médias, articles et messages modifiés.\n"
-         "• « Exceptions » : les messages qui commencent ou finissent par le texte indiqué ne sont pas mis en forme.\n"
-         "• « À ne pas toucher » : liens, @mentions, commandes, #hashtags et code restent tels quels."),
-        ("Menu du chat",
-         "Dans n’importe quel chat, touchez ⋮ en haut à droite, puis ouvrez « Plugins ». Vous y trouverez les éléments de Prefixfy :\n"
-         "• « Exceptions : ajouter ou retirer le chat » — désactiver ou réactiver la mise en forme dans ce chat.\n"
-         "• « Ne pas mettre en forme le prochain message » — un message part tel quel.\n"
-         "• « Configuration de ce chat » — une configuration propre au chat. Ensuite, vous pouvez cocher ce qui fonctionne dans ce chat : "
-         "masque, séparateurs, effets mignons, média. Dans un forum, vous pouvez choisir : seulement ce sujet ou tout le chat.\n"
-         "• « Obtenir le code d’un Premium Emoji » — envoyez un message avec un Premium Emoji et le plugin affiche son code pour le masque. "
-         "Le message lui-même n’est pas envoyé."),
+         "Le plugiciel peut joindre le même fichier, par exemple une image, à chaque message. Dans la section « Média », touchez « Choisir un média », puis activez « Joindre un média »."),
+        ("Où le plugiciel agit",
+         "Tout se trouve dans « Configurations et conversations » → « Où il agit » :\n• « Mode liste noire ». Activé : le plugiciel agit partout sauf dans les conversations exclues. Désactivé : seulement dans les conversations de la liste.\n• « Types de conversations » : privées, bots, groupes, canaux.\n• « Quoi mettre en forme » : messages, légendes des médias, articles et messages modifiés.\n• « Exceptions » : les messages qui commencent ou finissent par le texte indiqué ne sont pas mis en forme.\n• « À ne pas toucher » : liens, @mentions, commandes, #mots-clics et code restent tels quels."),
+        ("Menu de la conversation",
+         "Dans n’importe quelle conversation, touchez ⋮ en haut à droite, puis ouvrez « Plugins ». Vous y trouverez les éléments de Prefixfy :\n• « Exceptions : ajouter ou retirer la conversation » — désactiver ou réactiver la mise en forme dans cette conversation.\n• « Ne pas mettre en forme le prochain message » — un message part tel quel.\n• « Configuration de cette conversation » — une configuration propre à la conversation. Ensuite, vous pouvez cocher ce qui fonctionne dans cette conversation : masque, séparateurs, effets mignons, média. Dans un forum, vous pouvez choisir : seulement ce sujet ou toute la conversation.\n• « Obtenir le code d’un Premium Emoji » — envoyez un message avec un Premium Emoji et le plugiciel affiche son code pour le masque. Le message lui-même n’est pas envoyé."),
         ("Configurations",
-         "Une configuration est un ensemble complet de réglages de mise en forme. Dans « Configurations et discussions », vous pouvez "
-         "en créer une, choisir celle qui est active, la renommer ou la supprimer.\n\n"
-         "• « Exporter » — enregistrer une configuration dans un fichier ou l’envoyer dans un chat, par exemple pour la partager. "
-         "Le fichier peut être protégé par un mot de passe.\n"
-         "• « Importer » — ouvrir un fichier de configuration et choisir les parties à reprendre.\n"
-         "• « Planning des configurations » — changer de configuration automatiquement. Une règle par ligne :\n"
-         "22:00-07:00 = Nuit\n"
-         "09:00-18:00 mon-fri = Travail\n"
-         "Le planning ne s’applique pas aux chats qui ont leur propre configuration."),
+         "Une configuration est un ensemble complet de réglages de mise en forme. Dans « Configurations et conversations », vous pouvez en créer une, choisir celle qui est active, la renommer ou la supprimer.\n\n• « Exporter » — enregistrer une configuration dans un fichier ou l’envoyer dans une conversation, par exemple pour la partager. Le fichier peut être protégé par un mot de passe.\n• « Importer » — ouvrir un fichier de configuration et choisir les parties à reprendre.\n• « Horaire des configurations » — changer de configuration automatiquement. Une règle par ligne :\n22:00-07:00 = Nuit\n09:00-18:00 mon-fri = Travail\nL’horaire ne s’applique pas aux conversations qui ont leur propre configuration."),
         ("Plusieurs comptes",
-         "Si vous utilisez plusieurs comptes Telegram, activez « Réglages par compte » : chaque compte aura ses propres configurations. "
-         "Tant que vous ne changez rien, tous les comptes partagent les mêmes réglages."),
+         "Si vous utilisez plusieurs comptes Telegram, activez « Réglages par compte » : chaque compte aura ses propres configurations. Tant que vous ne changez rien, tous les comptes partagent les mêmes réglages."),
         ("Sauvegardes",
-         "Dans « Général » → « Sauvegardes », vous pouvez enregistrer une copie de tous les réglages dans les Messages enregistrés, "
-         "un autre chat ou la mémoire du téléphone. Les sauvegardes automatiques s’activent au même endroit.\n\n"
-         "Une sauvegarde peut être protégée par un mot de passe. Retenez-le : sans lui, la sauvegarde ne s’ouvre pas.\n\n"
-         "Pour restaurer, ouvrez le fichier de sauvegarde dans Telegram et cochez ce qu’il faut récupérer."),
+         "Dans « Général » → « Sauvegardes », vous pouvez enregistrer une copie de tous les réglages dans les Messages enregistrés, une autre conversation ou la mémoire du cellulaire. Les sauvegardes automatiques s’activent au même endroit.\n\nUne sauvegarde peut être protégée par un mot de passe. Retenez-le : sans lui, la sauvegarde ne s’ouvre pas.\n\nPour restaurer, ouvrez le fichier de sauvegarde dans Telegram et cochez ce qu’il faut récupérer."),
         ("Mises à jour",
-         "Le plugin se met à jour tout seul si « Mise à jour automatique » est activé dans « Général ».\n\n"
-         "Les « Mises à jour bêta » apportent les nouveautés plus tôt, mais peuvent être instables. "
-         "Vous pouvez revenir à la version stable au même endroit."),
-        ("Si quelque chose ne marche pas",
-         "Un message n’a pas été mis en forme ? Vérifiez que :\n"
-         "• le chat n’est pas exclu et que son type est autorisé ;\n"
-         "• le message ne commence pas par un lien, une commande ou une @mention et ne contient pas que des emoji ;\n"
-         "• « Ne pas mettre en forme le prochain message » n’est pas activé ;\n"
-         "• le masque contient un seul [text]. Si le masque est cassé, l’exemple d’« Apparence du texte » l’indique.\n\n"
-         "Si rien n’y fait, « Supprimer les données » en bas de « À propos du plugin » remet le plugin dans l’état d’après l’installation. "
-         "Avant de supprimer, vous pouvez enregistrer une sauvegarde dans les Messages enregistrés.\n\n"
-         "Si vous supprimez le plugin lui-même, il efface toutes ses données. Désactiver le plugin ou fermer Telegram ne touche pas aux données."),
+         "Le plugiciel se met à jour tout seul si « Mise à jour automatique » est activé dans « Général ».\n\nLes « Mises à jour bêta » apportent les nouveautés plus tôt, mais elles peuvent être instables. Vous pouvez revenir à la version stable au même endroit."),
+        ("Si quelque chose ne fonctionne pas",
+         "Un message n’a pas été mis en forme? Vérifiez que :\n• la conversation n’est pas exclue et que son type est autorisé;\n• le message ne commence pas par un lien, une commande ou une @mention et ne contient pas seulement des emoji;\n• « Ne pas mettre en forme le prochain message » n’est pas activé;\n• le masque contient un seul [text]. Si le masque est brisé, l’exemple d’« Apparence du texte » l’indique.\n\nSi rien ne fonctionne, « Supprimer les données » au bas de « À propos du plugiciel » remet le plugiciel dans l’état où il était après l’installation. Avant de supprimer, vous pouvez enregistrer une sauvegarde dans les Messages enregistrés.\n\nSi vous supprimez le plugiciel lui-même, il efface toutes ses données. Désactiver le plugiciel ou fermer Telegram ne touche pas aux données."),
     ),
 }
 
@@ -9161,7 +9181,7 @@ CUTE_ACTIONS = {
            "*しっぽふりふり*", "*うるうる*", "*すりすり*"),
     "ko": ("*꼬옥 안아줌*", "*쓰담쓰담*", "*키득키득*", "*골골*", "*방긋*", "*윙크*", "*부끄부끄*", "*폴짝폴짝*",
            "*꼬리 살랑살랑*", "*눈 반짝반짝*", "*볼 비비기*"),
-    "fr": ("*câlin*", "*caresse la tête*", "*glousse*", "*ronronne*", "*sourit*", "*fait un clin d’œil*", "*rougit*",
+    "fr": ("*fait un colleux*", "*flatte la tête*", "*glousse*", "*ronronne*", "*sourit*", "*fait un clin d’œil*", "*rougit*",
            "*saute de joie*", "*remue la queue*", "*fait les yeux doux*", "*frotte son nez*"),
 }
 CUTE_VOWELS = {
@@ -12378,9 +12398,23 @@ def validate_component(component: str, section: dict) -> bool:
         return True
     if component == "schedule":
         chats, rules = section.get("chats", {}), section.get("rules", "")
+        parts = section.get("parts")
+        parts_ok = (
+            parts is None
+            or (
+                isinstance(parts, dict) and len(parts) <= 4096
+                and all(
+                    isinstance(k, str) and _normalize_chat_bind_key(k, allow_account=False) is not None
+                    and isinstance(v, dict) and isinstance(v.get("config", ""), str) and isinstance(v.get("off", []), list)
+                    for k, v in parts.items()
+                )
+            )
+        )
         return (
             isinstance(chats, dict) and len(chats) <= 4096
-            and all(isinstance(k, str) and _CHAT_KEY_RE.fullmatch(k) and isinstance(v, str) for k, v in chats.items())
+            and all(isinstance(k, str) and _normalize_chat_bind_key(k, allow_account=False) is not None and isinstance(v, str)
+                    for k, v in chats.items())
+            and parts_ok
             and isinstance(rules, str) and len(rules) <= 64 * 1024 and isinstance(section.get("source", ""), str)
         )
     if component == "media":
@@ -12446,6 +12480,19 @@ def detect_components(data: dict) -> Tuple[str, ...]:
     return tuple(found)
 
 
+def import_separator_frequency(section: dict) -> Tuple[int, int]:
+    """Частота разделителей из файла: (процент, шаг). Экспорт всегда пишет вычисленный процент,
+    поэтому процент по умолчанию превращается обратно в «по умолчанию» (0), и копия
+    восстанавливается один в один."""
+    if "percent" not in section:
+        return 0, section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT)
+    percent = section["percent"]
+    default_step = SETTING_DEFAULTS["separator_frequency"]
+    if percent == int(round(frequency_step(default_step, SEPARATOR_FREQUENCY_DEFAULT) * 100)):
+        return 0, default_step
+    return percent, nearest_frequency_step(percent)
+
+
 def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
     values: Dict[str, Any] = {}
     if component == "language":
@@ -12474,11 +12521,13 @@ def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
         if "conditional_masks" in section:
             values["conditional_masks"] = clean_conditional_masks(section["conditional_masks"])
     elif component == "separator":
+        percent, step = import_separator_frequency(section)
         values.update({
             "separator_enabled": section.get("enabled", False),
             "custom_emojis": section.get("values", DEFAULT_SEPARATORS),
             "emoji_count": section.get("count", 1),
-            "separator_frequency": section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT),
+            "separator_frequency": step,
+            "separator_percent": percent,
             "separator_spaces": section.get("spaces", True),
             "separator_space_mode": section.get("space_mode", 0),
         })
@@ -12514,7 +12563,7 @@ def classify_component(data: dict, component: str) -> str:
         if section is None or not validate_component(component, section):
             return IMPORT_ABSENT
         if component == "schedule":
-            return IMPORT_USEFUL if (section.get("chats") or as_text(section.get("rules", "")).strip()) else IMPORT_DEFAULT
+            return IMPORT_USEFUL if (section.get("chats") or section.get("parts") or as_text(section.get("rules", "")).strip()) else IMPORT_DEFAULT
         if component == "media":
             return IMPORT_USEFUL if (section.get("enabled", False) and as_text(section.get("file", ""))) else IMPORT_DEFAULT
         values = _section_setting_values(component, section)
@@ -12666,11 +12715,11 @@ EXPORT_MAGIC = b"PFXEXP01"
 BACKUP_VERSION = 1
 BACKUP_HEADER = struct.Struct(">8sBBHI")
 BACKUP_MAX_MANIFEST = 256 * 1024
-BACKUP_MAX_PARTS = 64
+BACKUP_MAX_PARTS = 256
 BACKUP_MAX_BYTES = 1536 * 1024 * 1024
 BACKUP_MAX_STATE = 256 * 1024
 BACKUP_STATE_PARTS = ("updates", "accounts", "counters", "backup")
-_BACKUP_PART_ID_RE = re.compile(r"(?:c[0-9]{1,2}|updates|accounts|counters|backup)")
+_BACKUP_PART_ID_RE = re.compile(r"(?:c[0-9]{1,4}|updates|accounts|counters|backup)")
 
 
 class BackupFormatError(ConfigurationError):
@@ -14091,6 +14140,122 @@ class ConfigTransfer:
         finally:
             self.discard_container_media(data)
 
+    def build_snapshot_from_components(self, data: dict, components, base: Optional[dict] = None,
+                                       media_dir: Optional[str] = None, config_id: Optional[str] = None) -> Tuple[Dict[str, Any], Optional[str]]:
+        pending = {}
+        for component in components:
+            section = extract_component(data, component)
+            if section is None or not validate_component(component, section):
+                raise ConfigurationError("missing or invalid component: " + component)
+            pending[component] = section
+
+        values = dict(SETTING_DEFAULTS)
+        if isinstance(base, dict):
+            for key in ConfigurationsManager.CONFIG_KEYS:
+                if key in base:
+                    values[key] = ConfigurationsManager._coerce(key, base[key])
+
+        sealed_media: Optional[str] = None
+        try:
+            media = pending.get("media")
+            if media is not None:
+                if media.get("enabled", False):
+                    path = media.get("_media_path")
+                    if not path or not is_import_temp(path) or not os.path.isfile(path) or os.path.getsize(path) > MAX_MEDIA_BYTES:
+                        raise ConfigurationError("media file is missing from container")
+                    raw_name = media.get("name") or os.path.basename(media.get("file", ""))
+                    try:
+                        name, mime, default_target = self._prepare_media_target(raw_name, media.get("mime"))
+                    except ValueError as exc:
+                        raise ConfigurationError(str(exc)) from exc
+                    if media_dir and config_id:
+                        ensure_dir_exists(media_dir)
+                        ext = safe_extension(default_target) or ".bin"
+                        target = os.path.join(media_dir, f"{config_id}-baseline{ext}")
+                        seal_media_file(path, target)
+                        sealed_media = target
+                    else:
+                        target = ""
+                    values["attached_media_path"] = target
+                    values["attached_media_name"] = name
+                    values["attached_media_mime"] = mime
+                    values["attached_media_enabled"] = True
+                else:
+                    values["attached_media_enabled"] = False
+                    values["attached_media_path"] = ""
+                    values["attached_media_name"] = ""
+                    values["attached_media_mime"] = ""
+
+            for component, section in pending.items():
+                if component == "language":
+                    values["language"] = section["value"]
+                elif component == "mask":
+                    if "markdown_enabled" in section:
+                        markdown_enabled = section["markdown_enabled"]
+                        markdown_style = section.get("markdown_style", values["markdown_style"])
+                    elif "markdown_style" in section:
+                        markdown_style = section["markdown_style"]
+                        markdown_enabled = markdown_style != 1
+                    elif "markdown" in section:
+                        markdown_enabled, markdown_style = section["markdown"], 0
+                    else:
+                        markdown_enabled, markdown_style = values["markdown_enabled"], values["markdown_style"]
+                    if markdown_style == 1:
+                        markdown_style = 0
+                    values["mask"] = section["value"]
+                    values["markdown_enabled"] = markdown_enabled
+                    values["markdown_style"] = markdown_style
+                    style = section.get("style")
+                    if isinstance(style, dict):
+                        values["text_style_enabled"] = style["enabled"]
+                        values["text_style"] = style["value"]
+                    for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list",
+                                "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines",
+                                "case_enabled", "case_mode", "dictionary", "dictionary_learn", "dictionary_skip",
+                                "dictionary_usage", "dictionary_inflect"):
+                        if key in section:
+                            values[key] = section[key]
+                    if "conditional_masks" in section:
+                        values["conditional_masks"] = clean_conditional_masks(section["conditional_masks"])
+                elif component == "separator":
+                    values["separator_enabled"] = section.get("enabled", False)
+                    values["custom_emojis"] = section.get("values", DEFAULT_SEPARATORS)
+                    values["emoji_count"] = section.get("count", 1)
+                    values["separator_percent"], values["separator_frequency"] = import_separator_frequency(section)
+                    values["separator_spaces"] = section.get("spaces", True)
+                    values["separator_space_mode"] = section.get("space_mode", 0)
+                elif component == "cute":
+                    for key in CUTE_KEYS:
+                        values[key] = section.get(key, SETTING_DEFAULTS[key])
+                elif component == "exceptions":
+                    values["exceptions"] = section.get("values", "")
+                    scope = section.get("chat_scope")
+                    if isinstance(scope, dict):
+                        scope_enabled = scope.get("mode") == "exceptions"
+                        chats = scope.get("chats", section.get("disabled_chats", ""))
+                    else:
+                        scope_enabled = bool(section.get("chat_scope_enabled", True))
+                        chats = section.get("disabled_chats", "")
+                    values["disabled_chats"] = chats
+                    values["chat_scope_enabled"] = scope_enabled
+                    values["ignore_emoji_only"] = section.get("ignore_emoji_only", SETTING_DEFAULTS["ignore_emoji_only"])
+                    for key in IGNORE_KEYS:
+                        values[key] = section.get(key, SETTING_DEFAULTS[key])
+                    for key in SCOPE_RESET_KEYS:
+                        if key in section:
+                            values[key] = section[key]
+                    if "regex_exceptions" in section:
+                        values["regex_exceptions"] = clean_regex_exceptions(section["regex_exceptions"])
+                    if "chat_type_rules" in section:
+                        values["chat_type_rules"] = dump_chat_type_rules(parse_chat_type_rules(section["chat_type_rules"]))
+            coerced = {key: ConfigurationsManager._coerce(key, values.get(key, SETTING_DEFAULTS[key]))
+                       for key in ConfigurationsManager.CONFIG_KEYS}
+            return coerced, sealed_media
+        except BaseException:
+            if sealed_media:
+                discard_file(sealed_media)
+            raise
+
     def apply_components(self, data: dict, components):
         pending = {}
         for component in components:
@@ -14119,12 +14284,9 @@ class ConfigTransfer:
                     self.settings.set("separator_enabled", section.get("enabled", False))
                     self.settings.set("custom_emojis", section.get("values", DEFAULT_SEPARATORS))
                     self.settings.set("emoji_count", section.get("count", 1))
-                    if "percent" in section:
-                        self.settings.set("separator_percent", section["percent"])
-                        self.settings.set("separator_frequency", nearest_frequency_step(section["percent"]))
-                    else:
-                        self.settings.set("separator_percent", 0)
-                        self.settings.set("separator_frequency", section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT))
+                    percent, step = import_separator_frequency(section)
+                    self.settings.set("separator_percent", percent)
+                    self.settings.set("separator_frequency", step)
                     self.settings.set("separator_spaces", section.get("spaces", True))
                     self.settings.set("separator_space_mode", section.get("space_mode", 0))
                 elif component == "cute":
@@ -14339,17 +14501,25 @@ class ConfigTransfer:
 
     def build_bundle_file(self, items, password: Optional[str], directory: str) -> str:
         configurations = self.plugin.configurations
+        configurations.flush_dirty()
         stamp = time.strftime("%Y%m%d_%H%M%S")
         final = os.path.join(directory, f"Prefixfy_configs_{stamp}_{uuid.uuid4().hex[:4]}{EXPORT_EXTENSION}")
         temps: List[str] = []
         try:
             parts = []
-            for index, (config_id, name, components, _password) in enumerate(items[:self.EXPORT_MAX_CONFIGS]):
-                label = (as_text(name).strip() or self._tr("config_imported_name"))[:128]
+            part_index = 0
+            for config_id, name, components, _password in items[:self.EXPORT_MAX_CONFIGS]:
+                if config_id is not None and configurations._record(config_id) is None:
+                    continue
+                record_name = as_text((configurations._record(config_id) or {}).get("name")) if config_id else ""
+                label = (ConfigurationsManager.normalize_name(record_name or name) or self._tr("config_imported_name") or "Prefixfy")[:128]
                 path = self.build_config_file(components, directory, config_id=config_id, name=label)
                 temps.append(path)
-                parts.append(({"id": f"c{index}", "kind": "config", "name": label,
-                               "owner": configurations._owner_of(config_id), "active": False}, path))
+                parts.append(({"id": f"c{part_index}", "kind": "config", "name": label,
+                               "owner": None, "active": False}, path))
+                part_index += 1
+            if not parts:
+                raise ValueError("no configurations available to export")
             pack_backup_file(final, parts, password, purpose="export")
             return final
         except BaseException:
@@ -14650,13 +14820,18 @@ class ConfigTransfer:
 
     def _export_source(self, config_id):
         configurations = self.plugin.configurations
-        if not config_id or config_id == configurations.scope_active_id():
+        if not config_id:
             return None
+        configurations.flush_dirty()
         with configurations._lock:
+            if (config_id == configurations.scope_active_id()
+                    and configurations._owner_of(config_id) == configurations.edit_uid
+                    and configurations._autosave_dirty):
+                return None
             record = configurations._record(config_id)
             if not record:
                 raise ValueError("configuration is not available")
-            return _SnapshotSettings(record.get("current"))
+            return _SnapshotSettings(dict(record.get("current") or {}))
 
     def selected_data(self, components, media_ready: Optional[bool] = None, source=None, config_id=None, config_name=None) -> dict:
         s = source if source is not None else self.settings
@@ -14667,8 +14842,11 @@ class ConfigTransfer:
         if "language" in components:
             data["language"] = {"value": s.language_index()}
         if "mask" in components:
+            raw_mask = as_text(s.get("mask"))
+            if raw_mask and not is_valid_mask(raw_mask):
+                raw_mask = MASK_PLACEHOLDER
             data["mask"] = {
-                "value": as_text(s.get("mask")),
+                "value": raw_mask,
                 "markdown": s.markdown_enabled(),
                 "markdown_enabled": s.markdown_enabled(),
                 "markdown_style": s.markdown_style_value(),
@@ -14694,9 +14872,10 @@ class ConfigTransfer:
                 "tag_lines": as_text(s.get("tag_lines")),
             }
         if "separator" in components:
+            sep_values = as_text(s.get("custom_emojis"))
             data["separator"] = {
                 "enabled": bool(s.get("separator_enabled")),
-                "values": as_text(s.get("custom_emojis")),
+                "values": sep_values if sep_values.strip() else DEFAULT_SEPARATORS,
                 "count": s.separator_count(),
                 "frequency": clamp_int(s.get("separator_frequency"), SEPARATOR_FREQUENCY_DEFAULT, 0, len(FREQUENCY_STEPS) - 1),
                 "percent": frequency_percent(s.get, "separator_frequency", SEPARATOR_FREQUENCY_DEFAULT),
@@ -14741,7 +14920,8 @@ class ConfigTransfer:
         source = self._export_source(config_id)
         ensure_dir_exists(directory)
         self._prune_old_exports(directory)
-        media_ready = "media" in components and self.media_exists(source)
+        reader = source if source is not None else self.settings
+        media_ready = "media" in components and bool(reader.get("attached_media_enabled")) and self.media_exists(source)
         config = self.selected_data(
             components, media_ready=media_ready, source=source, config_id=config_id,
             config_name=name,
@@ -15520,6 +15700,12 @@ class ConfigurationsManager:
         if not self._save_active_checked():
             raise ConfigurationSaveError("active configuration could not be saved")
 
+    def flush_dirty(self) -> bool:
+        with self._lock:
+            if not self._autosave_dirty:
+                return True
+            return self._save_active_checked()
+
     def schedule_autosave(self):
         if self._loading:
             return
@@ -15747,6 +15933,31 @@ class ConfigurationsManager:
         if len(self.accounts.ids(uid)) >= MAX_ACCOUNT_PRESETS:
             raise ConfigurationError("too many configurations for the account")
 
+    def _store_imported_record(self, data, components, name: str, owner: Optional[int]) -> str:
+        config_id = self._new_id(owner)
+        baseline, sealed_media = self.plugin.transfer.build_snapshot_from_components(
+            data, components, base=SETTING_DEFAULTS, media_dir=self.media_dir, config_id=config_id,
+        )
+        try:
+            current = self._clone_with_media(baseline, config_id, "current")
+            stored = self._store_record(config_id, {
+                "name": name,
+                "current": current,
+                "baseline": baseline,
+                "origin": self.ORIGIN_IMPORTED,
+            })
+        except BaseException:
+            self._discard_record(config_id)
+            if sealed_media and os.path.isfile(sealed_media):
+                discard_file(sealed_media)
+            raise
+        if not stored:
+            self._discard_record(config_id)
+            if sealed_media and os.path.isfile(sealed_media):
+                discard_file(sealed_media)
+            raise ConfigurationSaveError("imported configuration could not be stored")
+        return config_id
+
     def create_from_import(self, data, components, name=None):
         with self._lock:
             uid = self.edit_uid
@@ -15754,31 +15965,14 @@ class ConfigurationsManager:
             if name and self.is_name_taken(name):
                 raise ConfigurationError("configuration name is already taken")
             self._require_saved()
-            self._ensure_account_preset(uid, avoid=[name] if name else [])
+            if uid is not None:
+                if not self.accounts.has(uid) and len(self.accounts.uids()) >= MAX_ACCOUNT_PROFILES:
+                    raise ConfigurationError("too many account profiles")
+                if len(self.accounts.ids(uid)) >= MAX_ACCOUNT_PRESETS:
+                    raise ConfigurationError("too many configurations for the account")
             if not name:
                 name = unique_name(self.plugin._tr("config_imported_name"), self.selector_items())
-            previous = self._snapshot()
-            config_id = None
-            try:
-                self._load_snapshot(SETTING_DEFAULTS)
-                self.plugin.transfer.apply_components(data, components)
-                config_id = self._new_id(uid)
-                baseline = self._snapshot_with_media(config_id, "baseline")
-                stored = self._store_record(config_id, {
-                    "name": name,
-                    "current": self._clone_with_media(baseline, config_id, "current"),
-                    "baseline": baseline,
-                    "origin": self.ORIGIN_IMPORTED,
-                })
-            except Exception:
-                if config_id:
-                    self._discard_record(config_id)
-                self._restore_live(previous)
-                raise
-            if not stored:
-                self._discard_record(config_id)
-                self._restore_live(previous)
-                raise ConfigurationSaveError("imported configuration could not be stored")
+            config_id = self._store_imported_record(data, components, name, uid)
             self._activate(config_id)
 
     def is_imported(self, config_id: Optional[str] = None) -> bool:
@@ -15850,6 +16044,8 @@ class ConfigurationsManager:
                 if config_id not in records:
                     return False
                 base = self.normalize_name(name)[:MAX_CONFIG_NAME_LENGTH - 4].strip()
+                if not base:
+                    return True
                 taken = [as_text(data.get("name", cid)) for cid, data in list(records.items()) if cid != config_id]
                 return self.rename(config_id, unique_name(base, taken))
             finally:
@@ -16157,10 +16353,11 @@ class ConfigurationsManager:
         if not FEATURES.on("config_import"):
             raise ConfigurationError("configuration import is switched off")
 
-    def restore_record(self, data, components, name, owner: Optional[int]) -> str:
+    def restore_record(self, data, components, name, owner: Optional[int], apply_schedule: bool = True) -> str:
         """Восстановление из резервной копии: конфигурация ложится ровно туда, где лежала
-        (в общие или к своему аккаунту), без переключения и без создания конфигураций по умолчанию.
-        Аккаунт может быть и не вошедшим на этом устройстве: его конфигурации просто ждут его."""
+        (в общие или к своему аккаунту), без переключения, без изменения живых настроек
+        и без создания конфигураций по умолчанию. Аккаунт может быть и не вошедшим на этом
+        устройстве: его конфигурации просто ждут его."""
         self._check_import_allowed()
         with self._lock:
             if owner is not None:
@@ -16168,40 +16365,18 @@ class ConfigurationsManager:
                     raise ConfigurationError("too many account profiles")
                 if len(self.accounts.ids(owner)) >= MAX_ACCOUNT_PRESETS:
                     raise ConfigurationError("too many configurations for the account")
-            if not self._save_active_checked():
-                raise ConfigurationSaveError("active configuration could not be saved")
             name = self.normalize_name(name) or self.plugin._tr("config_imported_name")
-            previous = self._snapshot()
-            config_id = None
-            stored = False
-            try:
-                self._load_snapshot(SETTING_DEFAULTS)
-                self.plugin.transfer.apply_components(data, components)
-                config_id = self._new_id(owner)
-                baseline = self._snapshot_with_media(config_id, "baseline")
-                stored = self._store_record(config_id, {
-                    "name": name,
-                    "current": self._clone_with_media(baseline, config_id, "current"),
-                    "baseline": baseline,
-                    "origin": self.ORIGIN_IMPORTED,
-                })
-            finally:
-                # Живые настройки остаются как были: восстановленная запись не становится активной сама.
-                self._restore_live(previous)
-            if not stored:
-                if config_id:
-                    self._discard_record(config_id)
-                raise ConfigurationSaveError("restored configuration could not be stored")
+            config_id = self._store_imported_record(data, components, name, owner)
             if owner is not None and self.accounts.active_id(owner) is None:
                 self.accounts.set_active(owner, config_id)
             self._write_index(owner)
-        if owner is None and "schedule" in components:
+        if apply_schedule and owner is None and "schedule" in components:
             section = extract_component(data, "schedule")
             if section is not None:
                 self.plugin.import_schedule_section(section, name)
         return config_id
 
-    def restore_active(self, owner: Optional[int], config_id: str):
+    def restore_active(self, owner: Optional[int], config_id: str, reload_live: bool = True):
         """После восстановления делает активной ту конфигурацию, что была активной в копии."""
         with self._lock:
             if self._record(config_id) is None or self._owner_of(config_id) != owner:
@@ -16209,7 +16384,7 @@ class ConfigurationsManager:
             if owner is not None and self.accounts.pin(owner):
                 # Копия хранит конфигурации аккаунта — значит, аккаунт работал на своих, а не на общей.
                 self.accounts.set_pin(owner, None)
-            if self.edit_uid == owner:
+            if reload_live and self.edit_uid == owner:
                 self._activate(config_id)
                 return
             if owner is None:
@@ -16217,7 +16392,62 @@ class ConfigurationsManager:
             else:
                 self.accounts.set_active(owner, config_id)
             self._write_index(owner)
+        if reload_live:
+            self._refresh_ui()
+
+    def sync_after_restore(self):
+        with self._lock:
+            self._autosave_dirty = False
+            self.edit_uid = self.resolve_target()
+            try:
+                self._load_snapshot(self._target_snapshot())
+            except Exception as exc:
+                self.plugin.log(f"Prefixfy live settings sync after restore failed: {exc}")
+            self._write_live_marker()
+            self._collect_orphan_media()
+        self.plugin.runtime_manager.rebuild()
         self._refresh_ui()
+
+    def drop_setup_default(self, imports: List[Tuple[str, str, str]], restored_ids: set) -> bool:
+        renamed: List[Tuple[str, str]] = []
+        with self._lock:
+            record = self.configurations.get("default")
+            if record is None or self.active_id == "default" or "default" in restored_ids:
+                return False
+            with self.accounts._lock:
+                if any(cid == "default" for cid in self.accounts._pins.values()):
+                    return False
+            tomb = self._bury("default")
+            removed = self.configurations.pop("default", None)
+            if removed is None:
+                return False
+            self._failed_writes = {m for m in self._failed_writes if m[0] != "default"}
+            self._write_index(None)
+            if tomb:
+                shutil.rmtree(tomb, ignore_errors=True)
+            self._remove_media_of(removed)
+            self.generation += 1
+            for original, assigned, target_id in imports:
+                if not original or original == assigned:
+                    continue
+                item = self.configurations.get(target_id)
+                if item is None or as_text(item.get("name")) != assigned:
+                    continue
+                taken = {as_text(rec.get("name", cid)).strip().casefold()
+                         for cid, rec in self.configurations.items() if cid != target_id}
+                norm_orig = self.normalize_name(original)
+                if not norm_orig or norm_orig.casefold() in taken:
+                    continue
+                item["name"] = norm_orig
+                if self._write_name(target_id):
+                    renamed.append((assigned, norm_orig))
+                else:
+                    item["name"] = assigned
+        for old_name, new_name in renamed:
+            self.plugin.rename_in_schedule(old_name, new_name)
+        self.plugin.prune_chat_bindings()
+        self._refresh_ui()
+        return True
 
     def import_new_to_account(self, data, components, name, target):
         self._check_import_allowed()
@@ -16228,32 +16458,17 @@ class ConfigurationsManager:
             uid = target
         else:
             raise ConfigurationError("unknown import target")
-        if uid is not None and self.accounts.active_id(uid) is None:
-            # У аккаунта ещё нет своих конфигураций: кладём импорт прямо к нему,
-            # не создавая перед этим конфигурацию по умолчанию.
-            config_id = self.restore_record(data, components, name, uid)
-            self.restore_active(uid, config_id)
-            self.plugin.refresh_chat_menu_item()
-            return
-        new_name = None
         with self._lock:
-            if not self._save_active_checked():
-                raise ConfigurationSaveError("active configuration could not be saved")
-            origin = self.edit_uid
-            try:
-                self._switch_live(uid)
-                self.create_from_import(data, components, name=name)
-                if uid is None:
-                    new_name = as_text((self.configurations.get(self.active_id) or {}).get("name"))
-            finally:
-                try:
-                    self._switch_live(origin)
-                except Exception as exc:
-                    self.plugin.log(f"Prefixfy live set restore after import failed: {exc}")
-        if uid is None and "schedule" in components:
-            section = extract_component(data, "schedule")
-            if section is not None:
-                self.plugin.import_schedule_section(section, new_name)
+            self._require_saved()
+            name = self.normalize_name(name)
+            records = self.configurations if uid is None else self.accounts.bucket(uid)
+            taken = [as_text(rec.get("name", cid)) for cid, rec in records.items()]
+            if name and name.casefold() in {item.strip().casefold() for item in taken}:
+                raise ConfigurationError("configuration name is already taken")
+            if not name:
+                name = unique_name(self.plugin._tr("config_imported_name"), taken)
+        config_id = self.restore_record(data, components, name, uid, apply_schedule=(uid is None))
+        self.restore_active(uid, config_id, reload_live=True)
         self.plugin.refresh_chat_menu_item()
 
     def request_add(self, view=None):
@@ -20195,6 +20410,7 @@ class BackupManager:
 
     def candidates(self) -> List[Tuple[str, str]]:
         configurations = self.plugin.configurations
+        configurations.flush_dirty()
         found = []
         with configurations._lock:
             for config_id, record in configurations._all_records():
@@ -20375,10 +20591,16 @@ class BackupManager:
                 raise
             return "ok"
         sent = 0
+        attempted = 0
+        self.plugin.configurations.flush_dirty()
         for config_id, name in selected:
             path = None
             try:
-                record_name = as_text((self.plugin.configurations._record(config_id) or {}).get("name")) or name
+                record = self.plugin.configurations._record(config_id)
+                if record is None:
+                    continue
+                attempted += 1
+                record_name = as_text(record.get("name")) or name
                 path = transfer.build_config_file(components, directory, config_id=config_id, name=record_name,
                                                   password=password)
                 send_document(target["dialog"], path, caption="", account=target["account"])
@@ -20388,18 +20610,21 @@ class BackupManager:
                 if path:
                     discard_file(path)
                 self.plugin.log(f"Prefixfy backup of {config_id} failed: {exc}")
-        return "ok" if sent == len(selected) else ("partial" if sent else "failed")
+        if not attempted:
+            return "configs"
+        return "ok" if sent == attempted else ("partial" if sent else "failed")
 
     def _active_ids(self) -> set:
         configurations = self.plugin.configurations
         active = set()
         try:
-            if configurations.active_id:
-                active.add(configurations.active_id)
-            for uid in configurations.accounts.uids():
-                current = configurations.accounts.active_id(uid)
-                if current:
-                    active.add(current)
+            with configurations._lock:
+                if configurations.active_id:
+                    active.add(configurations.active_id)
+                for uid in configurations.accounts.uids():
+                    current = configurations.accounts.active_id(uid)
+                    if current:
+                        active.add(current)
         except Exception as exc:
             self.plugin.log(f"Prefixfy backup active ids failed: {exc}")
         return active
@@ -20433,33 +20658,48 @@ class BackupManager:
             counters = plugin._counter_data()
             counters = {"total": counters["total"], "chats": dict(counters["chats"])}
         target = self.target()
+        selected_ids = self.config_ids()
+        backup_state: Dict[str, Any] = {
+            "enabled": self.enabled(), "hours": self.hours(), "mode": self.mode(),
+            "target": target, "all_configs": selected_ids is None, "encrypted": self.encrypted(),
+            "parts_off": [item for item in as_text(plugin.get_setting(BACKUP_PARTS_OFF_KEY, "")).split(",") if item],
+        }
+        if selected_ids is not None:
+            backup_state["config_ids"] = list(selected_ids)
         return {
             "updates": {key: settings.get(key) for key in OTA_SETTING_DEFAULTS},
             # Привязки чатов лежат в части «accounts»: старые версии плагина не знают новых частей
             # и не открыли бы такую копию, а лишние поля в известной части они просто пропускают.
             "accounts": {"enabled": bool(plugin.get_setting(ACCT_MODE_KEY, False)), "chats": self._chat_state()},
             "counters": counters,
-            "backup": {"enabled": self.enabled(), "hours": self.hours(), "mode": self.mode(),
-                       "target": target, "all_configs": self.config_ids() is None, "encrypted": self.encrypted(),
-                       "parts_off": [item for item in as_text(plugin.get_setting(BACKUP_PARTS_OFF_KEY, "")).split(",") if item]},
+            "backup": backup_state,
         }
 
     def build_full(self, selected, components, directory: str, password: Optional[str],
                    states: Optional[Tuple[str, ...]] = None) -> str:
         transfer, configurations = self.plugin.transfer, self.plugin.configurations
-        active = self._active_ids()
+        configurations.flush_dirty()
+        with configurations._lock:
+            active = self._active_ids()
+            snapshot_items = []
+            for config_id, name in selected[:BACKUP_MAX_PARTS - len(BACKUP_STATE_PARTS)]:
+                record = configurations._record(config_id)
+                if record is None:
+                    continue
+                raw_name = as_text(record.get("name")) or as_text(name)
+                clean_name = (ConfigurationsManager.normalize_name(raw_name)
+                              or self.plugin._tr("config_imported_name") or "Prefixfy")[:128]
+                snapshot_items.append((config_id, clean_name, configurations._owner_of(config_id), config_id in active))
         temps: List[str] = []
         parts: List[Tuple[Dict[str, Any], str]] = []
         stamp = time.strftime("%Y%m%d_%H%M%S")
         final = os.path.join(directory, f"Prefixfy_backup_{stamp}_{uuid.uuid4().hex[:4]}{BACKUP_EXTENSION}")
         try:
-            for index, (config_id, name) in enumerate(selected[:BACKUP_MAX_PARTS - len(BACKUP_STATE_PARTS)]):
-                record_name = as_text((configurations._record(config_id) or {}).get("name")) or name
+            for index, (config_id, record_name, owner, is_active) in enumerate(snapshot_items):
                 path = transfer.build_config_file(components, directory, config_id=config_id, name=record_name)
                 temps.append(path)
                 parts.append(({"id": f"c{index}", "kind": "config", "name": record_name[:128],
-                               "owner": configurations._owner_of(config_id), "active": config_id in active,
-                               "cid": config_id}, path))
+                               "owner": owner, "active": is_active, "cid": config_id}, path))
             for part_id, value in self.state_parts().items():
                 if states is not None and part_id not in states:
                     continue
@@ -20468,6 +20708,8 @@ class BackupManager:
                     json.dump(value, handle, ensure_ascii=False)
                 temps.append(path)
                 parts.append(({"id": part_id, "kind": "state"}, path))
+            if not parts:
+                raise ValueError("no backup parts available")
             pack_backup_file(final, parts, password)
             return final
         except BaseException:
@@ -20486,6 +20728,8 @@ class BackupRestore:
         self._file_secrets: Dict[str, Any] = {}
         self.restoring = False
         self._pending_target = None
+        self._default_imports: List[Tuple[str, str, str]] = []
+        self._restored_ids: set = set()
 
     @property
     def transfer(self):
@@ -20625,21 +20869,21 @@ class BackupRestore:
             discard_file(session["path"])
             session["own"] = False
 
-    def part_label(self, entry: Dict[str, Any]) -> str:
+    def part_label(self, entry: Dict[str, Any], exported: bool = False) -> str:
         if entry["kind"] == "state":
             return self._tr("restore_part_" + entry["id"])
         label = self._tr("restore_part_config", name=entry["name"])
-        if entry.get("owner") is not None:
+        if not exported and entry.get("owner") is not None:
             label = self._tr("backup_account_marker", name=label, id=entry["owner"])
-        if entry.get("active"):
+        if not exported and entry.get("active"):
             label += " " + self._tr("restore_part_active")
         return label
 
     def _show_parts(self, session):
         layout, info = session["layout"], session["info"]
-        rows = [(self.part_label(entry), True, True) for entry, _ in layout]
-        when = time.strftime("%d.%m.%Y %H:%M", time.localtime(info["created"])) if info["created"] else "—"
         exported = info.get("purpose") == "export"
+        rows = [(self.part_label(entry, exported=exported), True, True) for entry, _ in layout]
+        when = time.strftime("%d.%m.%Y %H:%M", time.localtime(info["created"])) if info["created"] else "—"
         message = self._tr("restore_export_message" if exported else "restore_message", date=when,
                            build=info["build"] or "—")
 
@@ -20674,8 +20918,9 @@ class BackupRestore:
                     data = self.transfer.read_container(part)
                 finally:
                     discard_file(part)
+                detected = tuple(c for c in detect_components(data) if c in visible)
                 status = classify_components(data)
-                components = tuple(c for c in detect_components(data) if c in visible and status.get(c) == IMPORT_USEFUL)
+                components = tuple(c for c in detected if c != "schedule" or status.get(c) == IMPORT_USEFUL)
                 configs.append((entry, data, components))
                 if components:
                     links += collect_import_links(data, components)
@@ -20686,16 +20931,72 @@ class BackupRestore:
             self.plugin.log(f"Prefixfy backup read failed: {exc}")
             self._toast("restore_invalid" if isinstance(exc, ConfigurationError) else "restore_failed", fragment)
             return
+        exported = session["info"].get("purpose") == "export"
         self._close(session)
         if links:
-            exported = session["info"].get("purpose") == "export"
             run_on_ui_thread(lambda: self._confirm_links(links, configs, states, fragment, exported))
             return
-        self._apply(configs, states, fragment)
+        self._proceed_apply(configs, states, fragment, exported, from_ui=False)
 
     def _discard(self, configs):
         for _entry, data, _components in configs:
             self.transfer.discard_container_media(data)
+
+    def _proceed_apply(self, configs, states, fragment, exported: bool = False, from_ui: bool = False):
+        if exported and configs and self._account_sets_on():
+            run_on_ui_thread(lambda: self._ask_export_target(configs, states, fragment))
+            return
+        if from_ui:
+            threading.Thread(
+                target=self._apply, args=(configs, states, fragment),
+                kwargs={"exported": exported, "export_target": None},
+                name="PrefixfyRestore", daemon=True,
+            ).start()
+        else:
+            self._apply(configs, states, fragment, exported=exported, export_target=None)
+
+    def _ask_export_target(self, configs, states, fragment):
+        plugin = self.plugin
+        activity = plugin._dialog_activity(fragment)
+        if not activity:
+            self._discard(configs)
+            self._toast("config_import_failed", fragment)
+            return
+        accounts = plugin._accounts()
+        choices: List[Any] = [ACCT_COMMON] + list(accounts.values())
+        labels = [self._tr("account_import_common")] + [plugin._acct_label(slot, uid, mark=True) for slot, uid in accounts.items()]
+        current = ACCT_COMMON if plugin.configurations.edit_uid is None else plugin.configurations.edit_uid
+        labels = [("✓ " if choice == current else "") + label for choice, label in zip(choices, labels)]
+        builder = AlertDialogBuilder(activity)
+        builder.set_title(self._tr("account_import_title"))
+        guard = DismissGuard(lambda: (self._discard(configs), self._toast("config_import_cancelled", fragment)))
+
+        def picked(bld, which):
+            guard.mark()
+            bld.dismiss()
+            if 0 <= which < len(choices):
+                choice = choices[which]
+                target_uid = None if choice == ACCT_COMMON else choice
+                threading.Thread(
+                    target=self._apply, args=(configs, states, fragment),
+                    kwargs={"exported": True, "export_target": target_uid},
+                    name="PrefixfyRestore", daemon=True,
+                ).start()
+            else:
+                self._discard(configs)
+
+        def cancelled(bld, which):
+            guard.mark()
+            bld.dismiss()
+            self._discard(configs)
+            self._toast("config_import_cancelled", fragment)
+
+        builder.set_items(labels, picked)
+        builder.set_negative_button(self._tr("action_cancel"), cancelled)
+        if not plugin._show_builder(builder, guard):
+            guard.mark()
+            self._discard(configs)
+            self._toast("config_import_failed", fragment)
 
     def _confirm_links(self, links, configs, states, fragment, exported: bool = False):
         activity = self.plugin._dialog_activity(fragment)
@@ -20712,8 +21013,7 @@ class BackupRestore:
 
         def accepted(bld, which):
             bld.dismiss()
-            threading.Thread(target=self._apply, args=(configs, states, fragment), name="PrefixfyRestore",
-                             daemon=True).start()
+            self._proceed_apply(configs, states, fragment, exported, from_ui=True)
 
         def declined(bld, which):
             bld.dismiss()
@@ -20761,33 +21061,18 @@ class BackupRestore:
             records = configurations.configurations if uid is None else configurations.accounts.bucket(uid)
             return [as_text((record or {}).get("name")) for record in records.values()]
 
-    _default_imports: List[Tuple[str, str]] = []
-
     def _drop_fresh_default(self):
-        configurations = self.plugin.configurations
         imports, self._default_imports = self._default_imports, []
+        restored_ids, self._restored_ids = self._restored_ids, set()
         try:
-            if configurations.edit_uid is not None:
-                return
-            record = configurations.configurations.get("default")
-            if record is None or configurations._owner_of("default") is not None or configurations.active_id == "default":
-                return
-            if not configurations.delete_many(["default"], quiet=True):
-                return
-            trace_action("restore", dropped_default=True)
-            for original, assigned in imports:
-                if original == assigned:
-                    continue
-                for config_id, item in list(configurations.configurations.items()):
-                    if as_text((item or {}).get("name")) == assigned:
-                        configurations.rename(config_id, original)
-                        break
+            if self.plugin.configurations.drop_setup_default(imports, restored_ids):
+                trace_action("restore", dropped_default=True)
         except Exception as exc:
             self.plugin.log(f"Prefixfy default configuration cleanup after restore failed: {exc}")
 
-    def _apply(self, configs, states, fragment):
+    def _apply(self, configs, states, fragment, exported: bool = False, export_target: Optional[int] = None):
         in_setup = self.setup_window()
-        if self.transfer._import_locked(fragment, setup_restore=True):
+        if self.transfer._import_locked(fragment, setup_restore=not exported):
             if not setup_busy(self.plugin):
                 self._toast("config_import_locked", fragment)
             self._discard(configs)
@@ -20799,20 +21084,22 @@ class BackupRestore:
                 self._discard(configs)
                 return
             plugin._setup_restoring = True
-        self.restoring = in_setup
+        self.restoring = in_setup and not exported
         try:
-            done, failed = self._apply_parts(configs, states)
+            done, failed = self._apply_parts(configs, states, exported=exported, export_target=export_target)
         finally:
             self.restoring = False
             plugin._setup_restoring = False
-        trace_action("restore", done=done, failed=failed, setup=in_setup)
+        trace_action("restore", done=done, failed=failed, setup=in_setup, exported=exported)
         skip_wizard = False
-        if in_setup and done and self.setup_window():
+        if not exported and in_setup and done and self.setup_window():
             try:
                 plugin._setup_set_stage(SETUP_STAGE_COUNT, reload_settings=False)
                 skip_wizard = True
             except Exception as exc:
                 plugin.log(f"Prefixfy setup stage after restore failed: {exc}")
+        if skip_wizard:
+            self._drop_fresh_default()
         try:
             plugin.refresh_chat_menu_item()
         except Exception:
@@ -20821,8 +21108,6 @@ class BackupRestore:
         pending, self._pending_target = self._pending_target, None
         if pending is not None:
             run_on_ui_thread(lambda: self._confirm_target(pending, fragment))
-        if skip_wizard and self._default_imports:
-            self._drop_fresh_default()
         if skip_wizard:
             self._toast("setup_restored", fragment)
             plugin._setup_restored = True
@@ -20837,46 +21122,55 @@ class BackupRestore:
         else:
             self._toast("restore_done", fragment, n=done)
 
-    def _apply_parts(self, configs, states) -> Tuple[int, int]:
+    def _apply_parts(self, configs, states, exported: bool = False, export_target: Optional[int] = None) -> Tuple[int, int]:
         plugin = self.plugin
+        configurations = plugin.configurations
         done = failed = 0
         self._pending_target = None
+        self._default_imports = []
+        self._restored_ids = set()
         try:
             present = set(plugin._accounts().values())
         except Exception:
             present = set()
-        early = [item for item in states if item[0] == "accounts"]
-        states = [item for item in states if item[0] != "accounts"]
+        configurations.flush_dirty()
+        early = [item for item in states if item[0] == "accounts"] if not exported else []
+        other_states = [item for item in states if item[0] != "accounts"] if not exported else []
         id_map: Dict[str, str] = {}
-        for part_id, value in early:
-            try:
-                if self.apply_state(part_id, value, present):
-                    done += 1
-                else:
-                    failed += 1
-            except Exception as exc:
-                failed += 1
-                plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
         defaults = default_config_names()
-        self._default_imports = []
         actives: Dict[Optional[int], str] = {}
+        restored_owners: set = set()
+        shared_renames: Dict[str, str] = {}
+        schedule_sections: List[dict] = []
         # Копия — одно большое сохранение: каждая конфигурация возвращается к своему владельцу
-        # (общие — в общие, аккаунта — к аккаунту), и ничего лишнего не создаётся.
+        # (общие — в общие, аккаунта — к аккаунту), без трогания живых настроек на лету.
+        # При импорте .pfx_export все конфигурации ложатся в выбранную пользователем область.
         for entry, data, components in configs:
             try:
                 if not components:
                     failed += 1
                     continue
-                uid = self._restore_owner(entry.get("owner"))
-                name = unique_name(entry["name"], self._target_names(uid))
-                config_id = plugin.configurations.restore_record(data, components, name, uid)
+                uid = export_target if exported else self._restore_owner(entry.get("owner"))
+                orig_name = as_text(entry["name"])
+                name = unique_name(orig_name, self._target_names(uid))
+                config_id = configurations.restore_record(data, components, name, uid, apply_schedule=False)
+                self._restored_ids.add(config_id)
+                restored_owners.add(uid)
                 original = entry.get("cid")
-                if ConfigurationsManager._valid_id(original) and ConfigurationsManager._owner_of(original) == uid:
+                if (not exported and ConfigurationsManager._valid_id(original)
+                        and ConfigurationsManager._owner_of(original) == uid and original not in id_map):
                     id_map[original] = config_id
-                if entry.get("active"):
+                if not exported and entry.get("active"):
                     actives[uid] = config_id
-                if uid is None and as_text(entry["name"]) in defaults:
-                    self._default_imports.append((as_text(entry["name"]), name))
+                if uid is None:
+                    if orig_name and orig_name.casefold() not in shared_renames:
+                        shared_renames[orig_name.casefold()] = name
+                    if orig_name in defaults:
+                        self._default_imports.append((orig_name, name, config_id))
+                    if "schedule" in components:
+                        section = extract_component(data, "schedule")
+                        if section is not None:
+                            schedule_sections.append(section)
                 done += 1
             except Exception as exc:
                 failed += 1
@@ -20885,30 +21179,68 @@ class BackupRestore:
                 self.transfer.discard_container_media(data)
         for uid, config_id in actives.items():
             try:
-                plugin.configurations.restore_active(uid, config_id)
+                configurations.restore_active(uid, config_id, reload_live=False)
             except Exception as exc:
                 plugin.log(f"Prefixfy backup active configuration restore failed: {exc}")
-        for _part_id, value in early:
+        accounts_state_applied = False
+        chats_restored = False
+        for part_id, value in early:
+            try:
+                if self.apply_state(part_id, value, present, id_map=id_map):
+                    done += 1
+                    accounts_state_applied = True
+                else:
+                    failed += 1
+            except Exception as exc:
+                failed += 1
+                plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
             chats = value.get("chats") if isinstance(value, dict) else None
             if isinstance(chats, dict):
                 try:
                     self._apply_chat_state(chats, id_map)
+                    chats_restored = True
                 except Exception as exc:
                     plugin.log(f"Prefixfy backup chat settings restore failed: {exc}")
-        if any(item[0].get("owner") is not None for item in configs) and self._account_sets_on():
+        if (not exported and not accounts_state_applied
+                and any(uid is not None and uid in present for uid in restored_owners)
+                and plugin._acct_available() and not plugin.get_setting(ACCT_MODE_KEY, False)):
             try:
-                plugin._acct_apply()
+                plugin.set_setting(ACCT_MODE_KEY, True, reload_settings=False)
             except Exception as exc:
-                plugin.log(f"Prefixfy account mode refresh after restore failed: {exc}")
-        for part_id, value in states:
+                plugin.log(f"Prefixfy account mode auto-enable after restore failed: {exc}")
+        if schedule_sections:
+            merged_chats: Dict[str, str] = {}
+            merged_parts: Dict[str, Any] = {}
+            merged_rules = ""
+            for section in schedule_sections:
+                if isinstance(section.get("chats"), dict):
+                    merged_chats.update(section["chats"])
+                if isinstance(section.get("parts"), dict):
+                    merged_parts.update(section["parts"])
+                if not merged_rules and as_text(section.get("rules", "")).strip():
+                    merged_rules = as_text(section.get("rules", ""))
             try:
-                if self.apply_state(part_id, value, present):
+                plugin.import_schedule_section(
+                    {"chats": merged_chats, "parts": merged_parts, "rules": merged_rules, "source": ""},
+                    name_map=shared_renames,
+                    apply_chats=not chats_restored,
+                )
+            except Exception as exc:
+                plugin.log(f"Prefixfy backup schedule restore failed: {exc}")
+        for part_id, value in other_states:
+            try:
+                if self.apply_state(part_id, value, present, id_map=id_map):
                     done += 1
                 else:
                     failed += 1
             except Exception as exc:
                 failed += 1
                 plugin.log(f"Prefixfy backup state {part_id} restore failed: {exc}")
+        if done:
+            try:
+                configurations.sync_after_restore()
+            except Exception as exc:
+                plugin.log(f"Prefixfy live state sync after restore failed: {exc}")
         return done, failed
 
     def _apply_chat_state(self, chats: Dict[str, Any], id_map: Dict[str, str]):
@@ -20921,8 +21253,13 @@ class BackupRestore:
             bindings = dict(plugin._chat_bindings())
             for key, cid in list(bindings_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
                 norm = _normalize_chat_bind_key(as_text(key))
-                if norm is not None and isinstance(cid, str) and cid in id_map:
-                    bindings[norm] = id_map[cid]
+                if norm is None or not isinstance(cid, str) or cid not in id_map:
+                    continue
+                mapped = id_map[cid]
+                uid_text, sep, _rest = norm.partition(":")
+                key_uid = int(uid_text) if sep else None
+                if plugin._binding_allowed(key_uid, mapped):
+                    bindings[norm] = mapped
             plugin.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(bindings), reload_settings=False)
         if isinstance(parts_in, dict):
             parts = dict(plugin._chat_parts())
@@ -20933,9 +21270,14 @@ class BackupRestore:
                 cid = item.get("c", "")
                 if cid and cid not in id_map:
                     continue
+                mapped = id_map.get(cid, "") if cid else ""
+                uid_text, sep, _rest = norm.partition(":")
+                key_uid = int(uid_text) if sep else None
+                if mapped and not plugin._binding_allowed(key_uid, mapped):
+                    continue
                 off = frozenset(part for part in item["off"] if part in CHAT_PARTS)
                 if off:
-                    parts[norm] = (id_map.get(cid, ""), off)
+                    parts[norm] = (mapped, off)
             plugin.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts), reload_settings=False)
         if isinstance(pins_in, dict):
             accounts = plugin.configurations.accounts
@@ -20955,7 +21297,7 @@ class BackupRestore:
             return owner
         return None
 
-    def apply_state(self, part_id: str, value: Dict[str, Any], present) -> bool:
+    def apply_state(self, part_id: str, value: Dict[str, Any], present, id_map: Optional[Dict[str, str]] = None) -> bool:
         plugin = self.plugin
         if part_id == "updates":
             settings = plugin.settings
@@ -20978,7 +21320,6 @@ class BackupRestore:
             if not isinstance(value.get("enabled"), bool):
                 return False
             plugin.set_setting(ACCT_MODE_KEY, value["enabled"], reload_settings=False)
-            plugin._acct_apply()
             return True
         if part_id == "counters":
             total, chats = value.get("total"), value.get("chats")
@@ -21005,6 +21346,9 @@ class BackupRestore:
                                                               BACKUP_MODE_FULL), reload_settings=False)
             if value.get("all_configs") is True:
                 backup.set_config_ids(None)
+            elif isinstance(value.get("config_ids"), list) and id_map:
+                remapped = [id_map[cid] for cid in value["config_ids"] if isinstance(cid, str) and cid in id_map]
+                backup.set_config_ids(remapped or None)
             parts_off = value.get("parts_off")
             if isinstance(parts_off, list):
                 known = set(backup.part_keys())
@@ -22417,10 +22761,10 @@ class PrefixfyPlugin(BasePlugin):
     def export_schedule_section(self, config_id: Optional[str] = None) -> dict:
         configs = self.configurations
         chats = {}
-        for dialog, config_id in self._chat_bindings().items():
+        for dialog, bound_cid in self._chat_bindings().items():
             if ":" in dialog:
                 continue
-            record = configs.configurations.get(config_id)
+            record = configs.configurations.get(bound_cid)
             if record:
                 chats[dialog] = as_text(record.get("name"))
         parts = {}
@@ -22443,45 +22787,56 @@ class PrefixfyPlugin(BasePlugin):
         self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(kept_parts))
         self.set_setting(SCHEDULE_KEY, "")
 
-    def import_schedule_section(self, section: dict, new_name: Optional[str] = None):
+    def import_schedule_section(self, section: dict, new_name: Optional[str] = None,
+                                name_map: Optional[Dict[str, str]] = None, apply_chats: bool = True):
         configs = self.configurations
         if not isinstance(section, dict):
             return
         source = as_text(section.get("source")).strip()
-        mapping = dict(self._chat_bindings())
-        chats = section.get("chats")
-        for dialog, name in (list(chats.items())[:MAX_IMPORTED_CHAT_BINDINGS] if isinstance(chats, dict) else ()):
-            norm = _normalize_chat_bind_key(str(dialog))
-            if norm is None or ":" in norm:
-                continue
-            name = as_text(name).strip()
-            target = new_name if new_name and source and name.casefold() == source.casefold() else name
-            config_id = configs.find_id_by_name(target)
-            if config_id:
-                mapping[norm] = config_id
-        self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(mapping))
-        parts_in = section.get("parts")
-        if isinstance(parts_in, dict):
-            parts = dict(self._chat_parts())
-            for dialog, item in list(parts_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
+        lookup = {as_text(k).strip().casefold(): as_text(v).strip()
+                  for k, v in (name_map or {}).items() if as_text(k).strip() and as_text(v).strip()}
+        if new_name and source and source.casefold() not in lookup:
+            lookup[source.casefold()] = as_text(new_name).strip()
+
+        def resolve_name(raw_name: str) -> str:
+            cleaned = as_text(raw_name).strip()
+            return lookup.get(cleaned.casefold(), cleaned) if cleaned else ""
+
+        if apply_chats:
+            mapping = dict(self._chat_bindings())
+            chats = section.get("chats")
+            for dialog, name in (list(chats.items())[:MAX_IMPORTED_CHAT_BINDINGS] if isinstance(chats, dict) else ()):
                 norm = _normalize_chat_bind_key(str(dialog))
-                if norm is None or ":" in norm or not isinstance(item, dict) or not isinstance(item.get("off"), list):
+                if norm is None or ":" in norm:
                     continue
-                name = as_text(item.get("config")).strip()
-                part_cid = ""
-                if name:
-                    target = new_name if new_name and source and name.casefold() == source.casefold() else name
-                    part_cid = configs.find_id_by_name(target) or ""
-                    if not part_cid:
+                target = resolve_name(name)
+                config_id = configs.find_id_by_name(target) if target else None
+                if config_id:
+                    mapping[norm] = config_id
+            self.set_setting(CHAT_CONFIGS_KEY, dump_chat_configs(mapping))
+            parts_in = section.get("parts")
+            if isinstance(parts_in, dict):
+                parts = dict(self._chat_parts())
+                for dialog, item in list(parts_in.items())[:MAX_IMPORTED_CHAT_BINDINGS]:
+                    norm = _normalize_chat_bind_key(str(dialog))
+                    if norm is None or ":" in norm or not isinstance(item, dict) or not isinstance(item.get("off"), list):
                         continue
-                off = frozenset(part for part in item["off"] if part in CHAT_PARTS)
-                if off:
-                    parts[norm] = (part_cid, off)
-            self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts))
+                    name = as_text(item.get("config")).strip()
+                    part_cid = ""
+                    if name:
+                        part_cid = configs.find_id_by_name(resolve_name(name)) or ""
+                        if not part_cid:
+                            continue
+                    off = frozenset(part for part in item["off"] if part in CHAT_PARTS)
+                    if off:
+                        parts[norm] = (part_cid, off)
+                self.set_setting(CHAT_PARTS_KEY, dump_chat_parts(parts))
         rules = as_text(section.get("rules", ""))
-        if new_name and source:
-            rules = rename_schedule_target(rules, source, new_name)[0]
-        self.set_setting(SCHEDULE_KEY, clean_schedule_text(rules))
+        if lookup:
+            rules = remap_schedule_targets(rules, lookup)
+        cleaned_rules = clean_schedule_text(rules)
+        if cleaned_rules or name_map is None:
+            self.set_setting(SCHEDULE_KEY, cleaned_rules)
 
     _acc_cache = (0.0, {})
 
