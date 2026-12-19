@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-64.1.0"
-__build__ = "BETA-64.1.0_20261219.7_143"
+__build__ = "BETA-64.1.0_20261219.8_143"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -6529,7 +6529,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• [chat] — название чата, [reply] — имя того, кому вы отвечаете\n"
          "• [battery] — заряд батареи, [random_emoji] — случайный эмодзи\n"
          "• [line] — случайная строка из вашего списка\n"
-         "Полный список тегов есть в окне редактирования маски.\n\n"
+         "Полный список тегов есть в окне редактирования маски. Дни недели, месяцы и время суток в тегах пишутся на языке вашего сообщения: в сообщении по-английски будет Monday, по-русски — Понедельник.\n\n"
          "Пример: маска [text] · [time] превратит «Привет» в «Привет · 14:05».\n\n"
          "[text: ссылка] сделает ваш текст ссылкой. Чтобы сделать маску жирной, курсивной и т. п., откройте «Стиль Markdown».\n\n"
          "Premium Emoji в маске пишется так: (id|🙂). Обычный эмодзи 🙂 увидят те, у кого нет Premium. "
@@ -6628,7 +6628,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• [chat] — chat name, [reply] — name of the person you are replying to\n"
          "• [battery] — battery level, [random_emoji] — a random emoji\n"
          "• [line] — a random line from your list\n"
-         "The full list of tags is shown in the mask editor.\n\n"
+         "The full list of tags is shown in the mask editor. Weekdays, months and parts of the day in tags follow the language of your message: Monday in an English message, lundi in a French one.\n\n"
          "Example: the mask [text] · [time] turns “Hi” into “Hi · 14:05”.\n\n"
          "[text: link] turns your text into a link. To make the mask bold, italic and so on, open “Markdown style”.\n\n"
          "A Premium Emoji in the mask is written as (id|🙂). People without Premium see the regular emoji 🙂. "
@@ -6726,7 +6726,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• [chat] チャット名、[reply] 返信相手の名前\n"
          "• [battery] バッテリー残量、[random_emoji] ランダムな絵文字\n"
          "• [line] リストからランダムな 1 行\n"
-         "すべてのタグはマスクの編集画面に表示されます。\n\n"
+         "すべてのタグはマスクの編集画面に表示されます。タグの曜日・月・時間帯はメッセージの言語で書かれます（英語のメッセージなら Monday）。\n\n"
          "例：マスク [text] · [time] で「こんにちは」は「こんにちは · 14:05」になります。\n\n"
          "[text: リンク] でテキストをリンクにできます。マスクを太字や斜体にするには「Markdown のスタイル」を開きます。\n\n"
          "マスクの Premium 絵文字は (id|🙂) と書きます。Premium がない人には通常の絵文字 🙂 が表示されます。"
@@ -6821,7 +6821,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• [chat] 채팅 이름, [reply] 답장 상대의 이름\n"
          "• [battery] 배터리 잔량, [random_emoji] 무작위 이모지\n"
          "• [line] 내 목록에서 무작위 한 줄\n"
-         "전체 태그 목록은 마스크 편집 창에 나옵니다.\n\n"
+         "전체 태그 목록은 마스크 편집 창에 나옵니다. 태그의 요일, 월, 시간대는 메시지 언어로 씁니다(영어 메시지라면 Monday).\n\n"
          "예: 마스크 [text] · [time]은 “안녕”을 “안녕 · 14:05”로 바꿉니다.\n\n"
          "[text: 링크]는 텍스트를 링크로 만듭니다. 마스크를 굵게, 기울임 등으로 하려면 “Markdown 스타일”을 여세요.\n\n"
          "마스크의 Premium 이모지는 (id|🙂)처럼 씁니다. Premium이 없는 사람에게는 일반 이모지 🙂가 보입니다. "
@@ -6901,7 +6901,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("Pour commencer",
          "1. Ouvrez « Apparence du texte ».\n2. Touchez « Texte du masque » et écrivez à quoi le message doit ressembler. Mettez [text] à la place de votre texte. Par exemple : ✨ [text] ✨\n3. Regardez l’exemple en haut de la section : c’est ce que l’autre personne verra. Touchez l’exemple pour voir une autre variante.\n4. Envoyez un message dans n’importe quelle conversation. Il partira déjà mis en forme."),
         ("Masque",
-         "Le masque est un modèle de message. Le plugiciel remplace [text] par votre texte. Le masque doit contenir [text] une seule fois.\n\nVous pouvez ajouter des balises au masque, le plugiciel les remplit tout seul :\n• [time] — l’heure, [date] — la date, [weekday] — le jour de la semaine\n• [chat] — le nom de la conversation, [reply] — le nom de la personne à qui vous répondez\n• [battery] — le niveau de la pile, [random_emoji] — un emoji au hasard\n• [line] — une ligne au hasard de votre liste\nLa liste complète des balises s’affiche dans l’éditeur du masque.\n\nExemple : le masque [text] · [time] transforme « Salut » en « Salut · 14:05 ».\n\n[text: lien] transforme votre texte en lien. Pour mettre le masque en gras, en italique, etc., ouvrez « Style Markdown ».\n\nUn Premium Emoji s’écrit ainsi dans le masque : (id|🙂). Les personnes sans Premium voient l’emoji ordinaire 🙂. Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu de la conversation (⋮ → « Plugins »)."),
+         "Le masque est un modèle de message. Le plugiciel remplace [text] par votre texte. Le masque doit contenir [text] une seule fois.\n\nVous pouvez ajouter des balises au masque, le plugiciel les remplit tout seul :\n• [time] — l’heure, [date] — la date, [weekday] — le jour de la semaine\n• [chat] — le nom de la conversation, [reply] — le nom de la personne à qui vous répondez\n• [battery] — le niveau de la pile, [random_emoji] — un emoji au hasard\n• [line] — une ligne au hasard de votre liste\nLa liste complète des balises s’affiche dans l’éditeur du masque. Les jours, les mois et les moments de la journée dans les balises suivent la langue de votre message : lundi dans un message en français, Monday dans un message en anglais.\n\nExemple : le masque [text] · [time] transforme « Salut » en « Salut · 14:05 ».\n\n[text: lien] transforme votre texte en lien. Pour mettre le masque en gras, en italique, etc., ouvrez « Style Markdown ».\n\nUn Premium Emoji s’écrit ainsi dans le masque : (id|🙂). Les personnes sans Premium voient l’emoji ordinaire 🙂. Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu de la conversation (⋮ → « Plugins »)."),
         ("Plusieurs masques",
          "« Rotation des masques » : chaque message prend un masque de la liste, dans l’ordre ou au hasard. Dans la « Liste des masques », écrivez un masque par ligne.\n\n« Masques selon le contenu » : un masque à part pour les messages qui contiennent un certain texte. C’est pour les utilisateurs avancés : une règle s’écrit « expression régulière => masque », par exemple : ^salut => 👋 [text]"),
         ("Style du texte",
@@ -9754,6 +9754,110 @@ def _case_map(text: str, convert) -> str:
     return "".join(out)
 
 
+# ---------- Язык сообщения ----------
+# Плагин применяет нормы языка самого сообщения, а не языка интерфейса: дни недели и месяцы в тегах маски,
+# милые действия, сокращения, после которых предложение не кончается. Нейтральное сообщение («ok», «👍»)
+# наследует язык предыдущего, а если его нет — язык плагина.
+MESSAGE_LANGUAGE_WORDS = {
+    "fr": frozenset("""le la les des du un une est et je tu il elle nous vous ils elles pas ne que qui pour avec dans sur
+ça ce cette ces oui non merci salut bonjour bonsoir mais très bien aussi suis es sont fait faire tout tous mon ma mes ton ta
+tes son sa ses au aux être avoir ai as avez sommes moi toi lui leur leurs quoi comment pourquoi quand où rien encore déjà
+peut veux vais va allez demain aujourd hier ben pis tsé chez jamais toujours trop beaucoup""".split()),
+    "en": frozenset("""the and is are you to of it in that this what was for with my me your have has be not do does did
+can just so but hi hello hey thanks thank yes we they he she will would could should been were there their about from
+how why when where who an at by if or our us very really today tomorrow yesterday know think want going got get
+i i'm i’m love like please sorry good nice cool go see need make time all one let's don't can't it's that's""".split()),
+}
+_FRENCH_ELISION_RE = re.compile(r"^(?:c|j|l|d|qu|n|s|m|t|jusqu|lorsqu|puisqu)['’]", re.IGNORECASE)
+_FRENCH_ACCENT_RE = re.compile("[àâçèéêëîïôùûüÿœæ]", re.IGNORECASE)
+_LANG_SKIP_RE = re.compile(r"(?:https?://|www\.)\S+|\S+@\S+\.\S+|(?<!\w)[@#/$]\w+|`[^`]*`|\uE000\d+\uE001")
+_LANG_LATIN_WORD_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:['’][A-Za-zÀ-ÖØ-öø-ÿŒœ]+)?")
+_MESSAGE_LANGUAGE = threading.local()
+_LAST_MESSAGE_LANGUAGE: List[Optional[str]] = [None]
+
+
+def detect_message_language(text) -> Optional[str]:
+    """Язык текста по письменности и частым словам: ru, en, fr, ja, ko или None, если понять нельзя."""
+    visible = _LANG_SKIP_RE.sub(" ", as_text(text))
+    cyrillic = kana = han = hangul = latin = 0
+    for char in visible:
+        code = ord(char)
+        if 0x0400 <= code <= 0x04FF:
+            cyrillic += 1
+        elif 0x3040 <= code <= 0x30FF:
+            kana += 1
+        elif 0x4E00 <= code <= 0x9FFF:
+            han += 1
+        elif 0xAC00 <= code <= 0xD7AF or 0x1100 <= code <= 0x11FF:
+            hangul += 1
+        elif char.isalpha() and code < 0x0250:
+            latin += 1
+    scripts = {"ru": cyrillic, "ja": kana + han, "ko": hangul}
+    other = max(scripts, key=scripts.get)
+    if latin <= scripts[other]:
+        return other if scripts[other] else None
+    french = english = 0
+    for word in _LANG_LATIN_WORD_RE.findall(visible):
+        folded = word.casefold()
+        if folded in MESSAGE_LANGUAGE_WORDS["fr"] or _FRENCH_ELISION_RE.match(folded):
+            french += 1
+        if folded in MESSAGE_LANGUAGE_WORDS["en"]:
+            english += 1
+        if _FRENCH_ACCENT_RE.search(folded):
+            french += 1
+    if french > english:
+        return "fr"
+    if english > french:
+        return "en"
+    # Латиница ничего не решила («пиши в telegram»): решает другая письменность в сообщении.
+    return other if scripts[other] else None
+
+
+def resolve_message_language(text, remember: bool = True) -> Optional[str]:
+    """Язык сообщения, а для нейтрального («ok», «👍») — язык предыдущего сообщения."""
+    found = detect_message_language(text)
+    if found is not None:
+        if remember:
+            _LAST_MESSAGE_LANGUAGE[0] = found
+        return found
+    return _LAST_MESSAGE_LANGUAGE[0]
+
+
+def message_language(fallback: Optional[str] = None) -> Optional[str]:
+    """Язык сообщения, которое сейчас оформляется (внутри конвейера), иначе fallback."""
+    return getattr(_MESSAGE_LANGUAGE, "code", None) or fallback
+
+
+class message_language_scope:
+    """Задаёт язык сообщения на время его оформления (в своём потоке)."""
+
+    def __init__(self, code: Optional[str]):
+        self.code = code
+
+    def __enter__(self):
+        self.previous = getattr(_MESSAGE_LANGUAGE, "code", None)
+        _MESSAGE_LANGUAGE.code = self.code
+        return self.code
+
+    def __exit__(self, *exc):
+        _MESSAGE_LANGUAGE.code = self.previous
+        return False
+
+
+# Сокращения с точкой, которые не заканчивают предложение, — свои у каждого языка.
+LANGUAGE_ABBREVIATIONS = {
+    "ru": frozenset({"м", "пос", "обл", "р-н", "просп", "пер", "наб", "о", "оз", "т", "акад", "проф", "доц", "ок"}),
+    "en": frozenset({"jr", "sr", "prof", "inc", "ltd", "co", "u.s", "a.m", "p.m", "mt", "ave", "blvd", "rd", "jan", "feb",
+                     "aug", "sept", "oct", "nov", "dec"}),
+    "fr": frozenset({"m", "mme", "mlle", "mm", "mgr", "me", "p.ex", "ex", "cf", "env", "boul", "av", "n.b", "c.-à-d",
+                     "ste", "st", "qc", "éd", "vol", "chap", "janv", "févr", "avr", "juil", "sept", "oct", "nov", "déc"}),
+}
+LANGUAGE_TITLE_ABBREVIATIONS = {
+    "fr": frozenset({"m", "mme", "mlle", "mm", "mgr", "me", "dr", "pr"}),
+    "en": frozenset({"mt", "gen", "gov", "sen", "rep", "rev", "capt", "lt", "sgt"}),
+}
+
+
 class CaseTransformation(Transformation):
     """Регистр: сначала понимает, где человек писал капсом, затем применяет режим.
 
@@ -10007,7 +10111,8 @@ class CaseTransformation(Transformation):
             return False
         core = token.rstrip("\"'»”’)]").rstrip(".!?…")
         if token.rstrip("\"'»”’)]").endswith(".") and not token.rstrip("\"'»”’)]").endswith(".."):
-            if core.casefold() in self._ABBREVIATIONS:
+            folded = core.casefold()
+            if folded in self._ABBREVIATIONS or folded in LANGUAGE_ABBREVIATIONS.get(message_language(), ()):
                 return False
         if self._ELLIPSIS_RE.search(token):
             # «ну... может» — пауза, а не конец: новое предложение, только если дальше заглавная.
@@ -10659,16 +10764,17 @@ class CuteTransformation(Transformation):
             "latin": len(self._LATIN_RE.findall(visible)),
         }
         best = max(scores, key=scores.get)
+        language = message_language(self.options.language)
         if scores[best] == 0:
-            code = self.options.language
+            code = language
         elif best != "latin":
             code = best
-        elif self._FRENCH_RE.search(visible):
-            code = "fr"
-        elif self.options.language == "fr":
-            code = self.options.language
         else:
-            code = "en"
+            # Латиница: язык самого предложения, а если по нему не понять — язык всего сообщения.
+            code = detect_message_language(visible)
+            if code is None:
+                # «ok», «lol» — язык не понять: язык всего сообщения или предыдущего.
+                code = "fr" if self._FRENCH_RE.search(visible) else (language or "en")
         return CUTE_ACTIONS.get(code) or CUTE_ACTIONS["en"]
 
     def _ends_protected(self, core: str) -> bool:
@@ -10688,9 +10794,11 @@ class CuteTransformation(Transformation):
         if len(tail) == 1 and tail.isalpha() and tail.isupper():
             return first.isupper()
         name = tail.casefold()
-        if name in CUTE_TITLE_ABBREVIATIONS:
+        language = message_language()
+        if name in CUTE_TITLE_ABBREVIATIONS or name in LANGUAGE_TITLE_ABBREVIATIONS.get(language, ()):
             return True
-        if name in CUTE_ABBREVIATIONS or self._DOTTED_ABBR_RE.fullmatch(tail):
+        if (name in CUTE_ABBREVIATIONS or name in LANGUAGE_ABBREVIATIONS.get(language, ())
+                or self._DOTTED_ABBR_RE.fullmatch(tail)):
             return first.islower() or first.isdigit()
         return False
 
@@ -11010,12 +11118,13 @@ class TransformationPipeline:
         if prepared is None:
             return text
         protected, spans = prepared
-        for transformation in self.transformations:
-            try:
-                protected = transformation.transform(protected)
-            except Exception as exc:
-                if self.logger:
-                    self.logger(f"Prefixfy transformation failed: {exc}")
+        with message_language_scope(resolve_message_language(protected, remember=False)):
+            for transformation in self.transformations:
+                try:
+                    protected = transformation.transform(protected)
+                except Exception as exc:
+                    if self.logger:
+                        self.logger(f"Prefixfy transformation failed: {exc}")
         result = restore_special(protected, spans)
         probe = _MD_SENTINEL_RE.sub("", result) if self.markdown_table else result
         if has_unsafe_text(probe) and not has_unsafe_text(text):
@@ -27065,11 +27174,14 @@ class PrefixfyPlugin(BasePlugin):
             return "\u2026" if preview else ""
         return lines[0] if preview else random.choice(lines)
 
-    def _expand_mask_tags(self, mask, account, dialog_id, preview: bool = False, params=None) -> str:
+    def _expand_mask_tags(self, mask, account, dialog_id, preview: bool = False, params=None,
+                          language: Optional[str] = None) -> str:
         mask = as_text(mask)
         if "[" not in mask or not MASK_TAG_RE.search(mask):
             return mask
         now = datetime.now()
+        # Дни недели, месяцы, время суток и обратный отсчёт — на языке сообщения.
+        language = language if language in WEEKDAY_NAMES else self.localization.language()
         values: Dict[str, str] = {}
 
         def value(tag: str) -> str:
@@ -27087,7 +27199,6 @@ class PrefixfyPlugin(BasePlugin):
                 elif tag == "day":
                     raw = now.strftime("%d")
                 elif tag in ("weekday", "weekday_short"):
-                    language = self.localization.language()
                     if tag == "weekday_short" and language in WEEKDAY_SHORT:
                         raw = WEEKDAY_SHORT[language][now.weekday()]
                     else:
@@ -27112,10 +27223,10 @@ class PrefixfyPlugin(BasePlugin):
                 elif tag == "yearday":
                     raw = str(now.timetuple().tm_yday)
                 elif tag == "monthname":
-                    names = MONTH_NAMES.get(self.localization.language(), MONTH_NAMES["ru"])
+                    names = MONTH_NAMES.get(language, MONTH_NAMES["ru"])
                     raw = names[now.month - 1]
                 elif tag == "daypart":
-                    names = DAYPART_NAMES.get(self.localization.language(), DAYPART_NAMES["ru"])
+                    names = DAYPART_NAMES.get(language, DAYPART_NAMES["ru"])
                     raw = names[daypart_index(now.hour * 60 + now.minute)]
                 elif tag == "timestamp":
                     raw = str(int(time.time()))
@@ -27149,7 +27260,7 @@ class PrefixfyPlugin(BasePlugin):
                 elif tag.startswith(("since:", "until:")):
                     raw = days_tag_value(tag, now.date())
                 elif tag.startswith("countdown:"):
-                    raw = countdown_tag_value(tag, now, self.localization.language())
+                    raw = countdown_tag_value(tag, now, language)
                 elif tag == "quote":
                     raw = "…" if preview else self._reply_quote(params)
                 elif tag == "weather" or tag.startswith("weather:"):
@@ -27197,7 +27308,8 @@ class PrefixfyPlugin(BasePlugin):
                 mask = masks[index]
                 rotation_next = (index + 1) % len(masks)
         volatile = MASK_TAG_RE.search(mask) is not None
-        mask = self._expand_mask_tags(mask, account, dialog_id, params=params)
+        mask = self._expand_mask_tags(mask, account, dialog_id, params=params,
+                                      language=resolve_message_language(text, remember=False))
         style = settings.text_style
         if settings.text_style_enabled and settings.text_style_random:
             pool = random_style_pool()
@@ -27282,6 +27394,11 @@ class PrefixfyPlugin(BasePlugin):
             self._advance_rotation(rotation_next)
             return HookResult(strategy=HookStrategy.CANCEL)
 
+        try:
+            # Язык переписки запоминается только по отправленным сообщениям, не по песочнице.
+            resolve_message_language(text)
+        except Exception:
+            pass
         try:
             # Словарь учится только на новых сообщениях: правка того же текста не считается вторым разом.
             self._dictionary_learn(runtime, text)
