@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-64.1.0"
-__build__ = "BETA-64.1.0_20261219.9_143"
+__build__ = "BETA-64.1.0_20261219.10_143"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -9794,14 +9794,22 @@ MESSAGE_LANGUAGE_WORDS = {
     "fr": frozenset("""le la les des du un une est et je tu il elle nous vous ils elles pas ne que qui pour avec dans sur
 ça ce cette ces oui non merci salut bonjour bonsoir mais très bien aussi suis es sont fait faire tout tous mon ma mes ton ta
 tes son sa ses au aux être avoir ai as avez sommes moi toi lui leur leurs quoi comment pourquoi quand où rien encore déjà
-peut veux vais va allez demain aujourd hier ben pis tsé chez jamais toujours trop beaucoup""".split()),
+peut veux vais va allez demain aujourd hier ben pis tsé chez jamais toujours trop beaucoup bonne bon nuit soir soirée
+journée coucou bisous stp svp pis""".split()),
     "en": frozenset("""the and is are you to of it in that this what was for with my me your have has be not do does did
 can just so but hi hello hey thanks thank yes we they he she will would could should been were there their about from
 how why when where who an at by if or our us very really today tomorrow yesterday know think want going got get
 i i'm i’m love like please sorry good nice cool go see need make time all one let's don't can't it's that's""".split()),
 }
+# Слова и буквы других латинских языков: такое сообщение не считается ни французским, ни английским,
+# и плагин берёт язык переписки, а не путает испанский с французским по акцентам.
+OTHER_LATIN_WORDS = frozenset("""que qué tal amigo amiga el los las muy está estás como cómo gracias hola pero por para yo tú sí también bueno buenos
+ich und nicht das ist du sie wir ein eine der die mit auf bitte danke gut nein ja doch schon sehr
+ciao sono non che il della grazie molto bella tutto anche perché questo
+não você obrigado obrigada olá tudo bem muito sim eu também está""".split())
+_OTHER_LATIN_RE = re.compile("[ñ¿¡ßäöãõáíóúìò]", re.IGNORECASE)
 _FRENCH_ELISION_RE = re.compile(r"^(?:c|j|l|d|qu|n|s|m|t|jusqu|lorsqu|puisqu)['’]", re.IGNORECASE)
-_FRENCH_ACCENT_RE = re.compile("[àâçèéêëîïôùûüÿœæ]", re.IGNORECASE)
+_FRENCH_ACCENT_RE = re.compile("[àâçèêëîïôùûÿœæ]", re.IGNORECASE)
 _LANG_SKIP_RE = re.compile(r"(?:https?://|www\.)\S+|\S+@\S+\.\S+|(?<!\w)[@#/$]\w+|`[^`]*`|\uE000\d+\uE001")
 _LANG_LATIN_WORD_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:['’][A-Za-zÀ-ÖØ-öø-ÿŒœ]+)?")
 _MESSAGE_LANGUAGE = threading.local()
@@ -9828,15 +9836,20 @@ def detect_message_language(text) -> Optional[str]:
     other = max(scripts, key=scripts.get)
     if latin <= scripts[other]:
         return other if scripts[other] else None
-    french = english = 0
+    french = english = foreign = 0
     for word in _LANG_LATIN_WORD_RE.findall(visible):
         folded = word.casefold()
         if folded in MESSAGE_LANGUAGE_WORDS["fr"] or _FRENCH_ELISION_RE.match(folded):
             french += 1
         if folded in MESSAGE_LANGUAGE_WORDS["en"]:
             english += 1
-        if _FRENCH_ACCENT_RE.search(folded):
+        if folded in OTHER_LATIN_WORDS or _OTHER_LATIN_RE.search(folded):
+            foreign += 1
+        elif _FRENCH_ACCENT_RE.search(folded) or (folded.endswith("é") and len(folded) > 2):
             french += 1
+    if foreign and foreign >= max(french, english):
+        # Испанский, немецкий, итальянский, португальский: норм плагин не знает — решит язык переписки.
+        return other if scripts[other] else None
     if french > english:
         return "fr"
     if english > french:
