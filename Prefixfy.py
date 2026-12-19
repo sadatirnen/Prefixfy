@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "RELEASE-64.0.0"
-__build__ = "RELEASE-64.0.0_20261219.1_143"
+__version__ = "RELEASE-64.1.0"
+__build__ = "RELEASE-64.1.0_20261219.2_144"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -513,7 +513,7 @@ class LocalizationManager:
             "plugin_enable_subtext": "Вкл: плагин работает везде, кроме чатов из списка. Выкл: только в чатах из списка (белый список).",
             "language": "Язык",
             "language_auto": "Язык как на устройстве",
-            "language_auto_subtext": "Сначала язык системы телефона, а если плагин его не знает — язык Telegram. Выключите, чтобы выбрать вручную.",
+            "language_auto_subtext": "Сначала язык системы телефона, а если плагин его не знает — язык Telegram, если он официальный. Выключите, чтобы выбрать вручную.",
             "scope_message": "Сообщения",
             "scope_media": "Подписи к медиа",
             "scope_edit": "При редактировании",
@@ -578,7 +578,7 @@ class LocalizationManager:
             "masks_list_hint": "По одной маске в строке, в каждой ровно один [text].",
             "masks_list_invalid": "В каждой маске должен быть ровно один [text]",
             "masks_list_limit": "Не больше {n} масок",
-            "mask_tags_hint": "Теги: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — имя того, кому вы отвечаете; [chatcount] — номер вашего сообщения в этом чате; [battery] — заряд батареи; [moon] — фаза луны; [line] — случайная строка из списка; [since:2026-12-31] / [until:2026-12-31] — сколько дней прошло / осталось; [quote] — начало сообщения, на которое вы отвечаете; [countdown:2026-12-31 18:00] — сколько осталось до момента; [weather] / [weather:Париж] — температура с wttr.in (нужен интернет).",
+            "mask_tags_hint": "Теги: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — имя того, кому вы отвечаете; [chatcount] — номер вашего сообщения в этом чате; [battery] — заряд батареи; [moon] — фаза луны; [line] — случайная строка из списка; [since:2026-12-31] / [until:2026-12-31] — сколько дней прошло / осталось; [quote] — начало сообщения, на которое вы отвечаете; [countdown:2026-12-31 18:00] — сколько осталось до момента; [weather] / [weather:Москва] — температура с wttr.in (нужен интернет).",
             "mask_rotation_mode": "Порядок ротации",
             "mask_rotation_mode_random": "Случайно",
             "mask_rotation_mode_sequential": "По очереди",
@@ -1132,7 +1132,7 @@ class LocalizationManager:
             "plugin_enable_subtext": "On: the plugin works everywhere except chats in the list. Off: only in chats from the list (whitelist).",
             "language": "Language",
             "language_auto": "Same as the device",
-            "language_auto_subtext": "Uses your phone’s system language first, or the Telegram language if the plugin doesn’t know it. Turn off to choose manually.",
+            "language_auto_subtext": "Uses your phone’s system language first, or the Telegram language if the plugin doesn’t know it and it’s an official one. Turn off to choose manually.",
             "scope_message": "Messages",
             "scope_media": "Media captions",
             "scope_edit": "When editing",
@@ -1197,7 +1197,7 @@ class LocalizationManager:
             "masks_list_hint": "One mask per line, each with exactly one [text].",
             "masks_list_invalid": "Each mask needs exactly one [text]",
             "masks_list_limit": "No more than {n} masks",
-            "mask_tags_hint": "Tags: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — name of the person you reply to; [chatcount] — number of your message in this chat; [battery] — battery level; [moon] — moon phase; [line] — a random line from your list; [since:2026-12-31] / [until:2026-12-31] — days passed / left; [quote] — start of the message you reply to; [countdown:2026-12-31 18:00] — time left until a moment; [weather] / [weather:Paris] — temperature from wttr.in (needs internet).",
+            "mask_tags_hint": "Tags: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — name of the person you reply to; [chatcount] — number of your message in this chat; [battery] — battery level; [moon] — moon phase; [line] — a random line from your list; [since:2026-12-31] / [until:2026-12-31] — days passed / left; [quote] — start of the message you reply to; [countdown:2026-12-31 18:00] — time left until a moment; [weather] / [weather:Washington] — temperature from wttr.in (needs internet).",
             "mask_rotation_mode": "Rotation order",
             "mask_rotation_mode_random": "Random",
             "mask_rotation_mode_sequential": "In turn",
@@ -1751,7 +1751,7 @@ class LocalizationManager:
             "plugin_enable_subtext": "オン：リスト内のチャット以外のすべてで動作。オフ：リスト内のチャットだけで動作（ホワイトリスト）。",
             "language": "言語",
             "language_auto": "端末と同じ言語",
-            "language_auto_subtext": "まず端末のシステム言語を使い、プラグインが対応していなければ Telegram の言語を使います。手動で選ぶ場合はオフにしてください。",
+            "language_auto_subtext": "まず端末のシステム言語を使い、プラグインが対応していなければ Telegram の言語（公式の言語のみ）を使います。手動で選ぶ場合はオフにしてください。",
             "scope_message": "メッセージ",
             "scope_media": "メディアのキャプション",
             "scope_edit": "編集時",
@@ -1816,7 +1816,7 @@ class LocalizationManager:
             "masks_list_hint": "1 行に 1 つのマスク。どれにも [text] をちょうど 1 つ入れてください。",
             "masks_list_invalid": "各マスクには [text] がちょうど 1 つ必要です",
             "masks_list_limit": "マスクは {n} 個まで",
-            "mask_tags_hint": "タグ：[date]、[time]、[datetime]、[chat]、[id]、[weekday]、[year]、[month]、[day]、[username]、[count]、[random_emoji]、[hour]、[minute]、[second]、[time12]、[ampm]、[daypart]、[week]、[yearday]、[monthname]、[weekday_short]、[year_short]、[timestamp]、[tz]、[chattype]、[dice]。\n[reply] — 返信相手の名前、[chatcount] — このチャットでのあなたのメッセージ番号、[battery] — バッテリー残量、[moon] — 月の満ち欠け、[line] — リストからランダムな 1 行、[since:2026-12-31] / [until:2026-12-31] — 経過日数 / 残り日数、[quote] — 返信先メッセージの冒頭、[countdown:2026-12-31 18:00] — 指定の時刻までの残り時間、[weather] / [weather:Paris] — wttr.in の気温（インターネットが必要）。",
+            "mask_tags_hint": "タグ：[date]、[time]、[datetime]、[chat]、[id]、[weekday]、[year]、[month]、[day]、[username]、[count]、[random_emoji]、[hour]、[minute]、[second]、[time12]、[ampm]、[daypart]、[week]、[yearday]、[monthname]、[weekday_short]、[year_short]、[timestamp]、[tz]、[chattype]、[dice]。\n[reply] — 返信相手の名前、[chatcount] — このチャットでのあなたのメッセージ番号、[battery] — バッテリー残量、[moon] — 月の満ち欠け、[line] — リストからランダムな 1 行、[since:2026-12-31] / [until:2026-12-31] — 経過日数 / 残り日数、[quote] — 返信先メッセージの冒頭、[countdown:2026-12-31 18:00] — 指定の時刻までの残り時間、[weather] / [weather:東京] — wttr.in の気温（インターネットが必要）。",
             "mask_rotation_mode": "ローテーションの順番",
             "mask_rotation_mode_random": "ランダム",
             "mask_rotation_mode_sequential": "順番に",
@@ -2370,7 +2370,7 @@ class LocalizationManager:
             "plugin_enable_subtext": "켜짐: 목록에 있는 채팅을 제외한 모든 곳에서 작동. 꺼짐: 목록에 있는 채팅에서만 작동 (화이트리스트).",
             "language": "언어",
             "language_auto": "기기와 같은 언어",
-            "language_auto_subtext": "먼저 휴대폰 시스템 언어를 쓰고, 플러그인이 모르는 언어면 Telegram 언어를 씁니다. 직접 고르려면 끄세요.",
+            "language_auto_subtext": "먼저 휴대폰 시스템 언어를 쓰고, 플러그인이 모르는 언어면 Telegram 언어(공식 언어만)를 씁니다. 직접 고르려면 끄세요.",
             "scope_message": "메시지",
             "scope_media": "미디어 캡션",
             "scope_edit": "편집할 때",
@@ -2435,7 +2435,7 @@ class LocalizationManager:
             "masks_list_hint": "한 줄에 마스크 하나, 각 마스크에 [text]가 정확히 하나 있어야 합니다.",
             "masks_list_invalid": "각 마스크에 [text]가 정확히 하나 있어야 합니다",
             "masks_list_limit": "마스크는 최대 {n}개",
-            "mask_tags_hint": "태그: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — 답장 상대의 이름, [chatcount] — 이 채팅에서 내 메시지 번호, [battery] — 배터리 잔량, [moon] — 달의 위상, [line] — 목록에서 무작위로 고른 한 줄, [since:2026-12-31] / [until:2026-12-31] — 지난 날 수 / 남은 날 수, [quote] — 답장하는 메시지의 앞부분, [countdown:2026-12-31 18:00] — 지정한 시각까지 남은 시간, [weather] / [weather:Paris] — wttr.in의 기온 (인터넷 필요).",
+            "mask_tags_hint": "태그: [date], [time], [datetime], [chat], [id], [weekday], [year], [month], [day], [username], [count], [random_emoji], [hour], [minute], [second], [time12], [ampm], [daypart], [week], [yearday], [monthname], [weekday_short], [year_short], [timestamp], [tz], [chattype], [dice].\n[reply] — 답장 상대의 이름, [chatcount] — 이 채팅에서 내 메시지 번호, [battery] — 배터리 잔량, [moon] — 달의 위상, [line] — 목록에서 무작위로 고른 한 줄, [since:2026-12-31] / [until:2026-12-31] — 지난 날 수 / 남은 날 수, [quote] — 답장하는 메시지의 앞부분, [countdown:2026-12-31 18:00] — 지정한 시각까지 남은 시간, [weather] / [weather:서울] — wttr.in의 기온 (인터넷 필요).",
             "mask_rotation_mode": "순환 순서",
             "mask_rotation_mode_random": "무작위",
             "mask_rotation_mode_sequential": "차례대로",
@@ -2989,7 +2989,7 @@ class LocalizationManager:
             "plugin_enable_subtext": "Activé : le plugiciel agit partout sauf dans les conversations de la liste. Désactivé : seulement dans les conversations de la liste (liste blanche).",
             "language": "Langue",
             "language_auto": "Comme sur l’appareil",
-            "language_auto_subtext": "Utilise d’abord la langue du système de votre cellulaire; si le plugiciel ne la connaît pas, celle de Telegram. Désactivez pour choisir vous-même.",
+            "language_auto_subtext": "Utilise d’abord la langue du système de votre cellulaire; si le plugiciel ne la connaît pas, celle de Telegram, si c’est une langue officielle. Désactivez pour choisir vous-même.",
             "scope_message": "Messages",
             "scope_media": "Légendes des médias",
             "scope_edit": "Lors de la modification",
@@ -3233,8 +3233,8 @@ class LocalizationManager:
             "cute_word_frequency": "Fréquence des effets de mot",
             "cute_kaomoji": "Kaomoji en fin de phrase (◕‿◕)",
             "cute_sparkles": "Étincelles autour de la phrase ✨",
-            "cute_exclamations": "Exclamations mignonnes (! →!✨)",
-            "cute_punctuation": "Ponctuation mignonne (. → .~,? →?✨)",
+            "cute_exclamations": "Exclamations mignonnes (! → !✨)",
+            "cute_punctuation": "Ponctuation mignonne (. → .~, ? → ?✨)",
             "cute_uwu_suffixes": "Terminaisons UwU (nya~, owo)",
             "cute_actions": "Actions mignonnes (*fait un colleux*)",
             "cute_actions_newline": "Actions sur une nouvelle ligne",
@@ -3641,9 +3641,41 @@ class LocalizationManager:
             return "ru"
         return None
 
+    def _telegram_language_custom(self) -> bool:
+        """Пользовательский язык Telegram: неофициальный перевод с платформы переводов или язык из файла.
+        По такому языку плагин свой язык не выбирает — только по системе."""
+        try:
+            locale_class = find_class("org.telegram.messenger.LocaleController")
+            controller = locale_class.getInstance() if locale_class is not None else None
+            info = controller.getCurrentLocaleInfo() if controller is not None else None
+        except Exception:
+            return False
+        if info is None:
+            return False
+        for name in ("isUnofficial", "isLocal"):
+            try:
+                value = getattr(info, name, None)
+                if callable(value):
+                    value = value()
+                if value:
+                    return True
+            except Exception:
+                continue
+        return False
+
     def _detect_auto_language(self) -> Optional[str]:
-        """Сначала язык системы устройства, затем язык Telegram."""
-        return self._detect_system_language() or self._detect_interface_language()
+        """Сначала язык системы устройства, затем язык Telegram — если он официальный."""
+        found = self._detect_system_language()
+        if found:
+            return found
+        if not self._telegram_language_custom():
+            return self._detect_interface_language()
+        codes = self._system_locale_codes()
+        if not codes:
+            return None
+        if codes[0] in self.RU_LIKE_CODES and language_enabled("ru"):
+            return "ru"
+        return "en" if language_enabled("en") else "ru"
 
     def _detect_interface_language(self) -> Optional[str]:
         try:
@@ -6529,7 +6561,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• [chat] — название чата, [reply] — имя того, кому вы отвечаете\n"
          "• [battery] — заряд батареи, [random_emoji] — случайный эмодзи\n"
          "• [line] — случайная строка из вашего списка\n"
-         "Полный список тегов есть в окне редактирования маски.\n\n"
+         "Полный список тегов есть в окне редактирования маски. Дни недели, месяцы и время суток в тегах пишутся на языке вашего сообщения: в сообщении по-английски будет Monday, по-русски — Понедельник.\n\n"
          "Пример: маска [text] · [time] превратит «Привет» в «Привет · 14:05».\n\n"
          "[text: ссылка] сделает ваш текст ссылкой. Чтобы сделать маску жирной, курсивной и т. п., откройте «Стиль Markdown».\n\n"
          "Premium Emoji в маске пишется так: (id|🙂). Обычный эмодзи 🙂 увидят те, у кого нет Premium. "
@@ -6628,7 +6660,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• [chat] — chat name, [reply] — name of the person you are replying to\n"
          "• [battery] — battery level, [random_emoji] — a random emoji\n"
          "• [line] — a random line from your list\n"
-         "The full list of tags is shown in the mask editor.\n\n"
+         "The full list of tags is shown in the mask editor. Weekdays, months and parts of the day in tags follow the language of your message: Monday in an English message, lundi in a French one.\n\n"
          "Example: the mask [text] · [time] turns “Hi” into “Hi · 14:05”.\n\n"
          "[text: link] turns your text into a link. To make the mask bold, italic and so on, open “Markdown style”.\n\n"
          "A Premium Emoji in the mask is written as (id|🙂). People without Premium see the regular emoji 🙂. "
@@ -6644,7 +6676,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "You can pick a random style for every message or apply a style only to chosen words."),
         ("Letter case",
          "The “Letter case” switch in “Text appearance” changes the case of letters. Choose a “Case mode”:\n• “Always start with a capital” — every sentence starts with a capital: hi. how are you? → Hi. How are you?\n• “Always start lowercase” — the opposite: Hi. How are you? → hi. how are you? Words in caps like NASA stay as they are.\n• “Swap case” — the first letter of every sentence is flipped: Hello → hello, hello → Hello.\n"
-         "• “Alternating” — capitals and small letters alternate through the whole text, starting from how you typed the first letter: hello there → hElLo ThErE, Hello → HeLlO.\n\nWhile “Letter case” is on, the plugin also fixes an accidental Caps Lock. If you type “hELLOOO”, it understands that you meant caps and sends “HELLOOO”. “HEllo” typed with Shift held too long also becomes “HELLO”, and “i LOVE YOU” becomes “I LOVE YOU”. Abbreviations (NASA), names of products (iPhone, YouTube) and proper names (John, London) are recognised and left alone, and familiar names get a capital by themselves: hi john → hi John. A name you once wrote with a capital is remembered until Telegram restarts. Links, @mentions, commands and code are not changed."),
+         "• “Alternating” — capitals and small letters alternate through the whole text, starting from how you typed the first letter: hello there → hElLo ThErE, Hello → HeLlO.\n\nWhile “Letter case” is on, the plugin also fixes an accidental Caps Lock. If you type “hELLOOO”, it understands that you meant caps and sends “HELLOOO”. “HEllo” typed with Shift held too long also becomes “HELLO”, and “i LOVE YOU” becomes “I LOVE YOU”. Abbreviations (NASA), names of products (iPhone, YouTube) and proper names (John, Washington) are recognised and left alone, and familiar names get a capital by themselves: hi john → hi John. A name you once wrote with a capital is remembered until Telegram restarts. Links, @mentions, commands and code are not changed."),
         ("Dictionary",
          "The “Letter case” settings include a “Dictionary”: it replaces words with the ones you set and works while “Letter case” is on. Tap “Dictionary” and write one entry per line: “what you type = what to send”. For example:\n• u = you\n• tg = Telegram\n• thx = thanks\n\nWords are matched whole and regardless of case, and the plugin adjusts the case of the replacement: at the start of a sentence “U” becomes “You”, and “THX” in caps becomes “THANKS”. If the replacement has capitals inside the word (iPhone, Telegram), it is always written exactly as in the dictionary.\n\nA single word without “=” is always written exactly like that: the entry “iPhone” turns “iphone” and “IPHONE” into “iPhone”. You can also replace phrases of several words. Links, @mentions, commands, hashtags and code are left alone. The dictionary is stored in the configuration, so each configuration can have its own.\n\nThe “Remember new words” switch (on by default) adds words without you: names you write with a capital in the middle of a sentence (Ludmila) and titles with capitals inside (ChatGPT). A word is added once you write it that way in two different messages. You can fix or remove added words in “Dictionary”; a removed word won’t be added again.\n\nWords the plugin added by itself are removed again if you haven’t written them on 30 days when you sent anything (days without messages don’t count). If you need the word again, it will be added again. Entries you wrote yourself are never removed.\n\nThe “Inflect replacements” switch (on by default) puts a Russian replacement into the right grammatical case: the plugin looks at the form of the word you typed and at the preposition before it. Only one-word Russian replacements are inflected; Latin words, abbreviations and indeclinable words stay as written. Simple rules decide the case, so a mistake is possible now and then — you can turn the switch off."),
         ("Separators",
@@ -6726,7 +6758,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• [chat] チャット名、[reply] 返信相手の名前\n"
          "• [battery] バッテリー残量、[random_emoji] ランダムな絵文字\n"
          "• [line] リストからランダムな 1 行\n"
-         "すべてのタグはマスクの編集画面に表示されます。\n\n"
+         "すべてのタグはマスクの編集画面に表示されます。タグの曜日・月・時間帯はメッセージの言語で書かれます（英語のメッセージなら Monday）。\n\n"
          "例：マスク [text] · [time] で「こんにちは」は「こんにちは · 14:05」になります。\n\n"
          "[text: リンク] でテキストをリンクにできます。マスクを太字や斜体にするには「Markdown のスタイル」を開きます。\n\n"
          "マスクの Premium 絵文字は (id|🙂) と書きます。Premium がない人には通常の絵文字 🙂 が表示されます。"
@@ -6741,7 +6773,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "メッセージごとにランダムなスタイルを使ったり、選んだ単語だけにスタイルをかけたりできます。"),
         ("大文字・小文字",
          "「テキストの装飾」の「大文字・小文字」スイッチで、文字の大文字と小文字を変えられます。「大文字・小文字のモード」を選びます：\n• 「いつも大文字で始める」：どの文も大文字で始めます。hi. how are you? → Hi. How are you?\n• 「いつも小文字で始める」：その逆です。Hi. How are you? → hi. how are you? NASA のような大文字の単語はそのままです。\n• 「大文字と小文字を反転」：各文の最初の文字の大文字と小文字を入れ替えます。Hello → hello、hello → Hello\n"
-         "• 「交互」：最初の文字の書き方を起点に、テキスト全体で大文字と小文字を交互にします。hello there → hElLo ThErE、Hello → HeLlO\n\nオンのあいだは、うっかり Caps Lock も直します。「hELLOOO」と打つと大文字のつもりだったと判断し、「HELLOOO」で送ります。Shift を長く押した「HEllo」も「HELLO」になり、「i LOVE YOU」は「I LOVE YOU」になります。略語（NASA）、製品名（iPhone、YouTube）、人名や地名（John、London）は見分けてそのままにし、知っている名前は自動で大文字にします：hi john → hi John。一度大文字で書いた名前は Telegram を再起動するまで覚えます。リンク、@メンション、コマンド、コードは変わりません。"),
+         "• 「交互」：最初の文字の書き方を起点に、テキスト全体で大文字と小文字を交互にします。hello there → hElLo ThErE、Hello → HeLlO\n\nオンのあいだは、うっかり Caps Lock も直します。「hELLOOO」と打つと大文字のつもりだったと判断し、「HELLOOO」で送ります。Shift を長く押した「HEllo」も「HELLO」になり、「i LOVE YOU」は「I LOVE YOU」になります。略語（NASA）、製品名（iPhone、YouTube）、人名や地名（John、Tokyo）は見分けてそのままにし、知っている名前は自動で大文字にします：hi john → hi John。一度大文字で書いた名前は Telegram を再起動するまで覚えます。リンク、@メンション、コマンド、コードは変わりません。"),
         ("辞書",
          "「大文字・小文字」の設定には「辞書」があり、「大文字・小文字」がオンのあいだ、決めた語に置き換えます。「辞書」を開き、1 行に 1 項目ずつ「入力する語 = 送る語」と書きます。例：\n• tg = Telegram\n• thx = thanks\n\n単語は大文字・小文字を区別せず、まるごと一致したときだけ置き換えます。置き換え後の大文字・小文字は自動で合わせますが、単語の中に大文字がある語（iPhone、Telegram）は辞書のとおりに書きます。\n\n「=」のない単語だけを書くと、その語は常にそのとおりに書かれます。「iPhone」と書けば iphone も IPHONE も iPhone になります。複数の単語からなるフレーズも置き換えられます。リンク、@メンション、コマンド、ハッシュタグ、コードは変えません。辞書は設定セットごとに保存されます。\n\n「新しい語を覚える」（最初からオン）では、文の途中で大文字で書く名前や、単語の中に大文字がある固有名詞（ChatGPT）を自動で辞書に追加します。2 つの別のメッセージで同じ書き方をしたら追加されます。追加された語は「辞書」で直したり消したりでき、消した語は二度と追加されません。\n\n自動で追加された語は、メッセージを送った日のうち 30 日間使わなければ自動で消えます（送信のない日は数えません）。また使えば再び追加されます。自分で書いた項目は消えません。\n\n「置き換えを活用させる」（最初からオン）は、入力した語の形と前置詞を見て、ロシア語の 1 語の置き換えを正しい格にします。ラテン文字や略語、格変化しない語はそのままです。単純な規則で判断するため、まれに誤ることがあります。その場合はオフにしてください。"),
         ("区切り文字",
@@ -6821,7 +6853,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "• [chat] 채팅 이름, [reply] 답장 상대의 이름\n"
          "• [battery] 배터리 잔량, [random_emoji] 무작위 이모지\n"
          "• [line] 내 목록에서 무작위 한 줄\n"
-         "전체 태그 목록은 마스크 편집 창에 나옵니다.\n\n"
+         "전체 태그 목록은 마스크 편집 창에 나옵니다. 태그의 요일, 월, 시간대는 메시지 언어로 씁니다(영어 메시지라면 Monday).\n\n"
          "예: 마스크 [text] · [time]은 “안녕”을 “안녕 · 14:05”로 바꿉니다.\n\n"
          "[text: 링크]는 텍스트를 링크로 만듭니다. 마스크를 굵게, 기울임 등으로 하려면 “Markdown 스타일”을 여세요.\n\n"
          "마스크의 Premium 이모지는 (id|🙂)처럼 씁니다. Premium이 없는 사람에게는 일반 이모지 🙂가 보입니다. "
@@ -6835,7 +6867,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
          "메시지마다 무작위 스타일을 쓰거나 고른 단어에만 스타일을 적용할 수 있습니다."),
         ("대소문자",
          "“텍스트 꾸미기”의 “대소문자” 스위치로 글자의 대소문자를 바꿀 수 있습니다. “대소문자 모드”를 고르세요:\n• “항상 대문자로 시작”: 모든 문장을 대문자로 시작합니다. hi. how are you? → Hi. How are you?\n• “항상 소문자로 시작”: 그 반대입니다. Hi. How are you? → hi. how are you? NASA처럼 대문자로 쓴 단어는 그대로입니다.\n• “대소문자 뒤집기”: 각 문장 첫 글자의 대소문자를 바꿉니다. Hello → hello, hello → Hello\n"
-         "• “번갈아”: 첫 글자를 쓴 방식에서 시작해 텍스트 전체의 대소문자를 번갈아 바꿉니다. hello there → hElLo ThErE, Hello → HeLlO\n\n켜져 있는 동안 실수로 켠 Caps Lock도 고칩니다. “hELLOOO”라고 쓰면 대문자로 쓰려던 것으로 보고 “HELLOOO”로 보냅니다. Shift를 오래 눌러 생긴 “HEllo”도 “HELLO”가 되고, “i LOVE YOU”는 “I LOVE YOU”가 됩니다. 약어(NASA), 제품 이름(iPhone, YouTube), 사람과 장소 이름(John, London)은 알아보고 그대로 두며, 아는 이름은 알아서 대문자로 씁니다: hi john → hi John. 한 번 대문자로 쓴 이름은 Telegram을 다시 시작할 때까지 기억합니다. 링크, @멘션, 명령어, 코드는 바뀌지 않습니다."),
+         "• “번갈아”: 첫 글자를 쓴 방식에서 시작해 텍스트 전체의 대소문자를 번갈아 바꿉니다. hello there → hElLo ThErE, Hello → HeLlO\n\n켜져 있는 동안 실수로 켠 Caps Lock도 고칩니다. “hELLOOO”라고 쓰면 대문자로 쓰려던 것으로 보고 “HELLOOO”로 보냅니다. Shift를 오래 눌러 생긴 “HEllo”도 “HELLO”가 되고, “i LOVE YOU”는 “I LOVE YOU”가 됩니다. 약어(NASA), 제품 이름(iPhone, YouTube), 사람과 장소 이름(John, Seoul)은 알아보고 그대로 두며, 아는 이름은 알아서 대문자로 씁니다: hi john → hi John. 한 번 대문자로 쓴 이름은 Telegram을 다시 시작할 때까지 기억합니다. 링크, @멘션, 명령어, 코드는 바뀌지 않습니다."),
         ("사전",
          "“대소문자” 설정에는 “사전”이 있어, “대소문자”가 켜져 있는 동안 단어를 정해 둔 말로 바꿉니다. “사전”을 열고 한 줄에 하나씩 “입력하는 말 = 보낼 말”로 쓰세요. 예:\n• tg = Telegram\n• thx = thanks\n\n단어는 대소문자 구분 없이 통째로 일치할 때만 바뀝니다. 바뀐 말의 대소문자는 알아서 맞추지만, 단어 안에 대문자가 있는 말(iPhone, Telegram)은 사전에 적힌 그대로 씁니다.\n\n“=” 없이 단어만 쓰면 그 단어는 항상 그대로 씁니다. “iPhone”이라고 쓰면 iphone도 IPHONE도 iPhone이 됩니다. 여러 단어로 된 구절도 바꿀 수 있습니다. 링크, @멘션, 명령어, 해시태그, 코드는 바꾸지 않습니다. 사전은 구성마다 따로 저장됩니다.\n\n“새 단어 기억하기”(기본으로 켜짐)를 사용하면 문장 중간에 대문자로 쓰는 이름과 단어 안에 대문자가 있는 고유명사(ChatGPT)를 알아서 사전에 추가합니다. 서로 다른 두 메시지에서 같은 방식으로 쓰면 추가됩니다. 추가된 말은 “사전”에서 고치거나 지울 수 있고, 지운 말은 다시 추가되지 않습니다.\n\n자동으로 추가된 말은 메시지를 보낸 날 기준으로 30일 동안 쓰지 않으면 알아서 빠집니다(메시지를 안 보낸 날은 세지 않습니다). 다시 쓰면 다시 추가됩니다. 직접 쓴 항목은 지워지지 않습니다.\n\n“바꾼 말 격변화하기”(기본으로 켜짐)는 입력한 단어의 형태와 앞의 전치사를 보고 러시아어 한 단어 바꾼 말을 알맞은 격으로 바꿉니다. 라틴 문자, 약어, 격변화하지 않는 말은 그대로 둡니다. 간단한 규칙으로 판단하므로 가끔 틀릴 수 있으니, 그럴 때는 끄면 됩니다."),
         ("구분자",
@@ -6901,7 +6933,7 @@ DOCS: Dict[str, Tuple[Tuple[str, str], ...]] = {
         ("Pour commencer",
          "1. Ouvrez « Apparence du texte ».\n2. Touchez « Texte du masque » et écrivez à quoi le message doit ressembler. Mettez [text] à la place de votre texte. Par exemple : ✨ [text] ✨\n3. Regardez l’exemple en haut de la section : c’est ce que l’autre personne verra. Touchez l’exemple pour voir une autre variante.\n4. Envoyez un message dans n’importe quelle conversation. Il partira déjà mis en forme."),
         ("Masque",
-         "Le masque est un modèle de message. Le plugiciel remplace [text] par votre texte. Le masque doit contenir [text] une seule fois.\n\nVous pouvez ajouter des balises au masque, le plugiciel les remplit tout seul :\n• [time] — l’heure, [date] — la date, [weekday] — le jour de la semaine\n• [chat] — le nom de la conversation, [reply] — le nom de la personne à qui vous répondez\n• [battery] — le niveau de la pile, [random_emoji] — un emoji au hasard\n• [line] — une ligne au hasard de votre liste\nLa liste complète des balises s’affiche dans l’éditeur du masque.\n\nExemple : le masque [text] · [time] transforme « Salut » en « Salut · 14:05 ».\n\n[text: lien] transforme votre texte en lien. Pour mettre le masque en gras, en italique, etc., ouvrez « Style Markdown ».\n\nUn Premium Emoji s’écrit ainsi dans le masque : (id|🙂). Les personnes sans Premium voient l’emoji ordinaire 🙂. Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu de la conversation (⋮ → « Plugins »)."),
+         "Le masque est un modèle de message. Le plugiciel remplace [text] par votre texte. Le masque doit contenir [text] une seule fois.\n\nVous pouvez ajouter des balises au masque, le plugiciel les remplit tout seul :\n• [time] — l’heure, [date] — la date, [weekday] — le jour de la semaine\n• [chat] — le nom de la conversation, [reply] — le nom de la personne à qui vous répondez\n• [battery] — le niveau de la pile, [random_emoji] — un emoji au hasard\n• [line] — une ligne au hasard de votre liste\nLa liste complète des balises s’affiche dans l’éditeur du masque. Les jours, les mois et les moments de la journée dans les balises suivent la langue de votre message : lundi dans un message en français, Monday dans un message en anglais.\n\nExemple : le masque [text] · [time] transforme « Salut » en « Salut · 14:05 ».\n\n[text: lien] transforme votre texte en lien. Pour mettre le masque en gras, en italique, etc., ouvrez « Style Markdown ».\n\nUn Premium Emoji s’écrit ainsi dans le masque : (id|🙂). Les personnes sans Premium voient l’emoji ordinaire 🙂. Obtenez le code avec « Obtenir le code d’un Premium Emoji » dans le menu de la conversation (⋮ → « Plugins »)."),
         ("Plusieurs masques",
          "« Rotation des masques » : chaque message prend un masque de la liste, dans l’ordre ou au hasard. Dans la « Liste des masques », écrivez un masque par ligne.\n\n« Masques selon le contenu » : un masque à part pour les messages qui contiennent un certain texte. C’est pour les utilisateurs avancés : une règle s’écrit « expression régulière => masque », par exemple : ^salut => 👋 [text]"),
         ("Style du texte",
@@ -9754,6 +9786,124 @@ def _case_map(text: str, convert) -> str:
     return "".join(out)
 
 
+# ---------- Язык сообщения ----------
+# Плагин применяет нормы языка самого сообщения, а не языка интерфейса: дни недели и месяцы в тегах маски,
+# милые действия, сокращения, после которых предложение не кончается. Нейтральное сообщение («ok», «👍»)
+# наследует язык предыдущего, а если его нет — язык плагина.
+MESSAGE_LANGUAGE_WORDS = {
+    "fr": frozenset("""le la les des du un une est et je tu il elle nous vous ils elles pas ne que qui pour avec dans sur
+ça ce cette ces oui non merci salut bonjour bonsoir mais très bien aussi suis es sont fait faire tout tous mon ma mes ton ta
+tes son sa ses au aux être avoir ai as avez sommes moi toi lui leur leurs quoi comment pourquoi quand où rien encore déjà
+peut veux vais va allez demain aujourd hier ben pis tsé chez jamais toujours trop beaucoup bonne bon nuit soir soirée
+journée coucou bisous stp svp pis""".split()),
+    "en": frozenset("""the and is are you to of it in that this what was for with my me your have has be not do does did
+can just so but hi hello hey thanks thank yes we they he she will would could should been were there their about from
+how why when where who an at by if or our us very really today tomorrow yesterday know think want going got get
+i i'm i’m love like please sorry good nice cool go see need make time all one let's don't can't it's that's""".split()),
+}
+# Слова и буквы других латинских языков: такое сообщение не считается ни французским, ни английским,
+# и плагин берёт язык переписки, а не путает испанский с французским по акцентам.
+OTHER_LATIN_WORDS = frozenset("""que qué tal amigo amiga el los las muy está estás como cómo gracias hola pero por para yo tú sí también bueno buenos
+ich und nicht das ist du sie wir ein eine der die mit auf bitte danke gut nein ja doch schon sehr
+ciao sono non che il della grazie molto bella tutto anche perché questo
+não você obrigado obrigada olá tudo bem muito sim eu também está""".split())
+_OTHER_LATIN_RE = re.compile("[ñ¿¡ßäöãõáíóúìò]", re.IGNORECASE)
+_FRENCH_ELISION_RE = re.compile(r"^(?:c|j|l|d|qu|n|s|m|t|jusqu|lorsqu|puisqu)['’]", re.IGNORECASE)
+_FRENCH_ACCENT_RE = re.compile("[àâçèêëîïôùûÿœæ]", re.IGNORECASE)
+_LANG_SKIP_RE = re.compile(r"(?:https?://|www\.)\S+|\S+@\S+\.\S+|(?<!\w)[@#/$]\w+|`[^`]*`|\uE000\d+\uE001")
+_LANG_LATIN_WORD_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:['’][A-Za-zÀ-ÖØ-öø-ÿŒœ]+)?")
+_MESSAGE_LANGUAGE = threading.local()
+_LAST_MESSAGE_LANGUAGE: List[Optional[str]] = [None]
+
+
+def detect_message_language(text) -> Optional[str]:
+    """Язык текста по письменности и частым словам: ru, en, fr, ja, ko или None, если понять нельзя."""
+    visible = _LANG_SKIP_RE.sub(" ", as_text(text))
+    cyrillic = kana = han = hangul = latin = 0
+    for char in visible:
+        code = ord(char)
+        if 0x0400 <= code <= 0x04FF:
+            cyrillic += 1
+        elif 0x3040 <= code <= 0x30FF:
+            kana += 1
+        elif 0x4E00 <= code <= 0x9FFF:
+            han += 1
+        elif 0xAC00 <= code <= 0xD7AF or 0x1100 <= code <= 0x11FF:
+            hangul += 1
+        elif char.isalpha() and code < 0x0250:
+            latin += 1
+    scripts = {"ru": cyrillic, "ja": kana + han, "ko": hangul}
+    other = max(scripts, key=scripts.get)
+    if latin <= scripts[other]:
+        return other if scripts[other] else None
+    french = english = foreign = 0
+    for word in _LANG_LATIN_WORD_RE.findall(visible):
+        folded = word.casefold()
+        if folded in MESSAGE_LANGUAGE_WORDS["fr"] or _FRENCH_ELISION_RE.match(folded):
+            french += 1
+        if folded in MESSAGE_LANGUAGE_WORDS["en"]:
+            english += 1
+        if folded in OTHER_LATIN_WORDS or _OTHER_LATIN_RE.search(folded):
+            foreign += 1
+        elif _FRENCH_ACCENT_RE.search(folded) or (folded.endswith("é") and len(folded) > 2):
+            french += 1
+    if foreign and foreign >= max(french, english):
+        # Испанский, немецкий, итальянский, португальский: норм плагин не знает — решит язык переписки.
+        return other if scripts[other] else None
+    if french > english:
+        return "fr"
+    if english > french:
+        return "en"
+    # Латиница ничего не решила («пиши в telegram»): решает другая письменность в сообщении.
+    return other if scripts[other] else None
+
+
+def resolve_message_language(text, remember: bool = True) -> Optional[str]:
+    """Язык сообщения, а для нейтрального («ok», «👍») — язык предыдущего сообщения."""
+    found = detect_message_language(text)
+    if found is not None:
+        if remember:
+            _LAST_MESSAGE_LANGUAGE[0] = found
+        return found
+    return _LAST_MESSAGE_LANGUAGE[0]
+
+
+def message_language(fallback: Optional[str] = None) -> Optional[str]:
+    """Язык сообщения, которое сейчас оформляется (внутри конвейера), иначе fallback."""
+    return getattr(_MESSAGE_LANGUAGE, "code", None) or fallback
+
+
+class message_language_scope:
+    """Задаёт язык сообщения на время его оформления (в своём потоке)."""
+
+    def __init__(self, code: Optional[str]):
+        self.code = code
+
+    def __enter__(self):
+        self.previous = getattr(_MESSAGE_LANGUAGE, "code", None)
+        _MESSAGE_LANGUAGE.code = self.code
+        return self.code
+
+    def __exit__(self, *exc):
+        _MESSAGE_LANGUAGE.code = self.previous
+        return False
+
+
+# Сокращения с точкой, которые не заканчивают предложение, — свои у каждого языка.
+LANGUAGE_ABBREVIATIONS = {
+    # «т. е.», «т. к.», «т. п.», «т. н.», «т. ч.» с пробелом: буквы после «т.» — не конец предложения.
+    "ru": frozenset({"пос", "обл", "р-н", "просп", "пер", "наб", "оз", "т", "е", "к", "п", "н", "ч", "акад", "проф", "доц"}),
+    "en": frozenset({"jr", "sr", "prof", "inc", "ltd", "co", "u.s", "mt", "ave", "blvd", "rd", "jan", "feb",
+                     "aug", "sept", "oct", "nov", "dec"}),
+    "fr": frozenset({"m", "mme", "mlle", "mm", "mgr", "me", "p.ex", "ex", "cf", "env", "boul", "av", "n.b", "c.-à-d",
+                     "ste", "st", "qc", "éd", "vol", "chap", "janv", "févr", "avr", "juil", "sept", "oct", "nov", "déc"}),
+}
+LANGUAGE_TITLE_ABBREVIATIONS = {
+    "fr": frozenset({"m", "mme", "mlle", "mm", "mgr", "me", "dr", "pr"}),
+    "en": frozenset({"mt", "gen", "gov", "sen", "rep", "rev", "capt", "lt", "sgt"}),
+}
+
+
 class CaseTransformation(Transformation):
     """Регистр: сначала понимает, где человек писал капсом, затем применяет режим.
 
@@ -9783,7 +9933,7 @@ class CaseTransformation(Transformation):
     })
     # Имена собственные: режимы регистра не делают их строчными. Словарь — частые имена, города и страны;
     # падежные формы узнаются по окончаниям (Юсупа, Сашей, в Москве).
-    _PROPER_NAMES = frozenset(['alex', 'america', 'andrew', 'anna', 'anthony', 'april', 'barbara', 'berlin', 'brian', 'camille', 'charles', 'china', 'chris', 'daniel', 'david', 'december', 'elizabeth', 'emily', 'emma', 'england', 'europe', 'february', 'france', 'friday', 'george', 'germany', 'i', 'jacob', 'james', 'january', 'japan', 'jean', 'jennifer', 'jessica', 'john', 'joseph', 'joshua', 'julie', 'july', 'june', 'karen', 'kate', 'kelly', 'kevin', 'korea', 'lea', 'linda', 'lisa', 'london', 'louis', 'lucas', 'lyon', 'léa', 'marie', 'mark', 'marseille', 'mary', 'matthew', 'michael', 'monday', 'moscow', 'nancy', 'nick', 'nicolas', 'november', 'october', 'olivia', 'paris', 'patricia', 'paul', 'pierre', 'richard', 'robert', 'russia', 'ryan', 'sarah', 'saturday', 'seoul', 'september', 'sophia', 'sophie', 'steven', 'sunday', 'susan', 'thomas', 'thursday', 'timothy', 'tokyo', 'tuesday', 'wednesday', 'william', 'york', 'азамат', 'азербайджан', 'азия', 'айгерим', 'айдар', 'александр', 'александра', 'алексей', 'алена', 'али', 'алина', 'алиса', 'алия', 'алла', 'алматы', 'алёна', 'америка', 'амина', 'амир', 'анастасия', 'ангелина', 'англия', 'андрей', 'андрюша', 'анна', 'антон', 'антонина', 'аня', 'аркадий', 'армения', 'арсений', 'арслан', 'артем', 'артур', 'артём', 'асель', 'астана', 'африка', 'ахмад', 'ахмед', 'баку', 'барнаул', 'бахтияр', 'беларусь', 'бишкек', 'богдан', 'борис', 'вадим', 'валентин', 'валентина', 'валерий', 'валерия', 'ваня', 'варвара', 'василий', 'вася', 'вероника', 'вика', 'виктор', 'виктория', 'виталий', 'витя', 'влад', 'владивосток', 'владимир', 'владислав', 'вова', 'волгоград', 'володя', 'воронеж', 'всеволод', 'вячеслав', 'галина', 'геннадий', 'георгий', 'герман', 'германия', 'глеб', 'гоша', 'григорий', 'гриша', 'грузия', 'гульнара', 'гюльнара', 'давид', 'дамир', 'даниил', 'данил', 'даня', 'дарья', 'даша', 'денис', 'диана', 'дима', 'динара', 'дмитрий', 'ева', 'евгений', 'евгения', 'европа', 'егор', 'екатерина', 'екатеринбург', 'елена', 'елизавета', 'ереван', 'жамиля', 'жанна', 'женя', 'зарина', 'злата', 'зоя', 'иван', 'игорь', 'ижевск', 'ильдар', 'ильнур', 'илья', 'инна', 'ира', 'ирина', 'иркутск', 'испания', 'италия', 'казань', 'казахстан', 'калининград', 'камила', 'карина', 'катя', 'киев', 'кира', 'киргизия', 'кирилл', 'китай', 'коля', 'константин', 'корея', 'костя', 'краснодар', 'кристина', 'ксения', 'ксюша', 'лариса', 'лева', 'лейла', 'лена', 'леня', 'леонид', 'леша', 'лиза', 'лиля', 'люда', 'людмила', 'лёва', 'лёня', 'лёша', 'магомед', 'мадина', 'макс', 'максим', 'малика', 'маргарита', 'марина', 'мария', 'матвей', 'махачкала', 'маша', 'милана', 'минск', 'михаил', 'миша', 'москва', 'мурат', 'мурманск', 'мухаммад', 'надя', 'настя', 'наталья', 'наташа', 'никита', 'николай', 'нина', 'новосибирск', 'нурлан', 'оксана', 'олег', 'олеся', 'ольга', 'оля', 'омск', 'павел', 'паша', 'пермь', 'петербург', 'петр', 'петя', 'питер', 'полина', 'польша', 'пётр', 'раиса', 'расул', 'регина', 'ринат', 'рита', 'россия', 'ростов', 'руслан', 'рустам', 'сабина', 'салават', 'самара', 'санкт-петербург', 'саратов', 'саша', 'света', 'светлана', 'семен', 'семён', 'сергей', 'сережа', 'серёжа', 'снежана', 'софия', 'софья', 'сочи', 'станислав', 'станислава', 'стас', 'степан', 'тагир', 'таджикистан', 'таисия', 'тамара', 'таня', 'татьяна', 'ташкент', 'тбилиси', 'тимофей', 'тимур', 'турция', 'тюмень', 'тёма', 'узбекистан', 'украина', 'ульяна', 'уфа', 'фарид', 'фатима', 'федор', 'федя', 'филипп', 'франция', 'фёдор', 'хабаровск', 'хасан', 'хусейн', 'шамиль', 'шура', 'эдуард', 'эльдар', 'эльмира', 'эрик', 'юлия', 'юля', 'юра', 'юрий', 'юсуп', 'юсуф', 'якуб', 'яна', 'япония', 'ярослав', 'ярославль', 'яша'])
+    _PROPER_NAMES = frozenset(['alex', 'america', 'andrew', 'anna', 'anthony', 'april', 'barbara', 'berlin', 'brian', 'camille', 'charles', 'china', 'chris', 'daniel', 'david', 'december', 'elizabeth', 'emily', 'emma', 'england', 'europe', 'february', 'france', 'friday', 'george', 'germany', 'i', 'jacob', 'james', 'january', 'japan', 'jean', 'jennifer', 'jessica', 'john', 'joseph', 'joshua', 'julie', 'july', 'june', 'karen', 'kate', 'kelly', 'kevin', 'korea', 'lea', 'linda', 'lisa', 'london', 'louis', 'lucas', 'lyon', 'léa', 'marie', 'mark', 'marseille', 'mary', 'matthew', 'michael', 'monday', 'montreal', 'montréal', 'moscow', 'nancy', 'nick', 'nicolas', 'november', 'october', 'olivia', 'paris', 'patricia', 'paul', 'pierre', 'quebec', 'québec', 'richard', 'robert', 'russia', 'ryan', 'sarah', 'saturday', 'seoul', 'september', 'sophia', 'sophie', 'steven', 'sunday', 'susan', 'thomas', 'thursday', 'timothy', 'tokyo', 'tuesday', 'washington', 'wednesday', 'william', 'york', 'азамат', 'азербайджан', 'азия', 'айгерим', 'айдар', 'александр', 'александра', 'алексей', 'алена', 'али', 'алина', 'алиса', 'алия', 'алла', 'алматы', 'алёна', 'америка', 'амина', 'амир', 'анастасия', 'ангелина', 'англия', 'андрей', 'андрюша', 'анна', 'антон', 'антонина', 'аня', 'аркадий', 'армения', 'арсений', 'арслан', 'артем', 'артур', 'артём', 'асель', 'астана', 'африка', 'ахмад', 'ахмед', 'баку', 'барнаул', 'бахтияр', 'беларусь', 'бишкек', 'богдан', 'борис', 'вадим', 'валентин', 'валентина', 'валерий', 'валерия', 'ваня', 'варвара', 'василий', 'вася', 'вероника', 'вика', 'виктор', 'виктория', 'виталий', 'витя', 'влад', 'владивосток', 'владимир', 'владислав', 'вова', 'волгоград', 'володя', 'воронеж', 'всеволод', 'вячеслав', 'галина', 'геннадий', 'георгий', 'герман', 'германия', 'глеб', 'гоша', 'григорий', 'гриша', 'грузия', 'гульнара', 'гюльнара', 'давид', 'дамир', 'даниил', 'данил', 'даня', 'дарья', 'даша', 'денис', 'диана', 'дима', 'динара', 'дмитрий', 'ева', 'евгений', 'евгения', 'европа', 'егор', 'екатерина', 'екатеринбург', 'елена', 'елизавета', 'ереван', 'жамиля', 'жанна', 'женя', 'зарина', 'злата', 'зоя', 'иван', 'игорь', 'ижевск', 'ильдар', 'ильнур', 'илья', 'инна', 'ира', 'ирина', 'иркутск', 'испания', 'италия', 'казань', 'казахстан', 'калининград', 'камила', 'карина', 'катя', 'киев', 'кира', 'киргизия', 'кирилл', 'китай', 'коля', 'константин', 'корея', 'костя', 'краснодар', 'кристина', 'ксения', 'ксюша', 'лариса', 'лева', 'лейла', 'лена', 'леня', 'леонид', 'леша', 'лиза', 'лиля', 'люда', 'людмила', 'лёва', 'лёня', 'лёша', 'магомед', 'мадина', 'макс', 'максим', 'малика', 'маргарита', 'марина', 'мария', 'матвей', 'махачкала', 'маша', 'милана', 'минск', 'михаил', 'миша', 'москва', 'мурат', 'мурманск', 'мухаммад', 'надя', 'настя', 'наталья', 'наташа', 'никита', 'николай', 'нина', 'новосибирск', 'нурлан', 'оксана', 'олег', 'олеся', 'ольга', 'оля', 'омск', 'павел', 'паша', 'пермь', 'петербург', 'петр', 'петя', 'питер', 'полина', 'польша', 'пётр', 'раиса', 'расул', 'регина', 'ринат', 'рита', 'россия', 'ростов', 'руслан', 'рустам', 'сабина', 'салават', 'самара', 'санкт-петербург', 'саратов', 'саша', 'света', 'светлана', 'семен', 'семён', 'сергей', 'сережа', 'серёжа', 'снежана', 'софия', 'софья', 'сочи', 'станислав', 'станислава', 'стас', 'степан', 'тагир', 'таджикистан', 'таисия', 'тамара', 'таня', 'татьяна', 'ташкент', 'тбилиси', 'тимофей', 'тимур', 'турция', 'тюмень', 'тёма', 'узбекистан', 'украина', 'ульяна', 'уфа', 'фарид', 'фатима', 'федор', 'федя', 'филипп', 'франция', 'фёдор', 'хабаровск', 'хасан', 'хусейн', 'шамиль', 'шура', 'эдуард', 'эльдар', 'эльмира', 'эрик', 'юлия', 'юля', 'юра', 'юрий', 'юсуп', 'юсуф', 'якуб', 'яна', 'япония', 'ярослав', 'ярославль', 'яша'])
     _NAME_ENDINGS = ("", "а", "я", "у", "ю", "ом", "ем", "ём", "ой", "ей", "е", "и", "ы", "ов", "ев", "ым", "им",
                      "ах", "ях", "ам", "ям", "ами", "ями", "s", "'s")
     # Слова, которые человек сам пишет с заглавной посреди предложения. Только в памяти до перезапуска.
@@ -10007,7 +10157,8 @@ class CaseTransformation(Transformation):
             return False
         core = token.rstrip("\"'»”’)]").rstrip(".!?…")
         if token.rstrip("\"'»”’)]").endswith(".") and not token.rstrip("\"'»”’)]").endswith(".."):
-            if core.casefold() in self._ABBREVIATIONS:
+            folded = core.casefold()
+            if folded in self._ABBREVIATIONS or folded in LANGUAGE_ABBREVIATIONS.get(message_language(), ()):
                 return False
         if self._ELLIPSIS_RE.search(token):
             # «ну... может» — пауза, а не конец: новое предложение, только если дальше заглавная.
@@ -10659,16 +10810,17 @@ class CuteTransformation(Transformation):
             "latin": len(self._LATIN_RE.findall(visible)),
         }
         best = max(scores, key=scores.get)
+        language = message_language(self.options.language)
         if scores[best] == 0:
-            code = self.options.language
+            code = language
         elif best != "latin":
             code = best
-        elif self._FRENCH_RE.search(visible):
-            code = "fr"
-        elif self.options.language == "fr":
-            code = self.options.language
         else:
-            code = "en"
+            # Латиница: язык самого предложения, а если по нему не понять — язык всего сообщения.
+            code = detect_message_language(visible)
+            if code is None:
+                # «ok», «lol» — язык не понять: язык всего сообщения или предыдущего.
+                code = "fr" if self._FRENCH_RE.search(visible) else (language or "en")
         return CUTE_ACTIONS.get(code) or CUTE_ACTIONS["en"]
 
     def _ends_protected(self, core: str) -> bool:
@@ -10688,9 +10840,11 @@ class CuteTransformation(Transformation):
         if len(tail) == 1 and tail.isalpha() and tail.isupper():
             return first.isupper()
         name = tail.casefold()
-        if name in CUTE_TITLE_ABBREVIATIONS:
+        language = message_language()
+        if name in CUTE_TITLE_ABBREVIATIONS or name in LANGUAGE_TITLE_ABBREVIATIONS.get(language, ()):
             return True
-        if name in CUTE_ABBREVIATIONS or self._DOTTED_ABBR_RE.fullmatch(tail):
+        if (name in CUTE_ABBREVIATIONS or name in LANGUAGE_ABBREVIATIONS.get(language, ())
+                or self._DOTTED_ABBR_RE.fullmatch(tail)):
             return first.islower() or first.isdigit()
         return False
 
@@ -11010,12 +11164,13 @@ class TransformationPipeline:
         if prepared is None:
             return text
         protected, spans = prepared
-        for transformation in self.transformations:
-            try:
-                protected = transformation.transform(protected)
-            except Exception as exc:
-                if self.logger:
-                    self.logger(f"Prefixfy transformation failed: {exc}")
+        with message_language_scope(resolve_message_language(protected, remember=False)):
+            for transformation in self.transformations:
+                try:
+                    protected = transformation.transform(protected)
+                except Exception as exc:
+                    if self.logger:
+                        self.logger(f"Prefixfy transformation failed: {exc}")
         result = restore_special(protected, spans)
         probe = _MD_SENTINEL_RE.sub("", result) if self.markdown_table else result
         if has_unsafe_text(probe) and not has_unsafe_text(text):
@@ -27065,11 +27220,14 @@ class PrefixfyPlugin(BasePlugin):
             return "\u2026" if preview else ""
         return lines[0] if preview else random.choice(lines)
 
-    def _expand_mask_tags(self, mask, account, dialog_id, preview: bool = False, params=None) -> str:
+    def _expand_mask_tags(self, mask, account, dialog_id, preview: bool = False, params=None,
+                          language: Optional[str] = None) -> str:
         mask = as_text(mask)
         if "[" not in mask or not MASK_TAG_RE.search(mask):
             return mask
         now = datetime.now()
+        # Дни недели, месяцы, время суток и обратный отсчёт — на языке сообщения.
+        language = language if language in WEEKDAY_NAMES else self.localization.language()
         values: Dict[str, str] = {}
 
         def value(tag: str) -> str:
@@ -27087,7 +27245,6 @@ class PrefixfyPlugin(BasePlugin):
                 elif tag == "day":
                     raw = now.strftime("%d")
                 elif tag in ("weekday", "weekday_short"):
-                    language = self.localization.language()
                     if tag == "weekday_short" and language in WEEKDAY_SHORT:
                         raw = WEEKDAY_SHORT[language][now.weekday()]
                     else:
@@ -27112,10 +27269,10 @@ class PrefixfyPlugin(BasePlugin):
                 elif tag == "yearday":
                     raw = str(now.timetuple().tm_yday)
                 elif tag == "monthname":
-                    names = MONTH_NAMES.get(self.localization.language(), MONTH_NAMES["ru"])
+                    names = MONTH_NAMES.get(language, MONTH_NAMES["ru"])
                     raw = names[now.month - 1]
                 elif tag == "daypart":
-                    names = DAYPART_NAMES.get(self.localization.language(), DAYPART_NAMES["ru"])
+                    names = DAYPART_NAMES.get(language, DAYPART_NAMES["ru"])
                     raw = names[daypart_index(now.hour * 60 + now.minute)]
                 elif tag == "timestamp":
                     raw = str(int(time.time()))
@@ -27149,7 +27306,7 @@ class PrefixfyPlugin(BasePlugin):
                 elif tag.startswith(("since:", "until:")):
                     raw = days_tag_value(tag, now.date())
                 elif tag.startswith("countdown:"):
-                    raw = countdown_tag_value(tag, now, self.localization.language())
+                    raw = countdown_tag_value(tag, now, language)
                 elif tag == "quote":
                     raw = "…" if preview else self._reply_quote(params)
                 elif tag == "weather" or tag.startswith("weather:"):
@@ -27197,7 +27354,8 @@ class PrefixfyPlugin(BasePlugin):
                 mask = masks[index]
                 rotation_next = (index + 1) % len(masks)
         volatile = MASK_TAG_RE.search(mask) is not None
-        mask = self._expand_mask_tags(mask, account, dialog_id, params=params)
+        mask = self._expand_mask_tags(mask, account, dialog_id, params=params,
+                                      language=resolve_message_language(text, remember=False))
         style = settings.text_style
         if settings.text_style_enabled and settings.text_style_random:
             pool = random_style_pool()
@@ -27282,6 +27440,11 @@ class PrefixfyPlugin(BasePlugin):
             self._advance_rotation(rotation_next)
             return HookResult(strategy=HookStrategy.CANCEL)
 
+        try:
+            # Язык переписки запоминается только по отправленным сообщениям, не по песочнице.
+            resolve_message_language(text)
+        except Exception:
+            pass
         try:
             # Словарь учится только на новых сообщениях: правка того же текста не считается вторым разом.
             self._dictionary_learn(runtime, text)
