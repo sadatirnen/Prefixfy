@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-64.0.0"
-__build__ = "BETA-64.0.0_20261219.5_142"
+__version__ = "BETA-64.1.0"
+__build__ = "BETA-64.1.0_20261219.6_143"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -3233,8 +3233,8 @@ class LocalizationManager:
             "cute_word_frequency": "Fréquence des effets de mot",
             "cute_kaomoji": "Kaomoji en fin de phrase (◕‿◕)",
             "cute_sparkles": "Étincelles autour de la phrase ✨",
-            "cute_exclamations": "Exclamations mignonnes (! →!✨)",
-            "cute_punctuation": "Ponctuation mignonne (. → .~,? →?✨)",
+            "cute_exclamations": "Exclamations mignonnes (! → !✨)",
+            "cute_punctuation": "Ponctuation mignonne (. → .~, ? → ?✨)",
             "cute_uwu_suffixes": "Terminaisons UwU (nya~, owo)",
             "cute_actions": "Actions mignonnes (*fait un colleux*)",
             "cute_actions_newline": "Actions sur une nouvelle ligne",
@@ -12480,6 +12480,19 @@ def detect_components(data: dict) -> Tuple[str, ...]:
     return tuple(found)
 
 
+def import_separator_frequency(section: dict) -> Tuple[int, int]:
+    """Частота разделителей из файла: (процент, шаг). Экспорт всегда пишет вычисленный процент,
+    поэтому процент по умолчанию превращается обратно в «по умолчанию» (0), и копия
+    восстанавливается один в один."""
+    if "percent" not in section:
+        return 0, section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT)
+    percent = section["percent"]
+    default_step = SETTING_DEFAULTS["separator_frequency"]
+    if percent == int(round(frequency_step(default_step, SEPARATOR_FREQUENCY_DEFAULT) * 100)):
+        return 0, default_step
+    return percent, nearest_frequency_step(percent)
+
+
 def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
     values: Dict[str, Any] = {}
     if component == "language":
@@ -12508,14 +12521,13 @@ def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
         if "conditional_masks" in section:
             values["conditional_masks"] = clean_conditional_masks(section["conditional_masks"])
     elif component == "separator":
-        default_percent = int(round(frequency_step(SETTING_DEFAULTS["separator_frequency"], SEPARATOR_FREQUENCY_DEFAULT) * 100))
-        percent = section.get("percent")
+        percent, step = import_separator_frequency(section)
         values.update({
             "separator_enabled": section.get("enabled", False),
             "custom_emojis": section.get("values", DEFAULT_SEPARATORS),
             "emoji_count": section.get("count", 1),
-            "separator_frequency": nearest_frequency_step(percent) if "percent" in section else section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT),
-            "separator_percent": 0 if ("percent" not in section or percent == default_percent) else percent,
+            "separator_frequency": step,
+            "separator_percent": percent,
             "separator_spaces": section.get("spaces", True),
             "separator_space_mode": section.get("space_mode", 0),
         })
@@ -14209,12 +14221,7 @@ class ConfigTransfer:
                     values["separator_enabled"] = section.get("enabled", False)
                     values["custom_emojis"] = section.get("values", DEFAULT_SEPARATORS)
                     values["emoji_count"] = section.get("count", 1)
-                    if "percent" in section:
-                        values["separator_percent"] = section["percent"]
-                        values["separator_frequency"] = nearest_frequency_step(section["percent"])
-                    else:
-                        values["separator_percent"] = 0
-                        values["separator_frequency"] = section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT)
+                    values["separator_percent"], values["separator_frequency"] = import_separator_frequency(section)
                     values["separator_spaces"] = section.get("spaces", True)
                     values["separator_space_mode"] = section.get("space_mode", 0)
                 elif component == "cute":
@@ -14277,12 +14284,9 @@ class ConfigTransfer:
                     self.settings.set("separator_enabled", section.get("enabled", False))
                     self.settings.set("custom_emojis", section.get("values", DEFAULT_SEPARATORS))
                     self.settings.set("emoji_count", section.get("count", 1))
-                    if "percent" in section:
-                        self.settings.set("separator_percent", section["percent"])
-                        self.settings.set("separator_frequency", nearest_frequency_step(section["percent"]))
-                    else:
-                        self.settings.set("separator_percent", 0)
-                        self.settings.set("separator_frequency", section.get("frequency", SEPARATOR_FREQUENCY_DEFAULT))
+                    percent, step = import_separator_frequency(section)
+                    self.settings.set("separator_percent", percent)
+                    self.settings.set("separator_frequency", step)
                     self.settings.set("separator_spaces", section.get("spaces", True))
                     self.settings.set("separator_space_mode", section.get("space_mode", 0))
                 elif component == "cute":
