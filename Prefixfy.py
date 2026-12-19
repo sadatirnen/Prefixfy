@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-64.1.0"
-__build__ = "BETA-64.1.0_20261219.8_143"
+__build__ = "BETA-64.1.0_20261219.9_143"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -513,7 +513,7 @@ class LocalizationManager:
             "plugin_enable_subtext": "Вкл: плагин работает везде, кроме чатов из списка. Выкл: только в чатах из списка (белый список).",
             "language": "Язык",
             "language_auto": "Язык как на устройстве",
-            "language_auto_subtext": "Сначала язык системы телефона, а если плагин его не знает — язык Telegram. Выключите, чтобы выбрать вручную.",
+            "language_auto_subtext": "Сначала язык системы телефона, а если плагин его не знает — язык Telegram, если он официальный. Выключите, чтобы выбрать вручную.",
             "scope_message": "Сообщения",
             "scope_media": "Подписи к медиа",
             "scope_edit": "При редактировании",
@@ -1132,7 +1132,7 @@ class LocalizationManager:
             "plugin_enable_subtext": "On: the plugin works everywhere except chats in the list. Off: only in chats from the list (whitelist).",
             "language": "Language",
             "language_auto": "Same as the device",
-            "language_auto_subtext": "Uses your phone’s system language first, or the Telegram language if the plugin doesn’t know it. Turn off to choose manually.",
+            "language_auto_subtext": "Uses your phone’s system language first, or the Telegram language if the plugin doesn’t know it and it’s an official one. Turn off to choose manually.",
             "scope_message": "Messages",
             "scope_media": "Media captions",
             "scope_edit": "When editing",
@@ -1751,7 +1751,7 @@ class LocalizationManager:
             "plugin_enable_subtext": "オン：リスト内のチャット以外のすべてで動作。オフ：リスト内のチャットだけで動作（ホワイトリスト）。",
             "language": "言語",
             "language_auto": "端末と同じ言語",
-            "language_auto_subtext": "まず端末のシステム言語を使い、プラグインが対応していなければ Telegram の言語を使います。手動で選ぶ場合はオフにしてください。",
+            "language_auto_subtext": "まず端末のシステム言語を使い、プラグインが対応していなければ Telegram の言語（公式の言語のみ）を使います。手動で選ぶ場合はオフにしてください。",
             "scope_message": "メッセージ",
             "scope_media": "メディアのキャプション",
             "scope_edit": "編集時",
@@ -2370,7 +2370,7 @@ class LocalizationManager:
             "plugin_enable_subtext": "켜짐: 목록에 있는 채팅을 제외한 모든 곳에서 작동. 꺼짐: 목록에 있는 채팅에서만 작동 (화이트리스트).",
             "language": "언어",
             "language_auto": "기기와 같은 언어",
-            "language_auto_subtext": "먼저 휴대폰 시스템 언어를 쓰고, 플러그인이 모르는 언어면 Telegram 언어를 씁니다. 직접 고르려면 끄세요.",
+            "language_auto_subtext": "먼저 휴대폰 시스템 언어를 쓰고, 플러그인이 모르는 언어면 Telegram 언어(공식 언어만)를 씁니다. 직접 고르려면 끄세요.",
             "scope_message": "메시지",
             "scope_media": "미디어 캡션",
             "scope_edit": "편집할 때",
@@ -2989,7 +2989,7 @@ class LocalizationManager:
             "plugin_enable_subtext": "Activé : le plugiciel agit partout sauf dans les conversations de la liste. Désactivé : seulement dans les conversations de la liste (liste blanche).",
             "language": "Langue",
             "language_auto": "Comme sur l’appareil",
-            "language_auto_subtext": "Utilise d’abord la langue du système de votre cellulaire; si le plugiciel ne la connaît pas, celle de Telegram. Désactivez pour choisir vous-même.",
+            "language_auto_subtext": "Utilise d’abord la langue du système de votre cellulaire; si le plugiciel ne la connaît pas, celle de Telegram, si c’est une langue officielle. Désactivez pour choisir vous-même.",
             "scope_message": "Messages",
             "scope_media": "Légendes des médias",
             "scope_edit": "Lors de la modification",
@@ -3641,9 +3641,41 @@ class LocalizationManager:
             return "ru"
         return None
 
+    def _telegram_language_custom(self) -> bool:
+        """Пользовательский язык Telegram: неофициальный перевод с платформы переводов или язык из файла.
+        По такому языку плагин свой язык не выбирает — только по системе."""
+        try:
+            locale_class = find_class("org.telegram.messenger.LocaleController")
+            controller = locale_class.getInstance() if locale_class is not None else None
+            info = controller.getCurrentLocaleInfo() if controller is not None else None
+        except Exception:
+            return False
+        if info is None:
+            return False
+        for name in ("isUnofficial", "isLocal"):
+            try:
+                value = getattr(info, name, None)
+                if callable(value):
+                    value = value()
+                if value:
+                    return True
+            except Exception:
+                continue
+        return False
+
     def _detect_auto_language(self) -> Optional[str]:
-        """Сначала язык системы устройства, затем язык Telegram."""
-        return self._detect_system_language() or self._detect_interface_language()
+        """Сначала язык системы устройства, затем язык Telegram — если он официальный."""
+        found = self._detect_system_language()
+        if found:
+            return found
+        if not self._telegram_language_custom():
+            return self._detect_interface_language()
+        codes = self._system_locale_codes()
+        if not codes:
+            return None
+        if codes[0] in self.RU_LIKE_CODES and language_enabled("ru"):
+            return "ru"
+        return "en" if language_enabled("en") else "ru"
 
     def _detect_interface_language(self) -> Optional[str]:
         try:
