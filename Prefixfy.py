@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-64.2.0"
-__build__ = "BETA-64.2.0_20261222.1_145"
+__build__ = "BETA-64.2.0_20261222.2_145"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -10198,16 +10198,36 @@ class CaseTransformation(Transformation):
                 cased = [char for char in word if char.upper() != char.lower()]
                 letters += len(cased)
                 capitals = sum(1 for char in cased if char.isupper())
-                if word.isupper() and len(word) <= 4:
+                if word.isupper() and self._acronym_like(word):
+                    # Аббревиатуры (ФСБ, МВД, FBI) в обычной фразе — не капс, считаем их за половину.
+                    # Короткие обычные слова капсом («Я В ШОКЕ», «А ТЫ ЧТО») считаются полностью.
                     capitals = capitals / 2
                 if word.isupper() and len(word) >= 3:
                     long_caps += 1
                 upper += capitals
         return letters, upper, long_caps
 
+    _VOWELS = frozenset("аеёиоуыэюяaeiouy")
+
+    @classmethod
+    def _acronym_like(cls, word: str) -> bool:
+        if not 2 <= len(word) <= 4 or word.casefold() in cls._COMMON_WORDS:
+            return False
+        return sum(1 for char in word.casefold() if char in cls._VOWELS) <= 1
+
     def _is_caps(self, tokens) -> bool:
         letters, upper, long_caps = self._letter_stats(tokens)
-        return letters >= self._CAPS_MIN_LETTERS and long_caps >= 1 and upper / letters >= self._CAPS_SHARE
+        if letters < self._CAPS_MIN_LETTERS:
+            return False
+        if self._no_lowercase(tokens):
+            # Ни одной строчной буквы во фразе из нескольких букв — это капс («A LOT OF FUN», «Я В ШОКЕ»).
+            return True
+        return long_caps >= 1 and upper / letters >= self._CAPS_SHARE
+
+    def _no_lowercase(self, tokens) -> bool:
+        words = [word for match in tokens for _start, word in self._words(match)]
+        return bool(words) and any(len(word) > 1 for word in words) and not any(
+            char.islower() for word in words for char in word)
 
     def _upper_tokens(self, chars: List[str], tokens):
         for match in tokens:
@@ -11656,6 +11676,30 @@ def _detached_entities(entities):
         return detached
     except Exception:
         return items
+
+
+def entity_diagnostics(entities, text: str) -> str:
+    """Сводка разметки для журнала отладки, без текста: всего/премиум-эмодзи, выходы за текст, перекрытия эмодзи.
+    Пример: 12/10 bad0 overlap0 end39/39."""
+    try:
+        items = _iter_entities(entities) if entities is not None else []
+        size = utf16_length(text)
+        custom = bad = overlap = 0
+        end_max = 0
+        spans = []
+        for entity in items:
+            offset, length = int(entity.offset), int(entity.length)
+            end_max = max(end_max, offset + length)
+            if offset < 0 or length <= 0 or offset + length > size:
+                bad += 1
+            if _is_custom_emoji_entity(entity):
+                custom += 1
+                spans.append((offset, offset + length))
+        spans.sort()
+        overlap = sum(1 for left, right in zip(spans, spans[1:]) if right[0] < left[1])
+        return f"{len(items)}/{custom} bad{bad} overlap{overlap} end{end_max}/{size}" + ("" if entities is not None else " none")
+    except Exception as exc:
+        return f"? {exc.__class__.__name__}"
 
 
 def _diff_opcodes(original: str, final_text: str):
@@ -22174,11 +22218,15 @@ class PrefixfyPlugin(BasePlugin):
                 if tracing:
                     started = time.perf_counter()
                     before_text = as_text(getattr(request, "message", ""))
+                    before_entities = entity_diagnostics(getattr(request, "entities", None), before_text)
                 self._on_edit_request(param, request)
                 if tracing:
                     after_text = as_text(getattr(request, "message", ""))
                     trace_action("edit", changed=after_text != before_text, before=utf16_length(before_text),
-                                 after=utf16_length(after_text), ms=round((time.perf_counter() - started) * 1000, 1))
+                                 after=utf16_length(after_text), ms=round((time.perf_counter() - started) * 1000, 1),
+                                 media=getattr(request, "media", None) is not None,
+                                 entities=entity_diagnostics(getattr(request, "entities", None), after_text),
+                                 entities_before=before_entities)
 
         manager_class = self._hookable_class("org.telegram.tgnet.ConnectionsManager")
         if manager_class is None:
@@ -26786,7 +26834,9 @@ class PrefixfyPlugin(BasePlugin):
             try:
                 trace_action("send", account=account, peer=getattr(params, "peer", None), before=before,
                              after=self._trace_lengths(params), result=result.strategy.name,
-                             ms=round((time.perf_counter() - started) * 1000, 1))
+                             ms=round((time.perf_counter() - started) * 1000, 1),
+                             entities=entity_diagnostics(getattr(params, "entities", None),
+                                                         as_text(getattr(params, "caption", None) or getattr(params, "message", None) or "")))
             except Exception:
                 pass
         return result
