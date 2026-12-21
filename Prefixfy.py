@@ -104,8 +104,8 @@ __id__ = "double_slash_prefix"
 __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
-__version__ = "BETA-64.1.0"
-__build__ = "BETA-64.1.0_20261219.10_143"
+__version__ = "BETA-64.2.0"
+__build__ = "BETA-64.2.0_20261222.1_145"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -9891,8 +9891,9 @@ class message_language_scope:
 
 # Сокращения с точкой, которые не заканчивают предложение, — свои у каждого языка.
 LANGUAGE_ABBREVIATIONS = {
-    "ru": frozenset({"м", "пос", "обл", "р-н", "просп", "пер", "наб", "о", "оз", "т", "акад", "проф", "доц", "ок"}),
-    "en": frozenset({"jr", "sr", "prof", "inc", "ltd", "co", "u.s", "a.m", "p.m", "mt", "ave", "blvd", "rd", "jan", "feb",
+    # «т. е.», «т. к.», «т. п.», «т. н.», «т. ч.» с пробелом: буквы после «т.» — не конец предложения.
+    "ru": frozenset({"пос", "обл", "р-н", "просп", "пер", "наб", "оз", "т", "е", "к", "п", "н", "ч", "акад", "проф", "доц"}),
+    "en": frozenset({"jr", "sr", "prof", "inc", "ltd", "co", "u.s", "mt", "ave", "blvd", "rd", "jan", "feb",
                      "aug", "sept", "oct", "nov", "dec"}),
     "fr": frozenset({"m", "mme", "mlle", "mm", "mgr", "me", "p.ex", "ex", "cf", "env", "boul", "av", "n.b", "c.-à-d",
                      "ste", "st", "qc", "éd", "vol", "chap", "janv", "févr", "avr", "juil", "sept", "oct", "nov", "déc"}),
@@ -11604,6 +11605,57 @@ def _new_tg_entity(kind: str):
     except Exception as exc:
         errors.append(f"TLRPC: {exc}")
     raise RuntimeError(f"Telegram entity {kind} unavailable ({'; '.join(errors)})")
+
+
+_ENTITY_FIELDS = ("offset", "length", "url", "document_id", "language", "user_id", "collapsed")
+
+
+def _clone_tg_entity(entity):
+    """Копия разметки (entity) Telegram. Нужна при правке: Telegram кладёт один и тот же список
+    и в запрос, и в локальную копию сообщения, которую показывает до ответа сервера."""
+    try:
+        name = as_text(entity.getClass().getSimpleName())
+    except Exception:
+        name = ""
+    if name.startswith("TL_messageEntity"):
+        try:
+            copy = _new_tg_entity(name[len("TL_messageEntity"):])
+            for field in _ENTITY_FIELDS:
+                if hasattr(entity, field):
+                    try:
+                        setattr(copy, field, getattr(entity, field))
+                    except Exception:
+                        pass
+            return copy
+        except Exception:
+            pass
+    try:
+        data_class = find_class("org.telegram.tgnet.SerializedData")
+        entity_class = find_class("org.telegram.tgnet.TLRPC$MessageEntity")
+        out = data_class(int(entity.getObjectSize()))
+        entity.serializeToStream(out)
+        stream = data_class(out.toByteArray())
+        copy = entity_class.TLdeserialize(stream, stream.readInt32(False), False)
+        if copy is not None:
+            return copy
+    except Exception:
+        pass
+    return entity
+
+
+def _detached_entities(entities):
+    """Новый список с копиями разметки — правки плагина не задевают список, общий с локальной копией."""
+    if entities is None:
+        return None
+    items = [_clone_tg_entity(entity) for entity in _iter_entities(entities)]
+    try:
+        from java.util import ArrayList
+        detached = ArrayList()
+        for entity in items:
+            detached.add(entity)
+        return detached
+    except Exception:
+        return items
 
 
 def _diff_opcodes(original: str, final_text: str):
@@ -27757,7 +27809,8 @@ class PrefixfyPlugin(BasePlugin):
         missing = self._missing_mask_emoji(account, request, wanted)
         if missing:
             try:
-                request.entities = _make_tg_entities(missing, getattr(request, "entities", None), 0)
+                # Копия: исходный список Telegram показывает в сообщении, пока сервер не ответил на правку.
+                request.entities = _make_tg_entities(missing, _detached_entities(getattr(request, "entities", None)), 0)
                 request.flags = int(request.flags) | self.EDIT_FLAG_ENTITIES
             except Exception as exc:
                 self.log(f"Prefixfy edit: Premium Emoji restore failed: {exc}")
@@ -27938,7 +27991,9 @@ class PrefixfyPlugin(BasePlugin):
         if settings.skip_once_on_edit and self._skip_once is not None and self._consume_skip_once(dialog_id, account, topic_id):
             return
         runtime, rotation_next = self._runtime_for_message(runtime, account, dialog_id, text, request)
-        holder = types.SimpleNamespace(entities=getattr(request, "entities", None))
+        # Разметку правим в копии: тот же список Telegram держит в локальной копии сообщения (editingMessageEntities)
+        # и рисует его поверх текста без маски, пока сервер не ответил, — эмодзи маски «съедали» подпись.
+        holder = types.SimpleNamespace(entities=_detached_entities(getattr(request, "entities", None)))
         transformed = self._decorate_text(runtime, account, holder, text, bool(caption), rotation_next)
         if transformed is None:
             return
