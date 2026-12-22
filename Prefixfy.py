@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-64.2.0"
-__build__ = "BETA-64.2.0_20261222.4_144"
+__build__ = "BETA-64.2.0_20261222.5_144"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -10758,6 +10758,7 @@ class CaseTransformation(Transformation):
         elif lead_n >= 4 and rev_caps == 0 and caps_n >= emph_n:
             share = 0.65
         self._caps_share = share
+        self._last_caps_spans: List[Tuple[int, int]] = []
 
     @staticmethod
     def _mixed_case(word: str) -> bool:
@@ -10909,9 +10910,42 @@ class CaseTransformation(Transformation):
             return True
         return len(tail) >= 4 and (len(tail) > len(head) or sentence_is_shouting)
 
+    _LAUGH_SMASH_CHARS = frozenset("аоуыэеияюхпвжзскбдфшгaouieyxhpkvjs")
+
+    def _mixed_laugh_or_caps_slip(self, word: str) -> bool:
+        """Смех или длинное капс-слово со срывом Shift/Caps Lock посередине:
+        «АХАХАХАХпхахахахХАХВХВХВ», «ПРИвееетВСЕ», «пхахахАХАХАХАХпхах».
+        Не трогает «заборчик» («ПрИвЕт») и CamelCase («JavaScript», «AppStore»)."""
+        if len(word) < 6 or self._keep_as_is(word) or word.isupper() or word.islower():
+            return False
+        upper_runs: List[int] = []
+        run = 0
+        upper_total = 0
+        for ch in word:
+            if ch.isupper():
+                run += 1
+                upper_total += 1
+            else:
+                if run:
+                    upper_runs.append(run)
+                    run = 0
+        if run:
+            upper_runs.append(run)
+        if not upper_runs or max(upper_runs) < 3:
+            return False
+        if word[:3].isupper() and word[-3:].isupper() and upper_total / len(word) >= 0.45:
+            return True
+        folded = word.casefold()
+        if (len(folded) >= 7 and set(folded) <= self._LAUGH_SMASH_CHARS
+                and any(pair in folded for pair in ("ха", "ах", "хв", "вх", "пх", "ha", "ah"))
+                and upper_total / len(word) >= 0.40):
+            return True
+        return False
+
     def _caps_slip(self, word: str, sentence_start: bool) -> bool:
         return (self._caps_lock_slip(word) or self._shift_slip(word, sentence_start)
-                or self._tail_caps_slip(word) or self._head_caps_slip(word))
+                or self._tail_caps_slip(word) or self._head_caps_slip(word)
+                or self._mixed_laugh_or_caps_slip(word))
 
     # ---------- предложения ----------
 
@@ -11005,8 +11039,17 @@ class CaseTransformation(Transformation):
             if len(words) == 1 and self._acronym_like(words[0]):
                 return False
             return True
+        # Короткая 3-словная фраза с центральным капс-словом >= 4 букв в окружении коротких слов <= 3 букв
+        # («а ЕСЛИ так» → «А ЕСЛИ ТАК»), без аббревиатур и усилителей.
+        if (caps_words == 1 and long_caps == 1 and len(words) == 3 and letters <= 10
+                and upper / letters >= 0.50 and words[1].isupper() and len(words[1]) >= 4
+                and not self._acronym_like(words[1])):
+            mid = words[1].casefold()
+            if (mid not in self._EMPHASIS_STARTERS and mid not in self._HEADING_MARKERS
+                    and mid not in self._user_emph and len(words[0]) <= 3 and len(words[2]) <= 3):
+                return True
         # При смешанном регистре проверяем не только долю заглавных, но и структуру предложения!
-        if caps_words < 2 or long_caps < 1 or upper / letters < self._caps_share:
+        if caps_words < 2 or long_caps < 1:
             return False
 
         # Размечаем слова: 'U' (капс, не аббревиатура), 'L' (содержит строчные), 'A' (аббревиатура/нейтральное).
@@ -11031,14 +11074,23 @@ class CaseTransformation(Transformation):
         # 1. Сэндвич («это ОЧЕНЬ СИЛЬНО бесит», «я ВООБЩЕ НЕ ПОНИМАЮ тебя») — намеренное выделение!
         if lower_before and lower_after:
             return False
-        # 2. Заголовок / смех / возглас в начале + полноценный строчный хвост («ВНИМАНИЕ СРОЧНО всем читать»,
-        #    «АХАХАХАХ ОРУ ну ты даёшь»). Строчный хвост > 2 букв или >= 2 слов никогда не затираем капсом.
+        # 2. Капс в начале + строчный хвост:
+        #    • 2+ капс-слова в начале и ровно 1 строчное в конце («БЫЛО БЫ круто» → «БЫЛО БЫ КРУТО»),
+        #      если это не заголовок («ВНИМАНИЕ»), не смех («АХАХАХ») и не усилитель («ОЧЕНЬ СИЛЬНО бесит»);
+        #    • 2+ строчных слов в конце («ВНИМАНИЕ СРОЧНО всем читать», «АХАХАХАХ ОРУ ну ты даёшь») — не капс.
         if lower_after:
-            if len(lower_after) >= 2 or sum(len(w) for w in lower_after) > 2:
-                return False
             first_word_folded = words[first_u].casefold()
             if first_word_folded in self._HEADING_MARKERS or self._is_laugh_or_reaction(first_word_folded):
                 return False
+            if len(lower_after) == 1 and not lower_before and not lower_between and upper / letters >= 0.50:
+                if len(u_indices) == 2 and (first_word_folded in self._EMPHASIS_STARTERS
+                                            or first_word_folded in self._user_emph):
+                    return False
+                return True
+            if len(lower_after) >= 2 or sum(len(w) for w in lower_after) > 2:
+                return False
+        if upper / letters < self._caps_share:
+            return False
         # 3. Разрыв капса внутри предложения полноценным строчным словом («ОЧЕНЬ важно ПОНЯТЬ»).
         if any(len(w) >= 3 for w in lower_between):
             return False
@@ -11074,6 +11126,7 @@ class CaseTransformation(Transformation):
     def fix_caps(self, text: str) -> Tuple[str, set]:
         """Интеллектуально чинит Caps Lock / залипший Shift / капс по контексту предложений."""
         chars = list(text)
+        fixed_caps_spans: List[Tuple[int, int]] = []
         sentences = self._sentences(text)
         for tokens in sentences:
             entries = self._sentence_word_entries(tokens)
@@ -11099,18 +11152,22 @@ class CaseTransformation(Transformation):
                         else:
                             # «пРИВЕТ» или «пРИВЕТ ВСЕМ» — Caps Lock + Shift на первой букве.
                             fixed = _case_map(word, str.upper)
+                            fixed_caps_spans.append((start, start + len(word)))
                         chars[start:start + len(word)] = fixed
                     elif self._shift_slip(word, first):
                         if sentence_is_shouting:
                             # «ПРобейте ЭТО» — вся фраза капсом.
                             fixed = _case_map(word, str.upper)
+                            fixed_caps_spans.append((start, start + len(word)))
                         else:
                             # «ПРивет, как дела?» / «ЗДРавствуйте» — залипший Shift на первых буквах.
                             fixed = _case_map(word[0], str.upper) + _case_map(word[1:], str.lower)
                         chars[start:start + len(word)] = fixed
-                    elif self._tail_caps_slip(word) or self._head_caps_slip(word, sentence_is_shouting):
-                        # «ПРИВЕт», «ТЕСТИИИИИрую», «тестиИИИИ» — срыв Shift/Caps Lock внутри капс-слова.
+                    elif (self._tail_caps_slip(word) or self._head_caps_slip(word, sentence_is_shouting)
+                          or self._mixed_laugh_or_caps_slip(word)):
+                        # «ПРИВЕт», «ТЕСТИИИИИрую», «тестиИИИИ», «АХАХАХАХпхахахахХАХВХВХВ» — срыв капса внутри слова.
                         chars[start:start + len(word)] = _case_map(word, str.upper)
+                        fixed_caps_spans.append((start, start + len(word)))
                     first = False
                 if self._skip(match.group(0)):
                     first = False
@@ -11130,6 +11187,9 @@ class CaseTransformation(Transformation):
         chars = list(text)
         for index in caps_sentences:
             self._upper_tokens(chars, sentences[index])
+            if sentences[index]:
+                fixed_caps_spans.append((sentences[index][0].start(), sentences[index][-1].end()))
+        self._last_caps_spans = fixed_caps_spans
         return "".join(chars), caps_sentences
 
     def _sentence_starts(self, text: str, skip_sentences=()):
@@ -11173,9 +11233,10 @@ class CaseTransformation(Transformation):
             return None
         return _case_map(first, str.swapcase)
 
-    def fence(self, text: str) -> str:
+    def fence(self, text: str, skip_spans: Tuple[Tuple[int, int], ...] = ()) -> str:
         """Заборчик: буквы чередуются по всему тексту, начиная с регистра первой буквы
-        сообщения: привет как дела → пРиВеТ кАк ДеЛа, Привет → ПрИвЕт."""
+        сообщения: привет как дела → пРиВеТ кАк ДеЛа, Привет → ПрИвЕт.
+        Капс-предложения и слова, исправленные в капс, принудительно игнорируют «Заборчик»."""
         chars = list(text)
         upper: Optional[bool] = None
         for token in self._tokens(text):
@@ -11183,26 +11244,32 @@ class CaseTransformation(Transformation):
             for offset, char in enumerate(body):
                 if not char.isalpha() or char.upper() == char.lower():
                     continue
+                index = token.start() + offset
+                if skip_spans and any(lo <= index < hi for lo, hi in skip_spans):
+                    continue
                 if upper is None:
                     upper = not char.isupper()
                     continue
-                index = token.start() + offset
                 chars[index] = _case_map(char, str.upper if upper else str.lower)
                 upper = not upper
         return "".join(chars)
 
     def transform(self, text: str) -> str:
         """Сначала чинит случайный Caps Lock и залипший Shift с учётом контекста,
-        затем оформляет имена собственные и первую букву каждого предложения."""
+        затем оформляет имена собственные и первую букву каждого предложения.
+        Исправленный капс принудительно игнорирует выбранный режим регистра (в т.ч. «Заборчик»)."""
         text, caps_sentences = self.fix_caps(text)
+        caps_spans = tuple(self._last_caps_spans)
         if self.mode == CASE_FENCE:
-            return self.fence(text)
+            return self.fence(text, caps_spans)
         context = self._capitalized_inside(text) | self.known
         all_entries = [self._sentence_word_entries(tokens) for tokens in self._sentences(text)]
         topics = self._message_topics(all_entries)
         text = self.capitalize_names(text, context, caps_sentences, topics)
         chars = list(text)
         for start, word, entries in self._sentence_starts(text, caps_sentences):
+            if caps_spans and any(lo <= start < hi for lo, hi in caps_spans):
+                continue
             changed = self._first_letter(word, context, entries, topics)
             if changed is not None:
                 chars[start] = changed
