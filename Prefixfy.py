@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-64.2.0"
-__build__ = "BETA-64.2.0_20261222.5_144"
+__build__ = "BETA-64.2.0_20261222.6_144"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -10669,7 +10669,7 @@ class CaseTransformation(Transformation):
                 prev_was_person = is_person_here and not item["comma_after"]
         return "".join(chars)
 
-    def _capitalized_inside(self, text: str) -> set:
+    def _capitalized_inside(self, text: str, remember: bool = True) -> set:
         """Слова с заглавной не в начале предложения — вероятные имена. В общую память попадают
         только после двух появлений и удаляются оттуда, если человек написал слово со строчной."""
         found = set()
@@ -10701,6 +10701,8 @@ class CaseTransformation(Transformation):
                 previous = token
         # Если то же слово в этом сообщении встречается и со строчной, это не имя («Пока ... пока»).
         found -= lowered
+        if not remember:
+            return found
         with self._LEARNED_LOCK:
             for folded in lowered:
                 self._LEARNED.pop(folded, None)
@@ -11254,7 +11256,7 @@ class CaseTransformation(Transformation):
                 upper = not upper
         return "".join(chars)
 
-    def transform(self, text: str) -> str:
+    def transform(self, text: str, remember: bool = True) -> str:
         """Сначала чинит случайный Caps Lock и залипший Shift с учётом контекста,
         затем оформляет имена собственные и первую букву каждого предложения.
         Исправленный капс принудительно игнорирует выбранный режим регистра (в т.ч. «Заборчик»)."""
@@ -11262,7 +11264,7 @@ class CaseTransformation(Transformation):
         caps_spans = tuple(self._last_caps_spans)
         if self.mode == CASE_FENCE:
             return self.fence(text, caps_spans)
-        context = self._capitalized_inside(text) | self.known
+        context = self._capitalized_inside(text, remember=remember) | self.known
         all_entries = [self._sentence_word_entries(tokens) for tokens in self._sentences(text)]
         topics = self._message_topics(all_entries)
         text = self.capitalize_names(text, context, caps_sentences, topics)
@@ -11333,11 +11335,38 @@ class CapsLearner:
 
     def __init__(self):
         self._lock = threading.Lock()
+        self._profiles: Dict[str, Dict[str, Any]] = {}
         self._seen_emph: "OrderedDict[Tuple[str, str], int]" = OrderedDict()
         self._seen_keep: "OrderedDict[Tuple[str, str], int]" = OrderedDict()
         self._seen_pk: "OrderedDict[Tuple[str, str], int]" = OrderedDict()
         self._pending: Dict[str, int] = {}
         self._recent: Dict[Tuple[int, int], List[Tuple[float, str, str, str, bool]]] = {}
+
+    def clear_runtime(self, config_id: Optional[str] = None):
+        with self._lock:
+            if config_id is None:
+                self._profiles.clear()
+                self._pending.clear()
+                self._recent.clear()
+                self._seen_emph.clear()
+                self._seen_keep.clear()
+                self._seen_pk.clear()
+                return
+            self._profiles.pop(config_id, None)
+            self._pending.pop(config_id, None)
+            for store in (self._seen_emph, self._seen_keep, self._seen_pk):
+                for key in [k for k in store if k[0] == config_id]:
+                    del store[key]
+
+    def _get_profile_locked(self, config_id: str, fallback: Dict[str, Any]) -> Dict[str, Any]:
+        cached = self._profiles.get(config_id)
+        if cached is not None:
+            return cached
+        loaded = caps_profile_load(caps_profile_dump(fallback))
+        if len(self._profiles) >= 32:
+            self._profiles.pop(next(iter(self._profiles)), None)
+        self._profiles[config_id] = loaded
+        return loaded
 
     @staticmethod
     def _extract_words(text: str) -> List[str]:
@@ -11361,28 +11390,27 @@ class CapsLearner:
         if not original or not original.strip():
             return None
         after_caps, caps_sentences = case_tx.fix_caps(original)
-        after_all = case_tx.transform(original)
-        profile = caps_profile_load(caps_profile_dump(case_tx.profile))
-        stats = profile["s"]
-        changed_important = False
-
+        after_all = case_tx.transform(original, remember=False)
         sentences = case_tx._sentences(original)
-        had_lead_lower = False
-        for idx, tokens in enumerate(sentences):
-            words = [w for m in tokens for _, w in case_tx._words(m)]
-            if not words:
-                continue
-            if idx in caps_sentences:
-                stats["caps"] = min(10 ** 6, stats["caps"] + 1)
-                if any(ch.islower() for ch in words[0]) and len(words) >= 2:
-                    stats["lead"] = min(10 ** 6, stats["lead"] + 1)
-                    had_lead_lower = True
-            else:
-                upper_emph = [w for w in words if len(w) >= 3 and w.isupper()
-                              and not case_tx._acronym_like(w) and w.casefold() not in case_tx._COMMON_WORDS]
-                if upper_emph and any(w.islower() for w in words):
-                    stats["emph"] = min(10 ** 6, stats["emph"] + 1)
-                    with self._lock:
+        with self._lock:
+            profile = self._get_profile_locked(config_id, case_tx.profile)
+            stats = profile["s"]
+            changed_important = False
+            had_lead_lower = False
+            for idx, tokens in enumerate(sentences):
+                words = [w for m in tokens for _, w in case_tx._words(m)]
+                if not words:
+                    continue
+                if idx in caps_sentences:
+                    stats["caps"] = min(10 ** 6, stats["caps"] + 1)
+                    if any(ch.islower() for ch in words[0]) and len(words) >= 2:
+                        stats["lead"] = min(10 ** 6, stats["lead"] + 1)
+                        had_lead_lower = True
+                else:
+                    upper_emph = [w for w in words if len(w) >= 3 and w.isupper()
+                                  and not case_tx._acronym_like(w) and w.casefold() not in case_tx._COMMON_WORDS]
+                    if upper_emph and any(w.islower() for w in words):
+                        stats["emph"] = min(10 ** 6, stats["emph"] + 1)
                         for w in upper_emph:
                             key = (config_id, w.casefold())
                             cnt = self._seen_emph.pop(key, 0) + 1
@@ -11393,13 +11421,12 @@ class CapsLearner:
                                 self._seen_emph[key] = cnt
                         while len(self._seen_emph) > 512:
                             self._seen_emph.popitem(last=False)
-                # Личные слова с особым смешанным регистром и частые омонимичные имена с заглавной.
-                entries = case_tx._sentence_word_entries(tokens)
-                for w_idx, item in enumerate(entries):
-                    w = item["word"]
-                    folded = item["folded"]
-                    if case_tx._mixed_case(w) and not case_tx._caps_slip(w, w_idx == 0) and not case_tx._keep_as_is(w):
-                        with self._lock:
+                    # Личные слова с особым смешанным регистром и частые омонимичные имена с заглавной.
+                    entries = case_tx._sentence_word_entries(tokens)
+                    for w_idx, item in enumerate(entries):
+                        w = item["word"]
+                        folded = item["folded"]
+                        if case_tx._mixed_case(w) and not case_tx._caps_slip(w, w_idx == 0) and not case_tx._keep_as_is(w):
                             key = (config_id, folded)
                             cnt = self._seen_keep.pop(key, 0) + 1
                             if cnt >= 3:
@@ -11409,10 +11436,9 @@ class CapsLearner:
                                 self._seen_keep[key] = cnt
                             while len(self._seen_keep) > 512:
                                 self._seen_keep.popitem(last=False)
-                    elif w_idx > 0 and w[0].isupper() and w[1:].islower() and folded in case_tx._AMBIGUOUS_FORMS:
-                        if case_tx._ambiguous_score(entries, w_idx, (), None, case_tx._user_proper_keep) >= 0:
-                            root = case_tx._AMBIGUOUS_ROOT_GROUP.get(folded, folded)
-                            with self._lock:
+                        elif w_idx > 0 and len(w) >= 3 and w[0].isupper() and w[1:].islower() and folded in case_tx._AMBIGUOUS_FORMS:
+                            if case_tx._ambiguous_score(entries, w_idx, (), None, case_tx._user_proper_keep) >= 0:
+                                root = case_tx._AMBIGUOUS_ROOT_GROUP.get(folded, folded)
                                 key = (config_id, root)
                                 cnt = self._seen_pk.pop(key, 0) + 1
                                 if cnt >= 2:
@@ -11425,20 +11451,22 @@ class CapsLearner:
                                 while len(self._seen_pk) > 512:
                                     self._seen_pk.popitem(last=False)
 
-        if after_caps != original:
-            stats["slip"] = min(10 ** 6, stats["slip"] + 1)
+            if after_caps != original:
+                stats["slip"] = min(10 ** 6, stats["slip"] + 1)
 
-        if after_all != original and dialog_id is not None:
-            now = time.monotonic()
-            chat_key = (int(account), int(dialog_id))
-            with self._lock:
+            if after_all != original and dialog_id is not None:
+                now = time.monotonic()
+                chat_key = (int(account), int(dialog_id))
                 bucket = [item for item in self._recent.get(chat_key, ()) if now - item[0] <= self.RECENT_TTL]
                 bucket.append((now, config_id, original, after_all, bool(caps_sentences) or had_lead_lower))
                 if len(bucket) > self.RECENT_MAX:
                     bucket = bucket[-self.RECENT_MAX:]
                 self._recent[chat_key] = bucket
+                if len(self._recent) > 32:
+                    stale = [k for k, v in self._recent.items() if not v or now - v[-1][0] > self.RECENT_TTL]
+                    for k in stale:
+                        self._recent.pop(k, None)
 
-        with self._lock:
             pending = self._pending.get(config_id, 0) + 1
             if changed_important or pending >= self.FLUSH_EVERY:
                 self._pending[config_id] = 0
@@ -11463,55 +11491,60 @@ class CapsLearner:
         if not edited_words:
             return None
         edited_folded = [w.casefold() for w in edited_words]
-        for _ts, config_id, orig, after_all, promoted_caps in reversed(bucket):
-            orig_words = self._extract_words(orig)
-            after_words = self._extract_words(after_all)
-            if len(orig_words) != len(after_words) or not orig_words:
-                continue
-            # Ищем совпадение тела сообщения (даже если вокруг осталась маска).
-            orig_folded = [w.casefold() for w in orig_words]
-            n = len(orig_folded)
-            match_pos = -1
-            for pos in range(0, len(edited_folded) - n + 1):
-                if edited_folded[pos:pos + n] == orig_folded:
-                    match_pos = pos
-                    break
-            if match_pos < 0:
-                continue
-            seg = edited_words[match_pos:match_pos + n]
-            profile = caps_profile_load(caps_profile_dump(current_profile))
-            stats = profile["s"]
-            changed = False
-            reverted_upper_count = 0
-            for idx, (ow, aw, ew) in enumerate(zip(orig_words, after_words, seg)):
-                if ow == aw or ew == aw:
+        with self._lock:
+            for b_idx in range(len(bucket) - 1, -1, -1):
+                _ts, config_id, orig, after_all, promoted_caps = bucket[b_idx]
+                orig_words = self._extract_words(orig)
+                after_words = self._extract_words(after_all)
+                if len(orig_words) != len(after_words) or not orig_words:
                     continue
-                folded = ow.casefold()
-                # Пользователь вернул слово к исходному (или близкому) регистру после нашей правки!
-                if aw.isupper() and not ew.isupper():
-                    reverted_upper_count += 1
-                    if not promoted_caps or (any(c.isupper() for c in ew) and any(c.islower() for c in ew)):
+                # Ищем совпадение тела сообщения (даже если вокруг осталась маска).
+                orig_folded = [w.casefold() for w in orig_words]
+                n = len(orig_folded)
+                match_pos = -1
+                for pos in range(0, len(edited_folded) - n + 1):
+                    if edited_folded[pos:pos + n] == orig_folded:
+                        match_pos = pos
+                        break
+                if match_pos < 0:
+                    continue
+                seg = edited_words[match_pos:match_pos + n]
+                profile = self._get_profile_locked(config_id, current_profile)
+                stats = profile["s"]
+                changed = False
+                reverted_upper_count = 0
+                for idx, (ow, aw, ew) in enumerate(zip(orig_words, after_words, seg)):
+                    if ow == aw or ew == aw:
+                        continue
+                    folded = ow.casefold()
+                    # Пользователь вернул слово к исходному (или близкому) регистру после нашей правки!
+                    if aw.isupper() and not ew.isupper():
+                        reverted_upper_count += 1
+                        if not promoted_caps or (any(c.isupper() for c in ew) and any(c.islower() for c in ew)):
+                            if self._push_unique(profile["keep"], folded, CAPS_PROFILE_MAX_WORDS):
+                                changed = True
+                            stats["rs"] = min(10 ** 6, stats["rs"] + 1)
+                            changed = True
+                    elif len(aw) >= 2 and aw[0].isupper() and aw[1:].islower() and ew.islower() and idx > 0:
+                        # Пользователь понизил регистр слова, которое плагин сделал с заглавной как имя!
+                        if folded in profile["pk"]:
+                            profile["pk"].remove(folded)
+                        if self._push_unique(profile["ps"], folded, 48):
+                            changed = True
+                    elif ew == ow and any(c.isupper() for c in ow) and any(c.islower() for c in ow):
+                        # Пользователь вернул свой смешанный регистр после правки Shift-опечатки.
                         if self._push_unique(profile["keep"], folded, CAPS_PROFILE_MAX_WORDS):
                             changed = True
                         stats["rs"] = min(10 ** 6, stats["rs"] + 1)
                         changed = True
-                elif aw[0].isupper() and aw[1:].islower() and ew.islower() and idx > 0:
-                    # Пользователь понизил регистр слова, которое плагин сделал с заглавной как имя!
-                    if folded in profile["pk"]:
-                        profile["pk"].remove(folded)
-                    if self._push_unique(profile["ps"], folded, 48):
-                        changed = True
-                elif ew == ow and any(c.isupper() for c in ow) and any(c.islower() for c in ow):
-                    # Пользователь вернул свой смешанный регистр после правки Shift-опечатки.
-                    if self._push_unique(profile["keep"], folded, CAPS_PROFILE_MAX_WORDS):
-                        changed = True
-                    stats["rs"] = min(10 ** 6, stats["rs"] + 1)
+                if promoted_caps and reverted_upper_count >= 2:
+                    stats["rc"] = min(10 ** 6, stats["rc"] + 1)
                     changed = True
-            if promoted_caps and reverted_upper_count >= 2:
-                stats["rc"] = min(10 ** 6, stats["rc"] + 1)
-                changed = True
-            if changed:
-                return config_id, caps_profile_dump(profile)
+                if changed:
+                    bucket.pop(b_idx)
+                    self._recent[chat_key] = bucket
+                    self._pending[config_id] = 0
+                    return config_id, caps_profile_dump(profile)
         return None
 
 
@@ -23363,6 +23396,7 @@ class PrefixfyPlugin(BasePlugin):
                 self._edit_seen = {}
                 self._edit_applied = {}
                 self._edit_slots_cache = {}
+        CAPS_LEARNER.clear_runtime()
         if _RESTART_STATE.get("notify") == self._on_restart_notice:
             _RESTART_STATE["notify"] = None
         self._start_uninstall_watch()
@@ -29138,7 +29172,8 @@ class PrefixfyPlugin(BasePlugin):
             key: Any = int(find_class("java.lang.System").identityHashCode(method))
         except Exception:
             key = str(method)
-        cached = self._edit_slots_cache.get(key)
+        with self._internal_lock:
+            cached = self._edit_slots_cache.get(key)
         if cached is not None:
             return cached
         msg_idx = text_idx = entities_idx = None
@@ -29170,7 +29205,10 @@ class PrefixfyPlugin(BasePlugin):
             self.log(f"Prefixfy edit: method signature inspection failed: {exc}")
             msg_idx = text_idx = entities_idx = None
         result = (msg_idx, text_idx, entities_idx, strict_entities)
-        self._edit_slots_cache[key] = result
+        with self._internal_lock:
+            if len(self._edit_slots_cache) >= 64:
+                self._edit_slots_cache.clear()
+            self._edit_slots_cache[key] = result
         return result
 
     def _on_edit_message_call(self, param):
