@@ -105,7 +105,7 @@ __name__ = "Prefixfy"
 __description__ = "Prefixfy — стильное оформление исходящих сообщений: маска с гиперссылкой и 35+ тегами, 30 стилей текста, разделители и милые эффекты, маски для чатов с ротацией, правилами и расписанием, исключения и regex, оформление при редактировании, вложение медиа, Premium Emoji. Конфигурации (в том числе по аккаунтам) с импортом и экспортом, OTA-обновления, 5 языков интерфейса."
 __author__ = "@Prefixfy"
 __version__ = "BETA-64.2.0"
-__build__ = "BETA-64.2.0_20261222.3_144"
+__build__ = "BETA-64.2.0_20261222.4_144"
 __icon__ = "http_Prefixfy_by_fStikBot/4"
 __app_version__ = ">=13.1.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -406,6 +406,7 @@ SETTING_DEFAULTS = {
     "dictionary_inflect": True,
     "dictionary_skip": "",
     "dictionary_usage": "",
+    "caps_profile": "",
     "style_words": "",
     "tag_lines": "",
     "mask_rotation_enabled": False,
@@ -9268,7 +9269,7 @@ class RuntimeSettings:
         "language", "chat_scope_enabled", "process_message", "process_media", "process_article", "process_edit",
         "process_edit_message", "process_edit_media", "process_edit_article", "skip_once_on_edit",
         "mask", "mask_parts", "mask_link", "markdown_enabled", "markdown_style", "markdown_wrap", "kaomoji_enabled", "text_style_enabled", "text_style",
-        "text_style_random", "text_style_translit", "style_only", "case_enabled", "case_mode", "dictionary", "dictionary_learn", "dictionary_inflect", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "regex_exceptions", "conditional_rules", "chat_type_rules",
+        "text_style_random", "text_style_translit", "style_only", "case_enabled", "case_mode", "caps_profile", "dictionary", "dictionary_learn", "dictionary_inflect", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "regex_exceptions", "conditional_rules", "chat_type_rules",
         "separator_enabled", "separators", "separator_count", "separator_chance", "separator_spaces", "separator_space_mode", "cute",
         "exceptions", "ignore_kinds", "ignore_emoji_only", "disabled_chats", "disabled_topics",
         "media_enabled", "media_path", "media_name", "media_mime", "raw",
@@ -9305,6 +9306,7 @@ class RuntimeSettings:
         self.text_style_translit = bool(get("text_style_translit"))
         self.case_enabled = bool(get("case_enabled")) and FEATURES.on("text_case")
         self.case_mode = clamp_int(get("case_mode"), CASE_UPPER_FIRST, 0, len(CASE_MODES) - 1)
+        self.caps_profile = caps_profile_load(get("caps_profile")) if self.case_enabled else caps_profile_load("")
         self.style_only = frozenset(word.casefold() for word in parse_lines(get("style_words"))[:MAX_STYLE_WORDS])
         self.dictionary = (parse_dictionary(get("dictionary"))[0][:MAX_DICTIONARY_ENTRIES]
                            if self.case_enabled and FEATURES.on("text_dictionary") else ())
@@ -10423,7 +10425,8 @@ class CaseTransformation(Transformation):
 
     @classmethod
     def _ambiguous_score(cls, entries: List[Dict[str, Any]], idx: int, context=(),
-                         topics: Optional[Dict[str, Any]] = None) -> int:
+                         topics: Optional[Dict[str, Any]] = None,
+                         personal_keep: frozenset = frozenset()) -> int:
         """Интеллектуальная контекстная оценка омонимичного имени по клаузе, пунктуации и смыслу.
         Возвращает числовой балл: >= 2 означает имя человека, <= 0 — обычное слово."""
         if not entries or idx < 0 or idx >= len(entries):
@@ -10573,12 +10576,14 @@ class CaseTransformation(Transformation):
             if idx == len(entries) - 1 and item["comma_before"] and prev_any not in cls._INTRO_BEFORE_COMMA:
                 score += 3
 
-        # Межпредложная память внутри одного сообщения и пользовательский словарь.
+        # Межпредложная память внутри одного сообщения, пользовательский словарь и личный профиль.
         root = cls._AMBIGUOUS_ROOT_GROUP.get(folded, folded)
         if folded in context:
             score += 2
         if topics is not None and root in topics.get("people", ()):
             score += 2
+        if personal_keep and (folded in personal_keep or root in personal_keep):
+            score += 1
 
         # --- 3. Отрицательные контекстные сигналы из темы сообщения / клаузы ---
         if domain == "light" and topics is not None and topics.get("light") and not is_leading_vocative:
@@ -10591,19 +10596,20 @@ class CaseTransformation(Transformation):
             score -= 3
         return score
 
-    @classmethod
-    def _is_proper(cls, word: str, context=(), entries: Optional[List[Dict[str, Any]]] = None,
+    def _is_proper(self, word: str, context=(), entries: Optional[List[Dict[str, Any]]] = None,
                    word_idx: int = -1, topics: Optional[Dict[str, Any]] = None) -> bool:
-        """Похоже ли слово на имя собственное с учётом контекста клаузы и сообщения."""
+        """Похоже ли слово на имя собственное с учётом контекста клаузы, сообщения и личного профиля."""
         folded = word.casefold()
-        if folded in cls._AMBIGUOUS_FORMS:
+        if folded in self._user_proper_skip:
+            return False
+        if folded in self._AMBIGUOUS_FORMS:
             if entries is None or word_idx < 0:
                 return False
-            return cls._ambiguous_score(entries, word_idx, context, topics) >= 2
-        learned = cls._learned_snapshot()
-        if folded in context or folded in learned or folded in cls._name_forms():
+            return self._ambiguous_score(entries, word_idx, context, topics, self._user_proper_keep) >= 2
+        learned = self._learned_snapshot()
+        if folded in context or folded in learned or folded in self._name_forms():
             return True
-        return cls._learned_match(folded, list(context) + learned)
+        return self._learned_match(folded, list(context) + learned)
 
     @staticmethod
     def _has_latin_context(entries: List[Dict[str, Any]], skip_idx: int = -1) -> bool:
@@ -10651,7 +10657,8 @@ class CaseTransformation(Transformation):
                 elif word[0].isupper():
                     if folded in personal:
                         is_person_here = True
-                    elif folded in self._AMBIGUOUS_FORMS and self._ambiguous_score(entries, word_idx, context, topics) >= 2:
+                    elif (folded in self._AMBIGUOUS_FORMS
+                          and self._ambiguous_score(entries, word_idx, context, topics, self._user_proper_keep) >= 2):
                         is_person_here = True
                         root = self._AMBIGUOUS_ROOT_GROUP.get(folded)
                         if root:
@@ -10726,6 +10733,28 @@ class CaseTransformation(Transformation):
         # («у людмилки») тоже получат заглавную.
         self.known = frozenset(source.casefold() for source, target in getattr(settings, "dictionary", ())
                                if source == target and target[:1].isupper())
+        profile = getattr(settings, "caps_profile", None)
+        if not isinstance(profile, dict):
+            profile = caps_profile_load("")
+        self.profile = profile
+        self._user_keep = frozenset(profile.get("keep", ()))
+        self._user_emph = frozenset(profile.get("ew", ()))
+        self._user_proper_keep = frozenset(profile.get("pk", ()))
+        self._user_proper_skip = frozenset(profile.get("ps", ()))
+        stats = profile.get("s") or {}
+        caps_n = int(stats.get("caps", 0))
+        emph_n = int(stats.get("emph", 0))
+        lead_n = int(stats.get("lead", 0))
+        rev_caps = int(stats.get("rc", 0))
+        # Адаптивный порог капса под манеру письма пользователя:
+        # • если часто выделяет отдельные слова капсом или откатывает правки капса — порог выше (до 0.80);
+        # • если часто пишет «я ЩАС ...» и не откатывает — порог чуть мягче (до 0.65).
+        share = self._CAPS_SHARE
+        if rev_caps >= 2 or (emph_n >= 5 and emph_n > caps_n):
+            share = min(0.80, share + 0.04 + 0.02 * min(rev_caps, 3))
+        elif lead_n >= 4 and rev_caps == 0 and caps_n >= emph_n:
+            share = 0.65
+        self._caps_share = share
 
     @staticmethod
     def _mixed_case(word: str) -> bool:
@@ -10797,29 +10826,29 @@ class CaseTransformation(Transformation):
 
     # ---------- опечатки в отдельных словах ----------
 
-    @classmethod
-    def _keep_as_is(cls, word: str) -> bool:
-        return word.casefold() in cls._CASE_KEEP
+    def _keep_as_is(self, word: str) -> bool:
+        folded = word.casefold()
+        return folded in self._CASE_KEEP or folded in getattr(self, "_user_keep", ())
 
-    @classmethod
-    def _caps_lock_slip(cls, word: str) -> bool:
+    _STRETCHED_RE = re.compile(r"(.)\1\1")
+
+    def _caps_lock_slip(self, word: str) -> bool:
         """«пРИВЕТ», «hELLO»: первая маленькая, остальные большие (Caps Lock + Shift на первой букве)."""
-        if len(word) < 3 or cls._keep_as_is(word):
+        if len(word) < 3 or self._keep_as_is(word):
             return False
         if not (word[0].islower() and word[1:].isupper()):
             return False
         # iOS, mRNA, eSIM, kHz: короткие латинские слова так пишут нарочно.
         return not (word.isascii() and len(word) <= 4)
 
-    @classmethod
-    def _shift_slip(cls, word: str, sentence_start: bool) -> bool:
+    def _shift_slip(self, word: str, sentence_start: bool) -> bool:
         """Залипший Shift на первых 2–3 буквах: «ПРивет», «СПасибо», «ЗДРавствуйте», «HEllo»."""
-        if len(word) < 4 or cls._keep_as_is(word):
+        if len(word) < 4 or self._keep_as_is(word):
             return False
         # Классика: 2 заглавные + строчный хвост («ПРивет», «СПасибо», «HEllo»).
         if word[:2].isupper() and word[2:].islower():
             prefix2 = word[:2].casefold()
-            if prefix2 in cls._ACRONYM_PREFIX_2:
+            if prefix2 in self._ACRONYM_PREFIX_2:
                 # ТГшка, ВКшник, ПКшник, ИИшка, ДЗшка, UIkit — аббревиатура + суффикс.
                 return False
             if word.isascii():
@@ -10830,32 +10859,56 @@ class CaseTransformation(Transformation):
         # Длинное слово с 3 заглавными в начале и >= 4 строчными («ЗДРавствуйте», «ПОЖалуйста»).
         # Аббревиатуры с суффиксом («МГУшник», «ФСБшник», «ВУЗовский») пропускаем.
         if (not word.isascii() and len(word) >= 7 and word[:3].isupper() and word[3:].islower()
-                and not cls._acronym_like(word[:3])):
+                and not self._acronym_like(word[:3])):
             return sentence_start or len(word) >= 8
         return False
 
-    @classmethod
-    def _tail_caps_slip(cls, word: str) -> bool:
-        """Отпустили Shift на последней букве капс-слова: «ПРИВЕт», «СПАСИБо», «ПОНЯТНо».
-        Не трогает аббревиатуры с окончанием («ВУЗа», «ЗАГСе», «PDFs», «APIs», «ОСАГОм»)."""
-        if len(word) < 4 or cls._keep_as_is(word):
+    def _tail_caps_slip(self, word: str) -> bool:
+        """Отпустили Shift/Caps Lock ближе к концу капс-слова:
+        • 1 строчная в конце: «ПРИВЕт», «СПАСИБо», «ПОНЯТНо»;
+        • строчный хвост после 4+ заглавных (в т.ч. с растяжкой): «ТЕСТИИИИИрую», «ПОМОГИте», «ОФИГЕть», «ААААаа».
+        Не трогает аббревиатуры с окончанием («ВУЗа», «ВУЗовский», «ЗАГСе», «ОСАГОшный», «PDFs», «APIs»)."""
+        if len(word) < 4 or self._keep_as_is(word) or not word[0].isupper() or not word[-1].islower():
             return False
-        if not (word[:-1].isupper() and word[-1].islower()):
+        # Находим единственный переход UPPER -> lower (иначе это заборчик/CamelCase).
+        split = 0
+        while split < len(word) and word[split].isupper():
+            split += 1
+        if split < 3 or split >= len(word) or not word[split:].islower():
             return False
-        head = word[:-1]
-        if cls._acronym_like(head):
+        head, tail = word[:split], word[split:]
+        if self._acronym_like(head):
             return False
         if word.isascii():
-            # Латинские аббревиатуры во мн. ч. («PDFs», «URLs», «APIs», «LEDs») — не опечатка.
-            if word[-1] == "s" and len(head) <= 5:
+            if tail in ("s", "es", "ed", "ing", "er", "ers") and len(head) <= 5:
                 return False
-            return len(head) >= 4
-        # Для кириллицы убеждаемся, что основа похожа на слово (есть гласная), а не на аббревиатуру («МВДш»).
-        return len(head) >= 3 and any(ch in cls._VOWELS for ch in head.casefold())
+            return len(head) >= 4 and (len(tail) == 1 or len(head) > len(tail))
+        if not any(ch in self._VOWELS for ch in head.casefold()):
+            return False
+        if len(tail) == 1:
+            return len(head) >= 3
+        return len(head) >= 4 and (len(head) > len(tail) or (len(head) == len(tail) and bool(self._STRETCHED_RE.search(head))))
 
-    @classmethod
-    def _caps_slip(cls, word: str, sentence_start: bool) -> bool:
-        return cls._caps_lock_slip(word) or cls._shift_slip(word, sentence_start) or cls._tail_caps_slip(word)
+    def _head_caps_slip(self, word: str, sentence_is_shouting: bool = False) -> bool:
+        """Включили Caps Lock / Shift посреди слова: «тестиИИИИ», «приВЕТТТ», «я ЩАС тесТИИИИРУЮ».
+        Не трогает CamelCase («iPhone», «macOS») и ударения заглавной гласной («стОит», «зАмок»)."""
+        if len(word) < 5 or self._keep_as_is(word) or not word[0].islower() or not word[-1].isupper():
+            return False
+        split = 0
+        while split < len(word) and word[split].islower():
+            split += 1
+        if split < 2 or split >= len(word) or not word[split:].isupper():
+            return False
+        head, tail = word[:split], word[split:]
+        if word.isascii():
+            return sentence_is_shouting and len(tail) >= 4 and len(tail) > len(head)
+        if len(tail) >= 3 and self._STRETCHED_RE.search(tail):
+            return True
+        return len(tail) >= 4 and (len(tail) > len(head) or sentence_is_shouting)
+
+    def _caps_slip(self, word: str, sentence_start: bool) -> bool:
+        return (self._caps_lock_slip(word) or self._shift_slip(word, sentence_start)
+                or self._tail_caps_slip(word) or self._head_caps_slip(word))
 
     # ---------- предложения ----------
 
@@ -10950,7 +11003,7 @@ class CaseTransformation(Transformation):
                 return False
             return True
         # При смешанном регистре проверяем не только долю заглавных, но и структуру предложения!
-        if caps_words < 2 or long_caps < 1 or upper / letters < self._CAPS_SHARE:
+        if caps_words < 2 or long_caps < 1 or upper / letters < self._caps_share:
             return False
 
         # Размечаем слова: 'U' (капс, не аббревиатура), 'L' (содержит строчные), 'A' (аббревиатура/нейтральное).
@@ -10994,7 +11047,8 @@ class CaseTransformation(Transformation):
         if lower_before:
             if len(lower_before) > 2 or sum(len(w) for w in lower_before) > 5:
                 return False
-            if len(u_indices) == 2 and words[first_u].casefold() in self._EMPHASIS_STARTERS:
+            first_u_folded = words[first_u].casefold()
+            if len(u_indices) == 2 and (first_u_folded in self._EMPHASIS_STARTERS or first_u_folded in self._user_emph):
                 return False
         return True
 
@@ -11051,8 +11105,8 @@ class CaseTransformation(Transformation):
                             # «ПРивет, как дела?» / «ЗДРавствуйте» — залипший Shift на первых буквах.
                             fixed = _case_map(word[0], str.upper) + _case_map(word[1:], str.lower)
                         chars[start:start + len(word)] = fixed
-                    elif self._tail_caps_slip(word):
-                        # «ПРИВЕт», «СПАСИБо» — отпустили Shift на последней букве.
+                    elif self._tail_caps_slip(word) or self._head_caps_slip(word, sentence_is_shouting):
+                        # «ПРИВЕт», «ТЕСТИИИИИрую», «тестиИИИИ» — срыв Shift/Caps Lock внутри капс-слова.
                         chars[start:start + len(word)] = _case_map(word, str.upper)
                     first = False
                 if self._skip(match.group(0)):
@@ -11150,6 +11204,248 @@ class CaseTransformation(Transformation):
             if changed is not None:
                 chars[start] = changed
         return "".join(chars)
+
+
+CAPS_PROFILE_MAX_BYTES = 8192
+CAPS_PROFILE_MAX_WORDS = 64
+
+
+def caps_profile_load(raw) -> Dict[str, Any]:
+    """Личный профиль привычек капса и имён: статистика, слова-исключения, слова-акценты, предпочтения имён."""
+    empty = {
+        "v": 1,
+        "s": {"caps": 0, "emph": 0, "lead": 0, "slip": 0, "rc": 0, "rs": 0},
+        "keep": [],
+        "ew": [],
+        "pk": [],
+        "ps": [],
+    }
+    text = as_text(raw)
+    if not text or len(text) > CAPS_PROFILE_MAX_BYTES:
+        return empty
+    try:
+        data = json.loads(text)
+    except Exception:
+        return empty
+    if not isinstance(data, dict):
+        return empty
+    stats = data.get("s")
+    if isinstance(stats, dict):
+        for key in empty["s"]:
+            empty["s"][key] = clamp_int(stats.get(key), 0, 0, 10 ** 6)
+    for key, limit in (("keep", CAPS_PROFILE_MAX_WORDS), ("ew", 48), ("pk", 48), ("ps", 48)):
+        items = data.get(key)
+        if isinstance(items, list):
+            cleaned = []
+            seen = set()
+            for item in items:
+                word = as_text(item).strip().casefold()
+                if 2 <= len(word) <= 32 and word not in seen and word.isalpha():
+                    seen.add(word)
+                    cleaned.append(word)
+                    if len(cleaned) >= limit:
+                        break
+            empty[key] = cleaned
+    return empty
+
+
+def caps_profile_dump(profile: Dict[str, Any]) -> str:
+    return json.dumps(profile, ensure_ascii=False, separators=(",", ":"))
+
+
+class CapsLearner:
+    """Персонализация умного капса на основе реальных сообщений пользователя и его правок (откатов).
+    Запоминает стиль переписки (частый капс vs акценты), личные слова-акценты, слова с особым регистром
+    и немедленно подстраивается, если пользователь вручную откатил исправление через редактирование."""
+    RECENT_TTL = 90.0
+    RECENT_MAX = 16
+    FLUSH_EVERY = 5
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._seen_emph: "OrderedDict[Tuple[str, str], int]" = OrderedDict()
+        self._seen_keep: "OrderedDict[Tuple[str, str], int]" = OrderedDict()
+        self._seen_pk: "OrderedDict[Tuple[str, str], int]" = OrderedDict()
+        self._pending: Dict[str, int] = {}
+        self._recent: Dict[Tuple[int, int], List[Tuple[float, str, str, str, bool]]] = {}
+
+    @staticmethod
+    def _extract_words(text: str) -> List[str]:
+        return CaseTransformation._WORD_RE.findall(text or "")
+
+    @staticmethod
+    def _push_unique(bucket: List[str], word: str, limit: int) -> bool:
+        word = word.casefold()
+        if not (2 <= len(word) <= 32 and word.isalpha()):
+            return False
+        if word in bucket:
+            return False
+        bucket.append(word)
+        if len(bucket) > limit:
+            del bucket[:len(bucket) - limit]
+        return True
+
+    def observe_send(self, config_id: str, account: int, dialog_id, original: str,
+                     case_tx: CaseTransformation) -> Optional[str]:
+        """Анализирует отправленное сообщение и возвращает обновлённый JSON профиля, если пора сохранить."""
+        if not original or not original.strip():
+            return None
+        after_caps, caps_sentences = case_tx.fix_caps(original)
+        after_all = case_tx.transform(original)
+        profile = caps_profile_load(caps_profile_dump(case_tx.profile))
+        stats = profile["s"]
+        changed_important = False
+
+        sentences = case_tx._sentences(original)
+        had_lead_lower = False
+        for idx, tokens in enumerate(sentences):
+            words = [w for m in tokens for _, w in case_tx._words(m)]
+            if not words:
+                continue
+            if idx in caps_sentences:
+                stats["caps"] = min(10 ** 6, stats["caps"] + 1)
+                if any(ch.islower() for ch in words[0]) and len(words) >= 2:
+                    stats["lead"] = min(10 ** 6, stats["lead"] + 1)
+                    had_lead_lower = True
+            else:
+                upper_emph = [w for w in words if len(w) >= 3 and w.isupper()
+                              and not case_tx._acronym_like(w) and w.casefold() not in case_tx._COMMON_WORDS]
+                if upper_emph and any(w.islower() for w in words):
+                    stats["emph"] = min(10 ** 6, stats["emph"] + 1)
+                    with self._lock:
+                        for w in upper_emph:
+                            key = (config_id, w.casefold())
+                            cnt = self._seen_emph.pop(key, 0) + 1
+                            if cnt >= 3:
+                                if self._push_unique(profile["ew"], w.casefold(), 48):
+                                    changed_important = True
+                            else:
+                                self._seen_emph[key] = cnt
+                        while len(self._seen_emph) > 512:
+                            self._seen_emph.popitem(last=False)
+                # Личные слова с особым смешанным регистром и частые омонимичные имена с заглавной.
+                entries = case_tx._sentence_word_entries(tokens)
+                for w_idx, item in enumerate(entries):
+                    w = item["word"]
+                    folded = item["folded"]
+                    if case_tx._mixed_case(w) and not case_tx._caps_slip(w, w_idx == 0) and not case_tx._keep_as_is(w):
+                        with self._lock:
+                            key = (config_id, folded)
+                            cnt = self._seen_keep.pop(key, 0) + 1
+                            if cnt >= 3:
+                                if self._push_unique(profile["keep"], folded, CAPS_PROFILE_MAX_WORDS):
+                                    changed_important = True
+                            else:
+                                self._seen_keep[key] = cnt
+                            while len(self._seen_keep) > 512:
+                                self._seen_keep.popitem(last=False)
+                    elif w_idx > 0 and w[0].isupper() and w[1:].islower() and folded in case_tx._AMBIGUOUS_FORMS:
+                        if case_tx._ambiguous_score(entries, w_idx, (), None, case_tx._user_proper_keep) >= 0:
+                            root = case_tx._AMBIGUOUS_ROOT_GROUP.get(folded, folded)
+                            with self._lock:
+                                key = (config_id, root)
+                                cnt = self._seen_pk.pop(key, 0) + 1
+                                if cnt >= 2:
+                                    if root in profile["ps"]:
+                                        profile["ps"].remove(root)
+                                    if self._push_unique(profile["pk"], root, 48):
+                                        changed_important = True
+                                else:
+                                    self._seen_pk[key] = cnt
+                                while len(self._seen_pk) > 512:
+                                    self._seen_pk.popitem(last=False)
+
+        if after_caps != original:
+            stats["slip"] = min(10 ** 6, stats["slip"] + 1)
+
+        if after_all != original and dialog_id is not None:
+            now = time.monotonic()
+            chat_key = (int(account), int(dialog_id))
+            with self._lock:
+                bucket = [item for item in self._recent.get(chat_key, ()) if now - item[0] <= self.RECENT_TTL]
+                bucket.append((now, config_id, original, after_all, bool(caps_sentences) or had_lead_lower))
+                if len(bucket) > self.RECENT_MAX:
+                    bucket = bucket[-self.RECENT_MAX:]
+                self._recent[chat_key] = bucket
+
+        with self._lock:
+            pending = self._pending.get(config_id, 0) + 1
+            if changed_important or pending >= self.FLUSH_EVERY:
+                self._pending[config_id] = 0
+                return caps_profile_dump(profile)
+            self._pending[config_id] = pending
+        return None
+
+    def observe_edit_revert(self, account: int, dialog_id, edited_text: str,
+                            current_profile: Dict[str, Any]) -> Optional[Tuple[str, str]]:
+        """Если пользователь в течение 90 секунд вручную откатил наше исправление регистра/капса,
+        запоминаем это в профиле, чтобы больше не мешать его стилю."""
+        if not edited_text or dialog_id is None:
+            return None
+        now = time.monotonic()
+        chat_key = (int(account), int(dialog_id))
+        with self._lock:
+            bucket = [item for item in self._recent.get(chat_key, ()) if now - item[0] <= self.RECENT_TTL]
+            self._recent[chat_key] = bucket
+        if not bucket:
+            return None
+        edited_words = self._extract_words(edited_text)
+        if not edited_words:
+            return None
+        edited_folded = [w.casefold() for w in edited_words]
+        for _ts, config_id, orig, after_all, promoted_caps in reversed(bucket):
+            orig_words = self._extract_words(orig)
+            after_words = self._extract_words(after_all)
+            if len(orig_words) != len(after_words) or not orig_words:
+                continue
+            # Ищем совпадение тела сообщения (даже если вокруг осталась маска).
+            orig_folded = [w.casefold() for w in orig_words]
+            n = len(orig_folded)
+            match_pos = -1
+            for pos in range(0, len(edited_folded) - n + 1):
+                if edited_folded[pos:pos + n] == orig_folded:
+                    match_pos = pos
+                    break
+            if match_pos < 0:
+                continue
+            seg = edited_words[match_pos:match_pos + n]
+            profile = caps_profile_load(caps_profile_dump(current_profile))
+            stats = profile["s"]
+            changed = False
+            reverted_upper_count = 0
+            for idx, (ow, aw, ew) in enumerate(zip(orig_words, after_words, seg)):
+                if ow == aw or ew == aw:
+                    continue
+                folded = ow.casefold()
+                # Пользователь вернул слово к исходному (или близкому) регистру после нашей правки!
+                if aw.isupper() and not ew.isupper():
+                    reverted_upper_count += 1
+                    if not promoted_caps or (any(c.isupper() for c in ew) and any(c.islower() for c in ew)):
+                        if self._push_unique(profile["keep"], folded, CAPS_PROFILE_MAX_WORDS):
+                            changed = True
+                        stats["rs"] = min(10 ** 6, stats["rs"] + 1)
+                        changed = True
+                elif aw[0].isupper() and aw[1:].islower() and ew.islower() and idx > 0:
+                    # Пользователь понизил регистр слова, которое плагин сделал с заглавной как имя!
+                    if folded in profile["pk"]:
+                        profile["pk"].remove(folded)
+                    if self._push_unique(profile["ps"], folded, 48):
+                        changed = True
+                elif ew == ow and any(c.isupper() for c in ow) and any(c.islower() for c in ow):
+                    # Пользователь вернул свой смешанный регистр после правки Shift-опечатки.
+                    if self._push_unique(profile["keep"], folded, CAPS_PROFILE_MAX_WORDS):
+                        changed = True
+                    stats["rs"] = min(10 ** 6, stats["rs"] + 1)
+                    changed = True
+            if promoted_caps and reverted_upper_count >= 2:
+                stats["rc"] = min(10 ** 6, stats["rc"] + 1)
+                changed = True
+            if changed:
+                return config_id, caps_profile_dump(profile)
+        return None
+
+
+CAPS_LEARNER = CapsLearner()
 
 
 # ---------- Склонение замен из словаря ----------
@@ -13287,7 +13583,7 @@ SCOPE_RESET_KEYS = ("process_message", "process_media", "process_article", "proc
                     "process_edit_media", "process_edit_article", "skip_once_on_edit")
 COMPONENT_KEYS = {
     "language": ("language",),
-    "mask": ("mask", "markdown_enabled", "markdown_style", "kaomoji_enabled", "text_style_enabled", "text_style", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode", "dictionary", "dictionary_learn", "dictionary_skip", "dictionary_usage",
+    "mask": ("mask", "markdown_enabled", "markdown_style", "kaomoji_enabled", "text_style_enabled", "text_style", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "conditional_masks", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode", "caps_profile", "dictionary", "dictionary_learn", "dictionary_skip", "dictionary_usage",
              "dictionary_inflect"),
     "separator": ("separator_enabled", "custom_emojis", "emoji_count", "separator_frequency", "separator_percent", "separator_spaces", "separator_space_mode"),
     "cute": CUTE_KEYS,
@@ -13412,7 +13708,7 @@ def validate_component(component: str, section: dict) -> bool:
         for flag_key in ("dictionary_learn", "dictionary_inflect"):
             if flag_key in section and not isinstance(section[flag_key], bool):
                 return False
-        for text_key in ("style_words", "tag_lines", "dictionary", "dictionary_skip", "dictionary_usage"):
+        for text_key in ("style_words", "tag_lines", "dictionary", "dictionary_skip", "dictionary_usage", "caps_profile"):
             if text_key in section and not isinstance(section[text_key], str):
                 return False
         if "mask_rotation_mode" in section and (not _is_int(section["mask_rotation_mode"]) or section["mask_rotation_mode"] not in (0, 1)):
@@ -13586,7 +13882,7 @@ def _section_setting_values(component: str, section: dict) -> Dict[str, Any]:
         if isinstance(styling, dict):
             values["text_style_enabled"], values["text_style"] = styling.get("enabled"), styling.get("value")
         for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode",
-                    "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode", "dictionary",
+                    "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode", "caps_profile", "dictionary",
                     "dictionary_learn", "dictionary_skip", "dictionary_usage", "dictionary_inflect"):
             if key in section:
                 values[key] = section[key]
@@ -15283,7 +15579,7 @@ class ConfigTransfer:
                         values["text_style"] = style["value"]
                     for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list",
                                 "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines",
-                                "case_enabled", "case_mode", "dictionary", "dictionary_learn", "dictionary_skip",
+                                "case_enabled", "case_mode", "caps_profile", "dictionary", "dictionary_learn", "dictionary_skip",
                                 "dictionary_usage", "dictionary_inflect"):
                         if key in section:
                             values[key] = section[key]
@@ -15412,7 +15708,7 @@ class ConfigTransfer:
             params["text_style_enabled"], params["text_style"] = style["enabled"], style["value"]
         for key in ("mask", "markdown_style", "markdown_enabled", "text_style_enabled", "text_style"):
             self.settings.set(key, params[key])
-        for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode", "dictionary", "dictionary_learn", "dictionary_skip",
+        for key in ("kaomoji_enabled", "text_style_random", "mask_rotation_enabled", "masks_list", "mask_rotation_mode", "text_style_translit", "style_words", "tag_lines", "case_enabled", "case_mode", "caps_profile", "dictionary", "dictionary_learn", "dictionary_skip",
                     "dictionary_usage", "dictionary_inflect"):
             if key in section:
                 self.settings.set(key, section[key])
@@ -15940,6 +16236,7 @@ class ConfigTransfer:
                 "dictionary_inflect": bool(s.get("dictionary_inflect", True)),
                 "dictionary_skip": as_text(s.get("dictionary_skip")),
                 "dictionary_usage": as_text(s.get("dictionary_usage")),
+                "caps_profile": as_text(s.get("caps_profile")),
                 "style_words": as_text(s.get("style_words")),
                 "tag_lines": as_text(s.get("tag_lines")),
             }
@@ -28386,10 +28683,11 @@ class PrefixfyPlugin(BasePlugin):
         except Exception:
             pass
         try:
-            # Словарь учится только на новых сообщениях: правка того же текста не считается вторым разом.
+            # Словарь и личный профиль капса учатся только на новых сообщениях.
             self._dictionary_learn(runtime, text)
+            self._caps_learn(runtime, account, dialog_id, text)
         except Exception as exc:
-            self.log(f"Prefixfy dictionary learning failed: {exc}")
+            self.log(f"Prefixfy dictionary/caps learning failed: {exc}")
         transformed = self._decorate_text(runtime, account, params, text, field == "caption", rotation_next)
         if transformed is None:
             self._count_used = False
@@ -28540,6 +28838,52 @@ class PrefixfyPlugin(BasePlugin):
         ready = DICTIONARY_LEARNER.note(config_id, prepared[0], words) if words else []
         tokens = set(re.findall(r"\w{3,}", prepared[0]))
         run_on_ui_thread(lambda: self._dictionary_maintain(config_id, ready, tokens))
+
+    def _caps_learn(self, runtime: Runtime, account: int, dialog_id, text: str):
+        """Обучает личный профиль умного капса на реальных исходящих сообщениях пользователя."""
+        settings = runtime.settings
+        if not settings.case_enabled or settings.case_mode == CASE_FENCE or not text:
+            return
+        prepared = runtime.pipeline._prepare(text)
+        if prepared is None:
+            return
+        case_tx = CaseTransformation(settings)
+        updated = CAPS_LEARNER.observe_send(runtime.config_id, account, dialog_id, prepared[0], case_tx)
+        if updated is not None:
+            config_id = runtime.config_id
+            run_on_ui_thread(lambda: self._caps_profile_save(config_id, updated))
+
+    def _caps_learn_revert(self, runtime: Runtime, account: int, dialog_id, edited_text: str):
+        """Если пользователь вручную откатил исправление регистра/капса в правке — запоминаем его предпочтение."""
+        settings = runtime.settings
+        if not settings.case_enabled or not edited_text:
+            return
+        try:
+            result = CAPS_LEARNER.observe_edit_revert(account, dialog_id, edited_text, settings.caps_profile)
+        except Exception as exc:
+            self.log(f"Prefixfy caps revert learning failed: {exc}")
+            return
+        if result is not None:
+            config_id, updated = result
+            run_on_ui_thread(lambda: self._caps_profile_save(config_id, updated))
+
+    def _caps_profile_save(self, config_id: str, serialized: str):
+        try:
+            configs = getattr(self, "configurations", None)
+            live = configs is None or config_id == configs.live_config_id()
+            if live:
+                if as_text(self.settings.get("caps_profile")) != serialized:
+                    self.settings.set("caps_profile", serialized)
+            else:
+                with configs._lock:
+                    record = configs._record(config_id)
+                    if record is not None:
+                        current = dict(record.get("current") or {})
+                        if as_text(current.get("caps_profile")) != serialized:
+                            current["caps_profile"] = serialized
+                            configs._sync_params(config_id, "current", current)
+        except Exception as exc:
+            self.log(f"Prefixfy caps profile save failed: {exc}")
 
     def _dictionary_maintain(self, config_id: str, words: List[str], tokens):
         """Добавляет новые слова, отмечает использованные и убирает давно забытые."""
@@ -28792,6 +29136,7 @@ class PrefixfyPlugin(BasePlugin):
                     self.log(f"Prefixfy edit: local emoji restore failed: {exc}")
             return
         if runtime.pipeline.ignores(text) or self._edit_is_decorated(runtime, text):
+            self._caps_learn_revert(runtime, account, dialog_id, text)
             return
         if settings.skip_once_on_edit and self._skip_once is not None and self._consume_skip_once(dialog_id, account, topic_id):
             self._mark_edit_applied(account, dialog_id, message_id, text)
@@ -29067,6 +29412,7 @@ class PrefixfyPlugin(BasePlugin):
         if self._edit_restore_mask_emoji(runtime, account, request, text):
             return
         if runtime.pipeline.ignores(text) or self._edit_is_decorated(runtime, text):
+            self._caps_learn_revert(runtime, account, dialog_id, text)
             return
         if settings.skip_once_on_edit and self._skip_once is not None and self._consume_skip_once(dialog_id, account, topic_id):
             self._mark_edit_applied(account, dialog_id, message_id, text)
