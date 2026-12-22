@@ -5037,16 +5037,15 @@ def parse_conditional_masks(raw):
             errors.append((number, "format"))
         elif not is_valid_mask(mask):
             errors.append((number, "mask"))
+        elif not regex_is_safe(pattern):
+            errors.append((number, "regex:" + REGEX_UNSAFE_REASON))
         else:
             try:
                 compiled = re.compile(pattern)
             except re.error as exc:
                 errors.append((number, "regex:" + str(exc)))
                 continue
-            if regex_is_safe(pattern):
-                rules.append((compiled, mask))
-            else:
-                errors.append((number, "regex:" + REGEX_UNSAFE_REASON))
+            rules.append((compiled, mask))
     return tuple(rules[:MAX_CONDITIONAL_MASKS]), errors
 
 
@@ -5960,6 +5959,10 @@ class StoreVault:
                     os.fsync(handle.fileno())
                 except OSError:
                     pass
+            try:
+                os.chmod(temp, 0o600)
+            except OSError:
+                pass
             os.replace(temp, path)
         except BaseException:
             discard_file(temp)
@@ -13954,7 +13957,7 @@ LOCKED_VERSION = 1
 LOCKED_KDF_PBKDF2_SHA256 = 1
 LOCKED_ITERATIONS = 600_000
 LOCKED_MIN_ITERATIONS = 100_000
-LOCKED_MAX_ITERATIONS = 5_000_000
+LOCKED_MAX_ITERATIONS = 1_200_000
 LOCKED_CHUNK = 1 << 20
 LOCKED_HEADER = struct.Struct(">8sBBI16s16sIQ")
 LOCKED_TAG_SIZE = 32
@@ -14006,23 +14009,28 @@ def lock_container(source: str, target: str, password: str, iterations: int = LO
     k_enc, k_mac = _locked_keys(password, salt, iterations)
     mac = hmac.new(k_mac, header, hashlib.sha256)
     written = 0
-    temp = target + ".lock"
+    temp = unique_temp(target)
     try:
-        with open(source, "rb") as src, open(temp, "wb") as dst:
+        with open(temp, "wb") as dst:
             dst.write(header)
             index = 0
-            while True:
-                chunk = src.read(LOCKED_CHUNK)
-                if not chunk:
-                    break
-                sealed = _locked_xor(chunk, k_enc, nonce, index)
-                mac.update(sealed)
-                dst.write(sealed)
-                written += len(chunk)
-                index += 1
+            with open(source, "rb") as src:
+                while True:
+                    chunk = src.read(LOCKED_CHUNK)
+                    if not chunk:
+                        break
+                    sealed = _locked_xor(chunk, k_enc, nonce, index)
+                    mac.update(sealed)
+                    dst.write(sealed)
+                    written += len(chunk)
+                    index += 1
             if written != size:
                 raise IOError("configuration changed while encrypting")
             dst.write(mac.digest())
+        try:
+            os.chmod(temp, 0o600)
+        except OSError:
+            pass
         os.replace(temp, target)
     except BaseException:
         discard_file(temp)
@@ -14061,7 +14069,7 @@ def unlock_container(source: str, target: str, password: str, limit: int = LOCKE
         if not hmac.compare_digest(mac.digest(), src.read(LOCKED_TAG_SIZE)):
             raise ContainerPasswordError("wrong password or damaged file")
         src.seek(LOCKED_HEADER.size)
-        temp = target + ".part"
+        temp = unique_temp(target)
         try:
             with open(temp, "wb") as dst:
                 remaining, index = size, 0
@@ -14070,6 +14078,10 @@ def unlock_container(source: str, target: str, password: str, limit: int = LOCKE
                     dst.write(_locked_xor(chunk, k_enc, nonce, index))
                     remaining -= len(chunk)
                     index += 1
+            try:
+                os.chmod(temp, 0o600)
+            except OSError:
+                pass
             os.replace(temp, target)
         except BaseException:
             discard_file(temp)
@@ -14252,9 +14264,13 @@ def pack_backup_file(target: str, parts: List[Tuple[Dict[str, Any], str]], passw
     if not password:
         write_backup_archive(target, parts, purpose=purpose)
         return
-    plain = target + ".plain"
+    plain = unique_temp(target)
     try:
         write_backup_archive(plain, parts, purpose=purpose)
+        try:
+            os.chmod(plain, 0o600)
+        except OSError:
+            pass
         lock_container(plain, target, password, limit=BACKUP_MAX_BYTES)
     finally:
         discard_file(plain)
@@ -14499,6 +14515,10 @@ def media_plain_copy(path: str, name: str) -> str:
     try:
         with open(temp, "wb") as handle:
             read_media_plain(path, handle.write)
+        try:
+            os.chmod(temp, 0o600)
+        except OSError:
+            pass
         os.replace(temp, target)
     except BaseException:
         discard_file(temp)
@@ -18211,7 +18231,7 @@ def _check_issued_at(value: int, what: str):
     elif value >= 4_000_000_000:
         raise ValueError(f"{what}: issued in the future")
     else:
-        return
+        raise ValueError(f"{what}: invalid issued_at timestamp")
     now = time.time()
     if seconds > now + SIGNED_FUTURE_SKEW:
         raise ValueError(f"{what}: issued in the future")
@@ -18788,7 +18808,7 @@ class WeatherCache:
         query = urllib.parse.urlencode({"format": "%c%t"})
         request = urllib.request.Request(
             f"https://{WEATHER_HOST}/{urllib.parse.quote(key, safe='')}?{query}",
-            headers={"User-Agent": f"Prefixfy/{__build__}", "Accept": "text/plain"},
+            headers={"User-Agent": "Prefixfy", "Accept": "text/plain"},
         )
         opener = urllib.request.build_opener(
             urllib.request.HTTPSHandler(context=ssl.create_default_context()),
@@ -18814,11 +18834,30 @@ def _ota_state_path() -> str:
     return os.path.join(get_plugins_dir(), OTA_STATE_FILE)
 
 
+def _ota_state_mac(data: Dict[str, Any]) -> Optional[str]:
+    key = VAULT.subkey(b"ota-state")
+    if key is None:
+        return None
+    body = {k: v for k, v in data.items() if k != "_mac"}
+    payload = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+    return hmac.new(key, payload, hashlib.sha256).hexdigest()
+
+
 def _ota_read() -> Dict[str, Any]:
     try:
         with open(_ota_state_path(), "r", encoding="utf-8") as handle:
             data = json.load(handle)
-        return data if isinstance(data, dict) else {}
+        if not isinstance(data, dict):
+            return {}
+        expected = _ota_state_mac(data)
+        if expected is not None:
+            stored = data.get("_mac")
+            if isinstance(stored, str):
+                if not hmac.compare_digest(expected, stored):
+                    return {}
+            elif data.get("state") == "pending":
+                return {}
+        return data
     except (OSError, ValueError, RecursionError):
         return {}
 
@@ -18826,7 +18865,11 @@ def _ota_read() -> Dict[str, Any]:
 def _ota_write(data: Dict[str, Any], log=None):
     path = _ota_state_path()
     try:
-        _write_file_atomic(path, json.dumps(data).encode("utf-8"))
+        payload = dict(data)
+        mac = _ota_state_mac(payload)
+        if mac is not None:
+            payload["_mac"] = mac
+        _write_file_atomic(path, json.dumps(payload).encode("utf-8"))
     except (OSError, TypeError, ValueError) as exc:
         if log:
             log(f"Prefixfy OTA state not saved: {exc}")
@@ -18869,6 +18912,10 @@ def _write_file_atomic(path: str, data: bytes):
                 os.fsync(handle.fileno())
             except OSError:
                 pass
+        try:
+            os.chmod(temp, 0o600)
+        except OSError:
+            pass
         os.replace(temp, path)
     finally:
         try:
@@ -18923,14 +18970,26 @@ def _slot_clear(log=None):
         log("Prefixfy: the inactive slot could not be fully cleared")
 
 
+def _slot_mac(role: Any, version: Any, digest: Any) -> Optional[str]:
+    key = VAULT.subkey(b"ota-slot")
+    if key is None:
+        return None
+    payload = f"{as_text(role)}|{as_text(version)}|{as_text(digest)}".encode("utf-8")
+    return hmac.new(key, payload, hashlib.sha256).hexdigest()
+
+
 def _slot_store(data: bytes, meta: Dict[str, Any]):
     os.makedirs(_slot_dir(), exist_ok=True)
     try:
         os.remove(_slot_meta_path())
     except OSError:
         pass
+    stored_meta = dict(meta)
+    mac = _slot_mac(stored_meta.get("role"), stored_meta.get("version"), stored_meta.get("sha256"))
+    if mac is not None:
+        stored_meta["mac"] = mac
     _write_file_atomic(_slot_file(), data)
-    _write_file_atomic(_slot_meta_path(), json.dumps(meta).encode("utf-8"))
+    _write_file_atomic(_slot_meta_path(), json.dumps(stored_meta).encode("utf-8"))
 
 
 _SLOT_VERIFY_CACHE: Dict[str, Any] = {"key": None, "ok": False}
@@ -18985,6 +19044,12 @@ def _slot_verified_bytes(meta: Dict[str, Any], role: str) -> bytes:
         if (tuple(info["version"]) != parse_version(meta.get("version")) or info["serial"] != meta.get("serial")
                 or info["channel"] != build_channel(meta.get("version"))):
             raise ValueError("staged slot version differs from the signed manifest")
+    elif role == SLOT_PREVIOUS:
+        expected_mac = _slot_mac(role, meta.get("version"), digest)
+        if expected_mac is not None:
+            stored_mac = as_text(meta.get("mac"))
+            if not stored_mac or not hmac.compare_digest(expected_mac, stored_mac):
+                raise ValueError("previous slot authentication failed")
     source = blob.decode("utf-8")
     if re.search(r'^__id__\s*=\s*"' + re.escape(__id__) + r'"\s*$', source, re.MULTILINE) is None:
         raise ValueError("slot holds another plugin")
@@ -27920,6 +27985,8 @@ class PrefixfyPlugin(BasePlugin):
         if caption:
             self._remember_internal_send(dialog_id, caption, account)
         try:
+            if not is_media_store_file(path):
+                raise ValueError("attached media path is outside plugin store")
             path = media_plain_copy(path, name)
             self._call_sender(self._pick_media_sender(name, mime), dialog_id, path, caption, account, options)
         except Exception as exc:
